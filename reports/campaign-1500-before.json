@@ -1,0 +1,214 @@
+{
+  "label": "before",
+  "version": "0.9.0",
+  "startedAt": "2026-12-19T17:03:32.191Z",
+  "completedAt": "2026-12-19T17:05:20.529Z",
+  "durationMs": 108337,
+  "rounds": 1500,
+  "probes": 10121,
+  "throws": 0,
+  "slow": 30,
+  "expectedRejections": 441,
+  "taskMutations": 150,
+  "byProbe": {
+    "app.status": 1500,
+    "library": 2005,
+    "workspace.overview": 1650,
+    "workspace.records": 1800,
+    "notes.export": 1166,
+    "paper": 1022,
+    "scholar.links": 300,
+    "chart.sources": 214,
+    "workspace.taskAdd": 210,
+    "workspace.taskUpdate": 187,
+    "chart.inspect": 60,
+    "no.such.endpoint": 7
+  },
+  "errorCodes": {
+    "NOT_FOUND": 344,
+    "INVALID_INPUT": 67,
+    "PATH_ESCAPE": 30
+  },
+  "issues": [
+    {
+      "round": 50,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2414ms"
+    },
+    {
+      "round": 100,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2237ms"
+    },
+    {
+      "round": 150,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2293ms"
+    },
+    {
+      "round": 200,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2341ms"
+    },
+    {
+      "round": 250,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2360ms"
+    },
+    {
+      "round": 300,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2340ms"
+    },
+    {
+      "round": 350,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2266ms"
+    },
+    {
+      "round": 400,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2325ms"
+    },
+    {
+      "round": 450,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2199ms"
+    },
+    {
+      "round": 500,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2325ms"
+    },
+    {
+      "round": 550,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2413ms"
+    },
+    {
+      "round": 600,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2534ms"
+    },
+    {
+      "round": 650,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2438ms"
+    },
+    {
+      "round": 700,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2325ms"
+    },
+    {
+      "round": 750,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2300ms"
+    },
+    {
+      "round": 800,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2379ms"
+    },
+    {
+      "round": 850,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2224ms"
+    },
+    {
+      "round": 900,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2222ms"
+    },
+    {
+      "round": 950,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2207ms"
+    },
+    {
+      "round": 1000,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2177ms"
+    },
+    {
+      "round": 1050,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2340ms"
+    },
+    {
+      "round": 1100,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2339ms"
+    },
+    {
+      "round": 1150,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2180ms"
+    },
+    {
+      "round": 1200,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2190ms"
+    },
+    {
+      "round": 1250,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2497ms"
+    },
+    {
+      "round": 1300,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2406ms"
+    },
+    {
+      "round": 1350,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2194ms"
+    },
+    {
+      "round": 1400,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2248ms"
+    },
+    {
+      "round": 1450,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2145ms"
+    },
+    {
+      "round": 1500,
+      "probe": "chart.inspect",
+      "kind": "SLOW",
+      "detail": "2079ms"
+    }
+  ]
+}

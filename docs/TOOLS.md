@@ -33,6 +33,11 @@
 | `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
 | `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
 
+## v0.10.0 新增 / 优化
+
+- 无新增 MCP 工具或 RPC 端点。新增 `scripts/campaign-1500.mjs` 1500 轮场景回归脚本与报告。
+- `chart.inspect` 后端列画像新增 mtime/size 缓存（同工作区同一文件未变化时复用 pandas 结果，文件追加/修改后失效；保留 50 条），修复基线 1500 轮中 30 次约 2.2–2.5s 的重复慢调用。
+
 ## v0.9.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
 
 - `workspace.taskAdd`：`{title, owner, due, priority, status, notes}` → 创建本地任务（复用 `addTask`），最多 500 字标题等边界由 lab 校验。

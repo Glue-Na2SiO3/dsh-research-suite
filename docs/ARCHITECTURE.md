@@ -1,8 +1,8 @@
-# 架构（v0.9.0 自包含）
+# 架构（v0.10.0 自包含）
 
 ## 设计目标
 
-`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.9.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、知识卡、证据、协议、申报书、引文 trace、lab 记录、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
+`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.10.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、知识卡、证据、协议、申报书、引文 trace、lab 记录、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
 
 ```text
 用户 ↔ DSH Agent（多轮会话）
@@ -100,6 +100,7 @@ Paper {
 - v0.7.0 新增 `lib/pdf-viewer.js` + `scripts/pdf_view.py`（pypdfium2 页图、pdfplumber 词框、批注高亮框；透明文字层可选择并保存批注）与 `lib/chart-workbench.js`（`chart.sources/inspect/generate`，列画像 → 图表数据 → `research_plot`）。两者仅经 owner-only RPC 或驾驶舱使用，不增加 MCP 工具面；工具数保持 32。
 - v0.8.0 的 `workspace.records` RPC 将各本地 registry 汇总为七个研究工作区的只读记录；`client.js` 顶栏视图从 2 个（总览/文献库）扩为 7 个，首页能力卡映射到对应区域。工具面仍为 32 个 MCP 工具，新增记录页不伪装成新工具。
 - v0.9.0 在 `lib/ui-bridge.js` 为既有 `lib/lab.js` 的 `addTask/updateTask` 增加 owner-only RPC；`workspace.records` 汇总 ideas 与最小论文题录。`client.js` 增加真实计数 SVG/HTML 风格仪表盘（条形与 conic-gradient 环形）、任务看板、Idea 评分看板、内联图库与外部链接；全部仍在客户端视图/独立 RPC 层，不新增 MCP 工具。
+- v0.10.0 新增 `scripts/campaign-1500.mjs` 确定性场景回归脚本（1500 轮/10,121 探测，临时工作区，报告写入 reports/）；`lib/chart-workbench.js` 为列画像增加按绝对路径 + `mtimeMs`/`size` 校验、50 条上限的进程内缓存，文件变化自动失效。
 - MCP/CLI 适配器仅导出 32 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除

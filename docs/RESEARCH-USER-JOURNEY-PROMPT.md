@@ -151,5 +151,8 @@
   项目页可添加任务并切换 todo/doing/blocked/done；Idea 候选看板显示问题、
   自评五维与建议；论文主页/DOI/arXiv/OA PDF/GitHub 仓库/数据外链；
   阅读字号 A−/A+；所有真实改动已用 CUA 验证并更新回归测试。
+- v0.10.0：新增确定性 1500 轮场景回归（10,121 次 RPC 探测）；基线收集到
+  30 次 `chart.inspect` 慢调用，统一加 mtime/size 缓存后同一批 1500 轮
+  0 issues / 0 slow、40.9s（基线 108.3s）；详见 `reports/campaign-1500-summary.md`。
 
 后续仍应继续按同一提示词做新用户视角审查，并把发现记入 Timeline 与发布说明。

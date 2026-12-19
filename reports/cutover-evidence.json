@@ -1,7 +1,7 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "date": "2026-12-19",
-  "status": "v0.9.0 released; visual dashboards, inline figure gallery, editable task board, Idea score board and paper/code external links",
+  "status": "v0.10.0 released; deterministic 1500-round RPC campaign passed after chart inspection cache fix (10,121 probes, 0 issues)",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -38,9 +38,10 @@
     "interactivePdf": "pdf.page RPC renders page PNG with pypdfium2, pdfplumber word boxes and annotation highlight boxes; cockpit PDF select mode captures drag-selected words with spaces and saves page/quote/comment/color annotations",
     "chartWorkbench": "chart.sources/inspect/generate RPC plus cockpit workbench: registered dataset or workspace data -> column profile -> bar/line/scatter/box/hist/heatmap/roc/pr/confusion -> PNG/SVG/spec/manifest/gallery",
     "researcherWorkspaces": "researcher task prompt + seven navigable cockpit views (Overview, Literature & reading, Data & experiments, Writing & submission, Projects & evidence, Talks & proposals, Integrity), backed by workspace.records; area cards direct to their workspaces, real record lists and actionable empty states, scroll reset on view switch",
-    "visualCockpit": "real-count research-asset bar chart and task donut in Overview; inline figure thumbnails in Data; Kanban task board with workspace.taskAdd/taskUpdate; Idea candidate score board; paper page/DOI/arXiv/OA-PDF/code repository external links; reader text-size control"
+    "visualCockpit": "real-count research-asset bar chart and task donut in Overview; inline figure thumbnails in Data; Kanban task board with workspace.taskAdd/taskUpdate; Idea candidate score board; paper page/DOI/arXiv/OA-PDF/code repository external links; reader text-size control",
+    "campaign1500": "deterministic 1500-round / 10121-probe UI RPC campaign (seeded workspace, valid+invalid probes, 150 task add/update mutations, 441 expected rejections); baseline found 30 slow chart.inspect calls; mtime/size cache fixed it; after rerun 0 issues, 0 slow, 40.9s vs 108.3s"
   },
-  "tests": { "passed": 265, "failed": 0 },
+  "tests": { "passed": 266, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",
@@ -79,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.8.0 (seven navigable research workspaces; superseded by v0.9.0)",
-  "releaseNotes": "docs/RELEASE-v0.9.0.md",
-  "nextSteps": ["OCR for scanned PDFs", "drag/resize rectangle annotations", "direct editing for more record types beyond tasks", "remaining roadmap items in docs/FEATURES.md"]
+  "previousRelease": "v0.9.0 (visual dashboard, task board, Idea board, links; superseded by v0.10.0)",
+  "releaseNotes": "docs/RELEASE-v0.10.0.md",
+  "nextSteps": ["extend campaign to more write endpoints and browser DOM flows", "OCR for scanned PDFs", "drag/resize rectangle annotations", "direct editing for more record types beyond tasks"]
 }

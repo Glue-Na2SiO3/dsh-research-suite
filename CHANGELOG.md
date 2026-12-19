@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0 — 2026-12-20
+
+### Added
+
+- Deterministic 1500-round campaign (`scripts/campaign-1500.mjs`): seeded papers/notes/datasets/task; 10,121 probes across library filters, paper/notes export, overview/records, task add/update round trips, scholar links, chart sources/inspect, invalid-input rejections and cross-interface count invariants. Writes `reports/campaign-1500-<label>.json` and exits non-zero on critical failures.
+- Campaign summary `reports/campaign-1500-summary.md` and baseline/after reports.
+
+### Fixed
+
+- Baseline found 30 slow `chart.inspect` calls (about 2.2–2.5s, every 50th round). `lib/chart-workbench.js` now caches column profiles by absolute workspace+file, validating by `mtimeMs` and `size`; cache is bounded to 50 entries and invalidated on file change.
+- Added regression test: append one row to a cached CSV and confirm inspection changes from 2 rows to 3.
+
+### Verification
+
+- Same 1500 rounds before/after: before 30 slow issues, 108,337ms; after 0 issues/0 slow, 40,914ms. Cold inspect remains ~2,188ms before warmup.
+- 266 local tests passed.
+
 ## 0.9.0 — 2026-12-20
 
 ### Added

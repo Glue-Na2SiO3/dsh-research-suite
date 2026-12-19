@@ -1,0 +1,34 @@
+{
+  "label": "after-1",
+  "version": "0.9.0",
+  "startedAt": "2026-12-19T17:07:35.795Z",
+  "completedAt": "2026-12-19T17:08:16.711Z",
+  "durationMs": 40914,
+  "rounds": 1500,
+  "probes": 10121,
+  "throws": 0,
+  "slow": 0,
+  "coldInspectMs": 2188,
+  "expectedRejections": 441,
+  "taskMutations": 150,
+  "byProbe": {
+    "app.status": 1500,
+    "library": 2005,
+    "workspace.overview": 1650,
+    "workspace.records": 1800,
+    "notes.export": 1166,
+    "paper": 1022,
+    "scholar.links": 300,
+    "chart.sources": 214,
+    "workspace.taskAdd": 210,
+    "workspace.taskUpdate": 187,
+    "chart.inspect": 60,
+    "no.such.endpoint": 7
+  },
+  "errorCodes": {
+    "NOT_FOUND": 344,
+    "INVALID_INPUT": 67,
+    "PATH_ESCAPE": 30
+  },
+  "issues": []
+}

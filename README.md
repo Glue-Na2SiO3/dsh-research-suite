@@ -1,15 +1,16 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.9.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.9.0) · 发行说明：[docs/RELEASE-v0.9.0.md](docs/RELEASE-v0.9.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.10.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.10.0) · 发行说明：[docs/RELEASE-v0.10.0.md](docs/RELEASE-v0.10.0.md)
 
-DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台**；v0.8.0 按真实科研用户旅程重构为**七个可导航工作区**；v0.9.0 加入真实计数仪表盘图表、内联图库缩略图、可编辑任务看板、Idea 评分看板、论文/引用/GitHub 仓库外链与阅读字号控制。
+DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台**；v0.8.0 按真实科研用户旅程重构为**七个可导航工作区**；v0.9.0 加入真实计数仪表盘图表、内联图库缩略图、可编辑任务看板、Idea 评分看板、论文/引用/GitHub 仓库外链与阅读字号控制；v0.10.0 加入 **1500 轮确定性场景回归脚本**，修复列画像重复冷启动问题（缓存后 1500 轮 0 issues）。
 
 - **完整功能集合与路线图**：[docs/FEATURES.md](docs/FEATURES.md) — 包含用户点名功能，以及从研究员视角补充的系统综述、证据矩阵、质量/偏倚、样本量、数据字典、provenance、投稿与伦理等功能。
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 - **真实科研用户完整任务提示词**：[docs/RESEARCH-USER-JOURNEY-PROMPT.md](docs/RESEARCH-USER-JOURNEY-PROMPT.md)
+- **1500 轮压力测试报告**：[reports/campaign-1500-summary.md](reports/campaign-1500-summary.md)
 
-## v0.9.0 已实现能力
+## v0.10.0 已实现能力
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -48,6 +49,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 可编辑任务看板（v0.9.0） | 项目与证据「任务看板」+ `workspace.taskAdd/taskUpdate` | 四列 todo/doing/blocked/done；新建任务（标题/负责人/截止日/优先级/状态/备注）；每卡按钮直接移至其他状态；空列提示与错误/成功通知；真实 CUA 新建任务并移到进行中 |
 | Idea 清晰看板（v0.9.0） | 项目与证据「Idea 候选看板」+ `workspace.records` ideas | 状态/总分/研究问题/假设/自评五维（新颖性、影响、可行性、数据就绪、风险）色条/建议/标签；未评分不显示假分数；空状态提示 `research_idea create` 与 `score` |
 | 外链与阅读辅助（v0.9.0） | 文献阅读、写作、规范、复现模块 | 论文主页、DOI、arXiv、开放获取 PDF、GitHub 代码仓库、数据/模型链接以新窗口打开；阅读字号 A−/A+（12–22px）；不伪造链接、不绕过付费墙 |
+| 1500 轮场景回归（v0.10.0） | `scripts/campaign-1500.mjs` + `reports/campaign-1500-before/after-1.json` | 同一随机种子产生 1500 轮、10,121 次 UI RPC 探测：文献查询/筛选、paper/notes.export、workspace overview/records、任务新建/更新、图表 sources/inspect、非法输入拒绝、跨接口计数核对。基线发现 30 次 chart.inspect 超时（2.2–2.5s）；按 mtime/size 失效的列画像缓存修复后 0 issues/0 slow，1500 轮用时 40.9s（修复前 108.3s） |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
 | 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 32 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
@@ -115,9 +117,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**265 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- 本轮测试：**266 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
 - **v0.4.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。v0.3.0 与更早版本仅作历史记录。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 265 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 266 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

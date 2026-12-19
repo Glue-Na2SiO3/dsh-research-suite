@@ -1,4 +1,4 @@
-# 覆盖矩阵（v0.9.0）
+# 覆盖矩阵（v0.10.0）
 
 完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
 
@@ -48,8 +48,9 @@
 | 可视化图表工作台（v0.7.0） | `chart.sources/inspect/generate` RPC + `lib/chart-workbench.js` + Python `chart_inspect/chart_data`；登记数据集或工作区路径 → 列画像 → 9 类图型映射/聚合/主题 → PNG/SVG/spec/manifest → 图库自动刷新 | `tests/chart-workbench.test.mjs` 2 项（真实 matplotlib）；真实 CUA 用 demo scores.csv 读取 6 行/2 列并生成 bar 图，图库出现新图 |
 | 真实科研用户旅程与七区工作区（v0.8.0） | `docs/RESEARCH-USER-JOURNEY-PROMPT.md`；顶栏 总览/文献与阅读/数据与实验/写作与投稿/项目与证据/汇报与申报/科研规范；`workspace.records` RPC；数据/写作/项目/汇报/规范页展示真实记录或可执行空状态；能力卡直达；切页滚顶与字体优化 | `tests/ui-bridge.test.mjs` 项目/日志 records；`tests/client.test.mjs` 七区 tab 与 area page；真实 CUA 逐页检查数据/写作/项目/汇报/规范与记录显示 |
 | 视觉仪表盘/任务看板/Idea/外链（v0.9.0） | 总览真实资产条形图 + 任务环形图；数据页内联真实图缩略图；项目页四列任务板可新建任务并更新状态（`workspace.taskAdd/taskUpdate`）；Idea 候选看板显示自评五维条与建议；阅读/写作/规范/复现提供论文主页、DOI、arXiv、OA PDF、GitHub 仓库、数据链接；阅读字号控制 | `workspace.taskAdd/taskUpdate` RPC 测试；`workspace.records` ideas/papers；client 静态断言 dashboard/gallery/task/idea/chip-link；真实 CUA 新建任务→进行中、2 张缩略图、外链与字号 15→16 |
-| 跨平台适配 | MCP stdio（32 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；265 tests |
-| GitHub 发布 | 公开仓库、v0.9.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
+| 1500 轮场景回归与列画像缓存（v0.10.0） | `scripts/campaign-1500.mjs`：1500 轮固定种子、10,121 次 RPC 探测（library/paper/notes.export/overview/records/taskAdd/taskUpdate/scholar.links/chart.sources/chart.inspect/非法输入/交叉计数）；基线 30 个 `chart.inspect` 慢调用，mtime/size 缓存后 0 issues/0 slow，1500 轮 40.9s（基线 108.3s） | `reports/campaign-1500-before.json` / `after-1.json` / `campaign-1500-summary.md`；`tests/chart-workbench.test.mjs` 缓存失效测试；266 tests |
+| 跨平台适配 | MCP stdio（32 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；266 tests |
+| GitHub 发布 | 公开仓库、v0.10.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
 
 ## 已移除/不再提供
 

@@ -66,3 +66,17 @@ test('chart workbench source listing returns registered datasets with paths for 
     assert.equal(sources.datasets[0].path, 'data/demo.csv');
   });
 });
+
+test('chart inspection cache invalidates when the data file size changes', async () => {
+  await withTempDir(async root => {
+    await mkdir(path.join(root, 'data'), { recursive: true });
+    const file = path.join(root, 'data', 'cache.csv');
+    await writeFile(file, 'group,value\nA,1\nB,2\n', 'utf8');
+    const context = { config: { pythonPath: testPython() } };
+    const first = await inspectChartDataset(root, { path: 'data/cache.csv' }, context);
+    assert.equal(first.rows, 2);
+    await writeFile(file, 'group,value\nA,1\nB,2\nA,3\n', 'utf8');
+    const second = await inspectChartDataset(root, { path: 'data/cache.csv' }, context);
+    assert.equal(second.rows, 3);
+  });
+});
