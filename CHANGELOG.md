@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.0 — 2026-12-20
+
+### Added
+
+- Pressing Escape inside task or Idea search filters clears the query to show the
+  full board, matching the × clear button.
+
 ## 0.30.0 — 2026-12-20
 
 ### Accessibility
