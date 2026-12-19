@@ -21,7 +21,7 @@
 - `research_library add/list/stats` 可用；数据写入 `<workspace>/.research-suite/papers/library.json`。
 - `research_download` 可下载合法 OA PDF 到 `.research-suite/papers/files/` 并索引文本到 `.research-suite/papers/text/`。
 - 科研模式「调色」「批注与高亮」可用。
-- `node scripts/run-tests.mjs` 退出码 0，当前为 **228** 项（v0.4.0 发布版）。
+- `node scripts/run-tests.mjs` 退出码 0，当前为 **235** 项（v0.5.0 开发中；v0.4.0 发布时为 228）。
 - 对真实 arXiv:1706.03762 的冒烟：下载 2.2 MB PDF、15 页、39,882 字符索引（词间距已修复）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文；「原版 PDF」按钮内嵌显示原版页面。
 
 ## GitHub 与发布

@@ -9,7 +9,7 @@
           │
           ├─ 25 个 research-* 技能（lib/skills.js → ctx.skills.register）
           │
-          ├─ 24 个 research_* 工具（lib/tools.js → ctx.tools.register）
+          ├─ 25 个 research_* 工具（lib/tools.js → ctx.tools.register）
           │      ├─ literature.js      多源检索/引文读取
           │      ├─ reading.js         DOI/arXiv/URL/本地文件分段阅读
           │      ├─ extract.js         pdfplumber/python-docx（UTF-8 子进程）
@@ -87,7 +87,8 @@ Paper {
 - 论文 DOCX 由 `scripts/export_manuscript.py`（python-docx）在本地生成；Markdown/LaTeX 由 `lib/manuscripts.js` 生成，引用解析只读本地 bibliography。
 - 统计功效由 `scripts/data_analysis.py` 中 statsmodels 的 TTestIndPower/FTestAnovaPower/NormalIndPower 与 Fisher-z 近似完成；最终功效结果以字段和假设提示返回。
 - 投稿包 zip 由 `scripts/build_package.py`（Python zipfile）本地生成，不访问网络；手稿正文需先导出。
-- MCP/CLI 适配器仅导出 24 个原生工具+25 prompts；浏览器 UI 不入 MCP。
+- 网络文献检索由 `lib/scholar-web.js` 封装：SerpAPI JSON、Scholar/Scholar 镜像 HTML 解析、CNKI 公共搜索 POST 与 HTML 片段解析、RIS/RefWorks/BibTeX 解析、本地 PDF 字节入库；对反爬/验证码/付费墙只报明确错误，不做绕过。
+- MCP/CLI 适配器仅导出 25 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除
 

@@ -1,6 +1,6 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.4.0 (research workflow expansion)](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.4.0) · 发行说明：[docs/RELEASE-v0.4.0.md](docs/RELEASE-v0.4.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.4.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.4.0) · 当前开发：**v0.5.0**（网络文献检索 + P2）· 发行说明：[docs/RELEASE-v0.4.0.md](docs/RELEASE-v0.4.0.md)
 
 DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程。套件自己管理本地文献库、开放获取 PDF 下载与全文索引、笔记/批注、Idea、复现、分析作图与论文写作。
 
@@ -14,6 +14,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | --- | --- | --- |
 | 多源文献检索 | `research_search` | arXiv、OpenAlex、Crossref、Semantic Scholar + PubMed、Europe PMC、DBLP；去重、来源失败如实报告 |
 | 开放获取论文下载 | `research_download` | 按 DOI/arXiv/元数据/已有本地条目查找合法 OA PDF，校验 `%PDF-`，保存到 `.research-suite/papers/files/`，记录来源/哈希/大小；不绕过付费墙 |
+| 联网检索连接器（v0.5 开发中） | `research_scholar` + 驾驶舱「联网检索」 | Google 学术 SerpAPI（需用户 key）、Google 学术网页/用户配置镜像、CNKI 公共检索；官方导出 RIS/RefWorks/BibTeX 导入；本地 PDF / 上传 PDF 入库；保存到本地文献库并可尝试 OA PDF 下载；验证码/付费墙只如实报错 |
 | 下载 PDF 文本索引 | `research_download` | 使用 pdfplumber 抽取全文到 `.research-suite/papers/text/` 并写入本地库；Python 不可用时仍保存 PDF 并返回明确 `indexError` |
 | 自包含本地文献库 | `research_library` | 文献记录、DOI/arXiv id、作者/年份/摘要、标签、阅读状态、评分、收藏、合集；重复自动合并 |
 | 本地笔记/批注 | `research_library` | 笔记增改删、五色/自定义十六进制色批注、页码/offset 锚点、评论；支持元数据+笔记+批注+缓存全文搜索 |
@@ -35,7 +36,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 科研模式批注 | 「批注与高亮」 | 选文捕获、五色色标、评论、时间、删除、localStorage 持久化；按需可关联到本地库（P1） |
 | 自包含科研驾驶舱 | 科研模式「文献库」标签 | 三栏玻璃质感界面：我的文库/精读工作区/笔记与批注；统计卡、搜索、元数据、状态/收藏、文本续读、笔记/批注增删；**合集 / 标签 / 阅读状态 / 仅收藏组合筛选、清除筛选、当前论文笔记+批注导出 Markdown/JSON**；通过套件自有 RPC 读取当前会话工作区 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
-| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 24 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
+| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 25 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
 
 ## 已彻底移除
@@ -101,9 +102,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**228 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- 本轮测试：**235 passed / 0 failed**（Windows 本地开发中；发布时同步 GitHub Actions）。
 - **v0.4.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。v0.3.0 与更早版本仅作历史记录。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 228 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 235 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

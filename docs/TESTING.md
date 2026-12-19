@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **228 个自动化测试用例**
-- **228 passed / 0 failed**
+- **235 个自动化测试用例**
+- **235 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -37,7 +37,7 @@ python -m pip install -r requirements-test.txt
 | `extract.test.mjs` | PDF/DOCX 真实解析、页码、章节标题、摘要提取、长文档窗口、批量成功/失败混合、路径逃逸 |
 | `verification.test.mjs` | DOI 验证、年份/作者差异、撤稿、404/网络失败区分、无 DOI 搜索、汇总计数 |
 | `similarity.test.mjs` | 中英文分词、shingles、相同/无关/部分重叠、高重叠段落、边界校验 |
-| `integration.test.mjs` | `apply` 注册 24 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
+| `integration.test.mjs` | `apply` 注册 25 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
 | `ideas.test.mjs` | Idea 创建/持久化、筛选、结构化字段、加权评分/风险提示、novelty 报告与来源失败/声明 |
 | `reproduction.test.mjs` | 复现脚手架与信息卡、更新校验、真实子进程 stdout/stderr/退出码/耗时/日志、reproduced/partial/not_reproduced/insufficient_data verdict、Markdown/JSON 报告 |
 | `data.test.mjs` | 真实 Python/pandas/SciPy/matplotlib/statsmodels：CSV profile、Welch/Mann-Whitney/ANOVA 效应量与 Holm 事后检验、Pearson 相关、样本量/功效（t/ANOVA/两比例/相关）、bar/scatter/line/box/hist/heatmap 输出 PNG/SVG、spec/manifest、路径逃逸拒绝 |
@@ -49,9 +49,10 @@ python -m pip install -r requirements-test.txt
 | `download.test.mjs` | OA 下载与复用、arXiv PDF URL、无 OA 明确失败、非 PDF 拒绝、真实 PDF 抽取文本并索引 |
 | `client.test.mjs` | 客户端模块加载、`shell.overlay`/`sidebar.footer.action` 注册、主题与标注、科研驾驶舱 RPC、本地库视图、原版 PDF 查看入口 |
 | `composition.test.mjs` | `cordis.patch.yml` 只挂载 suite、没有 Zotero 行或依赖；自包含安装断言 |
-| `ui-bridge.test.mjs` | 驾驶舱 RPC：当前会话工作区解析、本地库列表、分页文本窗口、笔记/批注/状态写入、非 owner 拒绝、原版 PDF base64 字节一致、合集/标签/状态/收藏组合过滤、笔记+批注 Markdown/JSON 导出 |
+| `ui-bridge.test.mjs` | 驾驶舱 RPC：当前会话工作区解析、本地库列表、分页文本窗口、笔记/批注/状态写入、非 owner 拒绝、原版 PDF base64 字节一致、合集/标签/状态/收藏组合过滤、笔记+批注 Markdown/JSON 导出、scholar 链接/SerpAPI/题录/local PDF 导入 |
 | `adapters.test.mjs` | MCP initialize/tools/list/prompts/list/tools/call/错误、CLI --list 与一次性 JSON 调用 |
+| `scholar-web.test.mjs` | SerpAPI 响应规范化、Scholar HTML 解析与镜像 failover/CAPTCHA 诚实报错、CNKI 表单/HTML 解析与 403/验证拦截、RIS/RefWorks/BibTeX 导入、Scholar 结果入库+OA 下载、base64 本地 PDF 入库与真实文本索引 |
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 228 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 235 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.5.0 开发中已实测 `research_scholar status/links` 和驾驶舱「联网检索」面板、Google 学术/知网链接、导入按钮；Google Scholar 直连/CNKI 自动检索受网络与验证码限制时如实报错，不绕过。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createResearchUiRpcHandler, registerResearchUiBridge } from '../lib/ui-bridge.js';
-import { addAnnotation, addAttachment, addNote, addPaper, createCollection, setCollectionMembership, setPaperTextIndex } from '../lib/paper-library.js';
+import { addAnnotation, addAttachment, addNote, addPaper, createCollection, getPaper, setCollectionMembership, setPaperTextIndex } from '../lib/paper-library.js';
 import { withTempDir } from './helpers.mjs';
 
 const OWNER = { principal: { kind: 'owner' } };
@@ -79,6 +79,32 @@ test('cockpit RPC exports a paper notes and annotations as Markdown or JSON', as
     assert.equal(parsed.notes.length, 1);
     assert.equal(parsed.annotations.length, 1);
     assert.equal(parsed.annotations[0].page, 4);
+  });
+});
+
+test('cockpit RPC exposes online scholar links, SerpAPI search, record import and local PDF import', async () => {
+  await withTempDir(async root => {
+    const fetchImpl = async url => {
+      assert.match(String(url), /serpapi\.com\/search\.json/);
+      return new Response(JSON.stringify({ search_information: { total_results: 1 }, organic_results: [{ position: 1, title: 'Cockpit Scholar Result', link: 'https://example.org/result', publication_info: { summary: 'A Tester - Venue, 2025' } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const handler = createResearchUiRpcHandler(makeCtx(root), { config: { serpApiKey: 'test-key', fetchImpl } });
+    const links = await handler('scholar.links', { sessionId: 'session-test', query: '本地检索' }, undefined, OWNER);
+    assert.equal(links.ok, true);
+    assert.match(links.value.googleScholar, /scholar\.google\.com/);
+    assert.match(links.value.cnkiSearch, /kw=/);
+    const status = await handler('scholar.status', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(status.value.serpApiConfigured, true);
+    const result = await handler('scholar.search', { sessionId: 'session-test', query: 'cockpit search', provider: 'google_scholar', limit: 1 }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    assert.equal(result.value.results[0].title, 'Cockpit Scholar Result');
+    const imported = await handler('scholar.import_records', { sessionId: 'session-test', content: 'TY  - JOUR\nTI  - Imported CNKI-like record\nAU  - Zhang San\nPY  - 2025\nJO  - Journal\nER  - \n', format: 'ris' }, undefined, OWNER);
+    assert.equal(imported.ok, true);
+    assert.equal(imported.value.importedCount, 1);
+    const bytes = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n');
+    const local = await handler('pdf.import', { sessionId: 'session-test', base64: bytes.toString('base64'), filename: 'local.pdf', title: 'Local PDF Import', indexText: false }, undefined, OWNER);
+    assert.equal(local.ok, true);
+    assert.equal((await getPaper(root, local.value.paperId)).attachments[0].importedLocally, true);
   });
 });
 

@@ -111,4 +111,12 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /notes\.export/);
   assert.match(code, /导出笔记 MD/);
   assert.match(code, /exportLibraryNotes/);
+  assert.match(code, /联网检索/);
+  assert.match(code, /rs-web-panel/);
+  assert.match(code, /scholar\.search/);
+  assert.match(code, /scholar\.import/);
+  assert.match(code, /scholar\.import_records/);
+  assert.match(code, /pdf\.import/);
+  assert.match(code, /导入 PDF/);
+  assert.match(code, /导入题录/);
 });

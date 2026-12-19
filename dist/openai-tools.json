@@ -486,6 +486,155 @@
   {
     "type": "function",
     "function": {
+      "name": "research_scholar",
+      "description": "Configurable scholarly web connectors plus local-library import. Search Google Scholar via SerpAPI (config.serpApiKey/SERPAPI_API_KEY) or direct/user-configured Scholar web bases/mirrors (PROVIDER_BLOCKED on verification; never bypassed), search CNKI public endpoint (may be blocked by verification), or get handoff links. Import normalized results into the local paper library, optionally acquire OA PDFs; import RIS/RefWorks/BibTeX records (e.g. official CNKI exports); import a workspace or base64 PDF (e.g. a CNKI PDF you are entitled to download) with SHA-256 integrity and text indexing. No CAPTCHA, paywall or institution-access bypass.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "search",
+              "import",
+              "import_records",
+              "import_pdf",
+              "links",
+              "status"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "google_scholar",
+              "google_scholar_web",
+              "cnki"
+            ],
+            "description": "google_scholar=SerpAPI key; google_scholar_web=public HTML or configured mirror; cnki=CNKI public search endpoint."
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "Optional public base URL for a Scholar mirror or CNKI-compatible endpoint."
+          },
+          "baseUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional public Scholar/mirror base URLs; tried in order."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Normalized search results to save into the local paper library."
+          },
+          "item": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "acquire": {
+            "type": "boolean",
+            "description": "On import, try to download an OA PDF when a candidate URL exists."
+          },
+          "indexText": {
+            "type": "boolean",
+            "description": "Extract PDF text index after download/import."
+          },
+          "content": {
+            "type": "string",
+            "description": "RIS, RefWorks or BibTeX record text (e.g. official CNKI export)."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "ris",
+              "refworks",
+              "bibtex"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Workspace PDF path for import_pdf."
+          },
+          "base64": {
+            "type": "string",
+            "description": "Base64 PDF content for import_pdf (used by the cockpit upload)."
+          },
+          "filename": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "venue": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "arxivId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "openAccessUrl": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "research_repro",
       "description": "Paper reproduction workspace in .research-suite/reproductions/. Create a scaffold with metadata card (paper/code/data links, environment, seeds, reported metrics), record actual command runs with captured stdout/stderr/logs/exit code/timing/metrics, and compare observed metrics with reported values into a Markdown + JSON report. Verdict covers only supplied metrics/tolerance and is not a full reproduction certificate.",
       "parameters": {

@@ -13,6 +13,7 @@
 | `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
 | `research_library` | 自包含本地文献库/笔记/批注 | `action`：add/list/get/update/stats/collections/collection_create/collection_add/remove/note_add/update/delete/annotation_add/delete；数据在 `.research-suite/papers/library.json`；搜索含元数据+笔记+批注+缓存全文；无 Zotero |
 | `research_download` | 开放获取 PDF 下载+索引 | 用 `paperId`/`paper`/`doi`/`arxivId`、可选 `pdfUrl`；保存 `.research-suite/papers/files/`；校验 `%PDF-`、sha256；默认抽全文到 `papers/text/`；无 OA 报 `NO_OPEN_ACCESS`，非 PDF 报 `NOT_PDF`，绝不绕过付费墙 |
+| `research_scholar` | Google Scholar / CNKI / 网络文献入库 | `search` provider=`google_scholar`（SerpAPI key）或 `google_scholar_web`（直接/用户配置镜像）或 `cnki`；`import` 将规范化结果存入本地库，可 `acquire:true` 尝试 OA PDF；`import_records` 支持 RIS/RefWorks/BibTeX（知网官方导出）；`import_pdf` 支持工作区 path 或 base64，校验 SHA-256 并抽全文；`links`/`status`。验证码/登录/付费墙不绕过，失败诚实报 `PROVIDER_NOT_CONFIGURED`/`PROVIDER_BLOCKED`/`PROVIDER_UNAVAILABLE` |
 | `research_idea` | Idea 工作台/评分/novelty | `action`：create/list/get/update/score/novelty；字段：标题、问题、假设、动机、方法、替代方案、所需数据/资源、贡献、风险、竞争假设、关键词、标签、projectId；metrics 1–5 分；价值加权得到 0–100 分与风险提示；novelty 同时查外部源与本地库并记录失败源/非正式提示 |
 | `research_repro` | 论文复现工作台 | `action`：create/list/get/update/run/compare；脚手架含 src/data/config/runs/artifacts/README/config card；`run` 接受 command/args/env/timeoutMs/label/metrics 并真实执行，保存 stdout/stderr/run.json；`compare` 按 tolerancePct 对照 reportedMetrics 与 run/observed，生成 verdict + Markdown/JSON 报告。verdict 仅覆盖已给指标，不等同完整复现认证 |
 | `research_data` | 数据分析与统计 | `profile`（CSV/TSV/JSON/XLSX 行列/缺失/唯一值/数值描述/示例/预览）；`compare`（内联 groups 或 path+valueColumn/groupColumn；auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal；Shapiro/Levene、均值 CI95、效应量、显著时 Holm 校正 pairwise）；`correlate`（x/y 数组或列；Pearson/Spearman/Kendall、p、线性拟合）。声明相关/显著不等于因果 |
@@ -41,4 +42,4 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.4.0 已发布**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 24 个 `research_*` 原生工具（v0.3.0 核心 + P1：综述/证据矩阵/偏倚、设计/预注册/伦理、数据集字典/provenance、样本量功效、投稿清单/审稿回复/投稿包、周报组会/海报）以及驾驶舱筛选/导出增强。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.5.0 开发中**：在 v0.4.0 的 24 个工具基础上新增 `research_scholar`（共 25 个）：SerpAPI/Google Scholar 网页与镜像/知网连接、题录与本地 PDF 入库、联网检索 UI。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

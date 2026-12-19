@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — v0.5.0
+
+### Added
+
+- `research_scholar`: configurable scholarly web connectors supporting SerpAPI Google Scholar (user key), direct/user-configured Google Scholar web/mirror bases, and CNKI public search; normalized results; import into local library with optional OA PDF acquisition; RIS/RefWorks/BibTeX record import (including official CNKI exports); local path/base64 PDF import with SHA-256 verification and text indexing; links/status; honest `PROVIDER_NOT_CONFIGURED`/`PROVIDER_BLOCKED`/`PROVIDER_UNAVAILABLE` errors without CAPTCHA/paywall bypass.
+- Research cockpit online search panel and handoff: "联网检索" provider/query UI and result cards with Add-to-library; direct Google Scholar / CNKI external links; local PDF and RIS/RefWorks/BibTeX import file controls. Backed by owner-only RPC `scholar.search`, `scholar.import`, `scholar.import_records`, `pdf.import`, `scholar.links/status`.
+
+### Verification
+
+- 235 automated tests passing locally after web connector/UI additions. Remaining: P2 knowledge/citations/collaboration and v0.5.0 release.
+
 ## 0.4.0 — 2026-12-19
 
 ### Added

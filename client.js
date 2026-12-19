@@ -287,6 +287,28 @@ window.__ModuleLoader__.load({
       .rs-filter-favorite.is-active { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-filter-clear { grid-column:1 / -1; padding:5px 7px; border:0; border-radius:7px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; cursor:pointer; }
       .rs-filter-clear:hover { filter:brightness(1.15); }
+      .rs-web-row, .rs-import-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+      .rs-web-link { display:inline-flex; align-items:center; justify-content:center; gap:4px; flex:1 1 auto; min-height:28px; padding:5px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; line-height:1.2; text-decoration:none; cursor:pointer; }
+      .rs-web-link:hover { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-accent, #6db8ff); }
+      .rs-web-link:disabled { opacity:.56; cursor:default; }
+      .rs-web-link[aria-expanded="true"] { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-accent, #6db8ff); }
+      .rs-web-panel { margin-top:7px; padding:9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, rgba(127,127,127,.06)); }
+      .rs-web-controls, .rs-web-search { display:flex; gap:5px; }
+      .rs-web-controls .rs-filter-select { flex:1; }
+      .rs-web-search { margin-top:5px; }
+      .rs-web-search input { flex:1; min-width:0; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-surface, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; outline:none; }
+      .rs-web-search .rs-btn { min-height:29px; padding:5px 9px; font-size:10px; }
+      .rs-web-status { margin-top:7px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
+      .rs-web-error { color:var(--rs-state-error, #ff8eaa); }
+      .rs-web-results { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:310px; overflow:auto; }
+      .rs-web-result { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
+      .rs-web-result-title { color:var(--rs-text, inherit); font-size:11px; font-weight:600; line-height:1.45; }
+      .rs-web-result-meta, .rs-web-result-snippet { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; }
+      .rs-web-result-snippet { font-size:10px; }
+      .rs-web-result-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+      .rs-web-result-actions .rs-web-link { flex:0 1 auto; min-height:25px; padding:4px 8px; font-size:9px; }
+      .rs-file-btn { position:relative; }
+      .rs-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); transform:translateX(2px); }
@@ -370,6 +392,14 @@ window.__ModuleLoader__.load({
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
       const [libExportNotice, setLibExportNotice] = React.useState('');
+      const [webPanelOpen, setWebPanelOpen] = React.useState(false);
+      const [webProvider, setWebProvider] = React.useState('google_scholar_web');
+      const [webQuery, setWebQuery] = React.useState('');
+      const [webResults, setWebResults] = React.useState([]);
+      const [webStatus, setWebStatus] = React.useState('idle');
+      const [webError, setWebError] = React.useState('');
+      const [webBusy, setWebBusy] = React.useState(false);
+      const [webImportId, setWebImportId] = React.useState('');
       const [libRefresh, setLibRefresh] = React.useState(0);
       const [papers, setPapers] = React.useState([]);
       const [libStats, setLibStats] = React.useState(null);
@@ -578,6 +608,55 @@ window.__ModuleLoader__.load({
         const result = await callBridge('notes.export', { paperId: selectedId, format });
         setLibExportNotice(`${L('已导出', 'Exported')} ${format === 'json' ? 'JSON' : 'Markdown'}：${result.path}`);
       });
+      const runWebSearch = async () => {
+        const query = webQuery.trim();
+        if (!query || webBusy) return;
+        setWebBusy(true); setWebStatus('loading'); setWebError(''); setWebResults([]);
+        try {
+          const result = await callBridge('scholar.search', { query, provider: webProvider, limit: 10 });
+          setWebResults(Array.isArray(result.results) ? result.results : []);
+          setWebStatus('ready');
+        } catch (error) {
+          setWebStatus('error'); setWebError(error.message || String(error));
+        } finally { setWebBusy(false); }
+      };
+      const importWebResult = async (item) => {
+        if (!item || webBusy) return;
+        setWebBusy(true); setWebImportId(item.id || item.title); setWebError('');
+        try {
+          const result = await callBridge('scholar.import', { items: [item], acquire: true, indexText: true });
+          const outcome = result.downloads && result.downloads[0];
+          let message = L(`已加入文库：${item.title}`, `Added to library: ${item.title}`);
+          if (outcome && outcome.download) message += L(`；PDF 已下载（${(outcome.download.sha256 || '').slice(0, 10)}…）`, `; PDF downloaded (${(outcome.download.sha256 || '').slice(0, 10)}…)`);
+          else if (outcome && outcome.error) message += L(`；PDF 未下载：${outcome.error}`, `; PDF not downloaded: ${outcome.error}`);
+          setLibExportNotice(message);
+          refreshLibrary();
+        } catch (error) { setWebError(error.message || String(error)); setWebStatus('error'); }
+        finally { setWebBusy(false); setWebImportId(''); }
+      };
+      const importLibraryFile = async (event, kind) => {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        if (!file || bridgeBusy) return;
+        setBridgeBusy(true); setLibError(''); setLibExportNotice('');
+        try {
+          if (kind === 'pdf') {
+            if (file.size > 200 * 1024 * 1024) throw new Error(L('PDF 超过 200 MB 的本地导入上限。', 'PDF exceeds the 200 MB local import limit.'));
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let binary = '';
+            const chunk = 0x8000;
+            for (let index = 0; index < bytes.length; index += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
+            const result = await callBridge('pdf.import', { base64: window.btoa(binary), filename: file.name, indexText: true });
+            setLibExportNotice(`${L('已导入本地 PDF', 'Imported local PDF')}：${result.pdfPath}`);
+          } else {
+            const content = await file.text();
+            const result = await callBridge('scholar.import_records', { content, format: 'auto', acquire: false });
+            setLibExportNotice(L(`已导入 ${result.importedCount} 条题录`, `Imported ${result.importedCount} records`));
+          }
+          refreshLibrary();
+        } catch (error) { setLibError(error.message || String(error)); }
+        finally { setBridgeBusy(false); input.value = ''; }
+      };
       const showOriginalPdf = async () => {
         if (!selectedId || bridgeBusy) return;
         setBridgeBusy(true);
@@ -726,6 +805,42 @@ window.__ModuleLoader__.load({
             h('option', { value: '' }, L('全部标签', 'All tags')),
             ...tagOptions.map(item => h('option', { key: item.tag, value: item.tag }, `${item.tag} (${item.count})`)))),
         hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('清除全部筛选', 'Clear all filters')) : null);
+      const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(libQuery || '')}`;
+      const cnkiUrl = `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(libQuery || '')}`;
+      const webProviderOptions = [
+        ['google_scholar_web', L('Google 学术 · 网页/镜像', 'Google Scholar · web/mirror')],
+        ['google_scholar', L('Google 学术 · SerpAPI', 'Google Scholar · SerpAPI')],
+        ['cnki', L('知网 CNKI', 'CNKI')],
+      ];
+      const webSearchRow = h('div', { className: 'rs-web-row' },
+        h('button', { type: 'button', className: 'rs-web-link rs-web-toggle', 'aria-expanded': webPanelOpen, onClick: () => { setWebPanelOpen(open => !open); if (!webQuery) setWebQuery(libQuery); setWebError(''); } }, L('联网检索', 'Online search')),
+        h('a', { className: 'rs-web-link', href: scholarUrl, target: '_blank', rel: 'noreferrer noopener' }, 'Google 学术 ↗'),
+        h('a', { className: 'rs-web-link', href: cnkiUrl, target: '_blank', rel: 'noreferrer noopener' }, '知网 ↗'));
+      const webResultCards = webResults.map((item, index) => h('article', { className: 'rs-web-result', key: item.id || `web-${index}` },
+        h('div', { className: 'rs-web-result-title' }, item.title),
+        h('div', { className: 'rs-web-result-meta' }, [item.year, (item.authors || []).slice(0, 3).join(', '), item.venue].filter(Boolean).join(' · ') || L('元数据待核验', 'Verify metadata')),
+        item.snippet ? h('div', { className: 'rs-web-result-snippet' }, item.snippet) : null,
+        h('div', { className: 'rs-web-result-actions' },
+          item.url ? h('a', { className: 'rs-web-link', href: item.url, target: '_blank', rel: 'noreferrer noopener' }, L('打开来源 ↗', 'Open source ↗')) : null,
+          item.pdfUrl ? h('a', { className: 'rs-web-link', href: item.pdfUrl, target: '_blank', rel: 'noreferrer noopener' }, 'PDF ↗') : null,
+          h('button', { type: 'button', className: 'rs-web-link', disabled: webBusy, onClick: () => importWebResult(item) }, webImportId === (item.id || item.title) ? L('导入中…', 'Importing…') : L('加入文库', 'Add to library')))));
+      const webPanel = webPanelOpen ? h('div', { className: 'rs-web-panel' },
+        h('div', { className: 'rs-web-controls' },
+          h('select', { className: 'rs-filter-select', value: webProvider, 'aria-label': L('联网检索来源', 'Online source'), onChange: event => { setWebProvider(event.target.value); setWebError(''); setWebResults([]); setWebStatus('idle'); } },
+            ...webProviderOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+        h('div', { className: 'rs-web-search' },
+          h('input', { type: 'search', value: webQuery, placeholder: L('输入联网检索词…', 'Enter an online query…'), 'aria-label': L('联网检索词', 'Online query'), onChange: event => setWebQuery(event.target.value), onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); runWebSearch(); } } }),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: webBusy || !webQuery.trim(), onClick: runWebSearch }, webBusy && webStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索', 'Search'))),
+        h('div', { className: 'rs-web-status' }, L('谷歌学术无官方免费 API；SerpAPI 需配置 key；网页/镜像与知网可能要求验证码，绝不绕过；也可用上方链接自行检索后导入。', 'Google Scholar has no official free API; SerpAPI needs a key; web/mirror and CNKI may require verification and are never bypassed. You can also open the links above and import.')),
+        webStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('联网检索中…', 'Searching online…')) : null,
+        webError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, webError) : null,
+        webStatus === 'ready' && !webResults.length ? h('div', { className: 'rs-web-status' }, L('没有结果；试试直接打开链接或更换来源。', 'No results; try opening a link directly or switching source.')) : null,
+        webResults.length ? h('div', { className: 'rs-web-results' }, ...webResultCards) : null) : null;
+      const fileImportRow = h('div', { className: 'rs-import-row' },
+        h('label', { className: 'rs-web-link rs-file-btn', tabIndex: 0, role: 'button', 'aria-label': L('导入本地 PDF 到文献库', 'Import local PDF into library'), onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); const input = event.currentTarget.querySelector('input'); if (input) input.click(); } } },
+          L('导入 PDF', 'Import PDF'), h('input', { className: 'rs-file-input', type: 'file', accept: '.pdf,application/pdf', onChange: event => importLibraryFile(event, 'pdf') })),
+        h('label', { className: 'rs-web-link rs-file-btn', tabIndex: 0, role: 'button', 'aria-label': L('导入 RIS、RefWorks 或 BibTeX 题录', 'Import RIS, RefWorks or BibTeX records'), onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); const input = event.currentTarget.querySelector('input'); if (input) input.click(); } } },
+          L('导入题录', 'Import records'), h('input', { className: 'rs-file-input', type: 'file', accept: '.ris,.bib,.txt,.nbib', onChange: event => importLibraryFile(event, 'records') })));
       const emptyList = libStatus === 'loading'
         ? L('正在读取本地文献库…', 'Loading the local library…')
         : hasActiveLibraryFilter
@@ -734,6 +849,9 @@ window.__ModuleLoader__.load({
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索题名、作者、摘要、全文…', 'Search titles, authors, abstracts, full text…'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+        webSearchRow,
+        webPanel,
+        fileImportRow,
         filterControls,
         h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: 'rs-cockpit-empty' }, emptyList)])));
       const textReader = readerLoading
