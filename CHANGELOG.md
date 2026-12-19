@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0 — 2026-12-20
+
+### Added
+
+- Indeterminate progress bar (accessible `role=progressbar`) while chart inspection/generation is busy.
+- Config import guard: files over 2MB are rejected with a clear error.
+- Browser compatibility polish: thin custom scrollbar for the overlay (standard + WebKit) and solid-surface fallback when `backdrop-filter` is unsupported.
+
+### Verification
+
+- Syntax and client static tests updated; full suite/spackage run recorded in dated test report.
+- 8-hour clock recorded at `2026-12-20/iteration_clock.json`; round 3 timestamp and remaining-hours check recorded there.
+
 ## 0.12.0 — 2026-12-20
 
 ### Added

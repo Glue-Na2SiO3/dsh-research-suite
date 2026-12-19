@@ -1,7 +1,7 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "date": "2026-12-19",
-  "status": "v0.12.0 released; history/log export, clear history, config backup/import, reader font persistence and basic/advanced mode",
+  "status": "v0.13.0 released; long-task progress bar, scrollbar polish, browser fallbacks, config import size guard",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.11.0 (low-saturation and motion polish; superseded by v0.12.0)",
-  "releaseNotes": "docs/RELEASE-v0.12.0.md",
-  "nextSteps": ["extend history to backend research logs and batch operations", "cross-browser and long-task boundary hardening", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
+  "previousRelease": "v0.12.0 (settings/history/config backup; superseded by v0.13.0)",
+  "releaseNotes": "docs/RELEASE-v0.13.0.md",
+  "nextSteps": ["real cross-browser test matrix", "long-task progress wiring to backend stages", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }

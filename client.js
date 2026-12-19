@@ -333,6 +333,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-settings-history-time { color:var(--rs-muted, #aab4c0); font-variant-numeric:tabular-nums; }
       .rs-settings-history-detail { color:var(--rs-text, inherit); overflow-wrap:anywhere; }
       .rs-settings-pre { margin:6px 0 0; padding:9px; max-height:150px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; white-space:pre-wrap; }
+      @keyframes rs-progress-slide { 0% { transform:translateX(-100%); } 100% { transform:translateX(320%); } }
+      .rs-progress { position:relative; height:4px; margin:8px 0 4px; overflow:hidden; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); }
+      .rs-progress-bar { position:absolute; inset:0 auto 0 0; width:32%; border-radius:inherit; background:linear-gradient(90deg, var(--rs-accent, #7d9fc4), var(--rs-accent2, #89b8b0)); animation:rs-progress-slide 1.05s ease-in-out infinite; }
+      .rs-overlay { scrollbar-width:thin; scrollbar-color:var(--rs-borderStrong, rgba(138,163,190,.4)) transparent; }
+      .rs-overlay::-webkit-scrollbar { width:10px; height:10px; }
+      .rs-overlay::-webkit-scrollbar-track { background:transparent; }
+      .rs-overlay::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:var(--rs-borderStrong, rgba(138,163,190,.4)); background-clip:padding-box; }
+      .rs-overlay::-webkit-scrollbar-thumb:hover { background:var(--rs-muted, #aab4c0); background-clip:padding-box; }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rs-overlay .rs-card, .rs-overlay .rs-palette-panel, .rs-overlay .rs-chart-panel, .rs-overlay .rs-dashboard-card { background:var(--rs-surface, #18202b); } }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -1172,6 +1181,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!file) return;
         setSettingsError(''); setSettingsNotice('');
         try {
+          if (file.size > 2 * 1024 * 1024) throw new Error(L('配置文件超过 2MB 上限。', 'Config file exceeds the 2MB limit.'));
           const parsed = JSON.parse(await file.text());
           if (!parsed || parsed.version !== 1) throw new Error(L('不是本插件的配置文件（version 1）。', 'Not a research-suite config file (version 1).'));
           if (parsed.themeId === 'auto' || THEMES.some(theme => theme.id === parsed.themeId)) setThemeId(parsed.themeId);
@@ -1601,6 +1611,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const chartPanel = chartPanelOpen ? h('section', { className: 'rs-chart-panel', 'aria-label': L('图表工作台', 'Chart workbench') },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
+        chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running') }, h('span', { className: 'rs-progress-bar' })) : null,
         h('div', { className: 'rs-chart-source' },
           h('select', { className: 'rs-filter-select', value: chartSources.some(item => item.path === chartPath) ? chartPath : '', 'aria-label': L('选择已登记数据集', 'Choose registered dataset'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } },
             h('option', { value: '' }, L('选择已登记数据集…', 'Choose a registered dataset…')),

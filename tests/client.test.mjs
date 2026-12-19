@@ -167,6 +167,9 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /exportActivityLog/);
   assert.match(code, /FONT_KEY/);
   assert.match(code, /ACTIVITY_KEY/);
+  assert.match(code, /rs-progress-bar/);
+  assert.match(code, /scrollbar-color/);
+  assert.match(code, /Config file exceeds the 2MB limit/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);
