@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.6.0",
-  "description": "Self-contained research Agent suite for DeepSeek Harness: six-area research cockpit with scholarly web/CNKI connectors, saved queries, library export/reading matrix, evidence ledger, versioned protocols, proposal workspace, citation/knowledge graph, reproducible analysis, PDF/DOCX manuscripts and MCP/CLI adapters.",
+  "version": "0.7.0",
+  "description": "Self-contained research Agent suite for DeepSeek Harness: six-area research cockpit with interactive selectable PDF pages and highlights, visual dataset-to-chart workbench, scholarly web/CNKI connectors, saved queries, evidence ledger, versioned protocols, proposal workspace, citation/knowledge graph, reproducible analysis and PDF/DOCX manuscripts.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",

@@ -33,6 +33,14 @@
 | `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
 | `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
 
+## v0.7.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
+
+- `pdf.page`：`{paperId,page,scale?}` → 当前页 PNG base64、页数、PDF 点宽高、`words`（pdfplumber 词框）与 `highlights`（已保存批注引文匹配的框）；先核验原 PDF SHA-256。驾驶舱「PDF 划词」用这些词框渲染透明可拖选文字层，拖选后把选中的词重建成带空格的引句，并通过既有 `annotation.add` 保存 `page/quote/comment/color`。
+- `chart.sources`：列出已登记数据集（来自 `.research-suite/datasets/`）。
+- `chart.inspect`：对工作区 CSV/TSV/JSON/XLSX 返回行数与每列 profile（kind、缺失、唯一值、示例/数值统计）。
+- `chart.generate`：根据 `type`（bar/line/scatter/box/hist/heatmap/roc/pr/confusion）与列映射/聚合/主题/标题生成图表，复用 `research_plot`，写入 PNG/SVG + spec + manifest。
+- Python 依赖新增 `pypdfium2>=4`；`pdf_view.py` 用 pypdfium2 渲染、复用 `highlight_pdf.find_rects` 处理已有批注框。
+
 ## v0.6.0 新增 / 扩展
 
 - `research_queries` — `build/save/list/get/run/delete`：结构化 AND/OR/NOT、标题/作者近似过滤、年份、OA、来源；保存到 `.research-suite/queries/queries.json`；检索结果仍是候选，必须检查来源失败。
@@ -61,4 +69,4 @@
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
 - 驾驶舱「带高亮 PDF」通过 `pdf.highlighted` RPC 调用 `scripts/highlight_pdf.py`：只对已保存的引文批注生成**派生 PDF 副本**，不修改原件/SHA；引文定位不到、旋转页或越界批注会列入 skipped。不是原生 PDF 自由划词编辑器。
-- **v0.6.0 已发布**：在 v0.4.0 的 24 个工具基础上累计新增 `research_scholar`、`research_knowledge`、`research_citations`、`research_lab`、`research_queries`、`research_evidence`、`research_protocol`、`research_proposal`（共 32 个）；同时为 library/repro/data/plot/manuscript/report/idea 扩展动作。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.7.0 已发布**：v0.6.0 累计新增 `research_scholar`、`research_knowledge`、`research_citations`、`research_lab`、`research_queries`、`research_evidence`、`research_protocol`、`research_proposal`（共 32 个）并为 library/repro/data/plot/manuscript/report/idea 扩展动作；v0.7.0 新增交互式 PDF 与图表工作台界面 RPC，不改变 MCP 工具数。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 — 2026-12-19
+
+### Added
+
+- Interactive PDF viewer: `pdf.page` owner RPC renders a page PNG via pypdfium2, returns pdfplumber word boxes and annotation highlight boxes; cockpit "PDF 划词" mode has page navigation and a transparent selectable text layer. Drag-selecting text captures the quote (word-based reconstruction preserves spaces), opens the annotation panel, and saves the quote/comment/color/page as a normal library annotation. Existing highlights are drawn over the page; the original PDF remains untouched.
+- Visual chart workbench: `chart.sources`, `chart.inspect`, `chart.generate` RPCs plus cockpit "图表工作台". Reads registered datasets or workspace CSV/TSV/JSON/XLSX, exposes pandas column profiles, supports bar/line/scatter/box/hist/heatmap/roc/pr/confusion mapping and aggregation options, writes PNG/SVG + spec + manifest and opens the gallery.
+- Added `pypdfium2>=4` to `requirements.txt`; tests `pdf-viewer.test.mjs` and `chart-workbench.test.mjs`.
+
+### Verification
+
+- 263 local automated tests passed; real DSH CUA verified page rendering, selected-title quote, saving page-1 highlight and gallery refresh after generating a bar chart from the registered demo dataset.
+
 ## 0.6.0 — 2026-12-19
 
 ### Added

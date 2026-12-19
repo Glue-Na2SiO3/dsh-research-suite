@@ -82,6 +82,169 @@ def action_profile(req):
     }
 
 
+def action_chart_inspect(req):
+    df = read_table(req["path"])
+    return {
+        "rows": int(len(df)),
+        "columns": [column_profile(df[col]) for col in df.columns],
+        "preview": df.head(min(3, len(df))).to_dict(orient="records"),
+    }
+
+
+def action_chart_data(req):
+    import numpy as np
+    import pandas as pd
+
+    df = read_table(req["path"])
+    kind = str(req.get("type") or "bar").lower()
+    allowed = {"bar", "line", "scatter", "box", "hist", "heatmap", "roc", "pr", "confusion"}
+    if kind not in allowed:
+        raise ValueError(f"type must be one of: {', '.join(sorted(allowed))}.")
+
+    def column(name, field, numeric=False):
+        if not isinstance(name, str) or name not in df.columns:
+            raise ValueError(f"{field} must name a column in the dataset.")
+        if numeric and not pd.api.types.is_numeric_dtype(df[name]):
+            raise ValueError(f"{field} must be numeric; got {name}.")
+        return name
+
+    def finite(values):
+        output = []
+        for value in values:
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(number):
+                output.append(number)
+        return output
+
+    if kind in ("bar", "line"):
+        x_column = column(req.get("xColumn"), "xColumn")
+        requested = req.get("valueColumns")
+        if not isinstance(requested, list) or not requested:
+            requested = [req.get("valueColumn")] if req.get("valueColumn") else []
+        requested = [column(name, "valueColumns[]", numeric=True) for name in requested if name]
+        if not requested:
+            raise ValueError("Select at least one numeric value column for a bar/line chart.")
+        if len(set(requested)) != len(requested):
+            raise ValueError("valueColumns must not contain duplicates.")
+        aggregate = str(req.get("aggregate") or "mean").lower()
+        if aggregate not in ("mean", "sum", "median", "count", "none"):
+            raise ValueError("aggregate must be mean, sum, median, count or none.")
+        work = df[[x_column, *requested]].dropna()
+        if len(work) == 0:
+            raise ValueError("No complete rows remain after dropping missing values.")
+        if len(work) > 200000:
+            raise ValueError("Dataset is too large for the interactive chart builder (limit 200,000 rows).")
+        if aggregate == "none":
+            if len(work) > 5000:
+                raise ValueError("Use aggregate mean/sum/median/count or reduce rows to <=5000 for an unaggregated chart.")
+            x_values = [str(value) for value in work[x_column].tolist()]
+            series = [{"name": name, "values": finite(work[name].tolist())} for name in requested]
+        else:
+            x_strings = work[x_column].astype(str)
+            grouped = work.groupby(x_strings, sort=False)
+            x_values = list(grouped.groups.keys())
+            if len(x_values) > 200:
+                raise ValueError("Too many x categories (>200); filter the dataset first.")
+            series = []
+            for name in requested:
+                if aggregate == "count":
+                    values = grouped[name].count().tolist()
+                else:
+                    values = getattr(grouped[name], aggregate)().tolist()
+                item = {"name": name, "values": finite(values)}
+                if req.get("showStd") and aggregate == "mean":
+                    item["errors"] = finite(grouped[name].std(ddof=1).fillna(0.0).tolist())
+                series.append(item)
+        return {"type": kind, "data": {"x": x_values, "series": series}, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work)), "groups": len(x_values), "aggregate": aggregate}, "mapping": {"xColumn": x_column, "valueColumns": requested}}
+
+    if kind == "scatter":
+        x_column = column(req.get("xColumn"), "xColumn", numeric=True)
+        y_column = column(req.get("yColumn"), "yColumn", numeric=True)
+        group_column = req.get("groupColumn") or None
+        if group_column:
+            group_column = column(group_column, "groupColumn")
+        selected = [x_column, y_column] + ([group_column] if group_column else [])
+        work = df[selected].dropna()
+        if len(work) < 2:
+            raise ValueError("At least two complete rows are required for a scatter plot.")
+        if len(work) > 20000:
+            raise ValueError("Scatter plot is limited to 20,000 rows; filter the dataset first.")
+        data = {"x": finite(work[x_column].tolist()), "y": finite(work[y_column].tolist())}
+        if group_column:
+            data["groups"] = [str(value) for value in work[group_column].tolist()]
+        return {"type": kind, "data": data, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work))}, "mapping": {"xColumn": x_column, "yColumn": y_column, **({"groupColumn": group_column} if group_column else {})}}
+
+    if kind == "hist":
+        value_column = column(req.get("valueColumn"), "valueColumn", numeric=True)
+        values = finite(df[value_column].dropna().tolist())
+        if len(values) < 2:
+            raise ValueError("At least two numeric values are required for a histogram.")
+        data = {"values": values}
+        if req.get("bins") is not None:
+            bins = int(req["bins"])
+            if bins < 3 or bins > 100:
+                raise ValueError("bins must be between 3 and 100.")
+            data["bins"] = bins
+        return {"type": kind, "data": data, "summary": {"rows": int(len(df)), "rowsUsed": len(values)}, "mapping": {"valueColumn": value_column}}
+
+    if kind == "box":
+        category_column = column(req.get("xColumn") or req.get("categoryColumn"), "xColumn")
+        value_column = column(req.get("valueColumn"), "valueColumn", numeric=True)
+        work = df[[category_column, value_column]].dropna()
+        if len(work) == 0:
+            raise ValueError("No complete rows remain for the box plot.")
+        groups = {}
+        for key, group in work.groupby(work[category_column].astype(str), sort=False):
+            groups[str(key)] = finite(group[value_column].tolist())
+        if len(groups) > 50:
+            raise ValueError("Too many box groups (>50); filter the dataset first.")
+        return {"type": kind, "data": {"groups": groups}, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work)), "groups": len(groups)}, "mapping": {"xColumn": category_column, "valueColumn": value_column}}
+
+    if kind in ("roc", "pr"):
+        label_column = column(req.get("labelColumn"), "labelColumn", numeric=True)
+        score_column = column(req.get("scoreColumn"), "scoreColumn", numeric=True)
+        work = df[[label_column, score_column]].dropna()
+        if len(work) < 2:
+            raise ValueError("ROC/PR needs at least two complete rows.")
+        labels = [int(value) for value in work[label_column].tolist()]
+        if not set(labels).issubset({0, 1}) or len(set(labels)) != 2:
+            raise ValueError("labelColumn must contain both 0 and 1 classes.")
+        if len(work) > 50000:
+            raise ValueError("ROC/PR is limited to 50,000 rows.")
+        return {"type": kind, "data": {"y_true": labels, "scores": finite(work[score_column].tolist())}, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work)), "positives": sum(labels)}, "mapping": {"labelColumn": label_column, "scoreColumn": score_column}}
+
+    if kind == "confusion":
+        truth_column = column(req.get("truthColumn") or req.get("labelColumn"), "truthColumn")
+        predicted_column = column(req.get("predColumn"), "predColumn")
+        work = df[[truth_column, predicted_column]].dropna()
+        if len(work) == 0:
+            raise ValueError("No complete rows remain for the confusion matrix.")
+        if len(work) > 50000:
+            raise ValueError("Confusion matrix is limited to 50,000 rows.")
+        labels = req.get("labels")
+        if labels is not None:
+            if not isinstance(labels, list) or not labels:
+                raise ValueError("labels must be a non-empty array when supplied.")
+            labels = [str(value) for value in labels]
+        return {"type": kind, "data": {"y_true": [str(value) for value in work[truth_column].tolist()], "y_pred": [str(value) for value in work[predicted_column].tolist()], **({"labels": labels} if labels is not None else {})}, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work))}, "mapping": {"truthColumn": truth_column, "predColumn": predicted_column}}
+
+    row_column = column(req.get("rowColumn") or req.get("xColumn"), "rowColumn")
+    column_column = column(req.get("columnColumn") or req.get("colColumn") or req.get("yColumn"), "columnColumn")
+    value_column = column(req.get("valueColumn"), "valueColumn", numeric=True)
+    work = df[[row_column, column_column, value_column]].dropna()
+    if len(work) == 0:
+        raise ValueError("No complete rows remain for the heatmap.")
+    pivot = work.pivot_table(index=work[row_column].astype(str), columns=work[column_column].astype(str), values=value_column, aggfunc="mean")
+    if len(pivot) > 80 or len(pivot.columns) > 80:
+        raise ValueError("Heatmap is limited to 80x80 categories; filter the dataset first.")
+    filled = pivot.isna()
+    pivot = pivot.fillna(0.0)
+    return {"type": kind, "data": {"matrix": [[clean_float(value) for value in row] for row in pivot.values.tolist()], "xLabels": [str(value) for value in pivot.columns.tolist()], "yLabels": [str(value) for value in pivot.index.tolist()]}, "summary": {"rows": int(len(df)), "rowsUsed": int(len(work)), "missingCellsFilledWithZero": int(filled.sum().sum())}, "mapping": {"rowColumn": row_column, "columnColumn": column_column, "valueColumn": value_column}}
+
+
 def to_numeric_array(values, name):
     import numpy as np
 
@@ -624,6 +787,10 @@ def dispatch(req):
     action = req.get("action")
     if action == "profile":
         return action_profile(req)
+    if action == "chart_inspect":
+        return action_chart_inspect(req)
+    if action == "chart_data":
+        return action_chart_data(req)
     if action == "compare":
         return action_compare(req)
     if action == "correlate":

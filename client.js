@@ -342,6 +342,22 @@ window.__ModuleLoader__.load({
       .rs-figure-nofig { display:grid; place-items:center; height:130px; border-radius:8px; background:var(--rs-chip, rgba(109,184,255,.08)); color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-figure-title { margin-top:7px; color:var(--rs-text, inherit); font-size:11px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-figure-meta { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; overflow-wrap:anywhere; }
+      .rs-chart-panel { margin-top:14px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(16px); }
+      .rs-chart-hint { margin:8px 0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.65; }
+      .rs-chart-source { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+      .rs-chart-source .rs-filter-select { flex:1 1 220px; min-width:160px; }
+      .rs-chart-path { flex:2 1 280px; min-width:170px; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; }
+      .rs-chart-status { margin-top:8px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
+      .rs-chart-success { color:var(--rs-accent, #6db8ff); }
+      .rs-chart-builder { margin-top:10px; }
+      .rs-chart-meta { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+      .rs-chart-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:8px; margin-top:8px; }
+      .rs-chart-field { display:flex; flex-direction:column; gap:3px; min-width:0; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-chart-field select, .rs-chart-field input[type="text"], .rs-chart-field input[type="number"] { width:100%; box-sizing:border-box; padding:5px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:7px; background:var(--rs-surface, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; }
+      .rs-chart-field select[multiple] { min-height:64px; }
+      .rs-chart-field.rs-chart-wide { grid-column:1 / -1; }
+      .rs-chart-check { display:flex; align-items:center; gap:6px; align-self:end; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; }
+      .rs-chart-actions { margin-top:10px; }
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); transform:translateX(2px); }
@@ -358,6 +374,19 @@ window.__ModuleLoader__.load({
       .rs-doc { margin-top:14px; padding:20px 22px; min-height:380px; max-height:610px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-text, inherit); font-family:ui-serif, Georgia, "Noto Serif SC", "Songti SC", serif; font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word; user-select:text; }
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
       .rs-pdf-frame { display:block; width:100%; height:610px; margin-top:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04); }
+      .rs-pdf-interactive { margin-top:14px; max-height:680px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; padding:8px; }
+      .rs-pdf-toolbar { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 6px 10px; background:rgba(255,255,255,.95); color:#334155; border-bottom:1px solid #e2e8f0; }
+      .rs-pdf-toolbar .rs-btn { min-height:28px; padding:4px 8px; font-size:10px; }
+      .rs-pdf-page-picker { display:inline-flex; align-items:center; gap:4px; font-size:10px; }
+      .rs-pdf-page-picker input { width:48px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; text-align:center; background:#fff; color:#0f172a; }
+      .rs-pdf-hint { flex:1 1 250px; color:#64748b; font-size:9px; line-height:1.45; }
+      .rs-pdf-count { color:#64748b; font-size:9px; }
+      .rs-pdf-page-wrap { position:relative; width:min(100%, 860px); margin:10px auto 0; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.12); overflow:hidden; }
+      .rs-pdf-page-img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
+      .rs-pdf-text-layer { position:absolute; inset:0; z-index:2; user-select:text; }
+      .rs-pdf-word { position:absolute; display:block; overflow:hidden; white-space:pre; line-height:1; color:transparent; background:transparent; cursor:text; user-select:text; }
+      .rs-pdf-word::selection { color:transparent; background:rgba(109,184,255,.4); }
+      .rs-pdf-highlight { position:absolute; z-index:1; border-radius:2px; pointer-events:none; mix-blend-mode:multiply; }
       .rs-reader-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-export-notice { margin-top:10px; padding:7px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-side-tabs { display:flex; gap:5px; margin-bottom:10px; padding:3px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); }
@@ -442,6 +471,32 @@ window.__ModuleLoader__.load({
       const [overviewStatus, setOverviewStatus] = React.useState('idle');
       const [overviewError, setOverviewError] = React.useState('');
       const [appVersion, setAppVersion] = React.useState('');
+      const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
+      const [chartSources, setChartSources] = React.useState([]);
+      const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
+      const [chartPath, setChartPath] = React.useState('');
+      const [chartMeta, setChartMeta] = React.useState(null);
+      const [chartMetaStatus, setChartMetaStatus] = React.useState('idle');
+      const [chartType, setChartType] = React.useState('bar');
+      const [chartX, setChartX] = React.useState('');
+      const [chartY, setChartY] = React.useState('');
+      const [chartGroup, setChartGroup] = React.useState('');
+      const [chartValue, setChartValue] = React.useState('');
+      const [chartValueColumns, setChartValueColumns] = React.useState([]);
+      const [chartLabel, setChartLabel] = React.useState('');
+      const [chartScore, setChartScore] = React.useState('');
+      const [chartTruth, setChartTruth] = React.useState('');
+      const [chartPred, setChartPred] = React.useState('');
+      const [chartRow, setChartRow] = React.useState('');
+      const [chartColumn, setChartColumn] = React.useState('');
+      const [chartAggregate, setChartAggregate] = React.useState('mean');
+      const [chartShowStd, setChartShowStd] = React.useState(false);
+      const [chartBins, setChartBins] = React.useState('');
+      const [chartTitle, setChartTitle] = React.useState('');
+      const [chartTheme, setChartTheme] = React.useState('colorblind');
+      const [chartBusy, setChartBusy] = React.useState(false);
+      const [chartError, setChartError] = React.useState('');
+      const [chartNotice, setChartNotice] = React.useState('');
       const [libRefresh, setLibRefresh] = React.useState(0);
       const [papers, setPapers] = React.useState([]);
       const [libStats, setLibStats] = React.useState(null);
@@ -457,12 +512,17 @@ window.__ModuleLoader__.load({
       const [pdfUrl, setPdfUrl] = React.useState('');
       const [pdfStatus, setPdfStatus] = React.useState('idle');
       const [pdfError, setPdfError] = React.useState('');
+      const [pdfPageNumber, setPdfPageNumber] = React.useState(1);
+      const [pdfPageData, setPdfPageData] = React.useState(null);
+      const [pdfPageStatus, setPdfPageStatus] = React.useState('idle');
+      const [pdfPageError, setPdfPageError] = React.useState('');
       const pdfUrlRef = React.useRef('');
       const [sideTab, setSideTab] = React.useState('notes');
       const [noteDraft, setNoteDraft] = React.useState('');
       const [annotationDraft, setAnnotationDraft] = React.useState('');
       const [annotationColor, setAnnotationColor] = React.useState(NOTE_COLORS[0].hex);
       const [libQuote, setLibQuote] = React.useState('');
+      const [libQuotePage, setLibQuotePage] = React.useState(undefined);
       const [bridgeBusy, setBridgeBusy] = React.useState(false);
       const connection = (ctx.get && ctx.get('connection')) || ctx.connection;
       const sessions = (ctx.get && ctx.get('sessions')) || ctx.sessions;
@@ -557,6 +617,20 @@ window.__ModuleLoader__.load({
         })();
         return () => { alive = false; };
       }, [mode, view, selectedId, readerStart, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'library' || !selectedId || readerFormat !== 'pdf-interactive') return;
+        let alive = true;
+        setPdfPageStatus('loading'); setPdfPageError('');
+        setPdfPageData(null);
+        callBridge('pdf.page', { paperId: selectedId, page: pdfPageNumber }).then(result => {
+          if (!alive) return;
+          setPdfPageData(result || null); setPdfPageStatus('ready');
+        }).catch(error => {
+          if (!alive) return;
+          setPdfPageData(null); setPdfPageStatus('error'); setPdfPageError(error.message || String(error));
+        });
+        return () => { alive = false; };
+      }, [mode, view, selectedId, readerFormat, pdfPageNumber, libRefresh]);
       if (!mode) return null;
       const close = () => store.set(false);
       const copy = COPY[lang] || COPY.zh;
@@ -576,10 +650,18 @@ window.__ModuleLoader__.load({
           if (!selection || !rootRef.current) return;
           const anchor = selection.anchorNode;
           if (anchor && !rootRef.current.contains(anchor)) return;
-          const text = String(selection.toString() || '').replace(/\s+/g, ' ').trim();
+          const anchorElement = anchor && anchor.nodeType === 1 ? anchor : anchor && anchor.parentElement;
+          const pageElement = anchorElement && typeof anchorElement.closest === 'function' ? anchorElement.closest('[data-rs-pdf-page]') : null;
+          let text = String(selection.toString() || '').replace(/\s+/g, ' ').trim();
+          if (pageElement && typeof pageElement.querySelectorAll === 'function') {
+            const rebuilt = Array.from(pageElement.querySelectorAll('.rs-pdf-word')).filter(span => selection.containsNode(span, true)).map(span => String(span.textContent || '').trim()).filter(Boolean).join(' ');
+            if (rebuilt.length >= 2) text = rebuilt;
+          }
           if (text.length >= 2) {
             setSelectedQuote(text.slice(0, 500));
             setLibQuote(text.slice(0, 2000));
+            if (pageElement) { setLibQuotePage(Number(pageElement.getAttribute('data-rs-pdf-page')) || pdfPageNumber); setSideTab('annotations'); }
+            else setLibQuotePage(undefined);
           }
         } catch { /* selection is optional */ }
       };
@@ -600,6 +682,10 @@ window.__ModuleLoader__.load({
         setPdfUrl('');
         setPdfStatus('idle');
         setPdfError('');
+        setPdfPageData(null);
+        setPdfPageStatus('idle');
+        setPdfPageError('');
+        setPdfPageNumber(1);
         setReaderFormat('text');
         setLibExportNotice('');
         setSelectedId(id);
@@ -608,6 +694,7 @@ window.__ModuleLoader__.load({
         setSelectedPaper(null);
         setReaderError('');
         setLibQuote('');
+        setLibQuotePage(undefined);
         setAnnotationDraft('');
         setNoteDraft('');
         setSideTab('notes');
@@ -636,9 +723,10 @@ window.__ModuleLoader__.load({
         const typed = annotationDraft.trim();
         const quote = captured || typed;
         if (!quote || !selectedId) return;
-        await callBridge('annotation.add', { paperId: selectedId, quote, comment: captured ? typed : '', color: annotationColor });
+        await callBridge('annotation.add', { paperId: selectedId, quote, comment: captured ? typed : '', color: annotationColor, page: libQuotePage || undefined });
         setAnnotationDraft('');
         setLibQuote('');
+        setLibQuotePage(undefined);
         setSelectedQuote('');
         refreshLibrary();
       });
@@ -717,9 +805,8 @@ window.__ModuleLoader__.load({
         await callBridge('update', { paperId: selectedId, patch: { rating: value } });
         refreshLibrary();
       });
-      const toggleFigureGallery = async () => {
-        if (figurePanelOpen) { setFigurePanelOpen(false); return; }
-        setFigurePanelOpen(true); setFiguresStatus('loading'); setFiguresError('');
+      const loadFigureGallery = async () => {
+        setFiguresStatus('loading'); setFiguresError('');
         try {
           const response = await callBridge('figures.list', { limit: 12 });
           const loaded = await Promise.all((response.figures || []).map(async figure => {
@@ -729,6 +816,66 @@ window.__ModuleLoader__.load({
           }));
           setFigures(loaded); setFiguresStatus('ready');
         } catch (error) { setFiguresStatus('error'); setFiguresError(error.message || String(error)); }
+      };
+      const toggleFigureGallery = async () => {
+        if (figurePanelOpen) { setFigurePanelOpen(false); return; }
+        setFigurePanelOpen(true);
+        await loadFigureGallery();
+      };
+      const openChartWorkbench = async () => {
+        if (chartPanelOpen) { setChartPanelOpen(false); return; }
+        setChartPanelOpen(true); setChartError(''); setChartNotice('');
+        if (chartSourceStatus !== 'ready') {
+          setChartSourceStatus('loading');
+          try {
+            const result = await callBridge('chart.sources');
+            const datasets = Array.isArray(result.datasets) ? result.datasets : [];
+            setChartSources(datasets); setChartSourceStatus('ready');
+            if (!chartPath && datasets.length) setChartPath(datasets[0].path || '');
+          } catch (error) { setChartSourceStatus('error'); setChartError(error.message || String(error)); }
+        }
+      };
+      const inspectChartDataset = async () => {
+        if (!chartPath.trim() || chartBusy) return;
+        setChartBusy(true); setChartError(''); setChartNotice(''); setChartMetaStatus('loading');
+        try {
+          const result = await callBridge('chart.inspect', { path: chartPath.trim() });
+          const columns = Array.isArray(result.columns) ? result.columns : [];
+          const numeric = columns.filter(column => column.kind === 'numeric').map(column => column.name);
+          const categorical = columns.filter(column => column.kind !== 'numeric').map(column => column.name);
+          setChartMeta(result); setChartMetaStatus('ready');
+          setChartX(categorical[0] || columns[0]?.name || '');
+          setChartY(numeric[0] || '');
+          setChartValue(numeric[0] || '');
+          setChartValueColumns(numeric[0] ? [numeric[0]] : []);
+          setChartLabel(numeric.find(name => columns.find(column => column.name === name)?.unique === 2) || numeric[1] || numeric[0] || '');
+          setChartScore(numeric[0] || '');
+          setChartTruth(categorical[0] || columns[0]?.name || '');
+          setChartPred(categorical[1] || categorical[0] || columns[1]?.name || columns[0]?.name || '');
+          setChartRow(categorical[0] || columns[0]?.name || '');
+          setChartColumn(categorical[1] || categorical[0] || columns[1]?.name || columns[0]?.name || '');
+          setChartGroup('');
+        } catch (error) { setChartMeta(null); setChartMetaStatus('error'); setChartError(error.message || String(error)); }
+        finally { setChartBusy(false); }
+      };
+      const generateWorkbenchChart = async () => {
+        if (!chartMeta || !chartPath.trim() || chartBusy) return;
+        setChartBusy(true); setChartError(''); setChartNotice('');
+        try {
+          const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme };
+          if (chartType === 'bar' || chartType === 'line') Object.assign(payload, { xColumn: chartX, valueColumns: chartValueColumns, aggregate: chartAggregate, showStd: chartShowStd });
+          else if (chartType === 'scatter') Object.assign(payload, { xColumn: chartX, yColumn: chartY, ...(chartGroup ? { groupColumn: chartGroup } : {}) });
+          else if (chartType === 'hist') Object.assign(payload, { valueColumn: chartValue, ...(chartBins ? { bins: Number(chartBins) } : {}) });
+          else if (chartType === 'box') Object.assign(payload, { xColumn: chartX, valueColumn: chartValue });
+          else if (chartType === 'heatmap') Object.assign(payload, { rowColumn: chartRow, columnColumn: chartColumn, valueColumn: chartValue });
+          else if (chartType === 'roc' || chartType === 'pr') Object.assign(payload, { labelColumn: chartLabel, scoreColumn: chartScore });
+          else if (chartType === 'confusion') Object.assign(payload, { truthColumn: chartTruth, predColumn: chartPred });
+          const result = await callBridge('chart.generate', payload);
+          const message = L(`已生成图表：${result.title || chartType}（${result.id}）。对应图与 spec 已进入图库。`, `Generated chart: ${result.title || chartType} (${result.id}). The figure and spec are in the gallery.`);
+          setChartNotice(message); setLibExportNotice(message);
+          setFigurePanelOpen(true); await loadFigureGallery();
+        } catch (error) { setChartError(error.message || String(error)); }
+        finally { setChartBusy(false); }
       };
       const showOriginalPdf = async () => {
         if (!selectedId || bridgeBusy) return;
@@ -767,6 +914,16 @@ window.__ModuleLoader__.load({
           setLibExportNotice(L(`已生成带高亮 PDF：${result.matchedAnnotations} 条批注${result.skippedAnnotations ? `，${result.skippedAnnotations} 条未匹配` : ''}。原 PDF 保持不变。`, `Created highlighted PDF: ${result.matchedAnnotations} matched annotation(s)${result.skippedAnnotations ? `, ${result.skippedAnnotations} unmatched` : ''}. The original is unchanged.`));
         } catch (error) { setPdfStatus('error'); setPdfError(error.message || String(error)); }
         finally { setBridgeBusy(false); }
+      };
+      const showInteractivePdf = () => {
+        if (!selectedId) return;
+        setReaderFormat('pdf-interactive'); setPdfPageNumber(1); setPdfPageData(null); setPdfPageStatus('loading'); setPdfPageError('');
+        setLibQuote(''); setSelectedQuote(''); setLibQuotePage(undefined); setLibExportNotice('');
+      };
+      const goToPdfPage = (value) => {
+        const total = pdfPageData?.pageCount || 1;
+        const next = Math.max(1, Math.min(total, Number(value) || 1));
+        setPdfPageNumber(next); setLibQuote(''); setSelectedQuote(''); setLibQuotePage(undefined); setSideTab('notes');
       };
       const themeLabel = lang === 'en' ? theme.en : theme.zh;
       const header = h('header', { className: 'rs-topbar' },
@@ -1016,13 +1173,33 @@ window.__ModuleLoader__.load({
             : reader && reader.hasText
               ? h('div', { className: 'rs-doc', 'aria-label': L('论文正文', 'Paper text') }, reader.text)
               : h('div', { className: 'rs-doc-empty' }, (reader && reader.note) || L('此文献还没有文本索引。先调用 research_download（indexText=true）或强制重试。', 'No text index yet. Call research_download with indexText=true or force a retry.'));
+      const interactivePdfView = readerFormat === 'pdf-interactive'
+        ? pdfPageStatus === 'error'
+          ? h('div', { className: 'rs-doc-empty' }, `${L('无法加载可交互 PDF 页面：', 'Could not load the interactive PDF page: ')}${pdfPageError}`)
+          : !pdfPageData
+            ? h('div', { className: 'rs-doc-empty' }, L('正在渲染 PDF 页面与文字层…', 'Rendering PDF page and text layer…'))
+            : h('div', { className: 'rs-pdf-interactive' },
+              h('div', { className: 'rs-pdf-toolbar' },
+                h('button', { type: 'button', className: 'rs-btn', disabled: pdfPageNumber <= 1, onClick: () => goToPdfPage(pdfPageNumber - 1) }, `← ${L('上一页', 'Previous')}`),
+                h('label', { className: 'rs-pdf-page-picker' }, `${L('页', 'Page')} `, h('input', { type: 'number', min: 1, max: pdfPageData.pageCount, value: pdfPageNumber, 'aria-label': L('跳转页码', 'Go to page'), onChange: event => goToPdfPage(event.target.value) }), ` / ${pdfPageData.pageCount}`),
+                h('button', { type: 'button', className: 'rs-btn', disabled: pdfPageNumber >= pdfPageData.pageCount, onClick: () => goToPdfPage(pdfPageNumber + 1) }, `${L('下一页', 'Next')} →`),
+                h('span', { className: 'rs-pdf-hint' }, L('在页面上拖选文字 → 右侧批注面板填评论/选色 → 保存批注；已有批注会高亮回显。', 'Drag-select text on the page → add a comment/color in the right annotation panel → save. Existing annotations are highlighted.')),
+                h('span', { className: 'rs-pdf-count' }, `${pdfPageData.highlights.length} ${L('处高亮', 'highlights')} · ${pdfPageData.wordCount} ${L('词', 'words')}`)),
+              h('div', { className: 'rs-pdf-page-wrap', 'data-rs-pdf-page': String(pdfPageNumber), style: { aspectRatio: `${pdfPageData.width} / ${pdfPageData.height}` } },
+                h('img', { className: 'rs-pdf-page-img', src: `data:${pdfPageData.mime};base64,${pdfPageData.imageBase64}`, alt: L(`PDF 第 ${pdfPageNumber} 页`, `PDF page ${pdfPageNumber}`), draggable: false }),
+                ...pdfPageData.highlights.flatMap(highlight => (highlight.boxes || []).map((box, index) => h('div', { key: `highlight-${highlight.id}-${index}`, className: 'rs-pdf-highlight', title: highlight.comment || highlight.quote, style: { left: `${(box.x0 / pdfPageData.width * 100).toFixed(3)}%`, top: `${(box.top / pdfPageData.height * 100).toFixed(3)}%`, width: `${((box.x1 - box.x0) / pdfPageData.width * 100).toFixed(3)}%`, height: `${((box.bottom - box.top) / pdfPageData.height * 100).toFixed(3)}%`, backgroundColor: `${highlight.color}66` } }))),
+                h('div', { className: 'rs-pdf-text-layer', 'aria-label': L('PDF 页面文字层，可拖选文字', 'PDF page text layer; drag to select text') },
+                  ...pdfPageData.words.flatMap((word, index) => [h('span', { key: index, className: 'rs-pdf-word', style: { left: `${(word.x0 / pdfPageData.width * 100).toFixed(3)}%`, top: `${(word.top / pdfPageData.height * 100).toFixed(3)}%`, width: `${((word.x1 - word.x0) / pdfPageData.width * 100).toFixed(3)}%`, height: `${((word.bottom - word.top) / pdfPageData.height * 100).toFixed(3)}%`, fontSize: `${Math.max(5, (word.bottom - word.top) * 1.12)}px` } }, word.text), index < pdfPageData.words.length - 1 ? ' ' : null]))))
+        : null;
       const readerStatus = readerFormat === 'pdf'
         ? pdfStatus === 'ready'
           ? h('iframe', { className: 'rs-pdf-frame', src: pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
           : pdfStatus === 'error'
             ? h('div', { className: 'rs-doc-empty' }, `${L('无法打开原始 PDF：', 'Could not open the original PDF: ')}${pdfError}`)
             : h('div', { className: 'rs-doc-empty' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
-        : textReader;
+        : readerFormat === 'pdf-interactive'
+          ? interactivePdfView
+          : textReader;
       const readerMeta = selectedPaper ? [selectedPaper.authors?.slice(0, 5).join(', '), selectedPaper.year, selectedPaper.venue].filter(Boolean).join(' · ') : '';
       const readerHead = selectedPaper ? h('div', { className: 'rs-reader-head' },
         h('h2', null, selectedPaper.title),
@@ -1042,6 +1219,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('json') }, L('导出 JSON', 'Export JSON')),
           h('button', { type: 'button', className: readerFormat === 'text' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: () => setReaderFormat('text'), disabled: bridgeBusy }, L('文本精读', 'Text view')),
           h('button', { type: 'button', className: readerFormat === 'pdf' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showOriginalPdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('原版 PDF', 'Original PDF')),
+          h('button', { type: 'button', className: readerFormat === 'pdf-interactive' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showInteractivePdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length), title: L('页面上拖选文字并保存高亮/评论；不修改原版 PDF', 'Drag-select text on the page and save highlights/comments; the original PDF is not modified') }, L('PDF 划词', 'Select in PDF')),
           h('button', { type: 'button', className: 'rs-btn', onClick: showHighlightedPdf, disabled: bridgeBusy || !(selectedPaper.annotations || []).some(item => typeof item.quote === 'string' && item.quote.trim()), title: L('从已保存批注的引文生成带高亮的派生 PDF，原件不变', 'Generate a derived PDF with visible highlights from saved annotation quotes; the original stays untouched') }, L('带高亮 PDF', 'Highlighted PDF')),
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
@@ -1089,7 +1267,8 @@ window.__ModuleLoader__.load({
         h('div', null, h('h1', null, L('我的本地文献库', 'My local paper library')), h('p', null, L('检索、精读、笔记与批注都在工作区里；不依赖 Zotero 或任何外部文献软件。', 'Search, read, note and annotate — all in your workspace, with no external reference manager.')), statsView),
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', onClick: refreshLibrary, disabled: libStatus === 'loading' }, libStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新文献库', 'Refresh library')),
-          h('button', { type: 'button', className: 'rs-btn', onClick: toggleFigureGallery, 'aria-expanded': figurePanelOpen }, L('图库', 'Figure gallery'))));
+          h('button', { type: 'button', className: 'rs-btn', onClick: toggleFigureGallery, 'aria-expanded': figurePanelOpen }, L('图库', 'Figure gallery')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: openChartWorkbench, 'aria-expanded': chartPanelOpen }, L('图表工作台', 'Chart workbench'))));
       const libraryErrorView = libError ? h('div', { className: 'rs-cockpit-empty', style: { marginTop: '12px', color: 'var(--rs-state-error, var(--rs-accent))' } }, `${L('本地库暂时打不开：', 'Could not load the library: ')}${libError}`) : null;
       const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery') },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close'))),
@@ -1100,7 +1279,50 @@ window.__ModuleLoader__.load({
           figure.preview ? h('img', { className: 'rs-figure-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-figure-nofig' }, L('无预览', 'No preview')),
           h('div', { className: 'rs-figure-title' }, figure.title || figure.type || 'Untitled figure'),
           h('div', { className: 'rs-figure-meta' }, `${figure.type || ''} · ${figure.files?.[0]?.path || ''}`)))) : null) : null;
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), figurePanel);
+      const chartColumns = Array.isArray(chartMeta?.columns) ? chartMeta.columns : [];
+      const chartNumericColumns = chartColumns.filter(column => column.kind === 'numeric');
+      const columnPicker = (label, value, setValue, columns, { allowEmpty = false, multiple = false } = {}) => h('label', { className: 'rs-chart-field' },
+        h('span', null, label),
+        h('select', { value, multiple, size: multiple ? Math.min(4, Math.max(2, columns.length)) : undefined, onChange: event => setValue(multiple ? Array.from(event.target.selectedOptions).map(option => option.value) : event.target.value) },
+          allowEmpty ? h('option', { value: '' }, L('无', 'None')) : null,
+          ...columns.map(column => h('option', { key: column.name, value: column.name }, `${column.name} · ${column.kind}`))));
+      const chartControls = chartType === 'bar' || chartType === 'line'
+        ? [columnPicker(L('X 轴 / 分组列', 'X / category column'), chartX, setChartX, chartColumns),
+          columnPicker(L('数值列（可多选）', 'Value columns (multi-select)'), chartValueColumns, setChartValueColumns, chartNumericColumns, { multiple: true }),
+          h('label', { className: 'rs-chart-field' }, h('span', null, L('聚合方式', 'Aggregate')), h('select', { value: chartAggregate, onChange: event => setChartAggregate(event.target.value) }, ...[['mean', L('均值', 'Mean')], ['sum', L('总和', 'Sum')], ['median', L('中位数', 'Median')], ['count', L('计数', 'Count')], ['none', L('不聚合', 'None')]].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+          h('label', { className: 'rs-chart-check' }, h('input', { type: 'checkbox', checked: chartShowStd, onChange: event => setChartShowStd(event.target.checked) }), L('均值图显示标准差误差棒', 'Show SD error bars for means'))]
+        : chartType === 'scatter'
+          ? [columnPicker(L('X 轴（数值）', 'X (numeric)'), chartX, setChartX, chartNumericColumns), columnPicker(L('Y 轴（数值）', 'Y (numeric)'), chartY, setChartY, chartNumericColumns), columnPicker(L('分组（可选）', 'Group (optional)'), chartGroup, setChartGroup, chartColumns, { allowEmpty: true })]
+          : chartType === 'hist'
+            ? [columnPicker(L('数值列', 'Value column'), chartValue, setChartValue, chartNumericColumns), h('label', { className: 'rs-chart-field' }, h('span', null, L('分箱数（可选）', 'Bins (optional)')), h('input', { type: 'number', min: 3, max: 100, value: chartBins, onChange: event => setChartBins(event.target.value) }))]
+            : chartType === 'box'
+              ? [columnPicker(L('分组列', 'Category column'), chartX, setChartX, chartColumns), columnPicker(L('数值列', 'Value column'), chartValue, setChartValue, chartNumericColumns)]
+              : chartType === 'heatmap'
+                ? [columnPicker(L('行变量', 'Row variable'), chartRow, setChartRow, chartColumns), columnPicker(L('列变量', 'Column variable'), chartColumn, setChartColumn, chartColumns), columnPicker(L('数值列（均值）', 'Value column (mean)'), chartValue, setChartValue, chartNumericColumns)]
+                : chartType === 'roc' || chartType === 'pr'
+                  ? [columnPicker(L('真实标签列（0/1 数值）', 'True label column (numeric 0/1)'), chartLabel, setChartLabel, chartNumericColumns), columnPicker(L('分数列', 'Score column'), chartScore, setChartScore, chartNumericColumns)]
+                  : [columnPicker(L('真实标签列', 'True label column'), chartTruth, setChartTruth, chartColumns), columnPicker(L('预测标签列', 'Predicted label column'), chartPred, setChartPred, chartColumns)];
+      const chartPanel = chartPanelOpen ? h('section', { className: 'rs-chart-panel', 'aria-label': L('图表工作台', 'Chart workbench') },
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
+        h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
+        h('div', { className: 'rs-chart-source' },
+          h('select', { className: 'rs-filter-select', value: chartSources.some(item => item.path === chartPath) ? chartPath : '', 'aria-label': L('选择已登记数据集', 'Choose registered dataset'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } },
+            h('option', { value: '' }, L('选择已登记数据集…', 'Choose a registered dataset…')),
+            ...chartSources.map(dataset => h('option', { key: dataset.id, value: dataset.path }, `${dataset.title} · ${dataset.path}`))),
+          h('input', { className: 'rs-chart-path', type: 'text', value: chartPath, placeholder: L('或输入工作区数据路径，如 data/demo.csv', 'Or enter a workspace data path, e.g. data/demo.csv'), 'aria-label': L('数据文件路径', 'Data file path'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } }),
+          h('button', { type: 'button', className: 'rs-btn', onClick: inspectChartDataset, disabled: chartBusy || !chartPath.trim() }, chartBusy && chartMetaStatus === 'loading' ? L('读取中…', 'Inspecting…') : L('读取列', 'Inspect columns'))),
+        chartSourceStatus === 'loading' ? h('div', { className: 'rs-chart-status' }, L('正在读取已登记数据集…', 'Loading registered datasets…')) : null,
+        chartMeta ? h('div', { className: 'rs-chart-builder' },
+          h('div', { className: 'rs-chart-meta' }, `${L('行数', 'Rows')}: ${chartMeta.rows} · ${L('列数', 'Columns')}: ${chartMeta.columns.length} · ${chartPath}`),
+          h('div', { className: 'rs-chart-grid' },
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('图型', 'Chart type')), h('select', { value: chartType, onChange: event => setChartType(event.target.value) }, ...[['bar', 'bar'], ['line', 'line'], ['scatter', 'scatter'], ['box', 'box'], ['hist', 'hist'], ['heatmap', 'heatmap'], ['roc', 'ROC'], ['pr', 'PR'], ['confusion', 'confusion']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+            ...chartControls,
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+            h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') }))),
+          h('div', { className: 'rs-chart-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: generateWorkbenchChart, disabled: chartBusy }, chartBusy ? L('生成中…', 'Generating…') : L('生成图表并加入图库', 'Generate chart & add to gallery')))) : null,
+        chartError ? h('div', { className: 'rs-chart-status rs-web-error', role: 'alert' }, chartError) : null,
+        chartNotice ? h('div', { className: 'rs-chart-status rs-chart-success', role: 'status' }, chartNotice) : null) : null;
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel);
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
         h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'home', onClick: () => setView('home') }, L('总览', 'Overview')),
         h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'library', onClick: () => setView('library') }, L('文献库', 'Library')));

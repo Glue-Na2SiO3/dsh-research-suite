@@ -1,14 +1,14 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.6.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.6.0) · 发行说明：[docs/RELEASE-v0.6.0.md](docs/RELEASE-v0.6.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.7.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.7.0) · 发行说明：[docs/RELEASE-v0.7.0.md](docs/RELEASE-v0.7.0.md)
 
-DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区：结构化检索/保存搜索、本地库导出与阅读矩阵、证据台账、版本化协议、申报书工作台、复现包、运行对比、ROC/PR/混淆矩阵、稿件预检/PDF，以及可点击的六区驾驶舱导航。
+DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台（数据集 → 选择列/图型 → 可复现图表）**。
 
 - **完整功能集合与路线图**：[docs/FEATURES.md](docs/FEATURES.md) — 包含用户点名功能，以及从研究员视角补充的系统综述、证据矩阵、质量/偏倚、样本量、数据字典、provenance、投稿与伦理等功能。
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 
-## v0.6.0 已实现能力
+## v0.7.0 已实现能力
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -40,6 +40,8 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 专注科研界面 | 左下角「科研模式」 | 6 主题（跟随 DSH/石墨蓝/纸感暖光/森野青岚/星云暮紫/樱霞晨光）、自选强调色、渐变/玻璃卡片/动效、响应式、reduced-motion |
 | 科研模式批注 | 「批注与高亮」 | 选文捕获、五色色标、评论、时间、删除、localStorage 持久化；按需可关联到本地库（P1） |
 | 自包含科研驾驶舱 | 科研模式「总览 / 文献库」 | 总览六张能力卡可点击展开：能力清单、对应工具、可复制示例、真实本地记录统计（`workspace.overview`）；页脚版本动态读取 package.json。文献库三栏界面：我的文库/精读工作区/笔记与批注；组合筛选、笔记导出；联网检索面板/Google 学术与知网外链/本地 PDF 与题录导入；1–5 星评分与科研图库；从保存批注生成带可见高亮的派生 PDF（原件及 SHA-256 不变，未匹配引文单独列出） |
+| 交互式 PDF 划词高亮（v0.7.0） | 文献库「PDF 划词」+ `pdf.page` RPC | 本地 pypdfium2 渲染当前页 PNG；pdfplumber 页内文字框构成透明可选择文字层；拖选文字后页码/引句/颜色/评论保存为普通批注；已有批注按页码回显高亮；上一页/下一页/页码跳转；不修改原 PDF |
+| 可视化图表工作台（v0.7.0） | 文献库「图表工作台」+ `chart.sources/inspect/generate` RPC | 选择已登记数据集或输入工作区 CSV/TSV/JSON/XLSX 路径；读取列类型（数值/分类/文本）；选择 bar/line/scatter/box/hist/heatmap/ROC/PR/confusion，映射 X/Y/数值/分组/标签列与聚合方式/主题/标题；生成 PNG/SVG + spec + manifest 并自动载入图库；不支持的可视化映射会明确报错 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
 | 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 32 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
@@ -68,7 +70,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 - DeepSeek Harness `>=0.3.0-rc.3 <0.4.0`；
 - Node.js 使用 DSH 自带运行时即可（开发测试 Node 24.22.3）；
-- 可选 Python 3 + 包（PDF/DOCX 解析、数据画像/统计、科研绘图）：`pip install -r requirements.txt`。没有 Python 时纯文本/HTML/检索/库/笔记/idea/复现记录仍可用；PDF 解析、数据分析和绘图返回明确的 `PYTHON_UNAVAILABLE` / `PYTHON_DEPENDENCY_MISSING`。
+- 可选 Python 3 + 包（PDF/DOCX 解析、PDF 划词页图 `pypdfium2`、数据画像/统计、科研绘图 `reportlab`/`pypdf`）：`pip install -r requirements.txt`。没有 Python 时纯文本/HTML/检索/库/笔记/idea/复现记录仍可用；PDF 解析、PDF 划词/高亮、数据分析和绘图返回明确的 `PYTHON_UNAVAILABLE` / `PYTHON_DEPENDENCY_MISSING`。
 
 ```powershell
 # 在 DSH 的 plugin_manager 工具中：
@@ -107,9 +109,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**259 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- 本轮测试：**263 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
 - **v0.4.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。v0.3.0 与更早版本仅作历史记录。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 259 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 263 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

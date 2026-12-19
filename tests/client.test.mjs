@@ -132,4 +132,16 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /workspace\.overview/);
   assert.match(code, /app\.status/);
   assert.match(code, /toggleFigureGallery/);
+  assert.match(code, /pdf\.page/);
+  assert.match(code, /rs-pdf-text-layer/);
+  assert.match(code, /rs-pdf-word/);
+  assert.match(code, /PDF 划词/);
+  assert.match(code, /pdf-interactive/);
+  assert.match(code, /libQuotePage/);
+  assert.match(code, /图表工作台/);
+  assert.match(code, /rs-chart-panel/);
+  assert.match(code, /chart\.sources/);
+  assert.match(code, /chart\.inspect/);
+  assert.match(code, /chart\.generate/);
+  assert.match(code, /generateWorkbenchChart/);
 });
