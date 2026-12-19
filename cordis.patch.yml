@@ -1,0 +1,4 @@
+- insert:
+    - id: research-suite
+      name: dsh-research-suite
+      config: {}

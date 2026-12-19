@@ -1,0 +1,734 @@
+{
+  "name": "dsh-research-suite",
+  "version": "0.1.0",
+  "transport": [
+    "mcp-stdio",
+    "cli-json"
+  ],
+  "mcpCommand": "node",
+  "mcpArgs": [
+    "bin/research-suite-mcp.mjs",
+    "--workspace",
+    "<research-workspace>"
+  ],
+  "tools": [
+    {
+      "name": "research_search",
+      "description": "Search academic literature across arXiv, OpenAlex, Crossref and Semantic Scholar. Returns deduplicated works with authors, year, venue, abstract, identifiers and open-access links, plus per-source failures. Failed sources are unknown, not evidence of absence.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Research question, title, keywords, author or DOI-related search phrase."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          },
+          "year_from": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "year_to": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "open_access_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "arxiv",
+                "openalex",
+                "crossref",
+                "semanticscholar"
+              ]
+            },
+            "description": "Optional subset of sources; defaults to all four."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "research_read",
+      "description": "Read a paper or document in bounded windows: DOI, arXiv ID, public URL, or a local PDF/DOCX/text path. Returns title/metadata when known, text, headings, abstract heuristic, total characters and next_start for continuation. Open-access full text is used when available; otherwise the abstract is returned with a clear reason.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "DOI, arXiv ID, arXiv:/doi: identifier, public http(s) URL, or local document path."
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Character offset for a continuation window."
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 50000,
+            "default": 12000
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "abstract"
+            ],
+            "default": "auto"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "research_cite",
+      "description": "Generate a citation from metadata or an identifier (DOI / arXiv). Styles: APA, IEEE, GB/T 7714, MLA, Chicago, BibTeX, RIS, CSL JSON. Pass paper when metadata is already known, or identifier to resolve it from OpenAlex/Crossref/arXiv.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "DOI or arXiv ID."
+          },
+          "paper": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Normalized work metadata: title, authors, year, venue, volume, issue, pages, doi, url, arxivId."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "apa",
+              "ieee",
+              "gbt7714",
+              "mla",
+              "chicago",
+              "bibtex",
+              "ris",
+              "csljson"
+            ],
+            "default": "apa"
+          },
+          "key": {
+            "type": "string",
+            "description": "Optional BibTeX citation key."
+          }
+        },
+        "required": [
+          "format"
+        ]
+      }
+    },
+    {
+      "name": "research_verify",
+      "description": "Verify references against Crossref (and OpenAlex for retraction status). Distinguishes verified, needs_review, not_found, unavailable and retracted. Unavailable/unanswered sources are reported as unknown, never as non-existent.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Bibliographic strings; include DOI when available."
+          }
+        },
+        "required": [
+          "references"
+        ]
+      }
+    },
+    {
+      "name": "research_bib",
+      "description": "Manage the workspace BibTeX library at .research-suite/library.json: list, search, add a paper, import BibTeX/JSON, export BibTeX/JSON/CSL JSON, remove by key, or deduplicate.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "search",
+              "add",
+              "import",
+              "export",
+              "remove",
+              "dedupe"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "paper": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "description": "import: bibtex/json; export: bibtex/json/csljson."
+          },
+          "output_file": {
+            "type": "string",
+            "description": "Optional export destination relative to the workspace."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_ingest",
+      "description": "Batch parse local literature files (.pdf, .docx, .txt, .md, .tex, .html, .csv, .json) into normalized JSON under .research-suite/parsed. Returns per-file status, character count, page count, headings, abstract heuristic and parsed-file path; full text stays on disk for follow-up reading.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100
+          },
+          "directory": {
+            "type": "string"
+          },
+          "recursive": {
+            "type": "boolean",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "research_venue",
+      "description": "Look up journal, conference and repository metadata (publisher, ISSN, homepage, OpenAlex works/citations/h-index) for venue selection. Rankings, acceptance rates and current CFPs must still be checked on official sites.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "all",
+              "journal",
+              "conference",
+              "repository"
+            ],
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "research_project",
+      "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "targetVenue": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planning",
+              "active",
+              "paused",
+              "completed",
+              "archived"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_log",
+      "description": "Record or retrieve the research log (append-only .research-suite/logs.jsonl): notes, decisions, readings, meetings, experiments, ideas, todos, results and errors.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "list",
+              "search"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "decision",
+              "experiment",
+              "reading",
+              "meeting",
+              "idea",
+              "todo",
+              "result",
+              "error"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_claim",
+      "description": "Maintain a research claim/evidence ledger: add a claim with status, confidence and evidence passages, or list claims by project/status.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "list"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "hypothesis",
+              "supported",
+              "contested",
+              "refuted"
+            ]
+          },
+          "confidence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_experiment",
+      "description": "Record an experiment protocol/status/result in the workspace: hypothesis, design, variables, metrics, status, results and conclusion; supports add, update and list.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "update",
+              "list"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "experimentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "design": {
+            "type": "string"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "running",
+              "completed",
+              "failed",
+              "abandoned"
+            ]
+          },
+          "results": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_similarity",
+      "description": "Local lexical-similarity triage of a draft against user-supplied sources (inline texts or text files). Returns overlap ratios and suspicious passages. This is NOT a Turnitin/CNKI/iThenticate report and cannot prove plagiarism.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Draft text to inspect."
+          },
+          "path": {
+            "type": "string",
+            "description": "Alternatively, a workspace text/markdown path to inspect."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Objects with id/label/text."
+          },
+          "source_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "UTF-8 text paths to compare against."
+          },
+          "shingle_size": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 12,
+            "default": 6
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "name": "research-suite",
+      "title": "科研工作总控",
+      "description": "一体化科研 Agent 总入口：识别科研意图，组合文献、阅读、写作、推导、复现、实验、统计、图表、汇报与项目管理工具。",
+      "file": "prompts/research-suite.md"
+    },
+    {
+      "name": "research-literature-search",
+      "title": "科研文献检索",
+      "description": "把研究问题转化为检索策略，多源检索、筛选、去重、引文追溯并保存候选文献。",
+      "file": "prompts/research-literature-search.md"
+    },
+    {
+      "name": "research-paper-reading",
+      "title": "论文精读与要点提取",
+      "description": "对单篇论文做结构化阅读，提取研究问题、方法、数据、结果、贡献、局限与可复现信息。",
+      "file": "prompts/research-paper-reading.md"
+    },
+    {
+      "name": "research-literature-review",
+      "title": "文献综述与证据整合",
+      "description": "面向主题或问题的文献综述：检索、筛选、证据矩阵、主题综合、研究空白与参考文献。",
+      "file": "prompts/research-literature-review.md"
+    },
+    {
+      "name": "research-paper-outline",
+      "title": "论文大纲与论证结构",
+      "description": "从研究问题、贡献和证据构建论文/报告大纲，规划每节论证、图表与引用。",
+      "file": "prompts/research-paper-outline.md"
+    },
+    {
+      "name": "research-manuscript-writing",
+      "title": "论文与科研文档写作",
+      "description": "按已确认大纲撰写论文、报告、综述或申请书片段，保持证据对齐与学术规范。",
+      "file": "prompts/research-manuscript-writing.md"
+    },
+    {
+      "name": "research-academic-polishing",
+      "title": "论文润色与学术翻译",
+      "description": "在不改变事实、论证和引用的前提下做语言润色、学术表达优化与中英互译。",
+      "file": "prompts/research-academic-polishing.md"
+    },
+    {
+      "name": "research-academic-rewriting",
+      "title": "学术改写与结构重组",
+      "description": "围绕表达清晰度、逻辑顺序和原创表述进行改写，不用于规避查重或伪造原创性。",
+      "file": "prompts/research-academic-rewriting.md"
+    },
+    {
+      "name": "research-formula-derivation",
+      "title": "公式推导与符号检查",
+      "description": "从假设与定义出发进行数学/算法公式推导，并用 SymPy 做可验证的符号或数值检查。",
+      "file": "prompts/research-formula-derivation.md"
+    },
+    {
+      "name": "research-code-reproduction",
+      "title": "论文代码复现",
+      "description": "把论文方法拆成可运行工程，管理环境、数据、超参数、种子和指标对照，并记录复现差异。",
+      "file": "prompts/research-code-reproduction.md"
+    },
+    {
+      "name": "research-experiment-design",
+      "title": "实验方案设计",
+      "description": "把研究假设转成可证伪、可复现的实验：变量、对照、样本、指标、统计计划与风险。",
+      "file": "prompts/research-experiment-design.md"
+    },
+    {
+      "name": "research-data-analysis",
+      "title": "数据处理与统计分析",
+      "description": "编写可复现的数据清洗与分析脚本，检查假设、报告效应量和不确定性，并保存结果。",
+      "file": "prompts/research-data-analysis.md"
+    },
+    {
+      "name": "research-visualization",
+      "title": "科研绘图代码与图表",
+      "description": "为论文/报告选择合适图形并生成可复现的 matplotlib/seaborn 代码，强调准确性、可读性与可访问性。",
+      "file": "prompts/research-visualization.md"
+    },
+    {
+      "name": "research-result-analysis",
+      "title": "实验结果与数据结果分析",
+      "description": "从运行结果、统计输出或图表提炼结论，比较预期，量化不确定性，识别异常并提出下一步。",
+      "file": "prompts/research-result-analysis.md"
+    },
+    {
+      "name": "research-presentation-outline",
+      "title": "科研汇报与答辩 PPT 提纲",
+      "description": "把论文、课题或项目进展变成故事线清楚的汇报/答辩 PPT 逐页提纲与讲稿要点。",
+      "file": "prompts/research-presentation-outline.md"
+    },
+    {
+      "name": "research-grant-proposal",
+      "title": "科研项目申报书与申请书",
+      "description": "围绕资助方指南撰写项目申报书/基金申请/开题报告：意义、目标、方案、创新、计划与风险。",
+      "file": "prompts/research-grant-proposal.md"
+    },
+    {
+      "name": "research-research-log",
+      "title": "科研日志与决策记录",
+      "description": "持续记录研究问题、阅读、假设、实验运行、决策和失败，形成可回溯的项目记忆。",
+      "file": "prompts/research-research-log.md"
+    },
+    {
+      "name": "research-reference-audit",
+      "title": "参考文献核验与 BibTeX 整理",
+      "description": "核验参考文献真实性、元数据一致性、撤稿状态并整理 BibTeX/引文格式。",
+      "file": "prompts/research-reference-audit.md"
+    },
+    {
+      "name": "research-similarity-audit",
+      "title": "查重辅助与文本相似度检查",
+      "description": "用本地词序列重叠定位可能与给定语料雷同的段落，帮助作者自我检查与规范引用。",
+      "file": "prompts/research-similarity-audit.md"
+    },
+    {
+      "name": "research-venue-selection",
+      "title": "会议期刊查询与投稿选择",
+      "description": "查询期刊/会议元数据，结合主题匹配、周期、开放获取和风险给出投稿候选与核验清单。",
+      "file": "prompts/research-venue-selection.md"
+    },
+    {
+      "name": "research-submission-advice",
+      "title": "投稿准备与审稿回复",
+      "description": "准备投稿材料、格式检查、cover letter、response to reviewers 与返修计划。",
+      "file": "prompts/research-submission-advice.md"
+    },
+    {
+      "name": "research-question-scouting",
+      "title": "科研问题调研与创新点探索",
+      "description": "从领域文献与证据缺口出发提出有价值、可检验、可执行的研究问题与假设。",
+      "file": "prompts/research-question-scouting.md"
+    },
+    {
+      "name": "research-project-planning",
+      "title": "科研项目方案梳理与进度管理",
+      "description": "把课题/项目拆成问题、目标、工作包、里程碑、资源、风险和交付物，形成可执行计划。",
+      "file": "prompts/research-project-planning.md"
+    },
+    {
+      "name": "research-peer-review",
+      "title": "模拟审稿与论文评审",
+      "description": "从审稿人角度评估稿件的贡献、有效性、清晰度、可复现性和伦理，并给出可操作建议。",
+      "file": "prompts/research-peer-review.md"
+    },
+    {
+      "name": "research-research-notes",
+      "title": "研究笔记、概念梳理与知识内化",
+      "description": "将资料转化为结构化概念图、问答卡、主题笔记与可复习的科研知识。",
+      "file": "prompts/research-research-notes.md"
+    }
+  ]
+}

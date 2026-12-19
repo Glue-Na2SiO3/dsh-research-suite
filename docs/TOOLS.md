@@ -1,0 +1,32 @@
+# 工具参考
+
+所有工具属于 Host，统一使用 `research_*` 名称。数值上限超出时抛 `INVALID_INPUT`，不会静默截断（列出的服务端上限除外）。
+
+| 工具 | 作用 | 关键参数 / 限制 |
+| --- | --- | --- |
+| `research_search` | 多源学术检索 | `query`（2–500 字符）、`limit` 1–20、`year_from/to`、`open_access_only`、`sources`；默认四个源，失败来源在 `sources[]` 报告 |
+| `research_read` | 读全文/摘要，支持续读 | `target`（DOI、arXiv、公共 URL、本地 PDF/DOCX/文本）、`start`、`max_chars` 200–50000、`mode` auto/abstract；权限/无 OA 时退回摘要并说明 |
+| `research_cite` | 引文格式化 | `paper` 或 `identifier` + `format`：apa/ieee/gbt7714/mla/chicago/bibtex/ris/csljson；可指定 BibTeX `key` |
+| `research_verify` | 参考文献核验 | `references` 1–20 条；每条状态 verified / needs_review / not_found / unavailable / retracted |
+| `research_bib` | 本地 BibTeX 文献库 | `action`: list/search/add/import/export/remove/dedupe；`content` 可为 BibTeX 或 JSON；可选 `output_file` 将导出写入工作区 |
+| `research_ingest` | 批量解析文献 | `paths`（≤100）或 `directory`、`recursive`、`limit` 1–100；PDF、DOCX、txt、md、tex、csv、json、html 等；按文件报告成功/失败；完整结果写 `.research-suite/parsed/` |
+| `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
+| `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
+| `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
+| `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
+| `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
+| `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
+
+## 返回风格
+
+- 文献搜索输出供阅读的论文表和结构化 results；失败来源单独列出。
+- 阅读结果含本次窗口文本、`totalChars`、`isTruncated`、`nextStart`。继续读时把 `nextStart` 作为下一次 `start`。
+- 批量解析只返回摘要信息与 parsed 文件路径，避免把全量长文直接塞入上下文。
+- 写入型工具使用 `ResearchSuiteError.code` 指示原因；不会通过写假成功来掩盖失败。
+
+## 限制与边界
+
+- 最多四个外部文献源适配器；PubMed/Europe PMC/DBLP 等尚未在 v0.1.0 实现。
+- `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
+- `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
+- 本版本不提供 Zotero 数据库读写、Zotero 阅读器 UI 或行内 `show_visual` 图表；旧插件暂保留。

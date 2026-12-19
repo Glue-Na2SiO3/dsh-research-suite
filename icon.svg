@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="researchSuiteCover" x1="6" y1="5" x2="29" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#315a9a"/>
+      <stop offset="1" stop-color="#4d8caa"/>
+    </linearGradient>
+  </defs>
+  <path d="M5 8.3c3.9-.9 8.1-.2 11.2 1.7v18.5c-3.3-1.6-7.1-2.1-11.2-1.3Z" fill="url(#researchSuiteCover)"/>
+  <path d="M31 8.3c-3.9-.9-8.1-.2-11.2 1.7v18.5c3.3-1.6 7.1-2.1 11.2-1.3Z" fill="#5b9caf"/>
+  <path d="M18 10v18.5" stroke="#f5f8f6" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M18 3.2l1.2 2.8 2.8 1.2-2.8 1.2L18 11.2l-1.2-2.8-2.8-1.2 2.8-1.2Z" fill="#f2b55a"/>
+  <path d="M9 14.2h4M9 17.4h5M9 20.6h4M23 14.2h4M22 17.4h5M23 20.6h4" stroke="#d9edf1" stroke-width="1.25" stroke-linecap="round"/>
+</svg>

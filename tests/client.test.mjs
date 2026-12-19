@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+async function loadClientPlugin() {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  let loaded;
+  const storage = new Map();
+  const fakeWindow = {
+    __ModuleLoader__: { load(definition) { loaded = definition; } },
+    localStorage: { getItem: key => storage.has(key) ? storage.get(key) : null, setItem: (key, value) => storage.set(key, String(value)) },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  // The browser loader evaluates this self-contained script; vm/Function mirrors that without adding a bundler.
+  new Function('window', code)(fakeWindow);
+  assert.equal(loaded.id, 'dsh-research-suite');
+  const fakeReact = {
+    createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
+    useSyncExternalStore: (_subscribe, get) => get(),
+    useRef: value => ({ current: value }),
+    useEffect: () => {},
+  };
+  return loaded.factory(id => {
+    if (id === 'react') return fakeReact;
+    throw new Error(`unexpected require: ${id}`);
+  });
+}
+
+test('client module registers the research-mode overlay and sidebar launcher', async () => {
+  const plugin = await loadClientPlugin();
+  assert.deepEqual(plugin.inject, ['slots', 'locale']);
+  const injections = [];
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: {
+      register(ns, dicts) { assert.equal(ns, 'researchSuiteUi'); assert.equal(typeof dicts.zh.returnFull, 'string'); assert.equal(dicts.zh.cards, undefined); dict = dicts.zh; },
+      bind() { return key => dict[key] ?? key; },
+      getLocale() { return { active: 'zh' }; },
+    },
+    effect(fn) { return fn(); },
+    slots: {
+      inject(slotName, callback) { injections.push(slotName); return callback(); },
+      register(options, component) { registrations.push({ options, component }); return () => {}; },
+    },
+  };
+  plugin.apply(ctx);
+  assert.deepEqual(injections, ['shell.overlay', 'sidebar.footer.action']);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  const launcher = registrations.find(item => item.options.name === 'sidebar.footer.action');
+  assert.equal(overlay.options.id, 'research-suite-mode');
+  assert.equal(launcher.options.id, 'research-suite-mode');
+  assert.equal(launcher.options.label, '科研模式');
+  for (const registration of registrations) assert.equal(typeof registration.component, 'function');
+});
+
+test('client contains an explicit way back to the full DSH view', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  assert.match(code, /切回完整 DSH/);
+  assert.match(code, /Back to full DSH/);
+  assert.match(code, /store\.set\(false\)/);
+  assert.match(code, /shell\.overlay/);
+});
+
+test('research-mode state is persisted under a namespaced browser key', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  assert.match(code, /dsh-research-suite:research-mode/);
+  assert.match(code, /localStorage\.getItem\(STORAGE_KEY\)/);
+  assert.match(code, /localStorage\.setItem\(STORAGE_KEY/);
+});

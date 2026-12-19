@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""JSON stdin/stdout bridge for PDF and DOCX text extraction.
+
+Input:  JSON array of absolute file paths
+Output: JSON array of {path, ok, pageCount?, pages?, text?, error?}
+"""
+import json
+import sys
+
+
+def extract_pdf(path: str):
+    import pdfplumber
+
+    pages = []
+    with pdfplumber.open(path) as pdf:
+        if len(pdf.pages) > 1000:
+            return {
+                "path": path,
+                "ok": False,
+                "error": {"code": "TOO_MANY_PAGES", "message": "PDF has more than 1000 pages."},
+            }
+        for page in pdf.pages:
+            text = page.extract_text(layout=False) or ""
+            pages.append(text.strip())
+        metadata = {k: str(v) for k, v in (pdf.metadata or {}).items() if v is not None}
+    return {"path": path, "ok": True, "pageCount": len(pages), "pages": pages, "metadata": metadata}
+
+
+def extract_docx(path: str):
+    import docx
+
+    document = docx.Document(path)
+    blocks = [p.text.strip() for p in document.paragraphs if p.text and p.text.strip()]
+    for table in document.tables:
+        for row in table.rows:
+            values = [" ".join(cell.text.split()) for cell in row.cells]
+            if any(values):
+                blocks.append(" | ".join(values))
+    return {"path": path, "ok": True, "text": "\n\n".join(blocks)}
+
+
+def main():
+    try:
+        paths = json.load(sys.stdin)
+        if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
+            raise ValueError("input must be a JSON array of paths")
+    except Exception as exc:
+        print(json.dumps({"error": {"code": "INVALID_INPUT", "message": str(exc)}}))
+        return 2
+    results = []
+    for path in paths:
+        try:
+            lower = path.lower()
+            if lower.endswith(".pdf"):
+                results.append(extract_pdf(path))
+            elif lower.endswith(".docx"):
+                results.append(extract_docx(path))
+            else:
+                results.append({"path": path, "ok": False, "error": {"code": "UNSUPPORTED_FORMAT", "message": "Expected .pdf or .docx."}})
+        except ImportError as exc:
+            results.append({"path": path, "ok": False, "error": {"code": "PYTHON_DEPENDENCY_MISSING", "message": str(exc)}})
+        except Exception as exc:
+            results.append({"path": path, "ok": False, "error": {"code": "EXTRACTION_FAILED", "message": str(exc)[:500]}})
+    print(json.dumps(results, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

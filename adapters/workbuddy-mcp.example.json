@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "research-suite": {
+      "command": "node",
+      "args": [
+        "C:/absolute/path/to/dsh-research-suite/bin/research-suite-mcp.mjs",
+        "--workspace",
+        "C:/absolute/path/to/research-workspace"
+      ]
+    }
+  }
+}
