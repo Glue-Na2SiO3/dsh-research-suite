@@ -1,15 +1,15 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.8.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.8.0) · 发行说明：[docs/RELEASE-v0.8.0.md](docs/RELEASE-v0.8.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.9.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.9.0) · 发行说明：[docs/RELEASE-v0.9.0.md](docs/RELEASE-v0.9.0.md)
 
-DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台**；v0.8.0 按真实科研用户旅程重构为**七个可导航工作区**，数据/实验、写作/投稿、项目/证据、汇报/申报、科研规范不再只能从文献库或聊天里进入。
+DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台**；v0.8.0 按真实科研用户旅程重构为**七个可导航工作区**；v0.9.0 加入真实计数仪表盘图表、内联图库缩略图、可编辑任务看板、Idea 评分看板、论文/引用/GitHub 仓库外链与阅读字号控制。
 
 - **完整功能集合与路线图**：[docs/FEATURES.md](docs/FEATURES.md) — 包含用户点名功能，以及从研究员视角补充的系统综述、证据矩阵、质量/偏倚、样本量、数据字典、provenance、投稿与伦理等功能。
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 - **真实科研用户完整任务提示词**：[docs/RESEARCH-USER-JOURNEY-PROMPT.md](docs/RESEARCH-USER-JOURNEY-PROMPT.md)
 
-## v0.8.0 已实现能力
+## v0.9.0 已实现能力
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -44,6 +44,10 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 交互式 PDF 划词高亮（v0.7.0） | 文献库「PDF 划词」+ `pdf.page` RPC | 本地 pypdfium2 渲染当前页 PNG；pdfplumber 页内文字框构成透明可选择文字层；拖选文字后页码/引句/颜色/评论保存为普通批注；已有批注按页码回显高亮；上一页/下一页/页码跳转；不修改原 PDF |
 | 可视化图表工作台（v0.7.0） | 文献库「图表工作台」+ `chart.sources/inspect/generate` RPC | 选择已登记数据集或输入工作区 CSV/TSV/JSON/XLSX 路径；读取列类型（数值/分类/文本）；选择 bar/line/scatter/box/hist/heatmap/ROC/PR/confusion，映射 X/Y/数值/分组/标签列与聚合方式/主题/标题；生成 PNG/SVG + spec + manifest 并自动载入图库；不支持的可视化映射会明确报错 |
 | 七区实际工作区（v0.8.0） | 顶栏「总览 / 文献与阅读 / 数据与实验 / 写作与投稿 / 项目与证据 / 汇报与申报 / 科研规范」+ `workspace.records` | 首页六张能力卡直接进入对应区域；数据页显示登记数据集、图库、协议、复现、设计、实验和图表工作台入口；写作页显示手稿/申报书/投稿；项目页显示项目/日志/主张/证据/任务；汇报页显示申报书/报告/手稿；规范页显示证据台账；空状态用中文/英文指出在对话中应调用什么工具；切换工作区自动滚动到顶部 |
+| 可视化仪表盘与内联图表（v0.9.0） | 总览 + 数据与实验 | 真实科研资产条形图（文献/知识卡/证据/协议/手稿/图表/数据集/项目）与任务状态环形图（待办/进行中/阻塞/完成）；数据页自动载入图库真实 PNG 缩略图（2 张图），可继续打开图库或图表工作台 |
+| 可编辑任务看板（v0.9.0） | 项目与证据「任务看板」+ `workspace.taskAdd/taskUpdate` | 四列 todo/doing/blocked/done；新建任务（标题/负责人/截止日/优先级/状态/备注）；每卡按钮直接移至其他状态；空列提示与错误/成功通知；真实 CUA 新建任务并移到进行中 |
+| Idea 清晰看板（v0.9.0） | 项目与证据「Idea 候选看板」+ `workspace.records` ideas | 状态/总分/研究问题/假设/自评五维（新颖性、影响、可行性、数据就绪、风险）色条/建议/标签；未评分不显示假分数；空状态提示 `research_idea create` 与 `score` |
+| 外链与阅读辅助（v0.9.0） | 文献阅读、写作、规范、复现模块 | 论文主页、DOI、arXiv、开放获取 PDF、GitHub 代码仓库、数据/模型链接以新窗口打开；阅读字号 A−/A+（12–22px）；不伪造链接、不绕过付费墙 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
 | 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 32 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
@@ -111,9 +115,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**264 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- 本轮测试：**265 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
 - **v0.4.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。v0.3.0 与更早版本仅作历史记录。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 264 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 265 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

@@ -33,6 +33,15 @@
 | `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
 | `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
 
+## v0.9.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
+
+- `workspace.taskAdd`：`{title, owner, due, priority, status, notes}` → 创建本地任务（复用 `addTask`），最多 500 字标题等边界由 lab 校验。
+- `workspace.taskUpdate`：`{taskId, patch:{title|owner|due|priority|status|notes}}` → 修改本地任务状态/字段（复用 `updateTask`）。
+- `workspace.records` 额外返回 `ideas`（含 `score`、`recommendation`、`metrics`）与 `papers` 最小题录（`title/year/venue/doi/arxivId/url/openAccessUrl`），供 Idea 看板和论文/引用链接使用；复现记录补充 `paperUrl/codeUrl/dataUrl`。
+- 总览：`workspace.overview` 真实计数驱动 `.rs-asset-bars` 条形图与任务环形图；数据页用 `figures.list` + `figures.image` 内联真实 PNG 缩略图。
+- 外链：文献阅读区论文主页/DOI/arXiv/OA PDF；写作与规范页 `论文与引用链接`；复现模块代码仓库/数据/论文；全部 `target=_blank rel=noreferrer noopener`，不虚构 URL。
+- 阅读辅助：正文字号 12–22px 的 A−/A+ 控件；不再只提供固定字号。
+
 ## v0.8.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
 
 - `workspace.records`：按当前工作区返回 datasets / figures / protocols / reproductions / designs / experiments / projects / logs / claims / evidence / tasks / manuscripts / proposals / submissions / reports，供七个驾驶舱区域渲染真实记录或空状态。

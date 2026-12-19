@@ -1,7 +1,7 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "date": "2026-12-19",
-  "status": "v0.8.0 released; researcher-journey prompt + seven navigable cockpit areas backed by real workspace records",
+  "status": "v0.9.0 released; visual dashboards, inline figure gallery, editable task board, Idea score board and paper/code external links",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -37,9 +37,10 @@
     "pdfHighlight": "derived PDF with visible highlight overlays from saved annotation quotes; original PDF/SHA-256 unchanged; skipped unmatched/rotated/out-of-range annotations",
     "interactivePdf": "pdf.page RPC renders page PNG with pypdfium2, pdfplumber word boxes and annotation highlight boxes; cockpit PDF select mode captures drag-selected words with spaces and saves page/quote/comment/color annotations",
     "chartWorkbench": "chart.sources/inspect/generate RPC plus cockpit workbench: registered dataset or workspace data -> column profile -> bar/line/scatter/box/hist/heatmap/roc/pr/confusion -> PNG/SVG/spec/manifest/gallery",
-    "researcherWorkspaces": "researcher task prompt + seven navigable cockpit views (Overview, Literature & reading, Data & experiments, Writing & submission, Projects & evidence, Talks & proposals, Integrity), backed by workspace.records; area cards direct to their workspaces, real record lists and actionable empty states, scroll reset on view switch"
+    "researcherWorkspaces": "researcher task prompt + seven navigable cockpit views (Overview, Literature & reading, Data & experiments, Writing & submission, Projects & evidence, Talks & proposals, Integrity), backed by workspace.records; area cards direct to their workspaces, real record lists and actionable empty states, scroll reset on view switch",
+    "visualCockpit": "real-count research-asset bar chart and task donut in Overview; inline figure thumbnails in Data; Kanban task board with workspace.taskAdd/taskUpdate; Idea candidate score board; paper page/DOI/arXiv/OA-PDF/code repository external links; reader text-size control"
   },
-  "tests": { "passed": 264, "failed": 0 },
+  "tests": { "passed": 265, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",
@@ -78,7 +79,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.7.0 (interactive PDF and visual chart workbench; superseded by v0.8.0)",
-  "releaseNotes": "docs/RELEASE-v0.8.0.md",
-  "nextSteps": ["OCR for scanned PDFs", "drag/resize rectangle annotations", "direct record editing in area pages", "remaining roadmap items in docs/FEATURES.md"]
+  "previousRelease": "v0.8.0 (seven navigable research workspaces; superseded by v0.9.0)",
+  "releaseNotes": "docs/RELEASE-v0.9.0.md",
+  "nextSteps": ["OCR for scanned PDFs", "drag/resize rectangle annotations", "direct editing for more record types beyond tasks", "remaining roadmap items in docs/FEATURES.md"]
 }

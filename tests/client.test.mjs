@@ -151,4 +151,14 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /汇报与申报/);
   assert.match(code, /rs-area-page/);
   assert.match(code, /rs-module-card/);
+  assert.match(code, /rs-dashboard/);
+  assert.match(code, /rs-asset-bars/);
+  assert.match(code, /rs-gallery-showcase/);
+  assert.match(code, /rs-task-board-shell/);
+  assert.match(code, /rs-idea-board-shell/);
+  assert.match(code, /rs-chip-link/);
+  assert.match(code, /rs-idea-card/);
+  assert.match(code, /workspace\.taskAdd/);
+  assert.match(code, /workspace\.taskUpdate/);
+  assert.match(code, /添加任务/);
 });

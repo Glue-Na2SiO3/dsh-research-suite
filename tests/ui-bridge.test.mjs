@@ -153,9 +153,26 @@ test('cockpit RPC returns records for the data, writing, projects, communication
     const handler = createResearchUiRpcHandler(makeCtx(root));
     const result = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
     assert.equal(result.ok, true);
-    for (const key of ['datasets', 'figures', 'protocols', 'reproductions', 'designs', 'experiments', 'projects', 'logs', 'claims', 'evidence', 'tasks', 'manuscripts', 'proposals', 'submissions', 'reports']) assert.ok(Array.isArray(result.value[key]), `missing records array ${key}`);
+    for (const key of ['datasets', 'figures', 'protocols', 'reproductions', 'designs', 'experiments', 'projects', 'logs', 'claims', 'evidence', 'tasks', 'manuscripts', 'proposals', 'submissions', 'reports', 'ideas', 'papers']) assert.ok(Array.isArray(result.value[key]), `missing records array ${key}`);
     assert.equal(result.value.projects[0].title, 'Records project');
     assert.equal(result.value.logs[0].title, 'First note');
+  });
+});
+
+test('cockpit RPC adds a task to the board and updates its status', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const created = await handler('workspace.taskAdd', { sessionId: 'session-test', title: 'Plan the pilot task', owner: 'A. Researcher', due: '2026-12-31', priority: 'high', status: 'todo', notes: 'Pilot task from cockpit board.' }, undefined, OWNER);
+    assert.equal(created.ok, true);
+    const taskId = created.value.task.id;
+    assert.ok(taskId);
+    const updated = await handler('workspace.taskUpdate', { sessionId: 'session-test', taskId, patch: { status: 'doing' } }, undefined, OWNER);
+    assert.equal(updated.ok, true);
+    assert.equal(updated.value.task.status, 'doing');
+    const records = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(records.value.tasks.length, 1);
+    assert.equal(records.value.tasks[0].title, 'Plan the pilot task');
+    assert.equal(records.value.tasks[0].status, 'doing');
   });
 });
 

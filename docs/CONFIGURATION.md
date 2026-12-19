@@ -50,7 +50,7 @@
 - `kns.cnki.net` / 用户配置的 CNKI 兼容基础地址
 - `doi.org` 仅作为输出链接
 
-查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.8.0 没有 Zotero、MinerU 或任何外部文献软件配置。
+查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.9.0 没有 Zotero、MinerU 或任何外部文献软件配置。
 
 ### Google Scholar / CNKI 边界
 

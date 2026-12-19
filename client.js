@@ -269,6 +269,32 @@ window.__ModuleLoader__.load({
       .rs-entity-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
       .rs-chip-btn { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:9px; padding:4px 7px; cursor:pointer; }
       .rs-chip-btn:hover { background:var(--rs-chip, rgba(127,127,127,.14)); border-color:var(--rs-accent, #6db8ff); }
+      .rs-reader-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+      .rs-reader-font { display:inline-flex; align-items:center; gap:4px; padding:2px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-reader-font button { border:none; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:11px; font-weight:600; cursor:pointer; padding:3px 5px; border-radius:5px; }
+      .rs-reader-font button:hover:not(:disabled) { background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-reader-font button:disabled { opacity:.4; cursor:default; }
+      .rs-reader-font b { min-width:18px; text-align:center; color:var(--rs-text, inherit); font-size:11px; }
+      .rs-chip-link { display:inline-flex; align-items:center; gap:3px; padding:4px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:9px; line-height:1.4; text-decoration:none; transition:background .2s ease, border-color .2s ease; }
+      .rs-chip-link:hover { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-accent, #6db8ff); }
+      .rs-idea-board-shell { padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-idea-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); align-items:start; gap:12px; margin-top:14px; }
+      .rs-idea-card { min-width:0; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-idea-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .rs-idea-status { padding:2px 7px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:9px; letter-spacing:.04em; text-transform:uppercase; }
+      .rs-idea-score { color:var(--rs-text, inherit); font-size:11px; font-weight:600; }
+      .rs-idea-card h3 { margin:9px 0 4px; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+      .rs-idea-question { margin:0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+      .rs-idea-score-track { height:6px; margin-top:10px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); overflow:hidden; }
+      .rs-idea-score-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg, #6db8ff, #7fd3c2); }
+      .rs-idea-metrics { display:flex; flex-direction:column; gap:5px; margin-top:10px; }
+      .rs-idea-metric { display:grid; grid-template-columns:64px 1fr 18px; align-items:center; gap:6px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-idea-metric-track { height:5px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); overflow:hidden; }
+      .rs-idea-metric-fill { height:100%; border-radius:inherit; background:#b69cff; }
+      .rs-idea-metric b { text-align:right; color:var(--rs-text, inherit); }
+      .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
+      .rs-idea-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
+      .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -381,6 +407,80 @@ window.__ModuleLoader__.load({
       .rs-chart-field.rs-chart-wide { grid-column:1 / -1; }
       .rs-chart-check { display:flex; align-items:center; gap:6px; align-self:end; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; }
       .rs-chart-actions { margin-top:10px; }
+      .rs-dashboard { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:14px; margin-top:16px; }
+      .rs-dashboard-card { padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:linear-gradient(150deg, var(--rs-surface, rgba(127,127,127,.06)), var(--rs-bg, rgba(127,127,127,.04))); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-dashboard-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+      .rs-dashboard-head h2 { margin:0 0 4px; font-size:18px; line-height:1.3; }
+      .rs-dashboard-head p { margin:0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; }
+      .rs-dashboard-total { flex-shrink:0; padding:5px 10px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:11px; font-weight:600; }
+      .rs-asset-bars { display:flex; flex-direction:column; gap:8px; }
+      .rs-asset-row { display:grid; grid-template-columns:76px minmax(80px,1fr) 32px; align-items:center; gap:8px; font-size:11px; }
+      .rs-asset-label { color:var(--rs-muted, #aab4c0); }
+      .rs-asset-track { height:9px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); overflow:hidden; }
+      .rs-asset-fill { height:100%; border-radius:inherit; transition:width .4s ease; box-shadow:0 0 12px rgba(109,184,255,.18); }
+      .rs-asset-value { text-align:right; color:var(--rs-text, inherit); }
+      .rs-dashboard-links { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+      .rs-dashboard-links button { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:11px; padding:6px 9px; cursor:pointer; transition:background .2s ease; }
+      .rs-dashboard-links button:hover { background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-task-donut-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+      .rs-task-donut { width:118px; height:118px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 26px rgba(109,184,255,.12); }
+      .rs-task-donut-hole { width:84px; height:84px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--rs-bg, #141a24); border:1px solid var(--rs-border, rgba(127,127,127,.22)); }
+      .rs-task-donut-hole b { font-size:24px; line-height:1; }
+      .rs-task-donut-hole span { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; }
+      .rs-task-legend { display:flex; flex:1; min-width:110px; flex-direction:column; gap:6px; }
+      .rs-task-legend-row { display:grid; grid-template-columns:8px 1fr auto; align-items:center; gap:6px; color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-task-dot { width:8px; height:8px; border-radius:50%; }
+      .rs-dashboard-open-tasks { display:flex; flex-direction:column; gap:5px; margin-top:14px; padding-top:10px; border-top:1px solid var(--rs-border, rgba(127,127,127,.22)); }
+      .rs-dashboard-task-row { display:flex; align-items:center; gap:7px; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:transparent; color:var(--rs-text, inherit); font:inherit; font-size:10px; text-align:left; cursor:pointer; }
+      .rs-dashboard-task-row:hover { background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-dashboard-task-dot { width:7px; height:7px; flex-shrink:0; border-radius:50%; }
+      .rs-dashboard-task-title { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .rs-dashboard-task-meta { flex-shrink:0; color:var(--rs-muted, #aab4c0); font-size:9px; }
+      .rs-dashboard-empty { margin-top:12px; padding:11px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
+      .rs-dashboard-empty button { margin-left:5px; border:none; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; cursor:pointer; padding:0; }
+      .rs-gallery-showcase { grid-column:1 / -1; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:linear-gradient(140deg, var(--rs-surface, rgba(127,127,127,.06)), var(--rs-bg, rgba(127,127,127,.04))); }
+      .rs-showcase-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
+      .rs-showcase-head h2 { margin:0 0 3px; font-size:17px; }
+      .rs-showcase-head p { margin:0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; }
+      .rs-showcase-count { flex-shrink:0; padding:4px 9px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:10px; }
+      .rs-showcase-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; }
+      .rs-showcase-card { margin:0; padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-showcase-img { display:block; width:100%; height:140px; object-fit:contain; border-radius:8px; background:rgba(255,255,255,.92); }
+      .rs-showcase-empty { display:grid; place-items:center; height:140px; border-radius:8px; background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-showcase-card figcaption { display:flex; flex-direction:column; gap:2px; margin-top:6px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.45; }
+      .rs-showcase-card figcaption strong { color:var(--rs-text, inherit); font-size:11px; font-weight:600; overflow-wrap:anywhere; }
+      .rs-task-board-shell { padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-task-board-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+      .rs-task-board-head h2 { margin:0 0 4px; font-size:18px; }
+      .rs-task-board-head p { margin:0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
+      .rs-task-board-summary { flex-shrink:0; padding:5px 10px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:11px; font-weight:600; }
+      .rs-task-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-task-composer-grid { display:grid; grid-template-columns:minmax(180px,1.8fr) repeat(2,minmax(110px,.9fr)) repeat(2,minmax(100px,.7fr)) auto; gap:8px; align-items:end; }
+      .rs-task-field { display:flex; min-width:0; flex-direction:column; gap:4px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-task-field-notes { grid-column:1 / -1; }
+      .rs-task-input { width:100%; box-sizing:border-box; padding:7px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:var(--rs-surface, rgba(127,127,127,.06)); color:var(--rs-text, inherit); font:inherit; font-size:11px; }
+      .rs-task-input:focus-visible, .rs-task-move:focus-visible, .rs-dashboard-links button:focus-visible, .rs-dashboard-task-row:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:1px; }
+      .rs-task-add-btn { align-self:end; white-space:nowrap; }
+      .rs-task-message { margin-top:8px; font-size:11px; line-height:1.5; }
+      .rs-task-success { color:var(--rs-accent, #6db8ff); }
+      .rs-task-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:10px; margin-top:14px; }
+      .rs-task-col { min-width:0; min-height:140px; padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-task-col-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid var(--rs-border, rgba(127,127,127,.22)); font-size:12px; font-weight:600; }
+      .rs-task-col-todo .rs-task-col-head { color:#6fb6ff; }
+      .rs-task-col-doing .rs-task-col-head { color:#f0b35e; }
+      .rs-task-col-blocked .rs-task-col-head { color:#e37272; }
+      .rs-task-col-done .rs-task-col-head { color:#6fc69d; }
+      .rs-task-col-count { min-width:22px; text-align:center; padding:1px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-text, inherit); font-size:10px; }
+      .rs-task-card { margin-top:8px; padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 6px 18px rgba(0,0,0,.08); }
+      .rs-task-card-title { font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+      .rs-task-card-meta, .rs-task-card-notes { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
+      .rs-task-card-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+      .rs-task-move { padding:4px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:9px; cursor:pointer; }
+      .rs-task-move:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-task-move:disabled { opacity:.5; cursor:wait; }
+      .rs-task-empty { margin-top:8px; padding:10px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      @media (max-width:980px) { .rs-dashboard { grid-template-columns:1fr; } .rs-task-board { grid-template-columns:repeat(2,minmax(0,1fr)); } .rs-task-composer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .rs-task-field-title { grid-column:1 / -1; } }
+      @media (max-width:620px) { .rs-task-board { grid-template-columns:1fr; } .rs-task-composer-grid { grid-template-columns:1fr; } .rs-asset-row { grid-template-columns:66px minmax(60px,1fr) 28px; } .rs-showcase-img, .rs-showcase-empty { height:120px; } }
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); transform:translateX(2px); }
@@ -520,6 +620,15 @@ window.__ModuleLoader__.load({
       const [chartBins, setChartBins] = React.useState('');
       const [chartTitle, setChartTitle] = React.useState('');
       const [chartTheme, setChartTheme] = React.useState('colorblind');
+      const [taskTitle, setTaskTitle] = React.useState('');
+      const [taskOwner, setTaskOwner] = React.useState('');
+      const [taskDue, setTaskDue] = React.useState('');
+      const [taskPriority, setTaskPriority] = React.useState('normal');
+      const [taskStatus, setTaskStatus] = React.useState('todo');
+      const [taskNotes, setTaskNotes] = React.useState('');
+      const [taskBusy, setTaskBusy] = React.useState(false);
+      const [taskError, setTaskError] = React.useState('');
+      const [taskNotice, setTaskNotice] = React.useState('');
       const [chartBusy, setChartBusy] = React.useState(false);
       const [chartError, setChartError] = React.useState('');
       const [chartNotice, setChartNotice] = React.useState('');
@@ -535,6 +644,7 @@ window.__ModuleLoader__.load({
       const [readerLoading, setReaderLoading] = React.useState(false);
       const [readerError, setReaderError] = React.useState('');
       const [readerFormat, setReaderFormat] = React.useState('text');
+      const [readerFontSize, setReaderFontSize] = React.useState(15);
       const [pdfUrl, setPdfUrl] = React.useState('');
       const [pdfStatus, setPdfStatus] = React.useState('idle');
       const [pdfError, setPdfError] = React.useState('');
@@ -589,14 +699,14 @@ window.__ModuleLoader__.load({
         return () => { alive = false; };
       }, [mode]);
       React.useEffect(() => {
-        if (!mode || !areaPanel) return;
+        if (!mode || (view !== 'home' && !areaPanel)) return;
         let alive = true;
         setOverviewStatus('loading'); setOverviewError('');
         callBridge('workspace.overview').then(result => { if (!alive) return; setWorkspaceOverview(result || {}); setOverviewStatus('ready'); }).catch(error => { if (!alive) return; setOverviewStatus('error'); setOverviewError(error.message || String(error)); });
         return () => { alive = false; };
-      }, [mode, areaPanel]);
+      }, [mode, areaPanel, view]);
       React.useEffect(() => {
-        if (!mode || view === 'home' || view === 'library') return;
+        if (!mode || view === 'library') return;
         let alive = true;
         setRecordsStatus('loading'); setRecordsError('');
         callBridge('workspace.records').then(result => { if (!alive) return; setRecords(result || {}); setRecordsStatus('ready'); }).catch(error => { if (!alive) return; setRecordsStatus('error'); setRecordsError(error.message || String(error)); });
@@ -668,6 +778,10 @@ window.__ModuleLoader__.load({
         });
         return () => { alive = false; };
       }, [mode, view, selectedId, readerFormat, pdfPageNumber, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'data' || figuresStatus !== 'idle') return;
+        loadFigureGallery();
+      }, [mode, view, figuresStatus]);
       if (!mode) return null;
       const close = () => store.set(false);
       const copy = COPY[lang] || COPY.zh;
@@ -853,6 +967,27 @@ window.__ModuleLoader__.load({
           }));
           setFigures(loaded); setFiguresStatus('ready');
         } catch (error) { setFiguresStatus('error'); setFiguresError(error.message || String(error)); }
+      };
+      const addWorkspaceTask = async () => {
+        if (!taskTitle.trim() || taskBusy) return;
+        setTaskBusy(true); setTaskError(''); setTaskNotice('');
+        try {
+          await callBridge('workspace.taskAdd', { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
+          setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo');
+          setTaskNotice(L('任务已添加到看板。', 'Task added to the board.'));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setTaskError(error.message || String(error)); }
+        finally { setTaskBusy(false); }
+      };
+      const setWorkspaceTaskStatus = async (taskId, status) => {
+        if (!taskId || taskBusy) return;
+        setTaskBusy(true); setTaskError(''); setTaskNotice('');
+        try {
+          await callBridge('workspace.taskUpdate', { taskId, patch: { status } });
+          setTaskNotice(L('任务状态已更新。', 'Task status updated.'));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setTaskError(error.message || String(error)); }
+        finally { setTaskBusy(false); }
       };
       const toggleFigureGallery = async () => {
         if (figurePanelOpen) { setFigurePanelOpen(false); return; }
@@ -1209,7 +1344,7 @@ window.__ModuleLoader__.load({
           : !selectedPaper
             ? h('div', { className: 'rs-doc-empty' }, L('从左侧选择一篇论文，开始精读、做笔记与批注。', 'Choose a paper on the left to read, take notes and annotate.'))
             : reader && reader.hasText
-              ? h('div', { className: 'rs-doc', 'aria-label': L('论文正文', 'Paper text') }, reader.text)
+          ? h('div', { className: 'rs-doc', style: { fontSize: `${readerFontSize}px` }, 'aria-label': L('论文正文', 'Paper text') }, reader.text)
               : h('div', { className: 'rs-doc-empty' }, (reader && reader.note) || L('此文献还没有文本索引。先调用 research_download（indexText=true）或强制重试。', 'No text index yet. Call research_download with indexText=true or force a retry.'));
       const interactivePdfView = readerFormat === 'pdf-interactive'
         ? pdfPageStatus === 'error'
@@ -1239,9 +1374,16 @@ window.__ModuleLoader__.load({
           ? interactivePdfView
           : textReader;
       const readerMeta = selectedPaper ? [selectedPaper.authors?.slice(0, 5).join(', '), selectedPaper.year, selectedPaper.venue].filter(Boolean).join(' · ') : '';
+      const paperLinks = selectedPaper ? [
+        selectedPaper.url ? [L('论文主页 ↗', 'Paper page ↗'), selectedPaper.url] : null,
+        selectedPaper.doi ? ['DOI ↗', `https://doi.org/${String(selectedPaper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`] : null,
+        selectedPaper.arxivId ? ['arXiv ↗', `https://arxiv.org/abs/${selectedPaper.arxivId}`] : null,
+        selectedPaper.openAccessUrl ? [L('开放获取 PDF ↗', 'Open-access PDF ↗'), selectedPaper.openAccessUrl] : null,
+      ].filter((item, index, all) => item && all.findIndex(other => other && other[1] === item[1]) === index) : [];
       const readerHead = selectedPaper ? h('div', { className: 'rs-reader-head' },
         h('h2', null, selectedPaper.title),
         h('div', { className: 'rs-reader-meta' }, readerMeta),
+        paperLinks.length ? h('div', { className: 'rs-reader-links' }, ...paperLinks.map((link, index) => h('a', { key: index, className: 'rs-chip-link', href: link[1], target: '_blank', rel: 'noreferrer noopener' }, link[0]))) : null,
         h('div', { className: 'rs-badge-row' },
           h('span', { className: 'rs-mini-badge' }, statusLabel[selectedPaper.status] || selectedPaper.status),
           ...(selectedPaper.tags || []).map((tag, index) => h('span', { className: 'rs-mini-badge rs-mini-badge-muted', key: `tag-${index}` }, tag)),
@@ -1259,6 +1401,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: readerFormat === 'pdf' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showOriginalPdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('原版 PDF', 'Original PDF')),
           h('button', { type: 'button', className: readerFormat === 'pdf-interactive' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showInteractivePdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length), title: L('页面上拖选文字并保存高亮/评论；不修改原版 PDF', 'Drag-select text on the page and save highlights/comments; the original PDF is not modified') }, L('PDF 划词', 'Select in PDF')),
           h('button', { type: 'button', className: 'rs-btn', onClick: showHighlightedPdf, disabled: bridgeBusy || !(selectedPaper.annotations || []).some(item => typeof item.quote === 'string' && item.quote.trim()), title: L('从已保存批注的引文生成带高亮的派生 PDF，原件不变', 'Generate a derived PDF with visible highlights from saved annotation quotes; the original stays untouched') }, L('带高亮 PDF', 'Highlighted PDF')),
+          readerFormat === 'text' ? h('span', { className: 'rs-reader-font', role: 'group', 'aria-label': L('正文字号', 'Text size') }, h('span', null, L('字号', 'Text size')), h('button', { type: 'button', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'), h('b', null, String(readerFontSize)), h('button', { type: 'button', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane' },
@@ -1374,6 +1517,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-module-head' }, h('h3', null, title), h('span', { className: 'rs-module-count' }, String(count ?? '—'))),
         body,
         hint ? h('div', { className: 'rs-module-hint' }, hint) : null);
+      const externalLink = (label, href) => h('a', { className: 'rs-chip-link', href, target: '_blank', rel: 'noreferrer noopener' }, label);
       const recordsNotice = recordsStatus === 'loading' && !records
         ? h('div', { className: 'rs-area-page-note' }, L('正在读取工作区记录…', 'Loading workspace records…'))
         : recordsError ? h('div', { className: 'rs-area-page-note rs-web-error' }, `${L('读取工作区记录失败：', 'Could not load workspace records: ')}${recordsError}`) : null;
@@ -1384,6 +1528,7 @@ window.__ModuleLoader__.load({
       const datasetList = rec.datasets || [], figureList = rec.figures || [], protocolList = rec.protocols || [], reproList = rec.reproductions || [], designList = rec.designs || [], experimentList = rec.experiments || [];
       const manuscriptList = rec.manuscripts || [], proposalList = rec.proposals || [], submissionList = rec.submissions || [], reportList = rec.reports || [];
       const projectList = rec.projects || [], logList = rec.logs || [], claimList = rec.claims || [], evidenceList = rec.evidence || [], taskList = rec.tasks || [];
+      const ideaList = rec.ideas || [], paperList = rec.papers || [];
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`);
@@ -1399,29 +1544,78 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-module-hint' }, L('读取本地数据列 → 选择图型/变量 → 生成可复现图表并自动进入图库。', 'Inspect local columns → choose chart and variables → generate a reproducible figure into the gallery.')),
         null);
       const protocolModule = moduleCard('protocols', L('协议与记录', 'Protocols'), protocolList.length, entityList(protocolList, (item, index) => entity(`protocol-${item.id || index}`, item.title, `${item.status || 'draft'} · v${item.version ?? 1} · ${item.stepsCount ?? 0} ${L('步', 'steps')} · ${item.deviationCount ?? 0} ${L('偏离', 'deviations')}`, clip(item.objective, 200)), L('还没有协议。可在对话里用 research_protocol create 建立版本化材料/步骤记录。', 'No protocols yet. Use research_protocol create in the conversation to start a versioned protocol.')));
-      const reproModule = moduleCard('reproductions', L('复现实验', 'Reproductions'), reproList.length, entityList(reproList, (item, index) => entity(`repro-${item.id || index}`, item.title, `${item.status || ''} · ${item.runCount ?? 0} ${L('次运行', 'runs')} · ${item.comparisonCount ?? 0} ${L('次对照', 'comparisons')}${item.lastVerdict ? ` · ${item.lastVerdict}` : ''}`, item.paperTitle || item.paperId || clip(item.codeUrl, 160)), L('还没有复现记录。在对话里用 research_repro create 建立复现信息卡。', 'No reproduction records yet. Use research_repro create in the conversation.')));
+      const reproModule = moduleCard('reproductions', L('复现实验', 'Reproductions'), reproList.length, entityList(reproList, (item, index) => entity(`repro-${item.id || index}`, item.title, `${item.status || ''} · ${item.runCount ?? 0} ${L('次运行', 'runs')} · ${item.comparisonCount ?? 0} ${L('次对照', 'comparisons')}${item.lastVerdict ? ` · ${item.lastVerdict}` : ''}`, item.paperTitle || item.paperId || clip(item.codeUrl, 160),
+        (item.paperUrl || item.codeUrl || item.dataUrl) ? h('div', { className: 'rs-entity-actions' }, item.paperUrl ? externalLink(L('论文页面 ↗', 'Paper page ↗'), item.paperUrl) : null, item.codeUrl ? externalLink(L('代码仓库 ↗', 'Code repository ↗'), item.codeUrl) : null, item.dataUrl ? externalLink(L('数据与模型 ↗', 'Data & models ↗'), item.dataUrl) : null) : null), L('还没有复现记录。在对话里用 research_repro create 建立复现信息卡。', 'No reproduction records yet. Use research_repro create in the conversation.')));
       const designModule = moduleCard('designs', L('研究设计', 'Study designs'), designList.length, entityList(designList, (item, index) => entity(`design-${item.id || index}`, item.title, `${item.status || ''} · ${item.percentComplete ?? 0}% ${L('完成', 'complete')} · ${shortDate(item.updatedAt)}`, null), L('还没有研究设计。在对话里用 research_design create 建立假设、结局和伦理字段。', 'No designs yet. Use research_design create in the conversation.')));
       const experimentModule = moduleCard('experiments', L('实验台账', 'Experiments'), experimentList.length, entityList(experimentList, (item, index) => entity(`experiment-${item.id || index}`, item.title, `${item.status || ''} · ${shortDate(item.updatedAt)}`, item.results ? clip(item.results, 200) : null), L('还没有实验记录。可在对话里用 research_experiment add 记下假设、状态与结果。', 'No experiment records yet. Use research_experiment add in the conversation.')));
+      const inlineGallery = figures.length ? h('section', { className: 'rs-gallery-showcase', 'aria-label': L('图表一览', 'Figures at a glance') },
+        h('div', { className: 'rs-showcase-head' }, h('div', null, h('h2', null, L('图表一览', 'Figures at a glance')), h('p', null, L('从本地图库读取的真实 PNG 缩略图；点击“打开图库预览”可看完整说明。', 'Real PNG thumbnails from the local gallery; open the gallery for full captions.'))), h('span', { className: 'rs-showcase-count' }, `${figures.length} ${L('张图', 'figures')}`)),
+        h('div', { className: 'rs-showcase-grid' }, ...figures.slice(0, 4).map(figure => h('figure', { className: 'rs-showcase-card', key: figure.id },
+          figure.preview ? h('img', { className: 'rs-showcase-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-showcase-empty' }, L('无预览', 'No preview')),
+          h('figcaption', null, h('strong', null, figure.title || figure.type || 'Untitled figure'), h('span', null, `${figure.type || ''} · ${shortDate(figure.createdAt)}`))))))
+        : figuresStatus === 'loading' ? h('div', { className: 'rs-area-page-note' }, L('正在载入图表缩略图…', 'Loading figure thumbnails…')) : null;
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
-          [datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule],
+          [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
         chartPanel, figurePanel);
+      const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
+        h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
       const proposalModule = moduleCard('proposals', L('申报书', 'Proposals'), proposalList.length, entityList(proposalList, (item, index) => entity(`proposal-${item.id || index}`, item.title, `${item.type || 'grant'} · ${item.status || 'draft'} · ${item.funder || L('资助方未填', 'funder unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.wordCount ?? 0} ${L('词', 'words')}`, item.summary ? clip(item.summary, 220) : null), L('还没有申报书草稿。在对话里用 research_proposal create 建立模板与章节。', 'No proposal drafts yet. Use research_proposal create in the conversation.')), L('默认章节模板可增删改；preflight 标出占位符与空章节；仅本地起草，不代替资助方检查。', 'Edit the default sections, run preflight for placeholders/empty sections, and verify funder rules manually.'));
       const submissionModule = moduleCard('submissions', L('投稿与审稿', 'Submissions'), submissionList.length, entityList(submissionList, (item, index) => entity(`submission-${item.id || index}`, item.title, `${item.venue || L('未填期刊/会议', 'venue unset')} · ${item.status || ''} · ${item.deadline || L('无截止日期', 'no deadline')}`, null), L('还没有投稿记录。在对话里用 research_submission create 建立清单与审稿回复。', 'No submissions yet. Use research_submission create in the conversation.')));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
-        [manuscriptModule, proposalModule, submissionModule]);
+        [manuscriptModule, proposalModule, submissionModule, paperLinksModule]);
       const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}`, item.question ? clip(item.question, 240) : clip(item.description, 200)), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
       const logModule = moduleCard('logs', L('项目日志', 'Project logs'), logList.length, entityList(logList, (item, index) => entity(`log-${item.id || index}`, item.title || item.kind, `${item.kind || 'note'} · ${shortDate(item.createdAt || item.at)}`, clip(item.content, 220)), L('还没有日志。在对话里用 research_log add 记录阅读、决策、实验与失败。', 'No logs yet. Use research_log add in the conversation.')));
       const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), claimList.length, entityList(claimList, (item, index) => { const text = item.text || item.statement || item.claim || item.title || ''; const meta = `${item.status || ''}${item.confidence !== undefined ? ` · ${item.confidence}/5` : ''}`; return entity(`claim-${item.id || index}`, text, meta, null); }, L('还没有主张。在对话里用 research_claim add 保存假设/支持/争议/反驳状态。', 'No claims yet. Use research_claim add in the conversation.')));
       const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), evidenceList.length, entityList(evidenceList, renderEvidence, L('还没有证据。可以截取原文引句，用 research_evidence add（verify=true）记录来源、定位、支持/矛盾与限制。', 'No evidence records yet. Add a source quote with research_evidence add and verify=true.')));
       const taskModule = moduleCard('tasks', L('协作任务', 'Lab tasks'), taskList.length, entityList(taskList, (item, index) => entity(`task-${item.id || index}`, item.title, `${item.status || 'todo'} · ${item.owner || L('未指派', 'unassigned')} · ${item.due || L('无截止日', 'no due')} · ${item.priority || 'normal'}`, item.notes ? clip(item.notes, 200) : null), L('还没有任务。在对话里用 research_lab task_add 记录负责人、截止日与状态。', 'No tasks yet. Use research_lab task_add in the conversation.')));
+      const taskStatusOptions = [
+        { id: 'todo', label: L('待办', 'To do'), action: L('待办', 'To do') },
+        { id: 'doing', label: L('进行中', 'Doing'), action: L('开始', 'Start') },
+        { id: 'blocked', label: L('阻塞', 'Blocked'), action: L('阻塞', 'Block') },
+        { id: 'done', label: L('完成', 'Done'), action: L('完成', 'Done') },
+      ];
+      const taskPriorityOptions = [['normal', L('普通', 'Normal')], ['high', L('高', 'High')], ['urgent', L('紧急', 'Urgent')], ['low', L('低', 'Low')]];
+      const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
+        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`)),
+        h('div', { className: 'rs-task-composer' }, h('div', { className: 'rs-task-composer-grid' },
+          h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('截止日', 'Due')), h('input', { type: 'date', className: 'rs-task-input', value: taskDue, onChange: event => setTaskDue(event.target.value), 'aria-label': L('任务截止日', 'Task due date') })),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('优先级', 'Priority')), h('select', { className: 'rs-task-input', value: taskPriority, onChange: event => setTaskPriority(event.target.value), 'aria-label': L('任务优先级', 'Task priority') }, ...taskPriorityOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: taskStatus, onChange: event => setTaskStatus(event.target.value), 'aria-label': L('新任务状态', 'New task status') }, ...taskStatusOptions.map(item => h('option', { key: item.id, value: item.id }, item.label)))),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: taskBusy || !taskTitle.trim(), onClick: addWorkspaceTask }, taskBusy ? L('保存中…', 'Saving…') : L('＋ 添加任务', '＋ Add task')),
+          h('label', { className: 'rs-task-field rs-task-field-notes' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', className: 'rs-task-input', value: taskNotes, placeholder: L('补充说明、链接或依赖…', 'Context, link or dependency…'), onChange: event => setTaskNotes(event.target.value), 'aria-label': L('任务备注', 'Task notes') }))),
+          taskError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, taskError) : null,
+          taskNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, taskNotice) : null),
+        h('div', { className: 'rs-task-board' }, ...taskStatusOptions.map(status => {
+          const items = taskList.filter(item => (item.status || 'todo') === status.id);
+          return h('section', { className: `rs-task-col rs-task-col-${status.id}`, key: status.id, 'aria-label': status.label },
+            h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('span', { className: 'rs-task-col-count' }, String(items.length))),
+            ...(items.length ? items.map(task => h('article', { className: 'rs-task-card', key: task.id },
+              h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
+              h('div', { className: 'rs-task-card-meta' }, `${task.owner || L('未指派', 'Unassigned')}${task.due ? ` · ${task.due}` : ''} · ${task.priority || 'normal'}`),
+              task.notes ? h('div', { className: 'rs-task-card-notes' }, clip(task.notes, 180)) : null,
+              h('div', { className: 'rs-task-card-actions' }, ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, L('暂无任务', 'No tasks'))]));
+        })));
+      const ideaMetricDefs = [['novelty', L('新颖性', 'Novelty')], ['impact', L('影响力', 'Impact')], ['feasibility', L('可行性', 'Feasibility')], ['dataReadiness', L('数据就绪', 'Data readiness')], ['risk', L('风险', 'Risk')]];
+      const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };
+      const ideaBoard = h('section', { className: 'rs-idea-board-shell', 'aria-label': L('Idea 候选看板', 'Idea candidates') },
+        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('Idea 候选看板', 'Idea candidates')), h('p', null, L('把研究问题、假设、方法、所需数据与风险摆在一起；评分为研究者自评，仅用于排序，不代表新颖性已被证明。', 'See the question, hypothesis, method, data needs and risks together; self-entered scores only help ranking, not proof of novelty.'))), h('span', { className: 'rs-task-board-summary' }, `${ideaList.length} ${L('个想法', 'ideas')}`)),
+        ideaList.length ? h('div', { className: 'rs-idea-grid' }, ...ideaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
+          h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`)),
+          h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
+          score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
+          h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
+          idea.recommendation && idea.recommendation !== 'unscored' ? h('div', { className: 'rs-idea-recommend' }, `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}`) : null,
+          (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, L('还没有 Idea。在对话里用 research_idea create 保存问题、假设、方法、所需数据与风险，再用 research_idea score 评分。', 'No ideas yet. Use research_idea create in the conversation, then score with research_idea score.')));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
-        [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule, taskModule]);
+        [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, ideaBoard, taskBoard));
       const communicationProposalModule = proposalModule;
       const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const communicationView = areaPage(L('汇报与申报', 'Talks & proposals'), L('周报、组会、幻灯片、答辩提纲与申报书草稿都在这里；从本地项目、实验和手稿生成，再人工核对。', 'Weekly reports, group meeting, slides, defense outlines and proposal drafts — generated from local records, then checked by a human.'),
@@ -1429,12 +1623,39 @@ window.__ModuleLoader__.load({
         [communicationProposalModule, reportModule, manuscriptModule]);
       const integrityView = areaPage(L('科研规范', 'Research integrity'), L('证据要能回到原文：这里显示每条证据的引句、来源、支持/矛盾关系、强度、本地核验与 AI 蒸馏标记及限制。', 'Evidence must lead back to the source: inspect each record’s quote, source, relation, strength, local verification, AI-distilled flag and limitations.'),
         [[L('证据', 'Evidence'), evidenceList.length], [L('本地核验', 'Locally verified'), evidenceList.filter(item => item.verified).length], [L('AI 蒸馏', 'AI-distilled'), evidenceList.filter(item => item.aiDistilled).length]],
-        [evidenceModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean));
+        [evidenceModule, paperLinksModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean));
+      const assetItems = [[L('文献', 'Papers'), 'papers'], [L('知识卡', 'Knowledge cards'), 'knowledgeCards'], [L('证据', 'Evidence'), 'evidence'], [L('协议', 'Protocols'), 'protocols'], [L('手稿', 'Manuscripts'), 'manuscripts'], [L('图表', 'Figures'), 'figures'], [L('数据集', 'Datasets'), 'datasets'], [L('项目', 'Projects'), 'projects']];
+      const assetValues = assetItems.map(item => [item[0], Number(workspaceOverview?.[item[1]] || 0)]);
+      const assetMax = Math.max(1, ...assetValues.map(item => item[1]));
+      const assetTotal = assetValues.reduce((sum, item) => sum + item[1], 0);
+      const assetPalette = ['#6db8ff', '#7fd3c2', '#b69cff', '#f0b35e', '#f58ca8', '#6fc69d', '#8bc7ff', '#d6a6ff'];
+      const taskStatusColor = { todo: '#6fb6ff', doing: '#f0b35e', blocked: '#e37272', done: '#6fc69d' };
+      const taskStatusCounts = taskStatusOptions.map(option => ({ ...option, count: taskList.filter(task => (task.status || 'todo') === option.id).length }));
+      const taskTotal = taskList.length;
+      const taskDone = taskList.filter(task => task.status === 'done').length;
+      const openTasksPreview = taskList.filter(task => (task.status || 'todo') !== 'done').slice(0, 3);
+      const ringParts = []; let ringCursor = 0;
+      for (const item of taskStatusCounts) { if (!item.count || !taskTotal) continue; const from = ringCursor / taskTotal * 100; ringCursor += item.count; const to = ringCursor / taskTotal * 100; ringParts.push(`${taskStatusColor[item.id]} ${from.toFixed(1)}% ${to.toFixed(1)}%`); }
+      const ringBackground = taskTotal ? `conic-gradient(${ringParts.join(', ')})` : 'conic-gradient(rgba(127,127,127,.22) 0 100%)';
+      const dashboardView = h('section', { className: 'rs-dashboard', 'aria-label': L('科研仪表盘', 'Research dashboard') },
+        h('div', { className: 'rs-dashboard-card rs-dashboard-bars' },
+          h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('科研资产总览', 'Research assets')), h('p', null, L('来自当前工作区的真实计数 · 实时更新', 'Live counts from this workspace'))), h('span', { className: 'rs-dashboard-total' }, `${assetTotal} ${L('项', 'items')}`)),
+          h('div', { className: 'rs-asset-bars', role: 'img', 'aria-label': L('科研资产条形图', 'Research assets bar chart') }, ...assetValues.map((item, index) => h('div', { className: 'rs-asset-row', key: item[0] },
+            h('span', { className: 'rs-asset-label' }, item[0]),
+            h('div', { className: 'rs-asset-track' }, h('div', { className: 'rs-asset-fill', style: { width: `${item[1] ? Math.max(4, item[1] / assetMax * 100) : 0}%`, background: assetPalette[index % assetPalette.length] } })),
+            h('b', { className: 'rs-asset-value' }, String(item[1]))))),
+          h('div', { className: 'rs-dashboard-links' }, h('button', { type: 'button', onClick: () => setView('data') }, L('打开数据与实验 →', 'Open data & experiments →')), h('button', { type: 'button', onClick: () => setView('projects') }, L('打开项目与证据 →', 'Open projects & evidence →')))),
+        h('div', { className: 'rs-dashboard-card rs-dashboard-tasks' },
+          h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('任务进度', 'Task progress')), h('p', null, L('按状态展示任务看板进度', 'Tasks by status from the local board'))), h('span', { className: 'rs-dashboard-total' }, `${taskDone}/${taskTotal} ${L('完成', 'done')}`)),
+          h('div', { className: 'rs-task-donut-wrap' }, h('div', { className: 'rs-task-donut', style: { background: ringBackground }, role: 'img', 'aria-label': L('任务状态环形图', 'Task status donut chart') }, h('div', { className: 'rs-task-donut-hole' }, h('b', null, String(taskTotal)), h('span', null, L('任务', 'tasks')))),
+            h('div', { className: 'rs-task-legend' }, ...taskStatusCounts.map(item => h('div', { className: 'rs-task-legend-row', key: item.id }, h('span', { className: 'rs-task-dot', style: { background: taskStatusColor[item.id] } }), h('span', null, item.label), h('b', null, String(item.count)))))),
+          openTasksPreview.length ? h('div', { className: 'rs-dashboard-open-tasks' }, ...openTasksPreview.map(task => h('button', { type: 'button', className: 'rs-dashboard-task-row', key: task.id, onClick: () => setView('projects') }, h('span', { className: 'rs-dashboard-task-dot', style: { background: taskStatusColor[task.status || 'todo'] } }), h('span', { className: 'rs-dashboard-task-title' }, task.title || L('未命名任务', 'Untitled task')), h('span', { className: 'rs-dashboard-task-meta' }, task.owner || L('未指派', 'Unassigned'))))) : h('div', { className: 'rs-dashboard-empty' }, L('还没有未完成任务。到「项目与证据」的任务看板添加下一步。', 'No open tasks yet. Add the next step in the Projects & evidence task board.'), h('button', { type: 'button', onClick: () => setView('projects') }, L('安排任务 →', 'Plan a task →')))));
       const viewTabs = [
         ['home', L('总览', 'Overview')], ['library', L('文献与阅读', 'Literature & reading')], ['data', L('数据与实验', 'Data & experiments')], ['writing', L('写作与投稿', 'Writing & submission')],
         ['projects', L('项目与证据', 'Projects & evidence')], ['communication', L('汇报与申报', 'Talks & proposals')], ['integrity', L('科研规范', 'Integrity')],
       ];
-      const contentView = view === 'home' ? h(React.Fragment, null, hero, layout) : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
+      const homeView = h(React.Fragment, null, hero, dashboardView, layout);
+      const contentView = view === 'home' ? homeView : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
         ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], onClick: () => setView(item[0]) }, item[1])));
       return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0 — 2026-12-20
+
+### Added
+
+- Overview visual dashboard: research-asset bar chart and task-status donut driven by live workspace counts; open-task previews and links into Data/Projects.
+- Data & experiments inline figure showcase with actual PNG thumbnails loaded from the local gallery.
+- Editable Kanban task board in Projects & evidence: new task composer and status buttons; `workspace.taskAdd` and `workspace.taskUpdate` owner RPCs wrapping `addTask`/`updateTask`.
+- Idea candidate board: score/status/question/hypothesis/self-entered metric bars/recommendation/tags; `workspace.records` now returns `ideas` and minimal local paper metadata.
+- External links: paper page, DOI, arXiv, open-access PDF; reproduction code repository/data/model links; `论文与引用链接` modules in Writing and Integrity.
+- Reading desk text-size control (12–22px) and new links, while keeping text/PDF/PDF-select modes.
+
+### Verification
+
+- 265 local tests passed; CUA verified real asset bars (9 items), task donut, inline 2 figure thumbnails, task add + move to doing, Idea empty state, paper/DOI/arXiv/OA hyperlinks and font control 15→16.
+
 ## 0.8.0 — 2026-12-19
 
 ### Added
