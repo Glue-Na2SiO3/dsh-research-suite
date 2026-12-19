@@ -39,4 +39,7 @@ mkdirSync(reportDirectory, { recursive: true });
 writeFileSync(path.join(reportDirectory, 'test-report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 writeFileSync(path.join(reportDirectory, 'test-report.tap.txt'), tap, 'utf8');
 console.log(JSON.stringify({ tests: report.tests, pass: report.pass, fail: report.fail, exitCode: report.exitCode, report: 'reports/test-report.json' }, null, 2));
+if (report.fail > 0) {
+  for (const test of tests.filter(test => !test.ok)) console.error(`FAIL: ${test.name}`);
+}
 process.exit(result.status || 0);

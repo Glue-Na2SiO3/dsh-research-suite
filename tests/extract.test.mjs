@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -16,7 +17,17 @@ import {
 import { withTempDir } from './helpers.mjs';
 
 const execFileAsync = promisify(execFile);
-const python = path.join(process.env.DSH_HOME || '', 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'python', process.platform === 'win32' ? 'python.exe' : 'python');
+function testPython() {
+  if (process.env.RESEARCH_SUITE_PYTHON) return process.env.RESEARCH_SUITE_PYTHON;
+  if (process.env.DSH_HOME) {
+    const bundled = process.platform === 'win32'
+      ? path.join(process.env.DSH_HOME, 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'python', 'python.exe')
+      : path.join(process.env.DSH_HOME, 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'python', 'bin', 'python3');
+    if (existsSync(bundled)) return bundled;
+  }
+  return process.platform === 'win32' ? 'python.exe' : 'python3';
+}
+const python = testPython();
 
 async function makePdf(file) {
   const script = 'import sys\nfrom reportlab.pdfgen import canvas\np=sys.argv[1]\nc=canvas.Canvas(p)\nc.drawString(72,720,"Abstract")\nc.drawString(72,690,"This paper studies constant-time implementation leakage under a controlled model.")\nc.showPage()\nc.drawString(72,720,"1. Introduction")\nc.drawString(72,690,"Side channel leakage motivates this evaluation.")\nc.showPage()\nc.drawString(72,720,"2. Methods")\nc.drawString(72,690,"We measure timing over many random inputs.")\nc.save()\n';
