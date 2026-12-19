@@ -520,6 +520,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-col-blocked .rs-task-col-head { color:#e37272; }
       .rs-task-col-done .rs-task-col-head { color:#6fc69d; }
       .rs-task-col-count { min-width:22px; text-align:center; padding:1px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-text, inherit); font-size:10px; }
+      .rs-task-col-tools { display:flex; align-items:center; gap:4px; }
+      .rs-task-bulk { padding:2px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:6px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:8px; cursor:pointer; white-space:nowrap; }
+      .rs-task-bulk:hover:not(:disabled) { color:var(--rs-accent, #7d9fc4); border-color:var(--rs-accent, #7d9fc4); }
+      .rs-task-bulk:disabled { opacity:.45; cursor:wait; }
       .rs-task-card { margin-top:8px; padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 6px 18px rgba(0,0,0,.08); }
       .rs-task-card-title { font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-task-card-meta, .rs-task-card-notes { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
@@ -1069,6 +1073,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           await callBridge('workspace.taskUpdate', { taskId, patch: { status } });
           setTaskNotice(L('任务状态已更新。', 'Task status updated.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-status', detail: `${taskId} → ${status}` }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setTaskError(error.message || String(error)); }
+        finally { setTaskBusy(false); }
+      };
+      const bulkWorkspaceTaskStatus = async (taskIds, status) => {
+        if (!taskIds.length || taskBusy) return;
+        setTaskBusy(true); setTaskError(''); setTaskNotice('');
+        try {
+          const result = await callBridge('workspace.taskBulkStatus', { taskIds, status });
+          const count = result?.updated ?? taskIds.length;
+          setTaskNotice(L(`已批量更新 ${count} 个任务。`, `Updated ${count} tasks.`));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-bulk', detail: `${taskIds.length} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
         finally { setTaskBusy(false); }
@@ -1758,7 +1774,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-task-board' }, ...taskStatusOptions.map(status => {
           const items = taskList.filter(item => (item.status || 'todo') === status.id);
           return h('section', { className: `rs-task-col rs-task-col-${status.id}`, key: status.id, 'aria-label': status.label },
-            h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('span', { className: 'rs-task-col-count' }, String(items.length))),
+            h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('div', { className: 'rs-task-col-tools' }, h('span', { className: 'rs-task-col-count' }, String(items.length)), status.id !== 'done' && items.length ? h('button', { type: 'button', className: 'rs-task-bulk', disabled: taskBusy, 'aria-label': `${L('完成本列全部任务', 'Complete all in column')}: ${status.label}`, onClick: () => bulkWorkspaceTaskStatus(items.map(item => item.id), 'done') }, L('完成本列', 'Complete all')) : null)),
             ...(items.length ? items.map(task => h('article', { className: 'rs-task-card', key: task.id },
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
               h('div', { className: 'rs-task-card-meta' }, `${task.owner || L('未指派', 'Unassigned')}${task.due ? ` · ${task.due}` : ''} · ${task.priority || 'normal'}`),

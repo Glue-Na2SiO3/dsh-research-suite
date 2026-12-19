@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.0 — 2026-12-20
+
+### Added
+
+- Bulk task completion: todo/doing/blocked columns now offer “完成本列 / Complete all”
+  (disabled when empty) which calls new `workspace.taskBulkStatus` and updates all
+  tasks in the column to done.
+- `workspace.taskBulkStatus` validates 1–200 task ids and allowed status; returns
+  `{updated,status}`; new UI-bridge test covers bulk update and invalid requests.
+
+### Verification
+
+- Client/RPC tests 20/20; full suite expected 267.
+
 ## 0.16.0 — 2026-12-20
 
 ### Added

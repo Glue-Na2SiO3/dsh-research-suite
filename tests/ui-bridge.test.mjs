@@ -258,3 +258,21 @@ test('ui bridge registers only when a Connection RPC service exists', () => {
   const noConnection = registerResearchUiBridge({ get: () => undefined }, {});
   assert.equal(typeof noConnection, 'function');
 });
+
+test('cockpit RPC bulk-updates task status and rejects invalid bulk input', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const one = await handler('workspace.taskAdd', { sessionId: 'session-test', title: 'Bulk one' }, undefined, OWNER);
+    const two = await handler('workspace.taskAdd', { sessionId: 'session-test', title: 'Bulk two' }, undefined, OWNER);
+    const ids = [one.value.task.id, two.value.task.id];
+    const bulk = await handler('workspace.taskBulkStatus', { sessionId: 'session-test', taskIds: ids, status: 'done' }, undefined, OWNER);
+    assert.equal(bulk.ok, true);
+    assert.equal(bulk.value.updated, 2);
+    const records = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(records.value.tasks.filter(task => task.status === 'done').length, 2);
+    const empty = await handler('workspace.taskBulkStatus', { sessionId: 'session-test', taskIds: [], status: 'done' }, undefined, OWNER);
+    assert.equal(empty.ok, false);
+    const bad = await handler('workspace.taskBulkStatus', { sessionId: 'session-test', taskIds: ids, status: 'archived' }, undefined, OWNER);
+    assert.equal(bad.ok, false);
+  });
+});
