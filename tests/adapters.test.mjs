@@ -52,13 +52,13 @@ test('MCP initialize negotiates a protocol and advertises tools and prompts', as
   });
 });
 
-test('MCP tools/list exposes 18 tools with JSON Schemas', async () => {
+test('MCP tools/list exposes 19 tools with JSON Schemas', async () => {
   await withTempDir(async workspace => {
     const server = await startMcp(workspace);
     try {
       const list = await server.request('tools/list');
-      assert.equal(list.result.tools.length, 18);
-      assert.equal(new Set(list.result.tools.map(tool => tool.name)).size, 18);
+      assert.equal(list.result.tools.length, 19);
+      assert.equal(new Set(list.result.tools.map(tool => tool.name)).size, 19);
       assert.equal(list.result.tools.find(tool => tool.name === 'research_search').inputSchema.type, 'object');
       assert.ok(list.result.tools.find(tool => tool.name === 'research_search').inputSchema.required.includes('query'));
     } finally { await server.close(); }
@@ -120,7 +120,7 @@ test('CLI --list prints the provider-neutral tool catalog', async () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /research_search/);
   assert.match(result.stdout, /research_ingest/);
-  assert.equal(result.stdout.trim().split('\n').length, 18);
+  assert.equal(result.stdout.trim().split('\n').length, 19);
 });
 
 test('CLI one-shot call returns JSON for a local tool', async () => {

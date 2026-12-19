@@ -21,9 +21,10 @@
     "researchIdea": "structured idea workspace, weighted scoring/risk-aware recommendation, assistive external+local novelty scan with explicit caveat and source failures",
     "researchRepro": "reproduction scaffold, metadata card, real subprocess runs with stdout/stderr/logs/exit/timing/metrics, reported-vs-observed comparison reports",
     "researchData": "local pandas/SciPy profile (CSV/TSV/JSON/XLSX), group comparisons with assumption checks/effect sizes/Holm posthoc, Pearson/Spearman/Kendall correlation",
-    "researchPlot": "matplotlib/seaborn bar/line/scatter/box/hist/heatmap to PNG/SVG with reproducible spec and manifest"
+    "researchPlot": "matplotlib/seaborn bar/line/scatter/box/hist/heatmap to PNG/SVG with reproducible spec and manifest",
+    "researchManuscript": "structured manuscript sections/metadata, immutable snapshots, local-BibTeX citation resolution, Markdown/LaTeX/styled DOCX export; unknown citations fail"
   },
-  "tests": { "passed": 205, "failed": 0 },
+  "tests": { "passed": 212, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",
@@ -40,5 +41,5 @@
   },
   "featureRoadmap": "docs/FEATURES.md",
   "previousRelease": "v0.2.0 (historical Zotero-composition experiment; superseded)",
-  "nextSteps": ["research_manuscript", "reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
+  "nextSteps": ["reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
 }

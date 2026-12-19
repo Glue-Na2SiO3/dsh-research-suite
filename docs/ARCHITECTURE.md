@@ -9,7 +9,7 @@
           │
           ├─ 25 个 research-* 技能（lib/skills.js → ctx.skills.register）
           │
-          ├─ 18 个 research_* 工具（lib/tools.js → ctx.tools.register）
+          ├─ 19 个 research_* 工具（lib/tools.js → ctx.tools.register）
           │      ├─ literature.js      多源检索/引文读取
           │      ├─ reading.js         DOI/arXiv/URL/本地文件分段阅读
           │      ├─ extract.js         pdfplumber/python-docx（UTF-8 子进程）
@@ -39,6 +39,9 @@
 | `.research-suite/reproductions/reproductions.json` | 复现项目、运行记录摘要、对照历史 |
 | `.research-suite/reproductions/<id>/` | README、config、environment、src/data/runs/artifacts、run logs、report.md |
 | `.research-suite/figures/` | PNG/SVG、每图 `<name>.json` 可复现 spec、`manifest.json` 绘图记录 |
+| `.research-suite/manuscripts/manuscripts.json` | 手稿元数据、有序章节、快照/导出索引 |
+| `.research-suite/manuscripts/<id>/versions/` | 不可变版本 JSON |
+| `.research-suite/manuscripts/<id>/exports/` | Markdown/LaTeX/DOCX 导出 |
 
 原子写 + 进程内文件锁由 `lib/store.js` 提供。
 
@@ -75,7 +78,8 @@ Paper {
 - 下载不绕过付费墙、验证码或登录；仅保存合法 OA/用户明确提供且有权限的 PDF URL；`NO_OPEN_ACCESS`/`NOT_PDF` 等明确报错。
 - `.research-suite/papers` 文件名为 sha256 摘要，不采用用户输入作路径，避免路径穿越。
 - 数据与绘图由 `scripts/data_analysis.py`（pandas/SciPy/statsmodels/matplotlib/seaborn）执行，Host 工具 `lib/data.js` 只做参数校验、子进程调用、文件/清单管理。
-- MCP/CLI 适配器仅导出 18 个原生工具+25 prompts；浏览器 UI 不入 MCP。
+- 论文 DOCX 由 `scripts/export_manuscript.py`（python-docx）在本地生成；Markdown/LaTeX 由 `lib/manuscripts.js` 生成，引用解析只读本地 bibliography。
+- MCP/CLI 适配器仅导出 19 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除
 

@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.3.0",
-  "startedAt": "2026-12-19T13:06:35.437Z",
-  "finishedAt": "2026-12-19T13:07:27.854Z",
+  "startedAt": "2026-12-19T13:16:07.253Z",
+  "finishedAt": "2026-12-19T13:16:55.740Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -16,6 +16,7 @@
     "tests\\ideas.test.mjs",
     "tests\\integration.test.mjs",
     "tests\\literature.test.mjs",
+    "tests\\manuscripts.test.mjs",
     "tests\\paper-library.test.mjs",
     "tests\\reproduction.test.mjs",
     "tests\\similarity.test.mjs",
@@ -23,8 +24,8 @@
     "tests\\verification.test.mjs",
     "tests\\workspace.test.mjs"
   ],
-  "tests": 205,
-  "pass": 205,
+  "tests": 212,
+  "pass": 212,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -36,7 +37,7 @@
     {
       "ok": true,
       "index": 2,
-      "name": "MCP tools/list exposes 18 tools with JSON Schemas"
+      "name": "MCP tools/list exposes 19 tools with JSON Schemas"
     },
     {
       "ok": true,
@@ -206,851 +207,886 @@
     {
       "ok": true,
       "index": 36,
-      "name": "formatCitation supports MLA and Chicago author lists"
+      "name": "GB/T citation avoids doubled punctuation and normalizes multi-hyphen page ranges"
     },
     {
       "ok": true,
       "index": 37,
-      "name": "formatCitation supports ris, bibtex and csljson aliases"
+      "name": "formatCitation supports MLA and Chicago author lists"
     },
     {
       "ok": true,
       "index": 38,
-      "name": "formatCitation rejects an unknown style"
+      "name": "formatCitation supports ris, bibtex and csljson aliases"
     },
     {
       "ok": true,
       "index": 39,
-      "name": "formatCitation rejects a paper without a title"
+      "name": "formatCitation rejects an unknown style"
     },
     {
       "ok": true,
       "index": 40,
-      "name": "formatCitation handles missing authors and year without inventing them"
+      "name": "formatCitation rejects a paper without a title"
     },
     {
       "ok": true,
       "index": 41,
-      "name": "parseBibTeX parses braces, nested braces, quoted values and comments"
+      "name": "formatCitation handles missing authors and year without inventing them"
     },
     {
       "ok": true,
       "index": 42,
-      "name": "parseBibTeX skips @comment and @preamble blocks"
+      "name": "parseBibTeX parses braces, nested braces, quoted values and comments"
     },
     {
       "ok": true,
       "index": 43,
-      "name": "parseBibTeX rejects malformed entries with a typed error"
+      "name": "parseBibTeX skips @comment and @preamble blocks"
     },
     {
       "ok": true,
       "index": 44,
-      "name": "entriesToBibTeX round-trips simple entries"
+      "name": "parseBibTeX rejects malformed entries with a typed error"
     },
     {
       "ok": true,
       "index": 45,
-      "name": "bibEntryToPaper converts author/venue/year fields"
+      "name": "entriesToBibTeX round-trips simple entries"
     },
     {
       "ok": true,
       "index": 46,
-      "name": "toRIS handles a single page and book type"
+      "name": "bibEntryToPaper converts author/venue/year fields"
     },
     {
       "ok": true,
       "index": 47,
-      "name": "client module registers the research-mode overlay and sidebar launcher"
+      "name": "toRIS handles a single page and book type"
     },
     {
       "ok": true,
       "index": 48,
-      "name": "client contains an explicit way back to the full DSH view"
+      "name": "client module registers the research-mode overlay and sidebar launcher"
     },
     {
       "ok": true,
       "index": 49,
-      "name": "research-mode state is persisted under a namespaced browser key"
+      "name": "client contains an explicit way back to the full DSH view"
     },
     {
       "ok": true,
       "index": 50,
-      "name": "research mode exposes curated color themes and custom accent persistence"
+      "name": "research-mode state is persisted under a namespaced browser key"
     },
     {
       "ok": true,
       "index": 51,
-      "name": "research mode includes colored annotations with local persistence and delete"
+      "name": "research mode exposes curated color themes and custom accent persistence"
     },
     {
       "ok": true,
       "index": 52,
-      "name": "research mode includes the self-contained local library cockpit and host bridge"
+      "name": "research mode includes colored annotations with local persistence and delete"
     },
     {
       "ok": true,
       "index": 53,
-      "name": "the suite bundle is self-contained and mounts only its own research plugin"
+      "name": "research mode includes the self-contained local library cockpit and host bridge"
     },
     {
       "ok": true,
       "index": 54,
-      "name": "the package manifest has no Zotero or legacy research plugin dependency"
+      "name": "the suite bundle is self-contained and mounts only its own research plugin"
     },
     {
       "ok": true,
       "index": 55,
-      "name": "research_data profile summarizes a local CSV including missingness and preview"
+      "name": "the package manifest has no Zotero or legacy research plugin dependency"
     },
     {
       "ok": true,
       "index": 56,
-      "name": "research_data compare runs Welch, Mann-Whitney and ANOVA with effect sizes"
+      "name": "research_data profile summarizes a local CSV including missingness and preview"
     },
     {
       "ok": true,
       "index": 57,
-      "name": "research_data compare reads a CSV long table and rejects malformed groups"
+      "name": "research_data compare runs Welch, Mann-Whitney and ANOVA with effect sizes"
     },
     {
       "ok": true,
       "index": 58,
-      "name": "research_data correlate reports Pearson/Spearman statistics and a linear fit"
+      "name": "research_data compare reads a CSV long table and rejects malformed groups"
     },
     {
       "ok": true,
       "index": 59,
-      "name": "research_plot writes PNG/SVG, spec, manifest and bar/scatter figure files"
+      "name": "research_data correlate reports Pearson/Spearman statistics and a linear fit"
     },
     {
       "ok": true,
       "index": 60,
-      "name": "research_plot supports line, box, hist and heatmap SVGs and rejects unsafe output"
+      "name": "research_plot writes PNG/SVG, spec, manifest and bar/scatter figure files"
     },
     {
       "ok": true,
       "index": 61,
-      "name": "download saves a verified OA PDF into the suite library and reuses it"
+      "name": "research_plot supports line, box, hist and heatmap SVGs and rejects unsafe output"
     },
     {
       "ok": true,
       "index": 62,
-      "name": "arXiv records use the canonical PDF URL and accept octet-stream MIME with PDF magic"
+      "name": "download saves a verified OA PDF into the suite library and reuses it"
     },
     {
       "ok": true,
       "index": 63,
-      "name": "records without an OA PDF fail explicitly and never bypass paywalls"
+      "name": "arXiv records use the canonical PDF URL and accept octet-stream MIME with PDF magic"
     },
     {
       "ok": true,
       "index": 64,
-      "name": "non-PDF responses are rejected as NOT_PDF without attaching a file"
+      "name": "records without an OA PDF fail explicitly and never bypass paywalls"
     },
     {
       "ok": true,
       "index": 65,
-      "name": "stored PDF integrity is checked before reuse"
+      "name": "non-PDF responses are rejected as NOT_PDF without attaching a file"
     },
     {
       "ok": true,
       "index": 66,
-      "name": "text indexing stores extracted PDF text and marks it searchable"
+      "name": "stored PDF integrity is checked before reuse"
     },
     {
       "ok": true,
       "index": 67,
-      "name": "extractHeadings detects standard numbered and named sections"
+      "name": "text indexing stores extracted PDF text and marks it searchable"
     },
     {
       "ok": true,
       "index": 68,
-      "name": "extractHeadings ignores ordinary prose sentences"
+      "name": "extractHeadings detects standard numbered and named sections"
     },
     {
       "ok": true,
       "index": 69,
-      "name": "extractHeadings returns at most 100 headings"
+      "name": "extractHeadings ignores ordinary prose sentences"
     },
     {
       "ok": true,
       "index": 70,
-      "name": "extractAbstract finds an English abstract and stops at the introduction"
+      "name": "extractHeadings returns at most 100 headings"
     },
     {
       "ok": true,
       "index": 71,
-      "name": "extractAbstract finds a Chinese abstract with a colon and stops at 引言"
+      "name": "extractAbstract finds an English abstract and stops at the introduction"
     },
     {
       "ok": true,
       "index": 72,
-      "name": "windowed returns a bounded window with nextStart and truncation flag"
+      "name": "extractAbstract finds a Chinese abstract with a colon and stops at 引言"
     },
     {
       "ok": true,
       "index": 73,
-      "name": "windowed returns nextStart null for the final window"
+      "name": "windowed returns a bounded window with nextStart and truncation flag"
     },
     {
       "ok": true,
       "index": 74,
-      "name": "windowed rejects invalid offsets and limits"
+      "name": "windowed returns nextStart null for the final window"
     },
     {
       "ok": true,
       "index": 75,
-      "name": "extractDocument reads markdown and reports headings and metadata"
+      "name": "windowed rejects invalid offsets and limits"
     },
     {
       "ok": true,
       "index": 76,
-      "name": "extractDocument strips HTML markup"
+      "name": "extractDocument reads markdown and reports headings and metadata"
     },
     {
       "ok": true,
       "index": 77,
-      "name": "extractDocument reports missing files and unsupported extensions"
+      "name": "extractDocument strips HTML markup"
     },
     {
       "ok": true,
       "index": 78,
-      "name": "extractDocument parses a real PDF and preserves page markers"
+      "name": "extractDocument reports missing files and unsupported extensions"
     },
     {
       "ok": true,
       "index": 79,
-      "name": "extractDocument reads a real DOCX file"
+      "name": "extractDocument parses a real PDF and preserves page markers"
     },
     {
       "ok": true,
       "index": 80,
-      "name": "extractDocument windows long text and offers a continuation"
+      "name": "extractDocument reads a real DOCX file"
     },
     {
       "ok": true,
       "index": 81,
-      "name": "ingestDocuments batch-parses text and PDF, writes records and reports failures"
+      "name": "extractDocument windows long text and offers a continuation"
     },
     {
       "ok": true,
       "index": 82,
-      "name": "ingestDocuments accepts explicit paths and returns per-file errors for missing or unsupported files"
+      "name": "ingestDocuments batch-parses text and PDF, writes records and reports failures"
     },
     {
       "ok": true,
       "index": 83,
-      "name": "collectDocumentPaths rejects empty inputs and over-limit arrays"
+      "name": "ingestDocuments accepts explicit paths and returns per-file errors for missing or unsupported files"
     },
     {
       "ok": true,
       "index": 84,
-      "name": "readParsedRecord refuses path escape from the parsed directory"
+      "name": "collectDocumentPaths rejects empty inputs and over-limit arrays"
     },
     {
       "ok": true,
       "index": 85,
-      "name": "ingestDocuments handles an empty document and reports zero characters"
+      "name": "readParsedRecord refuses path escape from the parsed directory"
     },
     {
       "ok": true,
       "index": 86,
-      "name": "ideas are created with structured fields and persisted locally"
+      "name": "ingestDocuments handles an empty document and reports zero characters"
     },
     {
       "ok": true,
       "index": 87,
-      "name": "idea list supports text, tag, project and status filters"
+      "name": "ideas are created with structured fields and persisted locally"
     },
     {
       "ok": true,
       "index": 88,
-      "name": "idea metrics produce weighted score and risk-aware recommendation"
+      "name": "idea list supports text, tag, project and status filters"
     },
     {
       "ok": true,
       "index": 89,
-      "name": "update accepts structured fields and can move an idea to exploring"
+      "name": "idea metrics produce weighted score and risk-aware recommendation"
     },
     {
       "ok": true,
       "index": 90,
-      "name": "novelty check stores external and local candidates with source failures and caveat"
+      "name": "update accepts structured fields and can move an idea to exploring"
     },
     {
       "ok": true,
       "index": 91,
-      "name": "apply registers all 18 research tools and the full prompt set"
+      "name": "novelty check stores external and local candidates with source failures and caveat"
     },
     {
       "ok": true,
       "index": 92,
-      "name": "registered tools are well-formed and have unique names"
+      "name": "apply registers all 19 research tools and the full prompt set"
     },
     {
       "ok": true,
       "index": 93,
-      "name": "all skills are valid registrations with prompts and invocation metadata"
+      "name": "registered tools are well-formed and have unique names"
     },
     {
       "ok": true,
       "index": 94,
-      "name": "research_cite tool formats supplied metadata without a network call"
+      "name": "all skills are valid registrations with prompts and invocation metadata"
     },
     {
       "ok": true,
       "index": 95,
-      "name": "research_project and research_log tools persist and search records"
+      "name": "research_cite tool formats supplied metadata without a network call"
     },
     {
       "ok": true,
       "index": 96,
-      "name": "research_project rejects an invalid action"
+      "name": "research_project and research_log tools persist and search records"
     },
     {
       "ok": true,
       "index": 97,
-      "name": "research_bib tool adds, lists, searches and exports entries"
+      "name": "research_project rejects an invalid action"
     },
     {
       "ok": true,
       "index": 98,
-      "name": "research_bib import, dedupe and remove work through the tool surface"
+      "name": "research_bib tool adds, lists, searches and exports entries"
     },
     {
       "ok": true,
       "index": 99,
-      "name": "research_ingest and research_read work on a workspace document via tools"
+      "name": "research_bib import, dedupe and remove work through the tool surface"
     },
     {
       "ok": true,
       "index": 100,
-      "name": "research_ingest reports missing paths as per-file errors instead of throwing the batch"
+      "name": "research_ingest and research_read work on a workspace document via tools"
     },
     {
       "ok": true,
       "index": 101,
-      "name": "research_search tool uses the injected fetch implementation and renders results"
+      "name": "research_ingest reports missing paths as per-file errors instead of throwing the batch"
     },
     {
       "ok": true,
       "index": 102,
-      "name": "research_venue tool reports metadata and source caveat"
+      "name": "research_search tool uses the injected fetch implementation and renders results"
     },
     {
       "ok": true,
       "index": 103,
-      "name": "research_similarity tool works with inline draft and source text"
+      "name": "research_venue tool reports metadata and source caveat"
     },
     {
       "ok": true,
       "index": 104,
-      "name": "research_similarity tool reads draft and sources from paths"
+      "name": "research_similarity tool works with inline draft and source text"
     },
     {
       "ok": true,
       "index": 105,
-      "name": "tool execution without an agent Session uses the configured workspace fallback"
+      "name": "research_similarity tool reads draft and sources from paths"
     },
     {
       "ok": true,
       "index": 106,
-      "name": "tool outputs are JSON-clean after execution"
+      "name": "tool execution without an agent Session uses the configured workspace fallback"
     },
     {
       "ok": true,
       "index": 107,
-      "name": "normalizeDoi accepts DOI forms and strips trailing punctuation"
+      "name": "tool outputs are JSON-clean after execution"
     },
     {
       "ok": true,
       "index": 108,
-      "name": "normalizeDoi rejects non-DOI strings"
+      "name": "normalizeDoi accepts DOI forms and strips trailing punctuation"
     },
     {
       "ok": true,
       "index": 109,
-      "name": "normalizeArxivId accepts IDs, URLs and version suffixes"
+      "name": "normalizeDoi rejects non-DOI strings"
     },
     {
       "ok": true,
       "index": 110,
-      "name": "normalizeArxivId rejects unrelated text"
+      "name": "normalizeArxivId accepts IDs, URLs and version suffixes"
     },
     {
       "ok": true,
       "index": 111,
-      "name": "decodeEntities handles named, decimal and hex entities"
+      "name": "normalizeArxivId rejects unrelated text"
     },
     {
       "ok": true,
       "index": 112,
-      "name": "stripMarkup removes scripts/tags and collapses whitespace"
+      "name": "decodeEntities handles named, decimal and hex entities"
     },
     {
       "ok": true,
       "index": 113,
-      "name": "parseArxivFeed maps fields and strips version in the canonical ID"
+      "name": "stripMarkup removes scripts/tags and collapses whitespace"
     },
     {
       "ok": true,
       "index": 114,
-      "name": "parseArxivFeed rejects a non-feed response"
+      "name": "parseArxivFeed maps fields and strips version in the canonical ID"
     },
     {
       "ok": true,
       "index": 115,
-      "name": "reconstructAbstract restores word order"
+      "name": "parseArxivFeed rejects a non-feed response"
     },
     {
       "ok": true,
       "index": 116,
-      "name": "searchLiterature fans out, merges duplicates and preserves provenance"
+      "name": "reconstructAbstract restores word order"
     },
     {
       "ok": true,
       "index": 117,
-      "name": "searchLiterature reports a partial source failure and returns the other results"
+      "name": "searchLiterature fans out, merges duplicates and preserves provenance"
     },
     {
       "ok": true,
       "index": 118,
-      "name": "searchLiterature reports all failed sources as errors, not empty evidence"
+      "name": "searchLiterature reports a partial source failure and returns the other results"
     },
     {
       "ok": true,
       "index": 119,
-      "name": "searchLiterature validates short and blank queries"
+      "name": "searchLiterature reports all failed sources as errors, not empty evidence"
     },
     {
       "ok": true,
       "index": 120,
-      "name": "searchLiterature rejects limit below 1 and above 20"
+      "name": "searchLiterature validates short and blank queries"
     },
     {
       "ok": true,
       "index": 121,
-      "name": "searchLiterature rejects invalid sources and duplicate source names"
+      "name": "searchLiterature rejects limit below 1 and above 20"
     },
     {
       "ok": true,
       "index": 122,
-      "name": "searchLiterature rejects reversed year bounds and invalid filter type"
+      "name": "searchLiterature rejects invalid sources and duplicate source names"
     },
     {
       "ok": true,
       "index": 123,
-      "name": "searchLiterature applies client-side year and open-access filters"
+      "name": "searchLiterature rejects reversed year bounds and invalid filter type"
     },
     {
       "ok": true,
       "index": 124,
-      "name": "mergePapers merges by shared title and prefers the richer record fields"
+      "name": "searchLiterature applies client-side year and open-access filters"
     },
     {
       "ok": true,
       "index": 125,
-      "name": "getWorkByDoi returns OpenAlex metadata when available"
+      "name": "mergePapers merges by shared title and prefers the richer record fields"
     },
     {
       "ok": true,
       "index": 126,
-      "name": "getWorkByDoi falls back to Crossref after OpenAlex failure"
+      "name": "getWorkByDoi returns OpenAlex metadata when available"
     },
     {
       "ok": true,
       "index": 127,
-      "name": "getWorkByDoi rejects malformed DOI without making a request"
+      "name": "getWorkByDoi falls back to Crossref after OpenAlex failure"
     },
     {
       "ok": true,
       "index": 128,
-      "name": "getArxivById returns a normalized record and rejects a missing response"
+      "name": "getWorkByDoi rejects malformed DOI without making a request"
     },
     {
       "ok": true,
       "index": 129,
-      "name": "formatPapersForDisplay summarizes result number, metadata and abstract"
+      "name": "getArxivById returns a normalized record and rejects a missing response"
     },
     {
       "ok": true,
       "index": 130,
-      "name": "default sources stay the four core indexes while extended sources are opt-in"
+      "name": "formatPapersForDisplay summarizes result number, metadata and abstract"
     },
     {
       "ok": true,
       "index": 131,
-      "name": "DBLP adapter maps authors, venue, year, DOI and PDF link"
+      "name": "default sources stay the four core indexes while extended sources are opt-in"
     },
     {
       "ok": true,
       "index": 132,
-      "name": "DBLP adapter handles a single hit object and reports invalid responses"
+      "name": "DBLP adapter maps authors, venue, year, DOI and PDF link"
     },
     {
       "ok": true,
       "index": 133,
-      "name": "PubMed adapter chains esearch and esummary and maps a DOI record"
+      "name": "DBLP adapter handles a single hit object and reports invalid responses"
     },
     {
       "ok": true,
       "index": 134,
-      "name": "PubMed adapter returns no results when the id list is empty"
+      "name": "PubMed adapter chains esearch and esummary and maps a DOI record"
     },
     {
       "ok": true,
       "index": 135,
-      "name": "Europe PMC adapter maps metadata, abstract markup and open-access PDF"
+      "name": "PubMed adapter returns no results when the id list is empty"
     },
     {
       "ok": true,
       "index": 136,
-      "name": "Europe PMC rejects a malformed payload as a source failure"
+      "name": "Europe PMC adapter maps metadata, abstract markup and open-access PDF"
     },
     {
       "ok": true,
       "index": 137,
-      "name": "local paper library adds papers with stable IDs and merges duplicates"
+      "name": "Europe PMC rejects a malformed payload as a source failure"
     },
     {
       "ok": true,
       "index": 138,
-      "name": "library list filters by query, tag, status and favorite"
+      "name": "manuscript create stores metadata and ordered sections"
     },
     {
       "ok": true,
       "index": 139,
-      "name": "collections organize papers and report membership counts"
+      "name": "manuscript update, section upsert and delete enforce structure"
     },
     {
       "ok": true,
       "index": 140,
-      "name": "notes support add, update, delete and are searchable"
+      "name": "manuscript citations resolve from the local bibliography and export Markdown/LaTeX"
     },
     {
       "ok": true,
       "index": 141,
-      "name": "colored annotations persist page/offset anchors and can be deleted"
+      "name": "manuscript export writes styled DOCX with resolved numeric citations and references"
     },
     {
       "ok": true,
       "index": 142,
-      "name": "update changes reading state/tags/rating and rejects invalid values"
+      "name": "manuscript unresolved citations fail loudly and do not invent references"
     },
     {
       "ok": true,
       "index": 143,
-      "name": "cached full text becomes searchable after text indexing"
+      "name": "manuscript snapshots capture immutable versions and list summary"
     },
     {
       "ok": true,
       "index": 144,
-      "name": "library summary counts statuses, favorites, notes, annotations and tags"
+      "name": "local paper library adds papers with stable IDs and merges duplicates"
     },
     {
       "ok": true,
       "index": 145,
-      "name": "reproduction create writes a structured scaffold and metadata card"
+      "name": "library list filters by query, tag, status and favorite"
     },
     {
       "ok": true,
       "index": 146,
-      "name": "reproduction update edits metadata and rejects invalid status"
+      "name": "collections organize papers and report membership counts"
     },
     {
       "ok": true,
       "index": 147,
-      "name": "reproduction run captures real command output, exit code, timing and files"
+      "name": "notes support add, update, delete and are searchable"
     },
     {
       "ok": true,
       "index": 148,
-      "name": "reproduction compare produces reproduced verdict and Markdown/JSON reports"
+      "name": "colored annotations persist page/offset anchors and can be deleted"
     },
     {
       "ok": true,
       "index": 149,
-      "name": "reproduction compare distinguishes partial, not_reproduced and insufficient data"
+      "name": "update changes reading state/tags/rating and rejects invalid values"
     },
     {
       "ok": true,
       "index": 150,
-      "name": "tokenize lowercases and separates Latin words"
+      "name": "cached full text becomes searchable after text indexing"
     },
     {
       "ok": true,
       "index": 151,
-      "name": "tokenize splits Chinese characters into individual tokens"
+      "name": "library summary counts statuses, favorites, notes, annotations and tags"
     },
     {
       "ok": true,
       "index": 152,
-      "name": "shingles produces overlapping word n-grams"
+      "name": "reproduction create writes a structured scaffold and metadata card"
     },
     {
       "ok": true,
       "index": 153,
-      "name": "shingles handles texts shorter than n"
+      "name": "reproduction update edits metadata and rejects invalid status"
     },
     {
       "ok": true,
       "index": 154,
-      "name": "shingles rejects an invalid size"
+      "name": "reproduction run captures real command output, exit code, timing and files"
     },
     {
       "ok": true,
       "index": 155,
-      "name": "overlapRatio computes exact and partial overlap"
+      "name": "reproduction compare produces reproduced verdict and Markdown/JSON reports"
     },
     {
       "ok": true,
       "index": 156,
-      "name": "similarityReport returns 1 for an identical source"
+      "name": "reproduction compare distinguishes partial, not_reproduced and insufficient data"
     },
     {
       "ok": true,
       "index": 157,
-      "name": "similarityReport returns 0 for disjoint texts"
+      "name": "tokenize lowercases and separates Latin words"
     },
     {
       "ok": true,
       "index": 158,
-      "name": "similarityReport surfaces copied passages above the threshold"
+      "name": "tokenize splits Chinese characters into individual tokens"
     },
     {
       "ok": true,
       "index": 159,
-      "name": "similarityReport handles Chinese text"
+      "name": "shingles produces overlapping word n-grams"
     },
     {
       "ok": true,
       "index": 160,
-      "name": "similarityReport distinguishes multiple sources"
+      "name": "shingles handles texts shorter than n"
     },
     {
       "ok": true,
       "index": 161,
-      "name": "similarityReport validates inputs and source count"
+      "name": "shingles rejects an invalid size"
     },
     {
       "ok": true,
       "index": 162,
-      "name": "similarityReport caps suspicious passages at top"
+      "name": "overlapRatio computes exact and partial overlap"
     },
     {
       "ok": true,
       "index": 163,
-      "name": "cockpit RPC lists local papers for the current session workspace"
+      "name": "similarityReport returns 1 for an identical source"
     },
     {
       "ok": true,
       "index": 164,
-      "name": "cockpit RPC returns a bounded text window and reader metadata"
+      "name": "similarityReport returns 0 for disjoint texts"
     },
     {
       "ok": true,
       "index": 165,
-      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
+      "name": "similarityReport surfaces copied passages above the threshold"
     },
     {
       "ok": true,
       "index": 166,
-      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
+      "name": "similarityReport handles Chinese text"
     },
     {
       "ok": true,
       "index": 167,
-      "name": "cockpit RPC can return the stored original PDF as verified base64"
+      "name": "similarityReport distinguishes multiple sources"
     },
     {
       "ok": true,
       "index": 168,
-      "name": "ui bridge registers only when a Connection RPC service exists"
+      "name": "similarityReport validates inputs and source count"
     },
     {
       "ok": true,
       "index": 169,
-      "name": "verifyReferences marks a matching DOI reference as verified"
+      "name": "similarityReport caps suspicious passages at top"
     },
     {
       "ok": true,
       "index": 170,
-      "name": "verifyReferences flags a year mismatch without declaring the work missing"
+      "name": "cockpit RPC lists local papers for the current session workspace"
     },
     {
       "ok": true,
       "index": 171,
-      "name": "verifyReferences flags a missing first-author match"
+      "name": "cockpit RPC returns a bounded text window and reader metadata"
     },
     {
       "ok": true,
       "index": 172,
-      "name": "verifyReferences reports a retracted work separately"
+      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
     },
     {
       "ok": true,
       "index": 173,
-      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
+      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
     },
     {
       "ok": true,
       "index": 174,
-      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
+      "name": "cockpit RPC can return the stored original PDF as verified base64"
     },
     {
       "ok": true,
       "index": 175,
-      "name": "verifyReferences maps a network failure to unavailable, not not_found"
+      "name": "ui bridge registers only when a Connection RPC service exists"
     },
     {
       "ok": true,
       "index": 176,
-      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
+      "name": "verifyReferences marks a matching DOI reference as verified"
     },
     {
       "ok": true,
       "index": 177,
-      "name": "verifyReferences returns not_found for a weak title match without DOI"
+      "name": "verifyReferences flags a year mismatch without declaring the work missing"
     },
     {
       "ok": true,
       "index": 178,
-      "name": "verifyReferences validates reference count and item types"
+      "name": "verifyReferences flags a missing first-author match"
     },
     {
       "ok": true,
       "index": 179,
-      "name": "verifyReferences handles mixed results and summarizes counts"
+      "name": "verifyReferences reports a retracted work separately"
     },
     {
       "ok": true,
       "index": 180,
-      "name": "verifyReferences includes a limitations statement about coverage"
+      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
     },
     {
       "ok": true,
       "index": 181,
-      "name": "createProject fills defaults and persists a project"
+      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
     },
     {
       "ok": true,
       "index": 182,
-      "name": "createProject rejects duplicate IDs"
+      "name": "verifyReferences maps a network failure to unavailable, not not_found"
     },
     {
       "ok": true,
       "index": 183,
-      "name": "createProject validates titles and tags"
+      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
     },
     {
       "ok": true,
       "index": 184,
-      "name": "createProject rejects invalid status and deadline types"
+      "name": "verifyReferences returns not_found for a weak title match without DOI"
     },
     {
       "ok": true,
       "index": 185,
-      "name": "listProjects filters by status and orders by recent update"
+      "name": "verifyReferences validates reference count and item types"
     },
     {
       "ok": true,
       "index": 186,
-      "name": "getProject reports a missing project"
+      "name": "verifyReferences handles mixed results and summarizes counts"
     },
     {
       "ok": true,
       "index": 187,
-      "name": "updateProject merges allowed fields and bumps updatedAt"
+      "name": "verifyReferences includes a limitations statement about coverage"
     },
     {
       "ok": true,
       "index": 188,
-      "name": "updateProject rejects an invalid status"
+      "name": "createProject fills defaults and persists a project"
     },
     {
       "ok": true,
       "index": 189,
-      "name": "addLog appends an entry and listLogs returns newest first"
+      "name": "createProject rejects duplicate IDs"
     },
     {
       "ok": true,
       "index": 190,
-      "name": "listLogs filters by project, kind, limit and offset"
+      "name": "createProject validates titles and tags"
     },
     {
       "ok": true,
       "index": 191,
-      "name": "searchLogs uses all query terms and ignores case"
+      "name": "createProject rejects invalid status and deadline types"
     },
     {
       "ok": true,
       "index": 192,
-      "name": "searchLogs rejects an empty query and invalid log kind"
+      "name": "listProjects filters by status and orders by recent update"
     },
     {
       "ok": true,
       "index": 193,
-      "name": "addLog validates unknown project and long titles"
+      "name": "getProject reports a missing project"
     },
     {
       "ok": true,
       "index": 194,
-      "name": "addClaim defaults status, confidence and evidence"
+      "name": "updateProject merges allowed fields and bumps updatedAt"
     },
     {
       "ok": true,
       "index": 195,
-      "name": "addClaim validates evidence stance and confidence bounds"
+      "name": "updateProject rejects an invalid status"
     },
     {
       "ok": true,
       "index": 196,
-      "name": "listClaims filters by project and status"
+      "name": "addLog appends an entry and listLogs returns newest first"
     },
     {
       "ok": true,
       "index": 197,
-      "name": "addExperiment fills defaults and stores variables and metrics"
+      "name": "listLogs filters by project, kind, limit and offset"
     },
     {
       "ok": true,
       "index": 198,
-      "name": "updateExperiment updates status and results"
+      "name": "searchLogs uses all query terms and ignores case"
     },
     {
       "ok": true,
       "index": 199,
-      "name": "updateExperiment rejects a missing experiment and invalid status"
+      "name": "searchLogs rejects an empty query and invalid log kind"
     },
     {
       "ok": true,
       "index": 200,
-      "name": "experiment inputs reject invalid arrays"
+      "name": "addLog validates unknown project and long titles"
     },
     {
       "ok": true,
       "index": 201,
-      "name": "malformed state.json produces a typed corruption error"
+      "name": "addClaim defaults status, confidence and evidence"
     },
     {
       "ok": true,
       "index": 202,
-      "name": "concurrent log writes are not lost"
+      "name": "addClaim validates evidence stance and confidence bounds"
     },
     {
       "ok": true,
       "index": 203,
-      "name": "concurrent claim writes preserve all claims"
+      "name": "listClaims filters by project and status"
     },
     {
       "ok": true,
       "index": 204,
-      "name": "listLogs handles empty store and limit bounds"
+      "name": "addExperiment fills defaults and stores variables and metrics"
     },
     {
       "ok": true,
       "index": 205,
+      "name": "updateExperiment updates status and results"
+    },
+    {
+      "ok": true,
+      "index": 206,
+      "name": "updateExperiment rejects a missing experiment and invalid status"
+    },
+    {
+      "ok": true,
+      "index": 207,
+      "name": "experiment inputs reject invalid arrays"
+    },
+    {
+      "ok": true,
+      "index": 208,
+      "name": "malformed state.json produces a typed corruption error"
+    },
+    {
+      "ok": true,
+      "index": 209,
+      "name": "concurrent log writes are not lost"
+    },
+    {
+      "ok": true,
+      "index": 210,
+      "name": "concurrent claim writes preserve all claims"
+    },
+    {
+      "ok": true,
+      "index": 211,
+      "name": "listLogs handles empty store and limit bounds"
+    },
+    {
+      "ok": true,
+      "index": 212,
       "name": "addLog accepts empty content but not an omitted title"
     }
   ]

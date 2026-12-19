@@ -24,12 +24,13 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 论文复现工作台 | `research_repro` | `.research-suite/reproductions/<id>/` 脚手架（src/data/config/runs/artifacts/README）；论文/代码/数据/环境/种子/报告指标信息卡；真实命令运行并捕获 stdout/stderr/退出码/耗时/指标/日志；原论文 vs 本地指标对照生成 Markdown+JSON 报告 |
 | 数据分析与统计 | `research_data` | CSV/TSV/JSON/XLSX 数据画像（行数/列/缺失/数值描述/预览）；组间检验 auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal，Shapiro/Levene 假设检查、效应量、Holm 校正事后比较；Pearson/Spearman/Kendall 相关与线性拟合 |
 | 科研作图 | `research_plot` | matplotlib/seaborn 本地出图：bar/line/scatter/box/hist/heatmap；误差棒、趋势线、色盲友好主题；PNG/SVG + 可复现 spec + `.research-suite/figures/manifest.json` |
+| 论文写作与导出 | `research_manuscript` | 结构化手稿/元数据/有序章节、章节增改删、不可变版本快照；`{{cite:bibkey}}`/`[@bibkey]` 只从本地 BibTeX 解析（未知 key 明确报错不伪造）；APA/IEEE/GB/T 7714/MLA/Chicago；Markdown/LaTeX/样式化 DOCX 导出 |
 | 科研工作流 | 25 个 `research-*` 技能 | 综述、精读、写作、润色、改写、公式推导、复现、实验设计、统计、可视化、结果分析、PPT 提纲、申报、审稿、投稿等 |
 | 专注科研界面 | 左下角「科研模式」 | 6 主题（跟随 DSH/石墨蓝/纸感暖光/森野青岚/星云暮紫/樱霞晨光）、自选强调色、渐变/玻璃卡片/动效、响应式、reduced-motion |
 | 科研模式批注 | 「批注与高亮」 | 选文捕获、五色色标、评论、时间、删除、localStorage 持久化；按需可关联到本地库（P1） |
 | 自包含科研驾驶舱 | 科研模式「文献库」标签 | 三栏玻璃质感界面：我的文库/精读工作区/笔记与批注；显示统计卡、搜索、元数据、状态/收藏、文本续读、笔记/批注增删；通过套件自有 RPC 读取当前会话工作区 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
-| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 18 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
+| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 19 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
 
 ## 已彻底移除
@@ -46,7 +47,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 1. ~~`research_idea`：Idea 工作台、可行性/风险、novelty 检索~~ **已完成**；继续补 Idea → 实验计划自动关联（P1）。
 2. ~~`research_repro`：复现信息卡、项目脚手架、运行/环境记录、原论文结果对照~~ **已完成首版**；继续补复现包导出/自动环境锁定（P1）。
 3. ~~`research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib/seaborn 出图到 `figures/`~~ **已完成首版**；继续补诊断图（QQ/残差）与更多图型（P1）。
-4. `research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出。
+4. ~~`research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出~~ **已完成首版**；继续补表格/图注/交叉引用与更细粒度修订（P1）。
 5. 科研驾驶舱继续迭代：合集/待读筛选、标签/评分控件、PDF 内直接高亮、绘图工作台。
 6. 系统综述筛选、证据矩阵、数据字典/provenance、投稿/审稿回复、周报、海报/组会等 P1 功能。
 
@@ -91,9 +92,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**205 passed / 0 failed**（Windows 本地；新功能继续补测试后同步到 GitHub Actions）。
+- 本轮测试：**212 passed / 0 failed**（Windows 本地；新功能继续补测试后同步到 GitHub Actions）。
 - v0.3.0 暂未发布到 GitHub Release；完成 P0 核心功能后再发布。历史 v0.2.0 发布资产仍可在 GitHub Releases 查看。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据与绘图另做冒烟），不是 205 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 DOCX 导出另做冒烟），不是 212 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

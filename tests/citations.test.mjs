@@ -86,6 +86,14 @@ test('formatCitation supports GB/T 7714', () => {
   assert.match(text, /^DOE A, LI B, ZHANG C\. A Practical Study.*\[J\]\. Journal of Cryptographic Engineering, 2025, 12\(3\): 101–120\. DOI: 10\.1000\/jce\.2025\.01\./);
 });
 
+test('GB/T citation avoids doubled punctuation and normalizes multi-hyphen page ranges', () => {
+  const text = formatCitation({ ...SAMPLE_PAPER, authors: ['Alice Doe', 'Bob Li', 'Carol Zhang', 'Dan Wu'], pages: '436–-444' }, 'gbt7714');
+  assert.match(text, /et al\. A Practical Study/);
+  assert.doesNotMatch(text, /et al\.\./);
+  assert.match(text, /436–444/);
+  assert.doesNotMatch(text, /–-/);
+});
+
 test('formatCitation supports MLA and Chicago author lists', () => {
   assert.match(formatCitation(SAMPLE_PAPER, 'mla'), /^Doe, Alice, et al\. "A Practical Study/);
   assert.match(formatCitation(SAMPLE_PAPER, 'chicago'), /^Doe, Alice, and Bob Li, and Carol Zhang\./);

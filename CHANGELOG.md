@@ -16,16 +16,18 @@
 - `research_repro`: reproducible project scaffold under `.research-suite/reproductions/<id>/` (src/data/config/runs/artifacts/README/metadata card), real subprocess execution with captured stdout/stderr/exit code/timing/log files/metrics, and reported-vs-observed comparison verdicts with Markdown/JSON reports and tolerance. Missing/unobserved metrics remain explicit.
 - `research_data`: local pandas/SciPy profiling of CSV/TSV/JSON/XLSX data; group comparisons (auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal) with Shapiro/Levene diagnostics, effect sizes, confidence intervals of means and Holm-adjusted posthoc; Pearson/Spearman/Kendall correlation and linear fit. Explicit caveats prevent overclaiming.
 - `research_plot`: local matplotlib/seaborn publication-style figures for bar/line/scatter/box/hist/heatmap with error bars, trendline, accessible palettes; saves PNG/SVG plus reproducible JSON spec and figure manifest.
+- `research_manuscript`: structured manuscript workspace in `.research-suite/manuscripts/` with metadata, ordered sections (upsert/delete), immutable snapshots, local-bibliography-only citation resolution (`{{cite:key}}` / `[@key]`) across APA/IEEE/GB/T 7714/MLA/Chicago, and resolved Markdown, LaTeX, and styled DOCX exports via python-docx. Unknown citation keys fail loudly and are never invented.
 - Research-oriented feature roadmap `docs/FEATURES.md` with P0/P1/P2 and a researcher-perspective supplement (systematic review, evidence matrices, bias appraisal, sample-size/power, data dictionary/provenance, reporting checklists, response-to-reviewers, lab notebooks, weekly reports, ethics, etc.).
 
 ### Fixed
 
 - Python extraction now discovers DSH's bundled runtime from `~/.dsh` when `DSH_HOME` is absent, and forces UTF-8 subprocess output (fixes GBK UnicodeEncodeError on Chinese Windows for real PDFs).
 - PDF extraction now uses `x_tolerance=1, y_tolerance=2` so real papers keep word spacing (e.g. Attention Is All You Need) instead of collapsing tokens.
+- Citation formatting fixes discovered during manuscript smoke: GB/T author lists no longer double the period after `et al.`, and multi-hyphen page ranges normalize to one en dash.
 
 ### Verification
 
-- 205 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 39,882 chars indexed with corrected spacing), visible and readable in the cockpit; original PDF embeds and renders in the DSH window; `research_idea list` and `research_repro list` live in the tool catalog; live `research_data profile/compare` and `research_plot bar` produced verified PNG/SVG and a readable figure.
+- 212 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 39,882 chars indexed with corrected spacing), visible and readable in the cockpit; original PDF embeds and renders in the DSH window; `research_idea list` and `research_repro list` live in the tool catalog; live `research_data profile/compare` and `research_plot bar` produced verified PNG/SVG and a readable figure; a real manuscript was created, snapshotted, and exported to Markdown/LaTeX/DOCX with local citations resolved and DOCX paragraphs read back.
 - Real DSH tool/skill catalog no longer contains Zotero capabilities; `research_library` and `research_download` are live.
 
 ## 0.2.0 — 2026-12-19

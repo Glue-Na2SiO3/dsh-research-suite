@@ -929,6 +929,166 @@
       }
     },
     {
+      "name": "research_manuscript",
+      "description": "Structured manuscript workspace in .research-suite/manuscripts/: create/list/get/update metadata; upsert or delete sections; insert citations as {{cite:bibkey1,bibkey2}} (or [@bibkey]) resolved only from the local bibliography; snapshot immutable versions; export resolved Markdown, LaTeX and styled DOCX. Unknown citation keys fail loudly and references are never invented.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "upsert_section",
+              "delete_section",
+              "snapshot",
+              "export"
+            ]
+          },
+          "manuscriptId": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstract": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "venue": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "revising",
+              "in_review",
+              "submitted",
+              "accepted",
+              "published",
+              "archived"
+            ]
+          },
+          "citationStyle": {
+            "type": "string",
+            "enum": [
+              "apa",
+              "ieee",
+              "gbt7714",
+              "mla",
+              "chicago"
+            ]
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra bibliography keys to include even when not cited in sections."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Initial ordered sections for create: [{title, content}]."
+          },
+          "content": {
+            "type": "string",
+            "description": "Section body. Supports Markdown paragraphs/lists and citation placeholders."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based insertion position for a new section."
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          },
+          "label": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "latex",
+              "docx"
+            ],
+            "description": "Single export format (or use formats)."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "latex",
+                "docx"
+              ]
+            },
+            "description": "Export formats to write."
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "apa",
+              "ieee",
+              "gbt7714",
+              "mla",
+              "chicago"
+            ],
+            "description": "Optional citation-style override for export."
+          },
+          "output": {
+            "type": "string",
+            "description": "Optional export base path inside the workspace, without extension."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
       "name": "research_project",
       "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
       "inputSchema": {
