@@ -1,6 +1,6 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.29.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.29.0) · 发行说明：[docs/RELEASE-v0.29.0.md](docs/RELEASE-v0.29.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.30.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.30.0) · 发行说明：[docs/RELEASE-v0.30.0.md](docs/RELEASE-v0.30.0.md)
 
 DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本；v0.6.0 收尾六区；v0.7.0 增加**交互式 PDF 页面文字层拖选高亮**与**可视化图表工作台**；v0.8.0 按真实科研用户旅程重构为**七个可导航工作区**；v0.9.0 加入真实计数仪表盘图表、内联图库缩略图、可编辑任务看板、Idea 评分看板、论文/引用/GitHub 仓库外链与阅读字号控制；v0.10.0 加入 **1500 轮确定性场景回归脚本**；v0.11.0 进入低饱和科研风、统一动效/焦点/禁用态与骨架屏的成品化迭代。
 
@@ -11,7 +11,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 - **1500 轮压力测试报告**：[reports/campaign-1500-summary.md](reports/campaign-1500-summary.md)
 - **自主迭代日期交付**：workspace 根目录 `2026-12-20/`（dev_log / test_report / feature_doc / README / screenshots）
 
-## v0.29.0 已实现能力
+## v0.30.0 已实现能力
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |

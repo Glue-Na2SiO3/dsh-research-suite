@@ -1934,8 +1934,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       ];
       const homeView = h(React.Fragment, null, hero, dashboardView, layout);
       const contentView = view === 'home' ? homeView : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
-      const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
-        ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], onClick: () => setView(item[0]) }, item[1])));
+      const focusViewTab = (index) => {
+        const next = ((index % viewTabs.length) + viewTabs.length) % viewTabs.length;
+        setView(viewTabs[next][0]);
+        setTimeout(() => { const tabs = rootRef.current && rootRef.current.querySelectorAll('.rs-viewtab'); if (tabs && tabs[next]) tabs[next].focus(); }, 0);
+      };
+      const onViewTabKeyDown = (event) => {
+        let next = -1;
+        if (event.key === 'ArrowRight') next = viewTabs.findIndex(item => item[0] === view) + 1;
+        else if (event.key === 'ArrowLeft') next = viewTabs.findIndex(item => item[0] === view) - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = viewTabs.length - 1;
+        else return;
+        event.preventDefault();
+        focusViewTab(next);
+      };
+      const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views'), onKeyDown: onViewTabKeyDown },
+        ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
       const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
       return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
         h('style', null, STYLE, COCKPIT_STYLE),

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.30.0 — 2026-12-20
+
+### Accessibility
+
+- View tabs now use roving tabindex (`tabIndex` 0 on selected tab, -1 others)
+  and keyboard navigation: ArrowLeft/ArrowRight wrap across tabs, Home/End jump
+  to first/last, moving focus and selection together. Click behavior unchanged.
+
 ## 0.29.0 — 2026-12-20
 
 ### Fixed

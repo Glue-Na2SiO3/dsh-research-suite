@@ -1,7 +1,7 @@
 {
-  "version": "0.29.0",
+  "version": "0.30.0",
   "date": "2026-12-19",
-  "status": "v0.29.0 released; Idea records limit raised to 200 and campaign asserts 150 scored Ideas without truncation",
+  "status": "v0.30.0 released; WAI-ARIA view tabs support roving tabindex and ArrowLeft/ArrowRight/Home/End keyboard navigation",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.28.0 (documentation consolidation; superseded by v0.29.0)",
-  "releaseNotes": "docs/RELEASE-v0.29.0.md",
+  "previousRelease": "v0.29.0 (Idea list >100 fix; superseded by v0.30.0)",
+  "releaseNotes": "docs/RELEASE-v0.30.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
