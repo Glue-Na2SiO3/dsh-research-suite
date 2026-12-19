@@ -276,6 +276,17 @@ window.__ModuleLoader__.load({
       .rs-pane-kicker { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--rs-muted, #aab4c0); }
       .rs-lib-search { width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:12px; outline:none; }
       .rs-lib-search:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+      .rs-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+      .rs-filter-wide { grid-column:1 / -1; }
+      .rs-filter-label { padding-left:2px; color:var(--rs-muted, #aab4c0); font-size:9px; letter-spacing:.04em; }
+      .rs-filter-select { width:100%; min-width:0; box-sizing:border-box; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; outline:none; }
+      .rs-filter-select:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-filter-favorite { align-self:end; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:29px; padding:5px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:10px; cursor:pointer; }
+      .rs-filter-favorite:hover { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); }
+      .rs-filter-favorite.is-active { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-filter-clear { grid-column:1 / -1; padding:5px 7px; border:0; border-radius:7px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; cursor:pointer; }
+      .rs-filter-clear:hover { filter:brightness(1.15); }
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); transform:translateX(2px); }
@@ -293,6 +304,7 @@ window.__ModuleLoader__.load({
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
       .rs-pdf-frame { display:block; width:100%; height:610px; margin-top:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04); }
       .rs-reader-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-export-notice { margin-top:10px; padding:7px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-side-tabs { display:flex; gap:5px; margin-bottom:10px; padding:3px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); }
       .rs-side-tab { flex:1; padding:7px 8px; border:0; border-radius:8px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:11px; cursor:pointer; }
       .rs-side-tab[aria-selected="true"] { color:var(--rs-text, inherit); background:var(--rs-chip, rgba(109,184,255,.1)); box-shadow:inset 0 0 0 1px var(--rs-borderStrong, rgba(127,127,127,.35)); }
@@ -353,6 +365,11 @@ window.__ModuleLoader__.load({
       const [noteColor, setNoteColor] = React.useState(NOTE_COLORS[0].hex);
       const [view, setView] = React.useState('home');
       const [libQuery, setLibQuery] = React.useState('');
+      const [libStatusFilter, setLibStatusFilter] = React.useState('');
+      const [libCollectionFilter, setLibCollectionFilter] = React.useState('');
+      const [libTagFilter, setLibTagFilter] = React.useState('');
+      const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
+      const [libExportNotice, setLibExportNotice] = React.useState('');
       const [libRefresh, setLibRefresh] = React.useState(0);
       const [papers, setPapers] = React.useState([]);
       const [libStats, setLibStats] = React.useState(null);
@@ -414,13 +431,18 @@ window.__ModuleLoader__.load({
         setLibError('');
         (async () => {
           try {
-            const response = await callBridge('library', { query: libQuery, limit: 60 });
+            const response = await callBridge('library', {
+              query: libQuery, limit: 60,
+              status: libStatusFilter || undefined, collection: libCollectionFilter || undefined,
+              tag: libTagFilter || undefined, favorite: libFavoriteFilter ? true : undefined,
+            });
             if (!alive) return;
             const next = Array.isArray(response.papers) ? response.papers : [];
             setPapers(next);
             setLibStats(response.stats || null);
             setLibStatus('ready');
-            setSelectedId(previous => previous || (next[0] && next[0].id) || '');
+            setSelectedId(previous => next.some(item => item.id === previous) ? previous : ((next[0] && next[0].id) || ''));
+            if (!next.length) { setSelectedPaper(null); setReader(null); setReaderError(''); setReaderLoading(false); }
           } catch (error) {
             if (!alive) return;
             setLibStatus('error');
@@ -428,7 +450,7 @@ window.__ModuleLoader__.load({
           }
         })();
         return () => { alive = false; };
-      }, [mode, view, libQuery, libRefresh]);
+      }, [mode, view, libQuery, libStatusFilter, libCollectionFilter, libTagFilter, libFavoriteFilter, libRefresh]);
       React.useEffect(() => {
         if (!mode || view !== 'library' || !selectedId) return;
         let alive = true;
@@ -494,6 +516,7 @@ window.__ModuleLoader__.load({
         setPdfStatus('idle');
         setPdfError('');
         setReaderFormat('text');
+        setLibExportNotice('');
         setSelectedId(id);
         setReaderStart(0);
         setReader(null);
@@ -548,6 +571,12 @@ window.__ModuleLoader__.load({
         if (!selectedId || !selectedPaper) return;
         await callBridge('update', { paperId: selectedId, patch: { favorite: !selectedPaper.favorite } });
         refreshLibrary();
+      });
+      const exportLibraryNotes = (format) => withBridge(async () => {
+        if (!selectedId) return;
+        setLibExportNotice('');
+        const result = await callBridge('notes.export', { paperId: selectedId, format });
+        setLibExportNotice(`${L('已导出', 'Exported')} ${format === 'json' ? 'JSON' : 'Markdown'}：${result.path}`);
       });
       const showOriginalPdf = async () => {
         if (!selectedId || bridgeBusy) return;
@@ -668,10 +697,44 @@ window.__ModuleLoader__.load({
           paper.notes ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `✎ ${paper.notes}`) : null,
           paper.annotations ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `● ${paper.annotations}`) : null,
           paper.attachments ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `PDF ${paper.attachments}`) : null)));
-      const emptyList = libStatus === 'loading' ? L('正在读取本地文献库…', 'Loading the local library…') : L('还没有本地文献。让 Agent 检索并调用 research_download 下载开放获取 PDF，或用 research_library add 导入题录。', 'No local papers yet. Ask the Agent to search and call research_download for an OA PDF, or import metadata with research_library add.');
+      const collectionOptions = Array.isArray(libStats?.collections) ? libStats.collections : [];
+      const tagOptions = Array.isArray(libStats?.tags) ? libStats.tags : [];
+      const hasActiveLibraryFilter = Boolean(libQuery || libStatusFilter || libCollectionFilter || libTagFilter || libFavoriteFilter);
+      const changeFilter = (setter, value) => { setter(value); setReaderStart(0); setLibExportNotice(''); };
+      const clearLibraryFilters = () => {
+        setLibQuery(''); setLibStatusFilter(''); setLibCollectionFilter(''); setLibTagFilter(''); setLibFavoriteFilter(false);
+        setReaderStart(0); setLibExportNotice('');
+      };
+      const statusOptions = [
+        ['', L('全部状态', 'Any status')], ['unread', statusLabel.unread], ['reading', statusLabel.reading], ['read', statusLabel.read], ['archived', statusLabel.archived],
+      ];
+      const filterControls = h('div', { className: 'rs-filter-grid', role: 'group', 'aria-label': L('文献筛选', 'Library filters') },
+        h('label', { className: 'rs-filter-field' },
+          h('span', { className: 'rs-filter-label' }, L('阅读状态', 'Reading status')),
+          h('select', { className: 'rs-filter-select', value: libStatusFilter, 'aria-label': L('按阅读状态筛选', 'Filter by reading status'), onChange: event => changeFilter(setLibStatusFilter, event.target.value) },
+            ...statusOptions.map(item => h('option', { key: item[0] || 'all', value: item[0] }, item[1])))),
+        h('button', { type: 'button', className: `rs-filter-favorite${libFavoriteFilter ? ' is-active' : ''}`, 'aria-pressed': libFavoriteFilter, onClick: () => changeFilter(setLibFavoriteFilter, !libFavoriteFilter) },
+          `★ ${L('仅收藏', 'Favorites')} ${libStats?.favorites ?? 0}`),
+        h('label', { className: 'rs-filter-field rs-filter-wide' },
+          h('span', { className: 'rs-filter-label' }, L('合集', 'Collection')),
+          h('select', { className: 'rs-filter-select', value: libCollectionFilter, 'aria-label': L('按合集筛选', 'Filter by collection'), onChange: event => changeFilter(setLibCollectionFilter, event.target.value) },
+            h('option', { value: '' }, L('全部合集', 'All collections')),
+            ...collectionOptions.map(collection => h('option', { key: collection.id, value: collection.id }, `${collection.name} (${collection.count ?? 0})`)))),
+        h('label', { className: 'rs-filter-field rs-filter-wide' },
+          h('span', { className: 'rs-filter-label' }, L('标签', 'Tag')),
+          h('select', { className: 'rs-filter-select', value: libTagFilter, 'aria-label': L('按标签筛选', 'Filter by tag'), onChange: event => changeFilter(setLibTagFilter, event.target.value) },
+            h('option', { value: '' }, L('全部标签', 'All tags')),
+            ...tagOptions.map(item => h('option', { key: item.tag, value: item.tag }, `${item.tag} (${item.count})`)))),
+        hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('清除全部筛选', 'Clear all filters')) : null);
+      const emptyList = libStatus === 'loading'
+        ? L('正在读取本地文献库…', 'Loading the local library…')
+        : hasActiveLibraryFilter
+          ? L('没有符合当前筛选的文献。调整条件或清除筛选。', 'No papers match the current filters. Adjust them or clear all filters.')
+          : L('还没有本地文献。让 Agent 检索并调用 research_download 下载开放获取 PDF，或用 research_library add 导入题录。', 'No local papers yet. Ask the Agent to search and call research_download for an OA PDF, or import metadata with research_library add.');
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
-        h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} ${L('篇', 'papers')}`)),
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索题名、作者、摘要、全文…', 'Search titles, authors, abstracts, full text…'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+        filterControls,
         h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: 'rs-cockpit-empty' }, emptyList)])));
       const textReader = readerLoading
         ? h('div', { className: 'rs-doc-empty' }, L('正在打开全文…', 'Opening full text…'))
@@ -700,6 +763,8 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('markdown') }, L('导出笔记 MD', 'Export notes MD')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('json') }, L('导出 JSON', 'Export JSON')),
           h('button', { type: 'button', className: readerFormat === 'text' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: () => setReaderFormat('text'), disabled: bridgeBusy }, L('文本精读', 'Text view')),
           h('button', { type: 'button', className: readerFormat === 'pdf' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showOriginalPdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('原版 PDF', 'Original PDF')),
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
@@ -708,6 +773,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
         readerHead || h('div', { className: 'rs-reader-head' }, h('h2', null, L('选择一篇论文开始阅读', 'Pick a paper to start reading'))),
         readerStatus,
+        libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status' }, libExportNotice) : null,
         selectedPaper ? h('div', { className: 'rs-reader-foot' },
           h('span', null, selectedPaper.attachments?.some(item => item.kind === 'pdf') ? L('原始 PDF 已原样保存 · 可随时切换原版', 'Original PDF stored intact') : L('未保存原始 PDF', 'No original PDF stored')),
           h('span', null, selectedPaper.textChars ? `${selectedPaper.pageCount || '—'} ${L('页', 'pages')} · ${selectedPaper.textChars} ${L('字符已索引', 'chars indexed')}` : L('尚未索引文本', 'Not indexed yet')),

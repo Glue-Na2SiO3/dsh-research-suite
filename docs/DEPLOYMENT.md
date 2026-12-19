@@ -21,7 +21,7 @@
 - `research_library add/list/stats` 可用；数据写入 `<workspace>/.research-suite/papers/library.json`。
 - `research_download` 可下载合法 OA PDF 到 `.research-suite/papers/files/` 并索引文本到 `.research-suite/papers/text/`。
 - 科研模式「调色」「批注与高亮」可用。
-- `node scripts/run-tests.mjs` 退出码 0，当前为 **226** 项（v0.4.0 P1 开发中；新功能继续补测试）。
+- `node scripts/run-tests.mjs` 退出码 0，当前为 **228** 项（v0.4.0 P1 开发中；新功能继续补测试）。
 - 对真实 arXiv:1706.03762 的冒烟：下载 2.2 MB PDF、15 页、39,882 字符索引（词间距已修复）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文；「原版 PDF」按钮内嵌显示原版页面。
 
 ## GitHub 与发布
@@ -51,5 +51,6 @@
 - [x] 自包含科研驾驶舱首版：本地库列表/文本精读/笔记批注/原版 PDF 嵌入；进阶筛选/PDF内高亮待续
 - [x] P1 首段：`research_review`（综述/PRISMA-lite/证据矩阵/偏倚）、`research_design`（方案/预注册/伦理）、`research_dataset`（字典/provenance）、`research_data power`
 - [x] P1 投稿/审稿回复/周报组会/海报/投稿包：`research_submission`、`research_report`
-- [ ] 驾驶舱筛选导出增强与最终 v0.4.0 Release
+- [x] 驾驶舱合集/标签/状态/收藏筛选、当前论文笔记/批注 Markdown+JSON 导出
+- [ ] 最终 v0.4.0 Release（版本、发布说明、tarball/SHA、GitHub Release）
 - [x] v0.3.0 GitHub Actions 与 CI（212 tests）

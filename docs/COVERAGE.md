@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；226 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；228 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，35,680 字符索引） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -20,6 +20,7 @@
 | 科研模式美化 | 6 主题 + 自定义强调色 + 重置；五色色标/选文捕获/批注/删除/localStorage；渐变标题、柔光网格、毛玻璃卡片、悬浮动效、响应式、reduced-motion | 既有 `client.test.mjs`；上一轮实机截图验证（进入/返回/主题切换/标注创建删除） |
 | 自包含科研驾驶舱 | 科研模式「文献库」：左侧本地库列表/搜索、中间精读文本、右侧笔记/批注；调色台保留；通过自定义 Connection RPC 读当前会话工作区 | **实际 DSH 验证**：切换「文献库」后看到「我的本地文献库」、统计卡、2 篇本地文献、Attention Is All You Need 全文（词间距已修复），右栏笔记/批注区显示；截图确认 |
 | 原版 PDF 查看 + 完整性 | 保留原始下载 PDF；`paper.pdf` 通过 RPC 返回 base64 → Blob → iframe；附件 SHA-256 校验；重复使用前/写入后/读取时校验；损坏报 `PDF_CORRUPT` | **实际 DSH 验证**：点击「原版 PDF」内嵌 Chromium PDF 阅读器显示 15 页原文与工具栏；`tests/download.test.mjs` 校验篡改后拒绝并强制修复；`tests/ui-bridge.test.mjs` 校验 base64 字节一致 |
+| 驾驶舱筛选与导出增强（P1） | 左栏合集/标签/阅读状态/仅收藏组合过滤 + 清除筛选，空结果状态；阅读栏「导出笔记 MD / 导出 JSON」将当前论文的笔记+批注写入 `.research-suite/papers/exports/` | `tests/ui-bridge.test.mjs` 新增 2 项组合过滤与导出；真实 DSH 收藏筛选 2→1 篇并显示清除，导出临时笔记 Markdown 成功；测试后已还原并清理测试笔记/合集 |
 | 阅读/笔记/批注 RPC | `lib/ui-bridge.js`：library/paper/pdf/note.add/note.delete/annotation.add/annotation.delete/update；owner-only；只读取当前 session 工作区 | `tests/ui-bridge.test.mjs` 5 项；真实界面读库与 PDF 成功 |
 | Idea 工作台 | `research_idea`：create/list/get/update/score/novelty；`.research-suite/ideas/ideas.json`；结构化字段（问题/假设/方法/所需数据/贡献/风险/竞争假设）；加权评分+风险建议；novelty 辅助检索本地库+外部索引，记录来源失败和非正式提示 | `tests/ideas.test.mjs` 5 项；真实 DSH 工具目录出现 `research_idea`，`research_idea list` 可运行 |
 | 论文复现工作台 | `research_repro`：脚手架（src/data/config/runs/artifacts/README/信息卡）；真实命令执行与 stdout/stderr/退出码/耗时/日志/指标记录；原论文 vs 本地对照报告，verdict 覆盖已给指标与容差 | `tests/reproduction.test.mjs` 5 项含真实 Node 子进程；真实 DSH 工具目录出现 `research_repro`，`list` 可运行 |
@@ -46,5 +47,5 @@
 见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
 
 1. 阅读器进阶：合集/标签/评分筛选控件、PDF 内直接高亮、导出笔记/批注、图表/统计工作台。
-2. 驾驶舱合集/标签/状态筛选、笔记/批注导出。
+2. 后续增强（PDF 内直接高亮、评分控件、绘图工作台）。
 3. v0.4.0 最终回归、发布说明、tarball/SHA、GitHub Release。

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createResearchUiRpcHandler, registerResearchUiBridge } from '../lib/ui-bridge.js';
-import { addAttachment, addPaper, setPaperTextIndex } from '../lib/paper-library.js';
+import { addAnnotation, addAttachment, addNote, addPaper, createCollection, setCollectionMembership, setPaperTextIndex } from '../lib/paper-library.js';
 import { withTempDir } from './helpers.mjs';
 
 const OWNER = { principal: { kind: 'owner' } };
@@ -31,6 +31,54 @@ test('cockpit RPC lists local papers for the current session workspace', async (
     assert.equal(result.value.stats.total, 1);
     assert.equal(result.value.stats.byStatus.reading, 1);
     assert.equal(result.value.workspace, root);
+  });
+});
+
+test('cockpit RPC applies collection, tag, reading-status and favorite filters together', async () => {
+  await withTempDir(async root => {
+    const { paper: first } = await addPaper(root, { title: 'Calibration for grounding', authors: ['Ada Lovelace'], year: 2024, status: 'reading', tags: ['nlp', 'calibration'], favorite: true });
+    const { paper: second } = await addPaper(root, { title: 'Other paper', authors: ['Alan Turing'], year: 1950, status: 'unread', tags: ['other'] });
+    const { collection } = await createCollection(root, 'Thesis', 'Main reading list');
+    await setCollectionMembership(root, first.id, collection.id, true);
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const combined = await handler('library', { sessionId: 'session-test', tag: 'nlp', collection: collection.id, status: 'reading', favorite: true }, undefined, OWNER);
+    assert.equal(combined.ok, true);
+    assert.equal(combined.value.total, 1);
+    assert.equal(combined.value.papers[0].id, first.id);
+    assert.equal(combined.value.stats.collections[0].name, 'Thesis');
+    const nonFavorite = await handler('library', { sessionId: 'session-test', favorite: false }, undefined, OWNER);
+    assert.equal(nonFavorite.ok, true);
+    assert.equal(nonFavorite.value.total, 1);
+    assert.equal(nonFavorite.value.papers[0].id, second.id);
+    const wrongTag = await handler('library', { sessionId: 'session-test', tag: 'does-not-exist' }, undefined, OWNER);
+    assert.equal(wrongTag.value.total, 0);
+  });
+});
+
+test('cockpit RPC exports a paper notes and annotations as Markdown or JSON', async () => {
+  await withTempDir(async root => {
+    const { paper } = await addPaper(root, { title: 'Exportable Notes', authors: ['Grace Hopper'], year: 1952, doi: '10.1000/notes' });
+    await addNote(root, paper.id, 'Key note from the reading desk.', { kind: 'note', tags: ['key'] });
+    await addAnnotation(root, paper.id, { quote: 'Measurable claim.', comment: 'Check the appendix.', color: '#ffd166', page: 4, tags: ['claim'] });
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const markdown = await handler('notes.export', { sessionId: 'session-test', paperId: paper.id, format: 'markdown' }, undefined, OWNER);
+    assert.equal(markdown.ok, true);
+    assert.equal(markdown.value.format, 'markdown');
+    assert.match(markdown.value.path, /^\.research-suite\/papers\/exports\/exportable-notes-/);
+    assert.equal(markdown.value.noteCount, 1);
+    assert.equal(markdown.value.annotationCount, 1);
+    const mdText = await readFile(path.join(root, markdown.value.path), 'utf8');
+    assert.match(mdText, /# Notes and annotations — Exportable Notes/);
+    assert.match(mdText, /Key note from the reading desk/);
+    assert.match(mdText, /Measurable claim/);
+    assert.match(mdText, /Check the appendix/);
+    const json = await handler('notes.export', { sessionId: 'session-test', paperId: paper.id, format: 'json' }, undefined, OWNER);
+    assert.equal(json.ok, true);
+    const parsed = JSON.parse(await readFile(path.join(root, json.value.path), 'utf8'));
+    assert.equal(parsed.paper.title, 'Exportable Notes');
+    assert.equal(parsed.notes.length, 1);
+    assert.equal(parsed.annotations.length, 1);
+    assert.equal(parsed.annotations[0].page, 4);
   });
 });
 

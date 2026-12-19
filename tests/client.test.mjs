@@ -104,4 +104,11 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /rs-pdf-frame/);
   assert.match(code, /原版 PDF/);
   assert.match(code, /showOriginalPdf/);
+  assert.match(code, /rs-filter-grid/);
+  assert.match(code, /libCollectionFilter/);
+  assert.match(code, /libTagFilter/);
+  assert.match(code, /libFavoriteFilter/);
+  assert.match(code, /notes\.export/);
+  assert.match(code, /导出笔记 MD/);
+  assert.match(code, /exportLibraryNotes/);
 });

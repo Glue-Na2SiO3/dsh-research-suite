@@ -10,10 +10,11 @@
 - `research_data action=power`: sample-size and achieved-power calculation for two-sample t, one-way ANOVA, two proportions and correlation, with explicit approximation caveats.
 - `research_submission`: local submission workspace with CONSORT/STROBE/PRISMA/ARRIVE/TRIPOD/GENERIC checklist templates, checklist evidence, reviewer comments and response tracking, Markdown exports and a zip submission package built locally from latest manuscript exports and extra files.
 - `research_report`: weekly report, group meeting outline and poster outline generated from local projects, logs, claims, experiments, reproductions, reviews, designs, datasets and manuscripts, with user-supplied highlights/next steps.
+- Research cockpit advanced UX: combined collection/tag/reading-status/favorites filters with a clear-filters control and filtered empty state; notes and colored annotations export to Markdown or JSON files under `.research-suite/papers/exports/` with status notice.
 
 ### Verification
 
-- 226 automated tests passing locally after the P1 additions (review/design/dataset/power/submission/report). Remaining P1 work: cockpit filters and exports, then v0.4.0 release.
+- 228 automated tests passing locally after the P1 additions (review/design/dataset/power/submission/report and cockpit filters/exports). Next: v0.4.0 release.
 
 ## 0.3.0 — 2026-12-19
 
