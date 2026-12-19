@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.34.0 — 2026-12-20
+
+### Added
+
+- While editing a task, pressing Escape inside the task composer cancels edit
+  mode and clears the form via `cancelEditingTask`, same as the Cancel button.
+
 ## 0.33.0 — 2026-12-20
 
 ### Changed
