@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.37.0 — 2026-12-20
+
+### Changed
+
+- After a new Idea is created from the candidate board form, it is automatically
+  selected in the five-dimension score form, so the user can score it
+  immediately without re-selecting from the dropdown.
+
 ## 0.36.0 — 2026-12-20
 
 ### Changed

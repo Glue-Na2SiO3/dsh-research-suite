@@ -204,6 +204,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /完成可见/);
   assert.match(code, /完成当前筛选结果/);
   assert.match(code, /导出全部 CSV/);
+  assert.match(code, /setIdeaScoreId\(created && created\.idea \? created\.idea\.id : ''\)/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

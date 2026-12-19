@@ -1150,7 +1150,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!ideaTitle.trim() || ideaBusy) return;
         setIdeaBusy(true); setIdeaError(''); setIdeaNotice('');
         try {
-          await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
+          const created = await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
+          setIdeaScoreId(created && created.idea ? created.idea.id : '');
           setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
           setIdeaNotice(L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.'));
           showToast(L('Idea 已添加。', 'Idea added.'));
