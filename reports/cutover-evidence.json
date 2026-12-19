@@ -1,7 +1,7 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "date": "2026-12-19",
-  "status": "v0.18.0 released; task board no longer truncates at 100 tasks; 1500-round campaign asserts complete task list",
+  "status": "v0.19.0 released; real Edge headless CSS compatibility audit added; DSH standalone URL auth boundary recorded",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.17.0 (bulk task completion; superseded by v0.18.0)",
-  "releaseNotes": "docs/RELEASE-v0.18.0.md",
-  "nextSteps": ["real cross-browser test matrix", "long-task progress wiring to backend stages", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
+  "previousRelease": "v0.18.0 (task list >100 fix; superseded by v0.19.0)",
+  "releaseNotes": "docs/RELEASE-v0.19.0.md",
+  "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

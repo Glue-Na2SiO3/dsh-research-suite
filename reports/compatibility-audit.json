@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-19T18:46:16.181Z",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "staticChecks": {
+    "webkitBackgroundClip": true,
+    "standardBackgroundClip": true,
+    "backdropFallback": true,
+    "standardScrollbar": true,
+    "webkitScrollbar": true,
+    "reducedMotion": true
+  },
+  "browserChecks": {
+    "scrollbarColor": true,
+    "scrollbarWidth": true,
+    "backdropFilter": true,
+    "conicGradient": true,
+    "flexGap": true,
+    "grid": true,
+    "optionalChaining": true
+  },
+  "browserError": "k provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\r\n[30216:26384:1220/024614.659:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\r\n",
+  "dshProbe": {
+    "status": 401,
+    "note": "DSH local web requires its Electron/session auth; full plugin UI cannot be loaded in a standalone browser."
+  },
+  "limitation": "Only real headless Edge/Chrome CSS feature checks and static fallback checks were performed; full UI was only verified in the DSH Electron Chromium window earlier. Firefox/WebKit remain untested."
+}

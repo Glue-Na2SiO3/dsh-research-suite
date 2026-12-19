@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0 — 2026-12-20
+
+### Added
+
+- `scripts/compatibility-audit.mjs`: real Microsoft Edge headless probe for scrollbar-color/width, backdrop-filter, conic-gradient, flex gap, grid and optional chaining; static checks for prefixed/unprefixed background-clip, backdrop fallback, scrollbars and reduced motion; writes `reports/compatibility-audit.json`.
+- Records honest limitation: DSH local URL returns HTTP 401 to standalone browsers because Electron/session auth is required; full plugin UI remains verified only in DSH Electron Chromium. Firefox/WebKit remain untested.
+- Fixed the audit's own first probe value for `scrollbar-color` (valid `red blue`/`auto`), then re-ran to all true.
+
 ## 0.18.0 — 2026-12-20
 
 ### Fixed
