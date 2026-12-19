@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.38.0",
-  "startedAt": "2026-12-19T23:04:49.908Z",
-  "finishedAt": "2026-12-19T23:08:22.436Z",
+  "startedAt": "2026-12-19T23:09:09.250Z",
+  "finishedAt": "2026-12-19T23:12:34.027Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -38,9 +38,9 @@
     "tests\\workspace.test.mjs"
   ],
   "tests": 269,
-  "pass": 268,
-  "fail": 1,
-  "exitCode": 1,
+  "pass": 269,
+  "fail": 0,
+  "exitCode": 0,
   "cases": [
     {
       "ok": true,
@@ -338,7 +338,7 @@
       "name": "research mode includes colored annotations with local persistence and delete"
     },
     {
-      "ok": false,
+      "ok": true,
       "index": 60,
       "name": "research mode includes the self-contained local library cockpit and host bridge"
     },

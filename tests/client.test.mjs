@@ -200,7 +200,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /event\.key === 'Escape'/);
   assert.match(code, /rs-idea-score-link/);
   assert.match(code, /rs-task-field-title input/);
-  assert.match(code, /editingTaskId && event\.key === 'Escape'/);
+  assert.match(code, /event\.key === 'Escape' && editingTaskId/);
   assert.match(code, /完成可见/);
   assert.match(code, /完成当前筛选结果/);
   assert.match(code, /导出全部 CSV/);
