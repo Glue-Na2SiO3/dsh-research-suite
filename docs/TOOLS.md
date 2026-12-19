@@ -4,13 +4,14 @@
 
 | 工具 | 作用 | 关键参数 / 限制 |
 | --- | --- | --- |
-| `research_search` | 多源学术检索 | `query`（2–500 字符）、`limit` 1–20、`year_from/to`、`open_access_only`、`sources`；默认四个源，失败来源在 `sources[]` 报告 |
+| `research_search` | 多源学术检索 | `query`（2–500 字符）、`limit` 1–20、`year_from/to`、`open_access_only`、`sources`；默认 arXiv/OpenAlex/Crossref/Semantic Scholar，另有 PubMed/Europe PMC/DBLP，失败来源在 `sources[]` 报告 |
 | `research_read` | 读全文/摘要，支持续读 | `target`（DOI、arXiv、公共 URL、本地 PDF/DOCX/文本）、`start`、`max_chars` 200–50000、`mode` auto/abstract；权限/无 OA 时退回摘要并说明 |
 | `research_cite` | 引文格式化 | `paper` 或 `identifier` + `format`：apa/ieee/gbt7714/mla/chicago/bibtex/ris/csljson；可指定 BibTeX `key` |
 | `research_verify` | 参考文献核验 | `references` 1–20 条；每条状态 verified / needs_review / not_found / unavailable / retracted |
 | `research_bib` | 本地 BibTeX 文献库 | `action`: list/search/add/import/export/remove/dedupe；`content` 可为 BibTeX 或 JSON；可选 `output_file` 将导出写入工作区 |
 | `research_ingest` | 批量解析文献 | `paths`（≤100）或 `directory`、`recursive`、`limit` 1–100；PDF、DOCX、txt、md、tex、csv、json、html 等；按文件报告成功/失败；完整结果写 `.research-suite/parsed/` |
 | `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
+| `research_zotero` | 本地 Zotero 只读访问 | `action`: search/collections/item/annotations；需本机 Zotero 运行并启用本地 API；只读，不写入数据库 |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
@@ -26,7 +27,7 @@
 
 ## 限制与边界
 
-- 最多四个外部文献源适配器；PubMed/Europe PMC/DBLP 等尚未在 v0.1.0 实现。
+- 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。未实现 Zotero 云端 API、Zotero 写入或本地阅读器 UI。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
 - 本版本不提供 Zotero 数据库读写、Zotero 阅读器 UI 或行内 `show_visual` 图表；旧插件暂保留。

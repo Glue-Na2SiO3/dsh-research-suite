@@ -28,7 +28,7 @@
 - **不带任何模型密钥**：不直接调用 LLM；科研推理由 DSH 当前 Agent 完成。需要用户自己模型的场景由 DSH 负责。
 - **无强制外部账户**：文献检索不要求 API key；礼貌池 `contactEmail` 可选。
 - **非权威工具**：相似度不是正式查重；引文核验依赖 Crossref/OpenAlex 覆盖且有局限；venue 元数据不替代官方 CFP。
-- **不写 Zotero 数据库**：当前版本没有 Zotero 写入路径。旧 `dsh-zotero` 仍保留用于界面/本地库能力，待迁移对齐。
+- **Zotero 只读**：`research_zotero` 经官方本地 API（默认 `http://127.0.0.1:23119/api`）读取 search/collections/item/children/annotations；不写 Zotero 数据库、不访问云端 key。旧 `dsh-zotero` 仍保留用于文献面板/阅读器 UI，待迁移对齐。
 
 ## 数据模型
 

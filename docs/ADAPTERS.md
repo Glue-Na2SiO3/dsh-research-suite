@@ -1,6 +1,6 @@
 # 跨平台接入：MCP、CLI 与 OpenAI tools
 
-核心能力不依赖 DSH：`lib/tools.js` 的 12 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
+核心能力不依赖 DSH：`lib/tools.js` 的 13 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
 
 ## 1. WorkBuddy（MCP stdio）
 

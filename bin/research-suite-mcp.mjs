@@ -17,7 +17,7 @@ for (let i = 0; i < argv.length; i += 1) {
   if (argv[i] === '--workspace' && argv[i + 1]) { workspace = path.resolve(argv[i + 1]); i += 1; }
   else if (argv[i] === '--version') { process.stderr.write(`${VERSION}\n`); process.exit(0); }
   else if (argv[i] === '--help' || argv[i] === '-h') {
-    process.stderr.write('Usage: dsh-research-suite-mcp [--workspace <dir>]\n\nMCP stdio server exposing 12 research tools and 25 research prompts.\nSet RESEARCH_SUITE_WORKSPACE to choose the default workspace.\n');
+    process.stderr.write('Usage: dsh-research-suite-mcp [--workspace <dir>]\n\nMCP stdio server exposing 13 research tools and 25 research prompts.\nSet RESEARCH_SUITE_WORKSPACE to choose the default workspace.\n');
     process.exit(0);
   }
 }

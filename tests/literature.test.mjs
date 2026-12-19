@@ -5,6 +5,8 @@ import {
   formatPapersForDisplay,
   getArxivById,
   getWorkByDoi,
+  DEFAULT_LITERATURE_SOURCES,
+  EXTENDED_LITERATURE_SOURCES,
   mergePapers,
   normalizeArxivId,
   normalizeDoi,
@@ -207,4 +209,82 @@ test('formatPapersForDisplay summarizes result number, metadata and abstract', (
   assert.match(text, /1 result/);
   assert.match(text, /A B, C D, E F et al\./);
   assert.match(text, /An abstract/);
+});
+
+test('default sources stay the four core indexes while extended sources are opt-in', () => {
+  assert.deepEqual([...DEFAULT_LITERATURE_SOURCES], ['arxiv', 'openalex', 'crossref', 'semanticscholar']);
+  assert.deepEqual([...EXTENDED_LITERATURE_SOURCES], ['pubmed', 'europepmc', 'dblp']);
+});
+
+test('DBLP adapter maps authors, venue, year, DOI and PDF link', async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    assert.equal(url.hostname, 'dblp.org');
+    assert.equal(url.searchParams.get('format'), 'json');
+    return jsonResponse({ result: { hits: { hit: [{ info: { title: 'A DBLP Title.', authors: { author: [{ text: 'Alice Doe' }, { text: 'Bob Li' }] }, venue: 'NeurIPS', year: '2024', ee: 'https://example.org/paper.pdf', key: 'conf/x', doi: '10.1000/dblp.1' } }] } } });
+  };
+  const result = await searchLiterature({ query: 'dblp test', sources: ['dblp'], limit: 3, fetchImpl });
+  assert.equal(result.count, 1);
+  assert.equal(result.results[0].title, 'A DBLP Title');
+  assert.deepEqual(result.results[0].authors, ['Alice Doe', 'Bob Li']);
+  assert.equal(result.results[0].year, 2024);
+  assert.equal(result.results[0].doi, '10.1000/dblp.1');
+  assert.equal(result.results[0].openAccessUrl, 'https://example.org/paper.pdf');
+});
+
+test('DBLP adapter handles a single hit object and reports invalid responses', async () => {
+  const one = async () => jsonResponse({ result: { hits: { hit: { info: { title: 'One Hit', authors: { author: 'Solo Author' }, year: '2020' } } } } });
+  const parsed = await searchLiterature({ query: 'single hit', sources: ['dblp'], fetchImpl: one });
+  assert.equal(parsed.results[0].authors[0], 'Solo Author');
+  const failed = await searchLiterature({ query: 'bad response', sources: ['dblp'], fetchImpl: async () => jsonResponse({ result: {} }) });
+  assert.equal(failed.count, 0);
+  assert.equal(failed.sources[0].status, 'error');
+  assert.match(failed.sources[0].error, /result\.hits/);
+});
+
+test('PubMed adapter chains esearch and esummary and maps a DOI record', async () => {
+  const urls = [];
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    urls.push(`${url.pathname}${url.search}`);
+    if (url.pathname.endsWith('/esearch.fcgi')) return jsonResponse({ esearchresult: { idlist: ['123'] } });
+    if (url.pathname.endsWith('/esummary.fcgi')) return jsonResponse({ result: { 123: { title: 'PubMed Paper.', authors: [{ name: 'Doe A' }, { name: 'Li B' }], pubdate: '2023 Jan', source: 'Nature', fulljournalname: 'Nature', articleids: [{ idtype: 'doi', value: '10.1000/pub.1' }] } } });
+    throw new Error('unexpected URL');
+  };
+  const result = await searchLiterature({ query: 'pubmed test', sources: ['pubmed'], limit: 5, fetchImpl });
+  assert.equal(result.count, 1);
+  assert.equal(result.results[0].title, 'PubMed Paper');
+  assert.equal(result.results[0].doi, '10.1000/pub.1');
+  assert.equal(result.results[0].url, 'https://pubmed.ncbi.nlm.nih.gov/123/');
+  assert.equal(urls.length, 2);
+  assert.match(urls[0], /esearch\.fcgi/);
+  assert.match(urls[1], /esummary\.fcgi/);
+});
+
+test('PubMed adapter returns no results when the id list is empty', async () => {
+  const result = await searchLiterature({ query: 'nothing pubmed', sources: ['pubmed'], fetchImpl: async () => jsonResponse({ esearchresult: { idlist: [] } }) });
+  assert.equal(result.count, 0);
+  assert.equal(result.sources[0].status, 'ok');
+});
+
+test('Europe PMC adapter maps metadata, abstract markup and open-access PDF', async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    assert.equal(url.hostname, 'www.ebi.ac.uk');
+    return jsonResponse({ resultList: { result: [{ id: 'P1', source: 'MED', pmid: '123', pmcid: 'PMC42', title: 'EPMC paper', authorString: 'Doe A, Li B', pubYear: '2023', journalTitle: 'Journal', abstractText: '<h4>Background</h4><p>Relevant text.</p>', doi: '10.1000/pub.1', isOpenAccess: 'Y', citedByCount: 5, fullTextUrlList: { fullTextUrl: [{ documentStyle: 'pdf', url: 'https://europepmc.org/paper.pdf' }] } }] } });
+  };
+  const result = await searchLiterature({ query: 'europe pmc test', sources: ['europepmc'], limit: 5, fetchImpl });
+  assert.equal(result.count, 1);
+  assert.equal(result.results[0].title, 'EPMC paper');
+  assert.deepEqual(result.results[0].authors, ['Doe A', 'Li B']);
+  assert.equal(result.results[0].openAccessUrl, 'https://europepmc.org/paper.pdf');
+  assert.equal(result.results[0].citations, 5);
+  assert.match(result.results[0].abstract, /Relevant text/);
+});
+
+test('Europe PMC rejects a malformed payload as a source failure', async () => {
+  const result = await searchLiterature({ query: 'bad epmc payload', sources: ['europepmc'], fetchImpl: async () => jsonResponse({ resultList: {} }) });
+  assert.equal(result.count, 0);
+  assert.equal(result.sources[0].status, 'error');
+  assert.match(result.sources[0].error, /resultList\.result/);
 });

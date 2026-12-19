@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.1.0",
-  "startedAt": "2026-12-19T11:31:26.398Z",
-  "finishedAt": "2026-12-19T11:31:31.962Z",
+  "startedAt": "2026-12-19T11:35:07.184Z",
+  "finishedAt": "2026-12-19T11:35:15.809Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -14,10 +14,11 @@
     "tests\\literature.test.mjs",
     "tests\\similarity.test.mjs",
     "tests\\verification.test.mjs",
-    "tests\\workspace.test.mjs"
+    "tests\\workspace.test.mjs",
+    "tests\\zotero.test.mjs"
   ],
-  "tests": 157,
-  "pass": 157,
+  "tests": 174,
+  "pass": 174,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -29,7 +30,7 @@
     {
       "ok": true,
       "index": 2,
-      "name": "MCP tools/list exposes 12 tools with JSON Schemas"
+      "name": "MCP tools/list exposes 13 tools with JSON Schemas"
     },
     {
       "ok": true,
@@ -364,7 +365,7 @@
     {
       "ok": true,
       "index": 69,
-      "name": "apply registers all 12 research tools and the full prompt set"
+      "name": "apply registers all 13 research tools and the full prompt set"
     },
     {
       "ok": true,
@@ -559,252 +560,337 @@
     {
       "ok": true,
       "index": 108,
-      "name": "tokenize lowercases and separates Latin words"
+      "name": "default sources stay the four core indexes while extended sources are opt-in"
     },
     {
       "ok": true,
       "index": 109,
-      "name": "tokenize splits Chinese characters into individual tokens"
+      "name": "DBLP adapter maps authors, venue, year, DOI and PDF link"
     },
     {
       "ok": true,
       "index": 110,
-      "name": "shingles produces overlapping word n-grams"
+      "name": "DBLP adapter handles a single hit object and reports invalid responses"
     },
     {
       "ok": true,
       "index": 111,
-      "name": "shingles handles texts shorter than n"
+      "name": "PubMed adapter chains esearch and esummary and maps a DOI record"
     },
     {
       "ok": true,
       "index": 112,
-      "name": "shingles rejects an invalid size"
+      "name": "PubMed adapter returns no results when the id list is empty"
     },
     {
       "ok": true,
       "index": 113,
-      "name": "overlapRatio computes exact and partial overlap"
+      "name": "Europe PMC adapter maps metadata, abstract markup and open-access PDF"
     },
     {
       "ok": true,
       "index": 114,
-      "name": "similarityReport returns 1 for an identical source"
+      "name": "Europe PMC rejects a malformed payload as a source failure"
     },
     {
       "ok": true,
       "index": 115,
-      "name": "similarityReport returns 0 for disjoint texts"
+      "name": "tokenize lowercases and separates Latin words"
     },
     {
       "ok": true,
       "index": 116,
-      "name": "similarityReport surfaces copied passages above the threshold"
+      "name": "tokenize splits Chinese characters into individual tokens"
     },
     {
       "ok": true,
       "index": 117,
-      "name": "similarityReport handles Chinese text"
+      "name": "shingles produces overlapping word n-grams"
     },
     {
       "ok": true,
       "index": 118,
-      "name": "similarityReport distinguishes multiple sources"
+      "name": "shingles handles texts shorter than n"
     },
     {
       "ok": true,
       "index": 119,
-      "name": "similarityReport validates inputs and source count"
+      "name": "shingles rejects an invalid size"
     },
     {
       "ok": true,
       "index": 120,
-      "name": "similarityReport caps suspicious passages at top"
+      "name": "overlapRatio computes exact and partial overlap"
     },
     {
       "ok": true,
       "index": 121,
-      "name": "verifyReferences marks a matching DOI reference as verified"
+      "name": "similarityReport returns 1 for an identical source"
     },
     {
       "ok": true,
       "index": 122,
-      "name": "verifyReferences flags a year mismatch without declaring the work missing"
+      "name": "similarityReport returns 0 for disjoint texts"
     },
     {
       "ok": true,
       "index": 123,
-      "name": "verifyReferences flags a missing first-author match"
+      "name": "similarityReport surfaces copied passages above the threshold"
     },
     {
       "ok": true,
       "index": 124,
-      "name": "verifyReferences reports a retracted work separately"
+      "name": "similarityReport handles Chinese text"
     },
     {
       "ok": true,
       "index": 125,
-      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
+      "name": "similarityReport distinguishes multiple sources"
     },
     {
       "ok": true,
       "index": 126,
-      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
+      "name": "similarityReport validates inputs and source count"
     },
     {
       "ok": true,
       "index": 127,
-      "name": "verifyReferences maps a network failure to unavailable, not not_found"
+      "name": "similarityReport caps suspicious passages at top"
     },
     {
       "ok": true,
       "index": 128,
-      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
+      "name": "verifyReferences marks a matching DOI reference as verified"
     },
     {
       "ok": true,
       "index": 129,
-      "name": "verifyReferences returns not_found for a weak title match without DOI"
+      "name": "verifyReferences flags a year mismatch without declaring the work missing"
     },
     {
       "ok": true,
       "index": 130,
-      "name": "verifyReferences validates reference count and item types"
+      "name": "verifyReferences flags a missing first-author match"
     },
     {
       "ok": true,
       "index": 131,
-      "name": "verifyReferences handles mixed results and summarizes counts"
+      "name": "verifyReferences reports a retracted work separately"
     },
     {
       "ok": true,
       "index": 132,
-      "name": "verifyReferences includes a limitations statement about coverage"
+      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
     },
     {
       "ok": true,
       "index": 133,
-      "name": "createProject fills defaults and persists a project"
+      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
     },
     {
       "ok": true,
       "index": 134,
-      "name": "createProject rejects duplicate IDs"
+      "name": "verifyReferences maps a network failure to unavailable, not not_found"
     },
     {
       "ok": true,
       "index": 135,
-      "name": "createProject validates titles and tags"
+      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
     },
     {
       "ok": true,
       "index": 136,
-      "name": "createProject rejects invalid status and deadline types"
+      "name": "verifyReferences returns not_found for a weak title match without DOI"
     },
     {
       "ok": true,
       "index": 137,
-      "name": "listProjects filters by status and orders by recent update"
+      "name": "verifyReferences validates reference count and item types"
     },
     {
       "ok": true,
       "index": 138,
-      "name": "getProject reports a missing project"
+      "name": "verifyReferences handles mixed results and summarizes counts"
     },
     {
       "ok": true,
       "index": 139,
-      "name": "updateProject merges allowed fields and bumps updatedAt"
+      "name": "verifyReferences includes a limitations statement about coverage"
     },
     {
       "ok": true,
       "index": 140,
-      "name": "updateProject rejects an invalid status"
+      "name": "createProject fills defaults and persists a project"
     },
     {
       "ok": true,
       "index": 141,
-      "name": "addLog appends an entry and listLogs returns newest first"
+      "name": "createProject rejects duplicate IDs"
     },
     {
       "ok": true,
       "index": 142,
-      "name": "listLogs filters by project, kind, limit and offset"
+      "name": "createProject validates titles and tags"
     },
     {
       "ok": true,
       "index": 143,
-      "name": "searchLogs uses all query terms and ignores case"
+      "name": "createProject rejects invalid status and deadline types"
     },
     {
       "ok": true,
       "index": 144,
-      "name": "searchLogs rejects an empty query and invalid log kind"
+      "name": "listProjects filters by status and orders by recent update"
     },
     {
       "ok": true,
       "index": 145,
-      "name": "addLog validates unknown project and long titles"
+      "name": "getProject reports a missing project"
     },
     {
       "ok": true,
       "index": 146,
-      "name": "addClaim defaults status, confidence and evidence"
+      "name": "updateProject merges allowed fields and bumps updatedAt"
     },
     {
       "ok": true,
       "index": 147,
-      "name": "addClaim validates evidence stance and confidence bounds"
+      "name": "updateProject rejects an invalid status"
     },
     {
       "ok": true,
       "index": 148,
-      "name": "listClaims filters by project and status"
+      "name": "addLog appends an entry and listLogs returns newest first"
     },
     {
       "ok": true,
       "index": 149,
-      "name": "addExperiment fills defaults and stores variables and metrics"
+      "name": "listLogs filters by project, kind, limit and offset"
     },
     {
       "ok": true,
       "index": 150,
-      "name": "updateExperiment updates status and results"
+      "name": "searchLogs uses all query terms and ignores case"
     },
     {
       "ok": true,
       "index": 151,
-      "name": "updateExperiment rejects a missing experiment and invalid status"
+      "name": "searchLogs rejects an empty query and invalid log kind"
     },
     {
       "ok": true,
       "index": 152,
-      "name": "experiment inputs reject invalid arrays"
+      "name": "addLog validates unknown project and long titles"
     },
     {
       "ok": true,
       "index": 153,
-      "name": "malformed state.json produces a typed corruption error"
+      "name": "addClaim defaults status, confidence and evidence"
     },
     {
       "ok": true,
       "index": 154,
-      "name": "concurrent log writes are not lost"
+      "name": "addClaim validates evidence stance and confidence bounds"
     },
     {
       "ok": true,
       "index": 155,
-      "name": "concurrent claim writes preserve all claims"
+      "name": "listClaims filters by project and status"
     },
     {
       "ok": true,
       "index": 156,
-      "name": "listLogs handles empty store and limit bounds"
+      "name": "addExperiment fills defaults and stores variables and metrics"
     },
     {
       "ok": true,
       "index": 157,
+      "name": "updateExperiment updates status and results"
+    },
+    {
+      "ok": true,
+      "index": 158,
+      "name": "updateExperiment rejects a missing experiment and invalid status"
+    },
+    {
+      "ok": true,
+      "index": 159,
+      "name": "experiment inputs reject invalid arrays"
+    },
+    {
+      "ok": true,
+      "index": 160,
+      "name": "malformed state.json produces a typed corruption error"
+    },
+    {
+      "ok": true,
+      "index": 161,
+      "name": "concurrent log writes are not lost"
+    },
+    {
+      "ok": true,
+      "index": 162,
+      "name": "concurrent claim writes preserve all claims"
+    },
+    {
+      "ok": true,
+      "index": 163,
+      "name": "listLogs handles empty store and limit bounds"
+    },
+    {
+      "ok": true,
+      "index": 164,
       "name": "addLog accepts empty content but not an omitted title"
+    },
+    {
+      "ok": true,
+      "index": 165,
+      "name": "mapZoteroItem maps creators, date, venue, identifiers, tags and collections"
+    },
+    {
+      "ok": true,
+      "index": 166,
+      "name": "zotero search queries the official local API and maps items"
+    },
+    {
+      "ok": true,
+      "index": 167,
+      "name": "zotero search scopes to a collection key"
+    },
+    {
+      "ok": true,
+      "index": 168,
+      "name": "zotero collections maps keys, names and item counts"
+    },
+    {
+      "ok": true,
+      "index": 169,
+      "name": "zotero item returns metadata and child attachments or notes"
+    },
+    {
+      "ok": true,
+      "index": 170,
+      "name": "zotero item can skip children"
+    },
+    {
+      "ok": true,
+      "index": 171,
+      "name": "zotero annotations reads child annotations with page labels"
+    },
+    {
+      "ok": true,
+      "index": 172,
+      "name": "zotero unavailable network produces an actionable error"
+    },
+    {
+      "ok": true,
+      "index": 173,
+      "name": "zotero HTTP 403 produces a local-API-disabled error"
+    },
+    {
+      "ok": true,
+      "index": 174,
+      "name": "zotero rejects unknown actions and non-loopback base URLs"
     }
   ]
 }

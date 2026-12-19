@@ -14,7 +14,7 @@
   "tools": [
     {
       "name": "research_search",
-      "description": "Search academic literature across arXiv, OpenAlex, Crossref and Semantic Scholar. Returns deduplicated works with authors, year, venue, abstract, identifiers and open-access links, plus per-source failures. Failed sources are unknown, not evidence of absence.",
+      "description": "Search academic literature across arXiv, OpenAlex, Crossref, Semantic Scholar, PubMed, Europe PMC and DBLP (four default sources; pass sources to choose others). Returns deduplicated works with authors, year, venue, abstract, identifiers and open-access links, plus per-source failures. Failed sources are unknown, not evidence of absence.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -51,10 +51,13 @@
                 "arxiv",
                 "openalex",
                 "crossref",
-                "semanticscholar"
+                "semanticscholar",
+                "pubmed",
+                "europepmc",
+                "dblp"
               ]
             },
-            "description": "Optional subset of sources; defaults to all four."
+            "description": "Optional subset; defaults to arxiv, openalex, crossref and semanticscholar. Extended sources: pubmed, europepmc, dblp."
           }
         },
         "required": [
@@ -277,6 +280,62 @@
         },
         "required": [
           "query"
+        ]
+      }
+    },
+    {
+      "name": "research_zotero",
+      "description": "Read-only access to the user’s local Zotero library through the official Zotero local API (http://127.0.0.1:23119/api). Supports search, collections, item details/children and annotations. Requires Zotero running and Settings → Advanced → “Allow other applications on this computer to communicate with Zotero”. Never writes to the library.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "search",
+              "collections",
+              "item",
+              "annotations"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "description": "Search text for action=search."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "collection": {
+            "type": "string",
+            "description": "Optional Zotero collection key."
+          },
+          "itemType": {
+            "type": "string",
+            "description": "Optional Zotero item type filter, e.g. journalArticle."
+          },
+          "tag": {
+            "type": "string"
+          },
+          "itemKey": {
+            "type": "string",
+            "description": "Required for item and annotations."
+          },
+          "includeChildren": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "action"
         ]
       }
     },

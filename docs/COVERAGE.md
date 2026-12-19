@@ -5,7 +5,7 @@
 | 文献检索 | `research_search`、`research-literature-search`；arXiv/OpenAlex/Crossref/Semantic Scholar | 已实现并 mock/单元测试 |
 | 文献批量解析 | `research_ingest`、`lib/extract.js`、`scripts/extract_documents.py` | 已实现，真实 PDF/DOCX 已测 |
 | 论文要点提取 | `research_read` + `research-paper-reading` 提示词；页数/标题/摘要启发式 | 已实现（质量由模型阅读与用户核验） |
-| 文献管理 | `research_bib` 本地文献库（`.research-suite/library.json`） | 已实现；Zotero 外部库尚未并入 |
+| 文献管理 | `research_bib` 本地文献库（`.research-suite/library.json`） + `research_zotero` 本地 Zotero 只读 | 已实现并 mock 测试；Zotero 写入/云端 API 和 UI 尚未并入 |
 | 引文格式自动生成 | `research_cite`：APA/IEEE/GB/T 7714/MLA/Chicago/BibTeX/RIS/CSL JSON | 已实现并测试 |
 | BibTeX 管理 | `research_bib`：增、删、查、导入导出、去重、冲突保护 | 已实现并测试 |
 | 论文大纲辅助 | `research-paper-outline` | 提示词工作流 |
@@ -34,8 +34,8 @@
 
 | 旧插件 | 能力 | 本套件状态 |
 | --- | --- | --- |
-| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/retrieve/annotations/export、文献面板、阅读器 UI、写入（旧版默认关闭） | 未迁移到套件；仍保留旧插件 |
-| `dsh-zotero` | `scholarly_*`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP、保存 Zotero | 套件仅实现前四个源的检索/读/引文/核验；未实现 PubMed/Europe PMC/DBLP 与保存 Zotero |
+| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/annotations | `research_zotero` 已提供 search/collections/item+children/annotations；仍缺文献面板/阅读器 UI 与完整 retrieve/export 语义 |
+| `dsh-zotero` | `scholarly_*`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP、保存 Zotero | 七个源均已接入（前四个默认），含引文/核验；保存到 Zotero 未实现（只读原则） |
 | `dsh-zotero` | 科研 SOP 34 个工作流、研究轨迹、解析缓存 | 套件有 25 个工作流，但非一一映射 |
 | `dsh-inline-visuals` | 21 种会话内图表、`show_visual`/`edit_visual` 与客户端渲染 | 未迁移；仍保留旧插件 |
 
