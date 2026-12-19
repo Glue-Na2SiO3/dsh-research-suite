@@ -9,7 +9,7 @@
           │
           ├─ 25 个 research-* 技能（lib/skills.js → ctx.skills.register）
           │
-          ├─ 14 个 research_* 工具（lib/tools.js → ctx.tools.register）
+          ├─ 15 个 research_* 工具（lib/tools.js → ctx.tools.register）
           │      ├─ literature.js      多源检索/引文读取
           │      ├─ reading.js         DOI/arXiv/URL/本地文件分段阅读
           │      ├─ extract.js         pdfplumber/python-docx（UTF-8 子进程）
@@ -70,7 +70,7 @@ Paper {
 - 无 API key、无云账户、无 Zotero 本地 API、无 MinerU 上传。
 - 下载不绕过付费墙、验证码或登录；仅保存合法 OA/用户明确提供且有权限的 PDF URL；`NO_OPEN_ACCESS`/`NOT_PDF` 等明确报错。
 - `.research-suite/papers` 文件名为 sha256 摘要，不采用用户输入作路径，避免路径穿越。
-- MCP/CLI 适配器仅导出 14 个原生工具+25 prompts；浏览器 UI 不入 MCP。
+- MCP/CLI 适配器仅导出 15 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除
 

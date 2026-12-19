@@ -21,7 +21,7 @@
 - `research_library add/list/stats` 可用；数据写入 `<workspace>/.research-suite/papers/library.json`。
 - `research_download` 可下载合法 OA PDF 到 `.research-suite/papers/files/` 并索引文本到 `.research-suite/papers/text/`。
 - 科研模式「调色」「批注与高亮」可用。
-- `node scripts/run-tests.mjs` 退出码 0，当前为 **189** 项（v0.3.0 开发快照；新功能继续补测试）。
+- `node scripts/run-tests.mjs` 退出码 0，当前为 **194** 项（v0.3.0 开发快照；新功能继续补测试）。
 - 对真实 arXiv:1706.03762 的冒烟：下载 2.2 MB PDF、15 页、39,882 字符索引（词间距已修复）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文；「原版 PDF」按钮内嵌显示原版页面。
 
 ## GitHub 与发布
@@ -42,8 +42,9 @@
 - [x] 自包含本地文献库 `research_library`
 - [x] 开放获取 PDF 下载与文本索引 `research_download`
 - [x] 真实下载 + 索引冒烟
-- [x] 189 项本地测试通过
-- [ ] 其余 P0 功能：Idea、复现、数据分析/对比作图、论文写作
+- [x] 194 项本地测试通过
+- [x] `research_idea`：Idea 工作台、评分、novelty 辅助
+- [ ] 其余 P0 功能：复现、数据分析/对比作图、论文写作
 - [x] 自包含科研驾驶舱首版：本地库列表/文本精读/笔记批注/原版 PDF 嵌入；进阶筛选/PDF内高亮待续
 - [ ] 研究员补充能力（系统综述、证据矩阵、样本量、投稿/伦理等）
 - [ ] v0.3.0 GitHub Actions、Release 与 CI

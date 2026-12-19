@@ -486,6 +486,153 @@
   {
     "type": "function",
     "function": {
+      "name": "research_idea",
+      "description": "Research idea workspace stored in .research-suite/ideas/ideas.json. Create/list/get/update structured ideas (question, hypothesis, motivation, method, required data/resources, contributions, risks, competing hypotheses), score novelty/impact/feasibility/data-readiness/risk, and run an assistive novelty scan against external indexes plus the local library. Novelty is not a formal patent or exhaustive literature determination.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "score",
+              "novelty"
+            ]
+          },
+          "ideaId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "motivation": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "alternativeApproach": {
+            "type": "string"
+          },
+          "requiredData": {
+            "type": "string"
+          },
+          "requiredResources": {
+            "type": "string"
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "competingHypotheses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "seed",
+              "exploring",
+              "validated",
+              "parked",
+              "rejected"
+            ]
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Fields to update, optionally including metrics and rationale."
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Scores 1..5: novelty, impact, feasibility, dataReadiness, risk (higher risk is worse)."
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 8
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "arxiv",
+                "openalex",
+                "crossref",
+                "semanticscholar",
+                "pubmed",
+                "europepmc",
+                "dblp"
+              ]
+            }
+          },
+          "year_from": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "year_to": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "research_project",
       "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
       "parameters": {

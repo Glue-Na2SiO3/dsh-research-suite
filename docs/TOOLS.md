@@ -13,6 +13,7 @@
 | `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
 | `research_library` | 自包含本地文献库/笔记/批注 | `action`：add/list/get/update/stats/collections/collection_create/collection_add/remove/note_add/update/delete/annotation_add/delete；数据在 `.research-suite/papers/library.json`；搜索含元数据+笔记+批注+缓存全文；无 Zotero |
 | `research_download` | 开放获取 PDF 下载+索引 | 用 `paperId`/`paper`/`doi`/`arxivId`、可选 `pdfUrl`；保存 `.research-suite/papers/files/`；校验 `%PDF-`、sha256；默认抽全文到 `papers/text/`；无 OA 报 `NO_OPEN_ACCESS`，非 PDF 报 `NOT_PDF`，绝不绕过付费墙 |
+| `research_idea` | Idea 工作台/评分/novelty | `action`：create/list/get/update/score/novelty；字段：标题、问题、假设、动机、方法、替代方案、所需数据/资源、贡献、风险、竞争假设、关键词、标签、projectId；metrics 1–5 分；价值加权得到 0–100 分与风险提示；novelty 同时查外部源与本地库并记录失败源/非正式提示 |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
@@ -31,4 +32,4 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.3.0**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 14 个 `research_*` 原生工具。自包含阅读器 UI、Idea、复现、数据分析/绘图、论文写作等新工具按 [FEATURES.md](FEATURES.md) 路线实现中。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.3.0**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 15 个 `research_*` 原生工具（含 Idea 工作台/评分/novelty）。自包含阅读器 UI、复现、数据分析/绘图、论文写作等新工具按 [FEATURES.md](FEATURES.md) 路线实现中。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

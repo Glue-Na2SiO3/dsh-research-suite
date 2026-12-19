@@ -20,12 +20,13 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 论文阅读/解析 | `research_read`、`research_ingest` | DOI/arXiv/URL/本地 PDF/DOCX/MD/TeX 分段阅读、摘要/标题启发式、批量解析落盘 |
 | 引文与核验 | `research_cite`、`research_verify`、`research_bib` | 8 种引文格式、BibTeX 本地库、Crossref/OpenAlex 核验与撤稿状态 |
 | 项目/日志/证据/实验 | `research_project`、`research_log`、`research_claim`、`research_experiment` | 工作区持久化 |
+| Idea 工作台与 novelty 辅助 | `research_idea` | 研究想法/假设/方法/数据需求/贡献/风险/竞争假设持久化；novelty/impact/feasibility/dataReadiness/risk 评分与优先级；外部索引+本地库 novelty 辅助扫描（记录来源失败与“非正式新颖性结论”警示） |
 | 科研工作流 | 25 个 `research-*` 技能 | 综述、精读、写作、润色、改写、公式推导、复现、实验设计、统计、可视化、结果分析、PPT 提纲、申报、审稿、投稿等 |
 | 专注科研界面 | 左下角「科研模式」 | 6 主题（跟随 DSH/石墨蓝/纸感暖光/森野青岚/星云暮紫/樱霞晨光）、自选强调色、渐变/玻璃卡片/动效、响应式、reduced-motion |
 | 科研模式批注 | 「批注与高亮」 | 选文捕获、五色色标、评论、时间、删除、localStorage 持久化；按需可关联到本地库（P1） |
 | 自包含科研驾驶舱 | 科研模式「文献库」标签 | 三栏玻璃质感界面：我的文库/精读工作区/笔记与批注；显示统计卡、搜索、元数据、状态/收藏、文本续读、笔记/批注增删；通过套件自有 RPC 读取当前会话工作区 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
-| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 14 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
+| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 15 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
 
 ## 已彻底移除
@@ -39,7 +40,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 按 [docs/FEATURES.md](docs/FEATURES.md) 继续实现：
 
-1. `research_idea`：Idea 工作台、可行性/风险、novelty 检索、Idea → 实验计划。
+1. ~~`research_idea`：Idea 工作台、可行性/风险、novelty 检索~~ **已完成**；继续补 Idea → 实验计划自动关联（P1）。
 2. `research_repro`：复现信息卡、项目脚手架、运行/环境记录、原论文结果对照。
 3. `research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib/seaborn 出图到 `figures/`。
 4. `research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出。
@@ -87,9 +88,9 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**189 passed / 0 failed**（Windows 本地；新功能继续补测试后同步到 GitHub Actions）。
+- 本轮测试：**194 passed / 0 failed**（Windows 本地；新功能继续补测试后同步到 GitHub Actions）。
 - v0.3.0 暂未发布到 GitHub Release；完成 P0 核心功能后再发布。历史 v0.2.0 发布资产仍可在 GitHub Releases 查看。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载另做冒烟），不是 181 次独立真实用户研究试验。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载另做冒烟），不是 194 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证
