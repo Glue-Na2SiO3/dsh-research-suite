@@ -15,6 +15,8 @@
 | `research_download` | 开放获取 PDF 下载+索引 | 用 `paperId`/`paper`/`doi`/`arxivId`、可选 `pdfUrl`；保存 `.research-suite/papers/files/`；校验 `%PDF-`、sha256；默认抽全文到 `papers/text/`；无 OA 报 `NO_OPEN_ACCESS`，非 PDF 报 `NOT_PDF`，绝不绕过付费墙 |
 | `research_idea` | Idea 工作台/评分/novelty | `action`：create/list/get/update/score/novelty；字段：标题、问题、假设、动机、方法、替代方案、所需数据/资源、贡献、风险、竞争假设、关键词、标签、projectId；metrics 1–5 分；价值加权得到 0–100 分与风险提示；novelty 同时查外部源与本地库并记录失败源/非正式提示 |
 | `research_repro` | 论文复现工作台 | `action`：create/list/get/update/run/compare；脚手架含 src/data/config/runs/artifacts/README/config card；`run` 接受 command/args/env/timeoutMs/label/metrics 并真实执行，保存 stdout/stderr/run.json；`compare` 按 tolerancePct 对照 reportedMetrics 与 run/observed，生成 verdict + Markdown/JSON 报告。verdict 仅覆盖已给指标，不等同完整复现认证 |
+| `research_data` | 数据分析与统计 | `profile`（CSV/TSV/JSON/XLSX 行列/缺失/唯一值/数值描述/示例/预览）；`compare`（内联 groups 或 path+valueColumn/groupColumn；auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal；Shapiro/Levene、均值 CI95、效应量、显著时 Holm 校正 pairwise）；`correlate`（x/y 数组或列；Pearson/Spearman/Kendall、p、线性拟合）。声明相关/显著不等于因果 |
+| `research_plot` | 可复现科研作图 | `type` bar/line/scatter/box/hist/heatmap；内联 data；可选 title/xLabel/yLabel/width/height/dpi/theme（colorblind/ocean/warm/forest）/cmap/trendline/formats/output；输出 PNG/SVG、`.json` spec 与 `.research-suite/figures/manifest.json` |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
@@ -33,4 +35,4 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.3.0**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 16 个 `research_*` 原生工具（含 Idea 工作台/评分/novelty、复现工作台）。自包含阅读器 UI、数据分析/绘图、论文写作等新工具按 [FEATURES.md](FEATURES.md) 路线实现中。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.3.0**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 18 个 `research_*` 原生工具（含 Idea 工作台/评分/novelty、复现工作台、数据分析与科研作图）。自包含阅读器 UI、论文写作等新工具按 [FEATURES.md](FEATURES.md) 路线实现中。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

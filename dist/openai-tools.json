@@ -776,6 +776,187 @@
   {
     "type": "function",
     "function": {
+      "name": "research_data",
+      "description": "Local data analysis with pandas/SciPy: profile a CSV/TSV/JSON/XLSX dataset (rows, columns, missingness, numeric summaries, preview), compare numeric groups (auto/ Welch/Student t-test, Mann-Whitney, one-way ANOVA or Kruskal-Wallis with assumption checks, effect size and Holm-adjusted posthoc), or compute Pearson/Spearman/Kendall correlation. Returns explicit p-values, effect sizes and caveats; never proves causation.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "profile",
+              "compare",
+              "correlate"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "CSV/TSV/JSON/XLSX path inside the workspace."
+          },
+          "previewRows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5
+          },
+          "groups": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "Inline map of group label -> numeric values for compare."
+          },
+          "valueColumn": {
+            "type": "string"
+          },
+          "groupColumn": {
+            "type": "string"
+          },
+          "test": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "welch",
+              "student",
+              "mannwhitney",
+              "anova",
+              "kruskal"
+            ],
+            "description": "Group comparison test. auto chooses based on Shapiro/Levene diagnostics."
+          },
+          "x": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "y": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "xColumn": {
+            "type": "string"
+          },
+          "yColumn": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "pearson",
+              "spearman",
+              "kendall"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "research_plot",
+      "description": "Publication-style local scientific figures with matplotlib/seaborn: bar, line, scatter, box, hist or heatmap. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "line",
+              "scatter",
+              "box",
+              "hist",
+              "heatmap"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "xLabel": {
+            "type": "string"
+          },
+          "yLabel": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 20,
+            "default": 9
+          },
+          "height": {
+            "type": "number",
+            "minimum": 2.5,
+            "maximum": 16,
+            "default": 5.5
+          },
+          "dpi": {
+            "type": "integer",
+            "minimum": 72,
+            "maximum": 600,
+            "default": 180
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "colorblind",
+              "ocean",
+              "warm",
+              "forest"
+            ],
+            "default": "colorblind"
+          },
+          "cmap": {
+            "type": "string",
+            "description": "Matplotlib colormap for heatmaps."
+          },
+          "trendline": {
+            "type": "boolean",
+            "description": "Scatter only: add a linear fit line."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg"
+              ]
+            },
+            "description": "Defaults to png (or svg if output ends with .svg)."
+          },
+          "output": {
+            "type": "string",
+            "description": "Optional output base filename/path inside the workspace (extension optional)."
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "research_project",
       "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
       "parameters": {
