@@ -92,3 +92,16 @@ test('research mode includes colored annotations with local persistence and dele
   assert.match(code, /rs-note-delete/);
   assert.match(code, /--rs-note-color/);
 });
+
+test('research mode includes the self-contained local library cockpit and host bridge', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  assert.match(code, /我的本地文献库/);
+  assert.match(code, /rs-cockpit/);
+  assert.match(code, /当前会话|currentSessionId/);
+  assert.match(code, /connection\.rpc\.call\('\/research-suite'/);
+  assert.match(code, /rs-reader-pane/);
+  assert.match(code, /rs-doc/);
+  assert.match(code, /rs-pdf-frame/);
+  assert.match(code, /原版 PDF/);
+  assert.match(code, /showOriginalPdf/);
+});

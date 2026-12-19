@@ -20,7 +20,10 @@ def extract_pdf(path: str):
                 "error": {"code": "TOO_MANY_PAGES", "message": "PDF has more than 1000 pages."},
             }
         for page in pdf.pages:
-            text = page.extract_text(layout=False) or ""
+            # x_tolerance=1 keeps word spacing in two-column/math-heavy PDFs;
+            # pdfplumber's default can collapse "Attention Is All You Need"
+            # into one unreadable token on certain font metrics.
+            text = page.extract_text(layout=False, x_tolerance=1, y_tolerance=2) or ""
             pages.append(text.strip())
         metadata = {k: str(v) for k, v in (pdf.metadata or {}).items() if v is not None}
     return {"path": path, "ok": True, "pageCount": len(pages), "pages": pages, "metadata": metadata}

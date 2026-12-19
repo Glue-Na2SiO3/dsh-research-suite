@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **181 个自动化测试用例**
-- **181 passed / 0 failed**
+- **189 个自动化测试用例**
+- **189 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -40,10 +40,11 @@ python -m pip install -r requirements-test.txt
 | `integration.test.mjs` | `apply` 注册 14 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
 | `paper-library.test.mjs` | 本地文献库：稳定 ID/去重合并、搜索/过滤、合集、笔记、彩色批注、状态/标签/评分、缓存全文搜索、汇总统计 |
 | `download.test.mjs` | OA 下载与复用、arXiv PDF URL、无 OA 明确失败、非 PDF 拒绝、真实 PDF 抽取文本并索引 |
-| `client.test.mjs` | 客户端模块加载、`shell.overlay` 与 `sidebar.footer.action` 注册、返回完整 DSH 字符串、状态持久化键、主题预设与自定义强调色、五色标注/删除/持久化 |
+| `client.test.mjs` | 客户端模块加载、`shell.overlay`/`sidebar.footer.action` 注册、主题与标注、科研驾驶舱 RPC、本地库视图、原版 PDF 查看入口 |
 | `composition.test.mjs` | `cordis.patch.yml` 只挂载 suite、没有 Zotero 行或依赖；自包含安装断言 |
+| `ui-bridge.test.mjs` | 驾驶舱 RPC：当前会话工作区解析、本地库列表、分页文本窗口、笔记/批注/状态写入、非 owner 拒绝、原版 PDF base64 字节一致 |
 | `adapters.test.mjs` | MCP initialize/tools/list/prompts/list/tools/call/错误、CLI --list 与一次性 JSON 调用 |
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock），不是 181 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 35680 字符；`research_library list` 可查到。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock），不是 189 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。

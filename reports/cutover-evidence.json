@@ -15,21 +15,26 @@
   },
   "newCapabilities": {
     "research_library": "self-contained local library, collections, tags, status/rating/favorite, notes, colored annotations, cached fulltext search",
-    "research_download": "legitimate OA PDF download, %PDF- validation, sha256 archive, PDF text extraction and indexing; refuses no-OA/non-PDF"
+    "research_download": "legitimate OA PDF download, %PDF- validation, sha256 archive, PDF text extraction and indexing; refuses no-OA/non-PDF",
+    "researchCockpit": "research mode Library tab: three-pane local library, stats, search, reader, notes/annotations CRUD via owner-only RPC scoped to current session workspace",
+    "originalPdfView": "stored original PDF untouched (sha256 verified) + embedded Chromium PDF viewer; text view remains selectable for notes/annotations"
   },
-  "tests": { "passed": 181, "failed": 0 },
+  "tests": { "passed": 189, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",
     "bytes": 2215244,
     "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
     "pages": 15,
-    "textChars": 35680,
+    "textChars": 39882,
     "pdfPath": ".research-suite/papers/files/pdf-bdfaa68d8984f0dc02be02.pdf",
     "textPath": ".research-suite/papers/text/pdf-bdfaa68d8984f0dc02be02.txt",
-    "librarySearchFound": true
+    "librarySearchFound": true,
+    "cockpitLoadedLibrary": true,
+    "originalPdfRenderedInEmbeddedViewer": true,
+    "wordSpacingFixed": true
   },
   "featureRoadmap": "docs/FEATURES.md",
   "previousRelease": "v0.2.0 (historical Zotero-composition experiment; superseded)",
-  "nextSteps": ["research_idea", "research_repro", "research_data/research_plot", "research_manuscript", "self-contained reader UI/cockpit", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
+  "nextSteps": ["research_idea", "research_repro", "research_data/research_plot", "research_manuscript", "reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
 }

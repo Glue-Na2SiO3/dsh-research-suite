@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { downloadPaper } from '../lib/download.js';
@@ -87,6 +87,19 @@ test('non-PDF responses are rejected as NOT_PDF without attaching a file', async
     assert.equal(failed.attempts[0].code, 'NOT_PDF');
     const papers = await searchPapers(root, { query: 'Landing Page Only' });
     assert.equal(papers.papers[0].attachments, 0);
+  });
+});
+
+test('stored PDF integrity is checked before reuse', async () => {
+  await withTempDir(async root => {
+    const fetchImpl = async () => pdfResponse();
+    const first = await downloadPaper(root, { paper: { title: 'Integrity Paper', openAccessUrl: 'https://example.org/integrity.pdf' }, indexText: false }, { fetchImpl });
+    const file = path.join(root, first.pdfPath);
+    await writeFile(file, Buffer.concat([PDF_BYTES, Buffer.from('\ncorrupted')]));
+    await assert.rejects(() => downloadPaper(root, { paperId: first.paperId, indexText: false }, { fetchImpl }), error => error.code === 'PDF_CORRUPT');
+    const repaired = await downloadPaper(root, { paperId: first.paperId, force: true, indexText: false }, { fetchImpl });
+    assert.equal(repaired.alreadyDownloaded, false);
+    assert.equal(repaired.sha256, first.sha256);
   });
 });
 

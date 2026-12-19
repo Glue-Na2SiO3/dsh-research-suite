@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；181 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；189 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，35,680 字符索引） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -18,6 +18,9 @@
 | 科研工作流技能 | 25 个 `research-*` 工作流提示词（综述/精读/写作/润色/改写/推导/复现/实验/统计/绘图/结果/PPT/申报/审稿/投稿等） | `lib/skills.js`、`prompts/`、测试 |
 | 项目管理 | `research_project`/`log`/`claim`/`experiment` 落盘工作区 | 既有测试 |
 | 科研模式美化 | 6 主题 + 自定义强调色 + 重置；五色色标/选文捕获/批注/删除/localStorage；渐变标题、柔光网格、毛玻璃卡片、悬浮动效、响应式、reduced-motion | 既有 `client.test.mjs`；上一轮实机截图验证（进入/返回/主题切换/标注创建删除） |
+| 自包含科研驾驶舱 | 科研模式「文献库」：左侧本地库列表/搜索、中间精读文本、右侧笔记/批注；调色台保留；通过自定义 Connection RPC 读当前会话工作区 | **实际 DSH 验证**：切换「文献库」后看到「我的本地文献库」、统计卡、2 篇本地文献、Attention Is All You Need 全文（词间距已修复），右栏笔记/批注区显示；截图确认 |
+| 原版 PDF 查看 + 完整性 | 保留原始下载 PDF；`paper.pdf` 通过 RPC 返回 base64 → Blob → iframe；附件 SHA-256 校验；重复使用前/写入后/读取时校验；损坏报 `PDF_CORRUPT` | **实际 DSH 验证**：点击「原版 PDF」内嵌 Chromium PDF 阅读器显示 15 页原文与工具栏；`tests/download.test.mjs` 校验篡改后拒绝并强制修复；`tests/ui-bridge.test.mjs` 校验 base64 字节一致 |
+| 阅读/笔记/批注 RPC | `lib/ui-bridge.js`：library/paper/pdf/note.add/note.delete/annotation.add/annotation.delete/update；owner-only；只读取当前 session 工作区 | `tests/ui-bridge.test.mjs` 5 项；真实界面读库与 PDF 成功 |
 | 跨平台适配 | MCP stdio（14 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs` |
 | GitHub 发布基础 | 公开仓库、v0.2.0 Release、CI Windows/Linux；本 v0.3.0 尚未发布 | 仓库/Release 链接见 README；本轮完成后需再推送 |
 
@@ -31,7 +34,7 @@
 
 见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
 
-1. 自包含阅读器 UI（本地库列表、文本/PDF 阅读、高亮/笔记联动）——目前只有 Agent 工具与科研模式批注栏，无新阅读器 UI。
+1. 阅读器进阶：合集/标签/评分筛选控件、PDF 内直接高亮、导出笔记/批注、图表/统计工作台。
 2. `research_idea`、`research_repro`。
 3. `research_data` / `research_plot`。
 4. `research_manuscript`（章节版本、引用插入、Markdown/LaTeX/DOCX 导出）。

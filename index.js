@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { createResearchTools } from './lib/tools.js';
 import { researchSkillRegistrations } from './lib/skills.js';
+import { registerResearchUiBridge } from './lib/ui-bridge.js';
 
 export const name = 'research-suite';
 export const inject = ['tools', 'skills'];
@@ -34,6 +35,9 @@ export function apply(ctx, config = {}) {
   });
   for (const definition of tools) ctx.tools.register(definition);
   for (const registration of researchSkillRegistrations()) ctx.skills.register(registration);
+  if (typeof ctx.effect === 'function') {
+    ctx.effect(() => registerResearchUiBridge(ctx, { config }), 'research-suite: local cockpit RPC');
+  }
 }
 
 export { createResearchTools } from './lib/tools.js';

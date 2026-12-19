@@ -12,7 +12,18 @@
    - 六张带强调色顶栏和悬浮反馈的能力卡片：文献工作台、写作与投稿、实验与分析、项目与积累、汇报与申报、科研规范；
    - 右侧 **「批注与高亮」** 面板和三条科研任务示例。
 4. 点击 **「切回完整 DSH」**、点击「返回当前对话」或按 **Esc** 立即恢复进入前的完整 DSH 界面。没有卸载任何插件或改变布局。
-5. v0.3.0 已移除旧 Zotero 文献面板/阅读器；本地库与阅读器将改为套件自带的「科研驾驶舱」界面（见 [FEATURES.md](FEATURES.md) P1）。目前文献库/下载/笔记/批注通过 `research_library` / `research_download` 工具和科研模式批注栏使用。
+5. v0.3.0 已移除旧 Zotero 文献面板/阅读器；套件自带「科研驾驶舱」，在科研模式顶部 **「文献库」** 标签中打开（见下文）。
+
+## 自包含科研驾驶舱（v0.3.0）
+
+- 科研模式顶部有 **总览 / 文献库** 两个标签。文献库为三栏玻璃质感界面：左「我的文库」（搜索、列表、阅读状态/笔记/批注/PDF 计数）、中「精读工作区」（元数据、状态/收藏、文本续读、原版 PDF）、右「笔记 / 批注」。
+- **原版 PDF + 文本双视图**：
+  - `research_download` 将原始 PDF **按字节原样保存**到 `.research-suite/papers/files/pdf-<sha256前缀>.pdf`，写入后立即重新读取校验长度与 SHA-256；复用已有附件前也校验，损坏会报 `PDF_CORRUPT` 并提示 `force=true` 重新下载。
+  - 「原版 PDF」通过套件自有 owner-only RPC 返回 base64 → 浏览器 Blob → 内嵌 Chromium PDF 查看器（已实测显示 arXiv:1706.03762 的 15 页原文与工具栏）。
+  - 「文本精读」读取从 PDF 抽取并缓存的纯文本，支持选中文字、续读窗口、与笔记/批注流程。抽取使用 `x_tolerance=1, y_tolerance=2`，避免真实论文词间距被合并。
+- 界面通过 `connection.rpc.call('/research-suite', endpoint, payload, signal)` 调用套件 Host 注册的 `/research-suite` RPC；只允许 owner Peer，解析当前 `sessions` 服务中 `retainedBy.mainView > 0` 的 session，再经 `workingDirectory.get(session)` 定位当前工作区。不会读取其他工作区。
+- 驾驶舱端点：`library`（搜索/列表/统计）、`paper`（完整记录 + 文本窗口）、`pdf`（原版字节 base64 + 元数据）、`note.add/delete`、`annotation.add/delete`、`update`（状态/收藏/标签等）。写操作与 Agent 工具共用 `lib/paper-library.js` 同一套本地库。
+- UI 首版只读/写本地库，不会向 Zotero 或任何外部服务写入；PDF 需自行下载到本地库或在库中已有。没有原始 PDF 的旧条目仍可读文本/写笔记。
 
 ## 界面调色台
 
