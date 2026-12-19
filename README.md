@@ -1,6 +1,6 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.5.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.5.0) · 发行说明：[docs/RELEASE-v0.5.0.md](docs/RELEASE-v0.5.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.5.1](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.5.1) · 发行说明：[docs/RELEASE-v0.5.1.md](docs/RELEASE-v0.5.1.md)
 
 DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程；v0.5.0 增加合规的文献库联网检索/导入（Google Scholar/镜像、CNKI、本地 PDF/题录）、知识卡片与概念图、引文网络与领域图谱、实验室交接与 CRediT 贡献、评分/图库/PDF 高亮派生副本。
 

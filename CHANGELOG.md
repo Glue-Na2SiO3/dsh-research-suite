@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 — 2026-12-19
+
+### Fixed
+
+- `scripts/run-tests.mjs` now derives the `version` written to
+  `reports/test-report.json` from `package.json` instead of a hard-coded
+  `0.4.0`. This is a metadata-only patch release; the v0.5.0 feature set and
+  tests are unchanged (245 passed locally and from the extracted tarball).
+
 ## 0.5.0 — 2026-12-19
 
 ### Added

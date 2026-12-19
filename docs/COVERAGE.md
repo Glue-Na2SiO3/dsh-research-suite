@@ -1,4 +1,4 @@
-# 覆盖矩阵（v0.5.0）
+# 覆盖矩阵（v0.5.1，v0.5.0 功能集）
 
 完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
 
@@ -40,7 +40,7 @@
 | 驾驶舱评分/图库（v0.5.0） | 1–5 星评分写入本地库；图库从 `.research-suite/figures/manifest.json` 读取并通过受限 RPC 显示 PNG/SVG 预览 | `tests/ui-bridge.test.mjs` 图库安全预览/路径逃逸测试；client 静态断言 |
 | PDF 内高亮（v0.5.0） | `scripts/highlight_pdf.py` + `pdf.highlighted` RPC + 驾驶舱「带高亮 PDF」：保存批注引文→pdfplumber 词框定位→reportlab 半透明覆盖层→pypdf 合并派生副本；原件及 SHA-256 不变；未匹配/旋转页/越界明确 skipped | `tests/pdf-highlight.test.mjs` 2 项；真实 Attention PDF 派生文件可见黄色高亮；原 SHA 未变 |
 | 跨平台适配 | MCP stdio（28 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；245 tests |
-| GitHub 发布 | 公开仓库、v0.5.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
+| GitHub 发布 | 公开仓库、v0.5.1 Release（v0.5.0 功能集 + 报告版本修复）、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
 
 ## 已移除/不再提供
 

@@ -1,9 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const packageVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const testFiles = readdirSync(path.join(root, 'tests'))
   .filter(name => name.endsWith('.test.mjs'))
   .sort()
@@ -23,7 +24,7 @@ const numeric = name => {
 };
 const report = {
   suite: 'dsh-research-suite',
-  version: '0.4.0',
+  version: packageVersion,
   startedAt,
   finishedAt: new Date().toISOString(),
   node: process.version,

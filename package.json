@@ -1,6 +1,6 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Self-contained research Agent suite for DeepSeek Harness: scholarly web and CNKI connectors, local paper library, reading notes/annotations/PDF highlights, knowledge graph, citation network, lab handoff and CRediT contributions, review/design/data/manuscript workflows and MCP/CLI adapters.",
   "type": "module",
   "main": "index.js",
