@@ -1,5 +1,7 @@
 # dsh-research-suite v0.2.0 release notes
 
+> **Historical only.** v0.2.0 tried composing `dsh-zotero` as an internal dependency. Per user request, v0.3.0 completely removed Zotero and that composition; do not use this release as the current architecture.
+
 Status: published — https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.2.0
 
 ## Highlights

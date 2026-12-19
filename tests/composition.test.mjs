@@ -6,19 +6,18 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('the suite bundle composes the migrated Zotero core, library panel, reader and scholarly components', async () => {
+test('the suite bundle is self-contained and mounts only its own research plugin', async () => {
   const patch = await readFile(path.join(root, 'cordis.patch.yml'), 'utf8');
-  for (const id of ['zotero', 'library', 'scholarly', 'enrichment', 'reader']) assert.match(patch, new RegExp(`- id: ${id}\\b`));
-  assert.match(patch, /name: dsh-zotero\b/);
-  assert.match(patch, /name: dsh-zotero\/library/);
-  assert.match(patch, /name: dsh-zotero\/reader/);
-  assert.match(patch, /name: dsh-zotero\/scholarly/);
-  assert.match(patch, /rightSidebarEnabled: true/);
+  assert.match(patch, /- id: research-suite\b/);
+  assert.match(patch, /name: dsh-research-suite\b/);
+  assert.doesNotMatch(patch, /zotero/i);
 });
 
-test('Zotero is an internal dependency of the single research suite package', async () => {
+test('the package manifest has no Zotero or legacy research plugin dependency', async () => {
   const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(manifest.dependencies['dsh-zotero'], '1.6.1');
   assert.equal(manifest.name, 'dsh-research-suite');
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml');
+  assert.equal(manifest.dependencies?.['dsh-zotero'], undefined);
+  assert.equal(manifest.optionalDependencies?.['dsh-zotero'], undefined);
+  assert.equal(manifest.devDependencies?.['dsh-zotero'], undefined);
 });

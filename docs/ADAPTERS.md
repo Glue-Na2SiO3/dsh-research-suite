@@ -1,8 +1,8 @@
 # 跨平台接入：MCP、CLI 与 OpenAI tools
 
-核心能力不依赖 DSH：`lib/tools.js` 的 13 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
+核心能力不依赖 DSH：`lib/tools.js` 的 14 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
 
-> v0.2.0 新增的 Zotero 文献面板/PDF 阅读器/原生标注与 zotero/scholarly 工具属于 DSH 内部并包组件，通过 DSH 的 slots、文献面板 UI 和原服务暴露；MCP/CLI 适配器仍导出上述 13 个原生 `research_*` 工具与 25 个 research 提示词，不会导出浏览器 UI。其他平台如需使用 Zotero 本地只读，可用 `research_zotero` 工具。
+> v0.3.0 已完全移除 Zotero 及其 UI/工具/技能。MCP/CLI 适配器导出 14 个原生 `research_*` 工具（含 `research_library`、`research_download`）与 25 个 research 提示词；浏览器科研模式 UI 不会导出到 MCP。
 
 ## 1. WorkBuddy（MCP stdio）
 

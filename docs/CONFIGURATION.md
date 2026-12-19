@@ -7,7 +7,6 @@
 | `contactEmail` | string | 可选。随 OpenAlex/Crossref 请求作为 `mailto`，用于礼貌池，不是凭证。不要填写不准确的邮箱。 |
 | `pythonPath` | string | 可选。PDF/DOCX 解析的 Python 解释器。未设置时尝试环境变量 `DSH_PYTHON`/`RESEARCH_SUITE_PYTHON`、DSH 自带运行时、再尝试 `python.exe`/`python3`。 |
 | `workspaceRoot` | string | 可选。没有活动 Session/workingDirectory 时的默认落盘与相对路径根目录；正常会话优先使用当前会话工作区。 |
-| `zoteroBaseUrl` | string | 可选。`research_zotero` 使用的 Zotero 官方本地 API 基地址，默认 `http://127.0.0.1:23119/api`，只允许 loopback；不要填远程地址。 |
 
 测试或自定义宿主可以在 `createResearchTools` 的编程接口里传入 `fetchImpl` 覆盖 HTTP；普通 YAML 配置不使用它。
 
@@ -41,9 +40,8 @@
 - `eutils.ncbi.nlm.nih.gov`（PubMed E-utilities）
 - `dblp.org`（DBLP；可能被反爬挑战拦截，工具会报告来源失败）
 - `doi.org` 仅作为输出链接
-- `127.0.0.1:23119` 本机 Zotero 本地 API（不发送到外部网络）
 
-查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。并入的 Zotero UI 与 scholarly 组件还有各自配置（在旧插件设置或在套件对应行下），默认不开启 Zotero 写入或 MinerU 上传。
+查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.3.0 没有 Zotero、MinerU 或任何外部文献软件配置。
 
 ## 错误码
 

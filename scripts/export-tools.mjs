@@ -10,7 +10,7 @@ const directory = path.join(root, 'dist');
 mkdirSync(directory, { recursive: true });
 const manifest = {
   name: 'dsh-research-suite',
-  version: '0.2.0',
+  version: '0.3.0',
   transport: ['mcp-stdio', 'cli-json'],
   mcpCommand: 'node',
   mcpArgs: ['bin/research-suite-mcp.mjs', '--workspace', '<research-workspace>'],

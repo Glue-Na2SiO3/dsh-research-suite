@@ -23,7 +23,7 @@ const numeric = name => {
 };
 const report = {
   suite: 'dsh-research-suite',
-  version: '0.2.0',
+  version: '0.3.0',
   startedAt,
   finishedAt: new Date().toISOString(),
   node: process.version,

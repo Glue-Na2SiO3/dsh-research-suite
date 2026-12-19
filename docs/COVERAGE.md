@@ -1,45 +1,39 @@
-# 需求覆盖矩阵（v0.2.0）
+# 覆盖矩阵（v0.3.0 开发快照）
 
-| 用户需求 | v0.2.0 实现 | 状态 |
+完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
+
+## 已实现
+
+| 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 文献检索 | 套件原生 `research_search`、`research-literature-search`（arXiv/OpenAlex/Crossref/Semantic Scholar + 可选 PubMed/Europe PMC/DBLP）；内部并入的 `scholarly_*` 工具和七源融合检索、引文网络、开放获取全文 | 已实现；原生源与 scholarly 工具均在套件中注册 |
-| 文献批量解析 | `research_ingest`、`lib/extract.js`、`scripts/extract_documents.py`；可复用并入组件的解析能力 | 已实现，真实 PDF/DOCX 已测 |
-| 论文要点提取 | `research_read` + `research-paper-reading`；并入的文献轨迹/证据读取工具 | 已实现（质量由模型阅读与用户核验） |
-| 文献管理 | `research_bib` 本地文献库 + `research_zotero` + **并入的 Zotero 文献面板**（右侧「文献面板」：合集、筛选、详情、子项/笔记/批注） | UI 已在 DSH 窗口实际打开；Zotero 本地 API 未运行时给出连接提示；Agent 级读写覆盖旧工具面 |
-| Zotero 文献面板/阅读器 UI | 套件依赖 `dsh-zotero@1.6.1`，`cordis.patch.yml` 统一挂载 core / library / **reader** / scholarly / enrichment（按需）；客户端 bundle、chunks 与 locales 随依赖加载 | **已迁移成功**：不是重画简化版，而是把旧插件完整 UI 作为套件内部组件挂载；旧 bundle 不再独立激活 |
-| PDF 阅读与批注/标注 | 并入的 reader UI 保留原批注、笔记、选区翻译/截图/证据定位、颜色与阅读设置；科研模式新增五色高亮标注面板 | DSH 中已确认文献面板打开；科研模式调色与五色批注已实际创建/删除验证；Zotero PDF 阅读需本机 Zotero 运行后使用 |
-| 引文格式自动生成 | 原生 `research_cite` + 并入的 `zotero_export` / `scholarly_cite`：APA/IEEE/GB/T 7714/MLA/Chicago/BibTeX/RIS/CSL JSON 及 CSL 样式 | 已实现并测试 |
-| BibTeX 管理 | 原生 `research_bib`：增删查、导入导出、去重、冲突保护 | 已实现并测试 |
-| 论文大纲辅助 | `research-paper-outline` + 并入的 zotero 研究 SOP | 提示词工作流 |
-| 论文润色、学术改写 | `research-academic-polishing`、`research-academic-rewriting` | 提示词工作流（含学术诚信边界） |
-| 公式推导 | `research-formula-derivation`（SymPy/数值验证） | 提示词工作流；不内置自动证明器 |
-| 代码复现 | `research-code-reproduction` | 提示词工作流 + DSH shell/文件工具 |
-| 实验方案设计 | `research-experiment-design` + `research_experiment` | 已实现（模板/台账） |
-| 数据处理脚本 | `research-data-analysis` | 提示词工作流，依赖 DSH 的 Python/shell 执行 |
-| 绘图代码/行内图表 | `research-visualization` 生成可复现代码；`dsh-inline-visuals@1.2.0` 继续提供 21 种会话内图表（show_visual/edit_visual） | 绘图代码原生；行内渲染保留通用伴随插件（不属被替代的科研流程） |
-| 结果分析 | `research-result-analysis` + `research_log` + `research_experiment` | 已实现 |
-| 科研汇报 PPT 提纲 | `research-presentation-outline` | 提示词工作流（提纲/讲稿，不直接生成 PPTX） |
-| 申报书/申请书 | `research-grant-proposal` | 提示词工作流 |
-| 科研日志/轨迹 | 原生 `research_log`、`research-research-log`；并入的「文献轨迹」「zotero_research」记录 | 已实现并测试 |
-| 参考文献校验 | 原生 `research_verify` + 并入的 `scholarly_verify` / `zotero_match_references` | 已实现，区分失败/未找到/不匹配 |
-| 查重辅助 | `research_similarity`、`research-similarity-audit` | 本地词序列辅助，不冒充正式查重 |
-| 会议期刊查询 | `research_venue`、`research-venue-selection`；并入的 library 期刊指标能力（需用户配置 EasyScholar） | 已实现（OpenAlex sources；指标需自备密钥，尚未配置） |
-| 投稿建议 | `research-submission-advice` | 提示词工作流 |
-| 科研问题调研 | `research-question-scouting`、`research-literature-review` + 并入的 zotero 34 个专业 SOP/复合流程 | 提示词工作流 + 检索工具 |
-| 项目方案梳理 | `research-project-planning` + `research_project` | 已实现 |
-| 长上下文 / 多轮 | 工作区持久化、`next_start` 分段、文献轨迹、JSON 中间产物 | 设计支持；真实长文/多轮质量仍需使用中评估 |
-| 批量任务 | 批量 ingest（≤100 路径）、每文件状态、失败不拖垮批次 | 已实现并测混合成功/失败 |
-| 专注科研窗口 | `client.js` 全屏 overlay、左下角入口、切回按钮/Esc、本地状态持久化 | 已在真实 DSH 窗口验证进入与返回 |
-| 科研界面调色/美化 | 6 套主题（跟随 DSH、石墨蓝、纸感暖光、森野青岚、星云暮紫、樱霞晨光）、自选强调色、渐变/玻璃卡片/悬浮动效/响应式/reduced-motion | **已实现并实测**：打开调色台、切换「纸感暖光」并截图确认，最后恢复默认 |
-| 科研模式标注 | 「批注与高亮」面板：选中文字捕获、5 色色标、批注文字、时间、删除、localStorage 持久化 | **已实现并实测**：创建「重点关注：单迹恢复与跨设备泛化。」并按需删除恢复 |
-| 跨平台 | MCP stdio（13 原生工具+25 prompts）、CLI、OpenAI tools 清单 | 已实现并测试；豆包远程托管未做，WorkBuddy 配置已写入待重载确认 |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；181 tests pass |
+| 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
+| OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，35,680 字符索引） |
+| PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
+| 自包含本地文献库 | `research_library`：add/list/get/update/stats/collections/collection_create/collection_add/remove/note_add|update|delete/annotation_add|delete；本地 `.research-suite/papers/library.json`；DOI/arXiv/标题去重合并；tags/collections/status/favorite/rating | `tests/paper-library.test.mjs` 8 项覆盖增删改查、过滤、合集、笔记、批注、全文搜索、汇总 |
+| 本地笔记与批注 | 每条论文多条笔记（note/summary/question/reading/todo/idea）；彩色批注 quote/comment/#rrggbb/page/offset/tags；全部可搜索 | 同上；批注颜色、页码、offset 持久化 |
+| 全文搜索 | `research_library list query` 搜标题/作者/摘要/标签/笔记/批注 + 缓存全文；支持 tag/collection/status/favorite 过滤与分页 | `paper-library.test.mjs` 全文索引搜索 |
+| 阅读/解析 | `research_read`、`research_ingest`：DOI/arXiv/URL/本地 PDF/DOCX/MD/TeX 分段阅读；批量解析 | 既有 `extract.test.mjs` 等；本轮修复了真实中文 Windows 环境 Python UTF-8 输出 |
+| 引文/核验/书目 | `research_cite`、`research_verify`、`research_bib`：8 种格式、Crossref/OpenAlex、本地 BibTeX 库 | 既有测试 |
+| 科研工作流技能 | 25 个 `research-*` 工作流提示词（综述/精读/写作/润色/改写/推导/复现/实验/统计/绘图/结果/PPT/申报/审稿/投稿等） | `lib/skills.js`、`prompts/`、测试 |
+| 项目管理 | `research_project`/`log`/`claim`/`experiment` 落盘工作区 | 既有测试 |
+| 科研模式美化 | 6 主题 + 自定义强调色 + 重置；五色色标/选文捕获/批注/删除/localStorage；渐变标题、柔光网格、毛玻璃卡片、悬浮动效、响应式、reduced-motion | 既有 `client.test.mjs`；上一轮实机截图验证（进入/返回/主题切换/标注创建删除） |
+| 跨平台适配 | MCP stdio（14 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs` |
+| GitHub 发布基础 | 公开仓库、v0.2.0 Release、CI Windows/Linux；本 v0.3.0 尚未发布 | 仓库/Release 链接见 README；本轮完成后需再推送 |
 
-## 旧插件迁移结论（v0.2.0）
+## 已移除/不再提供
 
-| 来源 | 处理方式 |
-| --- | --- |
-| `dsh-zotero@1.6.1` core / library / reader / scholarly / enrichment / 客户端 chunks / locale | 成为 `dsh-research-suite` 的 npm 内部依赖，并由套件 `cordis.patch.yml` 挂载。用户只启用套件；旧 bundle 不在 profile 的 bundles 列表中。完整 UI 保真复用，不是功能缩水重写。 |
-| `dsh-zotero` 的 34 个科研 SOP / 文献轨迹 / 解析缓存 / 写入与学术检索工具面 | 随并入组件保留（写入默认关闭，按既有安全配置）。套件原生 25 个工作流继续用 `research-*` 命名。 |
-| `dsh-inline-visuals@1.2.0` | 继续作为通用可视化伴随插件；不在科研套件的替代/移除范围。 |
+- 任何 Zotero 运行依赖、本地 API、文献面板、PDF 阅读器（旧 Zotero 复刻）和 Zotero 专用工具/技能。
+- 旧 `dsh-zotero` 的 34 个 SOP / 学术检索扩展工具也随之消失；后续由自包含功能逐个补齐，而不是隐藏依赖旧插件。
+- v0.2.0 的“通过内部依赖复用 Zotero UI”方案已撤销；Git 历史与 `docs/RELEASE-v0.2.0.md` 仅作历史记录。
 
-**最终结论：** v0.2.0 已完成“把旧 Zotero 文献面板/阅读器 UI 真正并入套件”的迁移，旧独立 bundle 不再启用；科研模式新增主题调色、色标与批注高亮。`dsh-zotero` 仍作为 suite 的内部依赖包存在于 `node_modules`（类似 SDK 依赖），但不再是用户单独安装或启用的科研插件。历史回退备份仍在 `releases/before-cutover/`。
+## 当前未实现（下一步主线）
+
+见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
+
+1. 自包含阅读器 UI（本地库列表、文本/PDF 阅读、高亮/笔记联动）——目前只有 Agent 工具与科研模式批注栏，无新阅读器 UI。
+2. `research_idea`、`research_repro`。
+3. `research_data` / `research_plot`。
+4. `research_manuscript`（章节版本、引用插入、Markdown/LaTeX/DOCX 导出）。
+5. 研究员补充能力：系统综述筛选/PRISMA、证据矩阵、质量/偏倚、样本量/功效、数据字典/provenance、投稿包/审稿回复、周报/组会/海报、伦理清单等。
+6. v0.3.0 的 GitHub Release 与 CI 更新。

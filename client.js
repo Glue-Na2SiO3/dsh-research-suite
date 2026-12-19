@@ -39,7 +39,7 @@ window.__ModuleLoader__.load({
         notesDelete: '删除',
         notesColorHint: '标记颜色',
         notesCount: '条标注',
-        hint: '你的会话、文件和设置都保持原样；这只是视图层，不会删除或改动工作区。Zotero 文献面板、PDF 阅读器与批注已内置在套件中；需要完整开发工具时，点击右上角「切回完整 DSH」。',
+        hint: '你的会话、文件和设置都保持原样；这只是视图层，不会删除或改动工作区。文献库、笔记与批注都由套件本地管理，不依赖任何外部文献软件；需要完整开发工具时，点击右上角「切回完整 DSH」。',
         cards: [
           ['文', '文献工作台', '多源检索 · DOI / arXiv 全文 · 批量解析 · BibTeX'],
           ['写', '写作与投稿', '大纲 · 润色改写 · 参考文献核验 · 会议期刊选择'],
@@ -80,7 +80,7 @@ window.__ModuleLoader__.load({
         notesDelete: 'Delete',
         notesColorHint: 'Marker color',
         notesCount: 'notes',
-        hint: 'Your sessions, files and settings are unchanged. This is a view layer only. The Zotero library panel, PDF reader and annotations are now built into the suite. Click “Back to full DSH” whenever you need the developer tools.',
+        hint: 'Your sessions, files and settings are unchanged. This is a view layer only. The paper library, notes and annotations are managed locally by this suite with no external reference manager. Click “Back to full DSH” whenever you need the developer tools.',
         cards: [
           ['L', 'Literature desk', 'Multi-source search · DOI / arXiv full text · batch parsing · BibTeX'],
           ['W', 'Writing & submission', 'Outline · polishing · reference audit · venue selection'],
@@ -421,7 +421,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: close }, t('continue'))),
         h('div', { className: 'rs-note' }, t('hint')));
       const footer = h('footer', { className: 'rs-footer' },
-        h('span', null, 'dsh-research-suite · v0.2.0'),
+        h('span', null, 'dsh-research-suite · v0.3.0'),
         h('span', null, `${themeLabel}${hasCustomAccent ? ' · ' + customAccent : ''}`));
       return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
         h('style', null, STYLE),

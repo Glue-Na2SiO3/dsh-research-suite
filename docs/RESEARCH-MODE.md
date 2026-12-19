@@ -1,4 +1,4 @@
-# 科研模式窗口（v0.2.0）
+# 科研模式窗口（v0.3.0 自包含）
 
 科研模式是 `dsh-research-suite` 的客户端视图层功能，目标是在进入科研任务时提供一个干净、专注且有美感的 DSH 内部工作台；它通过 DSH 的 `shell.overlay` 根级浮层渲染全屏视图，因此会话、文件、工作区与设置完全保留。
 
@@ -12,7 +12,7 @@
    - 六张带强调色顶栏和悬浮反馈的能力卡片：文献工作台、写作与投稿、实验与分析、项目与积累、汇报与申报、科研规范；
    - 右侧 **「批注与高亮」** 面板和三条科研任务示例。
 4. 点击 **「切回完整 DSH」**、点击「返回当前对话」或按 **Esc** 立即恢复进入前的完整 DSH 界面。没有卸载任何插件或改变布局。
-5. 旧的 Zotero 客户端 UI 也已由套件内部组件提供：在完整 DSH 右上角打开 **「文献面板」** 标签，可浏览合集、检索条目、打开 PDF 阅读器并使用原有批注能力（需要本机 Zotero 与本地 API）。
+5. v0.3.0 已移除旧 Zotero 文献面板/阅读器；本地库与阅读器将改为套件自带的「科研驾驶舱」界面（见 [FEATURES.md](FEATURES.md) P1）。目前文献库/下载/笔记/批注通过 `research_library` / `research_download` 工具和科研模式批注栏使用。
 
 ## 界面调色台
 
@@ -32,22 +32,19 @@
 - 如未选文，也可直接在文本框中写下独立标注。
 - 五色色标：**暖阳黄 #f4d35e**、**薄荷绿 #65d8ae**、**晴空蓝 #73c4ff**、**蔷薇粉 #ff8eaa**、**紫藤紫 #c0a2ff**。
 - 可选批注文字（选文存在时为正文字段）、时间戳显示、颜色色条/淡色背景与删除按钮。
-- 最多保留 80 条，保存在 `localStorage["dsh-research-suite:annotations"]`；只存在浏览器本地，不写 Zotero、不改 workspace、不发送网络。
+- 最多保留 80 条，保存在 `localStorage["dsh-research-suite:annotations"]`；只存在浏览器本地、不改 workspace、不发送网络。
 
-> 这里的批注是科研模式覆层内的轻量笔记；Zotero PDF 阅读器内部的原生标注仍由并入的 `dsh-zotero/reader` 提供，并按旧组件的配置保存/写入。
+> 这里的批注是科研模式覆层内的轻量 UI 批注；v0.3.0 另有 `research_library` 的论文级笔记/批注（见 `.research-suite/papers/library.json`）。两条链路当前独立，P1 阅读器会把它们关联起来。
 
-## 迁移的 Zotero 界面组件
+## 已移除的 Zotero UI
 
-- `package.json` 依赖 `dsh-zotero@1.6.1`，其 `client.js` 会在套件 bundle 激活时由 DSH client module loader 解析并加载。
-- `cordis.patch.yml` 统一挂载 `dsh-zotero`（core）、`dsh-zotero/library`（`rightSidebarEnabled: true`）、`dsh-zotero/reader`（启用）、`dsh-zotero/scholarly`（启用）、`dsh-zotero/enrichment`（默认禁用）。
-- 原 `dsh-zotero` bundle 不再作为独立启用的插件；用户只需安装/启用 `dsh-research-suite`。内部依赖包仍留在套件 `node_modules` 中（类似 SDK 依赖）。
-- 实测：刷新 DSH 后出现「文献面板」按钮；打开后在右侧显示搜索/排序/刷新与 Zotero 连接提示（本机 Zotero 未运行时为 `ZOTERO_NOT_RUNNING`，不会伪装成功）。
+v0.2.0 曾将 `dsh-zotero@1.6.1` 的文献面板/阅读器作为内部依赖并入。v0.3.0 按用户“完全脱离 Zotero”的要求已全部删除：`package.json`/`cordis.patch.yml` 无 Zotero 依赖/行，客户端不再加载这个包；Zotero 的工具/技能也消失。旧 Zotero 面板/阅读器不再可用，相关必要能力改由自包含本地文献库、下载、笔记/批注与未来自建阅读器提供。
 
 ## 状态与持久化
 
 - 模式：`localStorage["dsh-research-suite:research-mode"]`（`1` 开启，`0` 关闭或不存在）。
 - 主题：`dsh-research-suite:research-theme`；强调色：`dsh-research-suite:research-accent`；标注：`dsh-research-suite:annotations`。
-- 仅改变视图与本地 UI 状态；不写会话日志、不改工作区、不改 Zotero 库、不修改系统设置。
+- 仅改变视图与本地 UI 状态；不写会话日志、不改工作区、不修改系统设置。
 - 首次启用默认关闭，不会强制切走当前界面。
 
 ## 实现细节
@@ -61,17 +58,16 @@
 ## 验证记录
 
 - `tests/client.test.mjs`：模块加载、两个插槽注册、切回字符串、状态键、主题/自定义色键、五色标注和删除/持久化代码路径。
-- `tests/composition.test.mjs`：Zotero 内部依赖与 `cordis.patch.yml` 行。
+- `tests/composition.test.mjs`：断言没有 Zotero 依赖、没有旧插件行，只挂载 suite。
 - 实际 DSH Desktop 窗口（2026-12-19）：
   - 刷新后左下角出现「科研模式」；点击后渲染新版全屏窗口和「批注与高亮」面板；
   - 「调色」弹出 `界面调色台`，显示 6 个主题按钮与自选强调色；点击「纸感暖光」后背景/文字/强调色整体切换，截图确认；
   - 在批注栏输入「重点关注：单迹恢复与跨设备泛化。」保存后出现「1 条标注」及带色条标注；点击删除后数量恢复，再恢复「跟随 DSH」并退出；
-  - 点击「文献面板」可打开右侧面板，显示搜索/排序控件与 `ZOTERO_NOT_RUNNING` 连接提示。
 - 自动化检查截图由 CUA 获取；验证后已清理测试标注、恢复默认主题/关闭面板。
 
 ## 限制
 
 - 此视图是覆盖层，不改变 Agent 的系统提示词/工具集；要限制工具集需在会话级配置 research preset。
 - 科研模式没有实时项目文件浏览器；它主要是导航/调色/批注层。
-- Zotero 原生标注/PDF 阅读的写入语义由并入的 `dsh-zotero` 组件保留；本机 Zotero 未启动或本地 API 未开启时，UI 会显示不可用提示。
+- 自包含阅读器 UI 尚未实现；v0.3.0 目前通过工具管理本地库/笔记/批注，科研模式 UI 可做选文标注但不直接读取本地 PDF 渲染。
 - 若其他客户端 UI 插件也使用更高 z-index 的浮层，可能覆盖本视图；先关闭其他面板即可。

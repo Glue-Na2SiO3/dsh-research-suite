@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19 (development)
+
+### Removed
+
+- Removed the entire Zotero integration: `dsh-zotero@1.6.1` dependency, all composed Zotero rows in `cordis.patch.yml`, `research_zotero`, `lib/zotero.js`, Zotero tests, docs claims of Zotero availability, and the standalone profile package/bundle. The suite is self-contained with zero runtime npm dependencies.
+
+### Added
+
+- `research_library`: local paper library in `.research-suite/papers/library.json` with dedupe, tags, collections, status/favorite/rating, search across metadata/notes/annotations/cached full text, notes CRUD and colored annotation CRUD.
+- `research_download`: open-access PDF acquisition with DOI/arXiv/paper metadata auto-resolution, `%PDF-` validation, size/time bounds, sha256 naming, library attachment registration, full-text extraction with pdfplumber and text caching for search. Refuses no-OA records and non-PDF responses honestly.
+- Research-oriented feature roadmap `docs/FEATURES.md` with P0/P1/P2 and a researcher-perspective supplement (systematic review, evidence matrices, bias appraisal, sample-size/power, data dictionary/provenance, reporting checklists, response-to-reviewers, lab notebooks, weekly reports, ethics, etc.).
+
+### Fixed
+
+- Python extraction now discovers DSH's bundled runtime from `~/.dsh` when `DSH_HOME` is absent, and forces UTF-8 subprocess output (fixes GBK UnicodeEncodeError on Chinese Windows for real PDFs).
+
+### Verification
+
+- 181 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 35,680 chars indexed) and visible in the local library.
+- Real DSH tool/skill catalog no longer contains Zotero capabilities; `research_library` and `research_download` are live.
+
 ## 0.2.0 — 2026-12-19
 
 ### Added

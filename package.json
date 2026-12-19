@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.2.0",
-  "description": "Unified research Agent suite for DeepSeek Harness: composed Zotero literature panel and PDF reader, themed research mode with colored annotations, 13 native tools, literature/citation workflows and MCP/CLI adapters.",
+  "version": "0.3.0",
+  "description": "Self-contained research Agent suite for DeepSeek Harness: literature discovery and open-access downloads, local paper library, reading notes and annotations, idea lab, reproduction, data comparison/plots, manuscript workspace and MCP/CLI adapters.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
@@ -68,11 +68,5 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
-  },
-  "dependencies": {
-    "dsh-zotero": "1.6.1"
-  },
-  "overrides": {
-    "fast-xml-parser": "5.12.1"
   }
 }

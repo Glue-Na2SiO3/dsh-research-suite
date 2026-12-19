@@ -1,6 +1,6 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "transport": [
     "mcp-stdio",
     "cli-json"
@@ -284,8 +284,8 @@
       }
     },
     {
-      "name": "research_zotero",
-      "description": "Read-only access to the user’s local Zotero library through the official Zotero local API (http://127.0.0.1:23119/api). Supports search, collections, item details/children, annotations, reading an attachment’s full text, and formatting a citation. Requires Zotero running and Settings → Advanced → “Allow other applications on this computer to communicate with Zotero”. Never writes to the library.",
+      "name": "research_library",
+      "description": "Self-contained local research library stored in the workspace (.research-suite/papers/library.json). Add papers from metadata, list/search by title, author, abstract, tags or cached full text, organize collections/tags/status/rating, and keep notes and colored annotations. No Zotero or external reference manager is used.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -293,22 +293,60 @@
           "action": {
             "type": "string",
             "enum": [
-              "search",
+              "add",
+              "list",
+              "get",
+              "update",
+              "stats",
               "collections",
-              "item",
-              "annotations",
-              "read",
-              "export"
+              "collection_create",
+              "collection_add",
+              "collection_remove",
+              "note_add",
+              "note_update",
+              "note_delete",
+              "annotation_add",
+              "annotation_delete"
             ]
+          },
+          "paper": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "For add: normalized metadata with title, authors, year, venue, abstract, doi, arxivId, url, openAccessUrl, tags, collections, status, rating."
+          },
+          "paperId": {
+            "type": "string",
+            "description": "Library paper id (doi:..., arxiv:..., or paper:...)."
           },
           "query": {
             "type": "string",
-            "description": "Search text for action=search."
+            "description": "For list: searches metadata, notes, annotations and cached full text."
+          },
+          "tag": {
+            "type": "string"
+          },
+          "collection": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unread",
+              "reading",
+              "read",
+              "archived"
+            ]
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "includeArchived": {
+            "type": "boolean"
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 50,
+            "maximum": 100,
             "default": 20
           },
           "offset": {
@@ -316,57 +354,119 @@
             "minimum": 0,
             "default": 0
           },
-          "collection": {
-            "type": "string",
-            "description": "Optional Zotero collection key."
+          "patch": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "For update: fields to replace (title, authors, year, venue, abstract, doi, arxivId, url, openAccessUrl, tags, collections, status, favorite, rating)."
           },
-          "itemType": {
-            "type": "string",
-            "description": "Optional Zotero item type filter, e.g. journalArticle."
-          },
-          "tag": {
+          "name": {
             "type": "string"
           },
-          "itemKey": {
-            "type": "string",
-            "description": "Required for item and annotations."
+          "description": {
+            "type": "string"
           },
-          "includeChildren": {
-            "type": "boolean",
-            "default": true
+          "text": {
+            "type": "string"
           },
-          "start": {
-            "type": "integer",
-            "minimum": 0,
-            "default": 0,
-            "description": "Character offset for action=read."
-          },
-          "maxChars": {
-            "type": "integer",
-            "minimum": 200,
-            "maximum": 50000,
-            "default": 12000,
-            "description": "Window size for action=read."
-          },
-          "format": {
+          "kind": {
             "type": "string",
             "enum": [
-              "apa",
-              "ieee",
-              "gbt7714",
-              "mla",
-              "chicago",
-              "bibtex",
-              "ris",
-              "csljson"
-            ],
-            "default": "apa",
-            "description": "Citation format for action=export."
+              "note",
+              "summary",
+              "question",
+              "reading",
+              "todo",
+              "idea"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noteId": {
+            "type": "string"
+          },
+          "annotationId": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "description": "Highlight color as #rrggbb."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startOffset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endOffset": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "action"
         ]
+      }
+    },
+    {
+      "name": "research_download",
+      "description": "Download a legitimately accessible open-access PDF into the suite's own local paper library (workspace .research-suite/papers/files/) and index its text when Python extraction is available. Resolves metadata by paperId, DOI, arXiv ID or supplied paper metadata. It never bypasses paywalls or CAPTCHAs; records without an OA PDF fail with NO_OPEN_ACCESS. Use an explicit pdfUrl only for a PDF you may legitimately access.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paperId": {
+            "type": "string",
+            "description": "Existing local library paper id."
+          },
+          "paper": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Metadata for a new paper to add and download."
+          },
+          "doi": {
+            "type": "string"
+          },
+          "arxivId": {
+            "type": "string"
+          },
+          "pdfUrl": {
+            "type": "string",
+            "description": "Optional explicit open-access PDF URL."
+          },
+          "force": {
+            "type": "boolean",
+            "default": false
+          },
+          "indexText": {
+            "type": "boolean",
+            "default": true
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 300000,
+            "default": 120000
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 200000000,
+            "default": 83886080
+          }
+        },
+        "required": []
       }
     },
     {

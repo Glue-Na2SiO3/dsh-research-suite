@@ -11,7 +11,8 @@
 | `research_bib` | 本地 BibTeX 文献库 | `action`: list/search/add/import/export/remove/dedupe；`content` 可为 BibTeX 或 JSON；可选 `output_file` 将导出写入工作区 |
 | `research_ingest` | 批量解析文献 | `paths`（≤100）或 `directory`、`recursive`、`limit` 1–100；PDF、DOCX、txt、md、tex、csv、json、html 等；按文件报告成功/失败；完整结果写 `.research-suite/parsed/` |
 | `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
-| `research_zotero` | 本地 Zotero 只读访问 | `action`: search/collections/item/annotations/read/export；read 支持原始附件 key 或自动选择 PDF 子附件并分段读全文，export 支持 apa/ieee/gbt7714/mla/chicago/bibtex/ris/csljson；需本机 Zotero 运行并启用本地 API；只读 |
+| `research_library` | 自包含本地文献库/笔记/批注 | `action`：add/list/get/update/stats/collections/collection_create/collection_add/remove/note_add/update/delete/annotation_add/delete；数据在 `.research-suite/papers/library.json`；搜索含元数据+笔记+批注+缓存全文；无 Zotero |
+| `research_download` | 开放获取 PDF 下载+索引 | 用 `paperId`/`paper`/`doi`/`arxivId`、可选 `pdfUrl`；保存 `.research-suite/papers/files/`；校验 `%PDF-`、sha256；默认抽全文到 `papers/text/`；无 OA 报 `NO_OPEN_ACCESS`，非 PDF 报 `NOT_PDF`，绝不绕过付费墙 |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
@@ -27,7 +28,7 @@
 
 ## 限制与边界
 
-- 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。Zotero 云端 API 未实现；本地写入与 MinerU 解析按并入旧组件的安全配置，默认关闭。
+- 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.2.0 更新**：套件通过内部依赖 `dsh-zotero@1.6.1` 同时暴露其完整能力（24 个本地工具、7 个 scholarly 工具、34 个旧 SOP、右侧文献面板、PDF 阅读器、批注/标注与文献轨迹）。因此除了上表 13 个原生 `research_*` 工具，DSH 中还会出现 `zotero_*`、`scholarly_*` 工具与 `zotero-*` 技能。原生 `research_zotero` 仍为轻量只读 API 工具；并入组件的 Zotero 写入默认关闭。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.3.0**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 14 个 `research_*` 原生工具。自包含阅读器 UI、Idea、复现、数据分析/绘图、论文写作等新工具按 [FEATURES.md](FEATURES.md) 路线实现中。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
