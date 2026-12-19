@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.40.0 — 2026-12-20
+
+### Added
+
+- Task composer now submits on Ctrl+Enter or Cmd+Enter from any field,
+  including the notes textarea, while plain Enter in notes still inserts a
+  newline. Escape cancellation and single-line Enter submit unchanged.
+
 ## 0.39.0 — 2026-12-20
 
 ### Added

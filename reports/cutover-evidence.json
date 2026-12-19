@@ -1,7 +1,7 @@
 {
-  "version": "0.39.0",
+  "version": "0.40.0",
   "date": "2026-12-19",
-  "status": "v0.39.0 released; Enter in Idea quick-create single-line inputs submits addWorkspaceIdea without affecting score form",
+  "status": "v0.40.0 released; Ctrl/Cmd+Enter in task composer (including notes textarea) submits task while plain Enter remains textarea newline",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.38.0 (Enter submits task composer; superseded by v0.39.0)",
-  "releaseNotes": "docs/RELEASE-v0.39.0.md",
+  "previousRelease": "v0.39.0 (Enter submits Idea quick-create; superseded by v0.40.0)",
+  "releaseNotes": "docs/RELEASE-v0.40.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

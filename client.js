@@ -1848,6 +1848,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const visibleTaskList = taskQueryNorm ? taskList.filter(task => [task.title, task.owner, task.notes, task.priority, task.status, task.due].join(' ').toLowerCase().includes(taskQueryNorm)) : taskList;
       const onTaskComposerKeyDown = (event) => {
         if (event.key === 'Escape' && editingTaskId) { event.preventDefault(); cancelEditingTask(); return; }
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); addWorkspaceTask(); return; }
         if (event.key === 'Enter' && event.target && event.target.tagName === 'INPUT') { event.preventDefault(); addWorkspaceTask(); }
       };
       const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
