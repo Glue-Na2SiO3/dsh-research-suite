@@ -1,7 +1,7 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "date": "2026-12-19",
-  "status": "v0.11.0 released; low-saturation science palette, motion/focus/disabled polish, skeleton loaders and dated autonomous iteration deliverables",
+  "status": "v0.12.0 released; history/log export, clear history, config backup/import, reader font persistence and basic/advanced mode",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.10.0 (1500-round campaign + chart inspection cache; superseded by v0.11.0)",
-  "releaseNotes": "docs/RELEASE-v0.11.0.md",
-  "nextSteps": ["continue unattended loop rounds for history/log export/config backup", "extend campaign to more write endpoints and browser DOM flows", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
+  "previousRelease": "v0.11.0 (low-saturation and motion polish; superseded by v0.12.0)",
+  "releaseNotes": "docs/RELEASE-v0.12.0.md",
+  "nextSteps": ["extend history to backend research logs and batch operations", "cross-browser and long-task boundary hardening", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }

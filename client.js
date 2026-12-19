@@ -8,6 +8,9 @@ window.__ModuleLoader__.load({
     const THEME_KEY = 'dsh-research-suite:research-theme';
     const ACCENT_KEY = 'dsh-research-suite:research-accent';
     const NOTES_KEY = 'dsh-research-suite:annotations';
+    const FONT_KEY = 'dsh-research-suite:research-font-size';
+    const ADVANCED_KEY = 'dsh-research-suite:research-advanced';
+    const ACTIVITY_KEY = 'dsh-research-suite:research-activity';
     const NS = 'researchSuiteUi';
 
     const COPY = {
@@ -142,9 +145,16 @@ chip: 'rgba(125,159,196,.09)',
       try { const value = window.localStorage.getItem(key); return value === null ? fallback : value; } catch { return fallback; }
     }
 
-    function writeStored(key, value) {
-      try { window.localStorage.setItem(key, value); } catch { /* storage is optional */ }
-    }
+function writeStored(key, value) {
+try { window.localStorage.setItem(key, value); } catch { /* storage is optional */ }
+}
+
+function readActivity() {
+try {
+const parsed = JSON.parse(window.localStorage.getItem(ACTIVITY_KEY) || '[]');
+return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail === 'string').slice(0, 80) : [];
+} catch { return []; }
+}
 
     function readNotes() {
       try {
@@ -307,6 +317,22 @@ chip: 'rgba(125,159,196,.09)',
       .rs-btn:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.65); }
       .rs-card:hover, .rs-module-card:hover, .rs-idea-card:hover, .rs-dashboard-card:hover, .rs-gallery-showcase:hover { transform:translateY(-2px); border-color:var(--rs-borderStrong, rgba(138,163,190,.4)); box-shadow:0 16px 34px var(--rs-shadow, rgba(0,0,0,.24)); }
       .rs-btn:focus-visible, .rs-viewtab:focus-visible, .rs-card:focus-visible, .rs-chip-link:focus-visible, .rs-chip-btn:focus-visible, .rs-task-input:focus-visible, .rs-chart-field select:focus-visible, .rs-chart-field input:focus-visible, .rs-note-input:focus-visible, .rs-note-delete:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4); outline-offset:2px; }
+      .rs-settings-panel { width:min(430px, calc(100vw - 36px)); max-height:min(74vh, 720px); overflow:auto; right:0; }
+      .rs-settings-toggle { display:flex; align-items:flex-start; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; cursor:pointer; }
+      .rs-settings-toggle input { accent-color:var(--rs-accent, #7d9fc4); margin-top:2px; }
+      .rs-settings-range { display:grid; grid-template-columns:78px 1fr 28px; align-items:center; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-settings-range input { accent-color:var(--rs-accent, #7d9fc4); }
+      .rs-settings-range b { text-align:right; color:var(--rs-text, inherit); }
+      .rs-settings-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+      .rs-settings-actions .rs-btn { min-height:30px; padding:6px 9px; font-size:10px; }
+      .rs-settings-import { position:relative; overflow:hidden; cursor:pointer; }
+      .rs-settings-section { margin-top:14px; padding-top:10px; border-top:1px solid var(--rs-border, rgba(127,127,127,.22)); }
+      .rs-settings-section-title { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--rs-text, inherit); font-size:11px; font-weight:600; margin-bottom:6px; }
+      .rs-settings-history { display:flex; flex-direction:column; gap:4px; max-height:190px; overflow:auto; }
+      .rs-settings-history-row { display:grid; grid-template-columns:76px 1fr; gap:8px; align-items:baseline; padding:4px 0; border-bottom:1px dashed var(--rs-border, rgba(127,127,127,.18)); font-size:10px; line-height:1.45; }
+      .rs-settings-history-time { color:var(--rs-muted, #aab4c0); font-variant-numeric:tabular-nums; }
+      .rs-settings-history-detail { color:var(--rs-text, inherit); overflow-wrap:anywhere; }
+      .rs-settings-pre { margin:6px 0 0; padding:9px; max-height:150px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; white-space:pre-wrap; }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -578,6 +604,11 @@ chip: 'rgba(125,159,196,.09)',
       });
       const [customAccent, setCustomAccent] = React.useState(() => readStored(ACCENT_KEY, '') || '');
       const [paletteOpen, setPaletteOpen] = React.useState(false);
+      const [settingsOpen, setSettingsOpen] = React.useState(false);
+      const [settingsNotice, setSettingsNotice] = React.useState('');
+      const [settingsError, setSettingsError] = React.useState('');
+      const [activityLog, setActivityLog] = React.useState(readActivity);
+      const [advancedMode, setAdvancedMode] = React.useState(() => readStored(ADVANCED_KEY, '0') === '1');
       const [notes, setNotes] = React.useState(readNotes);
       const [selectedQuote, setSelectedQuote] = React.useState('');
       const [draft, setDraft] = React.useState('');
@@ -656,7 +687,7 @@ chip: 'rgba(125,159,196,.09)',
       const [readerLoading, setReaderLoading] = React.useState(false);
       const [readerError, setReaderError] = React.useState('');
       const [readerFormat, setReaderFormat] = React.useState('text');
-      const [readerFontSize, setReaderFontSize] = React.useState(15);
+      const [readerFontSize, setReaderFontSize] = React.useState(() => { const value = Number(readStored(FONT_KEY, '15')); return Number.isFinite(value) ? Math.min(22, Math.max(12, Math.round(value))) : 15; });
       const [pdfUrl, setPdfUrl] = React.useState('');
       const [pdfStatus, setPdfStatus] = React.useState('idle');
       const [pdfError, setPdfError] = React.useState('');
@@ -688,15 +719,16 @@ chip: 'rgba(125,159,196,.09)',
       React.useEffect(() => {
         if (!mode) return;
         const onKeyDown = (event) => {
-          if (event.key === 'Escape') {
-            if (paletteOpen) setPaletteOpen(false);
-            else store.set(false);
-          }
+        if (event.key === 'Escape') {
+          if (paletteOpen) setPaletteOpen(false);
+          else if (settingsOpen) setSettingsOpen(false);
+          else store.set(false);
+        }
         };
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, store]);
+      }, [mode, paletteOpen, settingsOpen, store]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -704,6 +736,16 @@ chip: 'rgba(125,159,196,.09)',
       React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
       React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
+      React.useEffect(() => { writeStored(FONT_KEY, String(readerFontSize)); }, [readerFontSize]);
+      React.useEffect(() => { writeStored(ADVANCED_KEY, advancedMode ? '1' : '0'); }, [advancedMode]);
+      React.useEffect(() => { writeStored(ACTIVITY_KEY, JSON.stringify(activityLog.slice(0, 80))); }, [activityLog]);
+      React.useEffect(() => {
+        if (!mode) return;
+        setActivityLog(previous => {
+          if (previous[0]?.kind === 'view' && previous[0]?.detail === view) return previous;
+          return [{ at: new Date().toISOString(), kind: 'view', detail: view }, ...previous].slice(0, 80);
+        });
+      }, [mode, view]);
       React.useEffect(() => {
         if (!mode) return;
         let alive = true;
@@ -987,6 +1029,7 @@ chip: 'rgba(125,159,196,.09)',
           await callBridge('workspace.taskAdd', { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
           setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo');
           setTaskNotice(L('任务已添加到看板。', 'Task added to the board.'));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task', detail: taskTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
         finally { setTaskBusy(false); }
@@ -997,6 +1040,7 @@ chip: 'rgba(125,159,196,.09)',
         try {
           await callBridge('workspace.taskUpdate', { taskId, patch: { status } });
           setTaskNotice(L('任务状态已更新。', 'Task status updated.'));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-status', detail: `${taskId} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
         finally { setTaskBusy(false); }
@@ -1057,6 +1101,7 @@ chip: 'rgba(125,159,196,.09)',
           const result = await callBridge('chart.generate', payload);
           const message = L(`已生成图表：${result.title || chartType}（${result.id}）。对应图与 spec 已进入图库。`, `Generated chart: ${result.title || chartType} (${result.id}). The figure and spec are in the gallery.`);
           setChartNotice(message); setLibExportNotice(message);
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'chart', detail: result.title || chartType }, ...previous].slice(0, 80));
           setFigurePanelOpen(true); await loadFigureGallery();
         } catch (error) { setChartError(error.message || String(error)); }
         finally { setChartBusy(false); }
@@ -1110,6 +1155,62 @@ chip: 'rgba(125,159,196,.09)',
         setPdfPageNumber(next); setLibQuote(''); setSelectedQuote(''); setLibQuotePage(undefined); setSideTab('notes');
       };
       const themeLabel = lang === 'en' ? theme.en : theme.zh;
+      const triggerDownload = (filename, content, mime) => {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url; anchor.download = filename; anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const exportCockpitConfig = () => {
+        triggerDownload(`research-suite-config-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), themeId, customAccent, readerFontSize, advancedMode, notes: notes.slice(0, 80) }, null, 2), 'application/json');
+        setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-export', detail: 'research-suite-config.json' }, ...previous].slice(0, 80));
+        setSettingsNotice(L('配置已导出。', 'Configuration exported.'));
+      };
+      const importCockpitConfig = async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        setSettingsError(''); setSettingsNotice('');
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || parsed.version !== 1) throw new Error(L('不是本插件的配置文件（version 1）。', 'Not a research-suite config file (version 1).'));
+          if (parsed.themeId === 'auto' || THEMES.some(theme => theme.id === parsed.themeId)) setThemeId(parsed.themeId);
+          if (typeof parsed.customAccent === 'string') { if (!parsed.customAccent || /^#[0-9a-f]{6}$/i.test(parsed.customAccent)) setCustomAccent(parsed.customAccent); }
+          if (Number.isFinite(parsed.readerFontSize)) setReaderFontSize(Math.min(22, Math.max(12, Math.round(parsed.readerFontSize))));
+          if (typeof parsed.advancedMode === 'boolean') setAdvancedMode(parsed.advancedMode);
+          if (Array.isArray(parsed.notes)) setNotes(parsed.notes.filter(note => note && typeof note.quote === 'string').slice(0, 80).map(note => ({ id: String(note.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`), quote: note.quote.slice(0, 2000), comment: typeof note.comment === 'string' ? note.comment.slice(0, 800) : '', color: /^#[0-9a-f]{6}$/i.test(note.color) ? note.color : NOTE_COLORS[0].hex, createdAt: Number(note.createdAt) || Date.now() })));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-import', detail: 'config restored' }, ...previous].slice(0, 80));
+          setSettingsNotice(L('配置已导入。', 'Configuration imported.'));
+        } catch (error) { setSettingsError(error.message || String(error)); }
+        event.target.value = '';
+      };
+      const exportActivityLog = (format) => {
+        const lines = activityLog.map(item => `- ${item.at || ''} · ${item.kind || 'event'} · ${item.detail || ''}`).join('\n');
+        if (format === 'markdown') triggerDownload(`research-suite-activity-${new Date().toISOString().slice(0, 10)}.md`, `# Research Suite UI activity log\n\n${lines}\n`, 'text/markdown');
+        else triggerDownload(`research-suite-activity-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries: activityLog }, null, 2), 'application/json');
+        setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'activity-export', detail: format }, ...previous].slice(0, 80));
+        setSettingsNotice(format === 'markdown' ? L('界面历史已导出 Markdown。', 'UI history exported as Markdown.') : L('界面历史已导出 JSON。', 'UI history exported as JSON.'));
+      };
+      const clearActivityLog = () => {
+        setActivityLog([]); setSettingsError(''); setSettingsNotice(L('界面历史已清空。', 'UI history cleared.'));
+      };
+      const activityViewLabel = { home: L('总览', 'Overview'), library: L('文献与阅读', 'Literature & reading'), data: L('数据与实验', 'Data & experiments'), writing: L('写作与投稿', 'Writing & submission'), projects: L('项目与证据', 'Projects & evidence'), communication: L('汇报与申报', 'Talks & proposals'), integrity: L('科研规范', 'Integrity') };
+      const settingsPanel = settingsOpen ? h('div', { className: 'rs-palette-panel rs-settings-panel', role: 'dialog', 'aria-label': L('界面设置与备份', 'Interface settings & backup') },
+        h('div', { className: 'rs-palette-title' }, h('span', null, L('界面设置与备份', 'Interface settings & backup')), h('span', { className: 'rs-ann-count' }, advancedMode ? L('高级科研模式', 'Advanced') : L('普通模式', 'Basic'))),
+        h('p', { className: 'rs-palette-sub' }, L('本机界面偏好、批注与操作历史可备份与恢复；不会上传到网络。', 'Backup and restore local UI preferences, annotations and activity; nothing leaves this machine.')),
+        h('label', { className: 'rs-settings-toggle' }, h('input', { type: 'checkbox', checked: advancedMode, onChange: event => setAdvancedMode(event.target.checked) }), L('高级科研模式（显示字号范围与配置预览）', 'Advanced research mode (font range and config preview)')),
+        advancedMode ? h('label', { className: 'rs-settings-range' }, h('span', null, L('正文字号', 'Text size')), h('input', { type: 'range', min: 12, max: 22, value: readerFontSize, onChange: event => setReaderFontSize(Number(event.target.value)) }), h('b', null, String(readerFontSize))) : null,
+        h('div', { className: 'rs-settings-actions' },
+          h('button', { type: 'button', className: 'rs-btn', onClick: exportCockpitConfig }, L('导出配置', 'Export config')),
+          h('label', { className: 'rs-btn rs-settings-import' }, L('导入配置', 'Import config'), h('input', { type: 'file', accept: '.json,application/json', className: 'rs-file-input', onChange: importCockpitConfig })),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => exportActivityLog('markdown') }, L('导出日志 MD', 'Export log MD')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => exportActivityLog('json') }, L('导出日志 JSON', 'Export log JSON')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: clearActivityLog, disabled: !activityLog.length }, L('清空界面历史', 'Clear UI history'))),
+        settingsError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, settingsError) : null,
+        settingsNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, settingsNotice) : null,
+        h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, h('span', null, L('最近界面历史', 'Recent UI history')), h('span', { className: 'rs-ann-count' }, String(activityLog.length))),
+          activityLog.length ? h('div', { className: 'rs-settings-history' }, ...activityLog.slice(0, 12).map((item, index) => h('div', { className: 'rs-settings-history-row', key: index }, h('span', { className: 'rs-settings-history-time' }, String(item.at || '').replace('T', ' ').slice(5, 16)), h('span', { className: 'rs-settings-history-detail' }, `${item.kind || 'event'} · ${item.kind === 'view' ? (activityViewLabel[item.detail] || item.detail) : (item.detail || '')}`)))) : h('div', { className: 'rs-module-hint' }, L('还没有界面历史。切换工作区或更新任务后会记录在这里。', 'No UI history yet. Switch views or update a task to record it here.'))),
+        advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const header = h('header', { className: 'rs-topbar' },
         h('div', { className: 'rs-brand' },
           h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
@@ -1117,10 +1218,11 @@ chip: 'rgba(125,159,196,.09)',
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => setPaletteOpen(open => !open), title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
+          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
             h('span', { 'aria-hidden': true }, '⌄')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
           h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') },
             h('span', { 'aria-hidden': true }, '↩ '),
             h('span', { className: 'rs-return-label' }, t('returnFull'))),
@@ -1139,7 +1241,8 @@ chip: 'rgba(125,159,196,.09)',
               h('label', { className: 'rs-color-picker' },
                 h('input', { type: 'color', value: hasCustomAccent ? customAccent : (vars.accent.startsWith('#') ? vars.accent : '#6db8ff'), 'aria-label': t('customAccent'), onChange: event => setCustomAccent(event.target.value) }))),
             h('div', { className: 'rs-color-row', style: { marginTop: '8px', paddingTop: '8px', borderTop: '0' } },
-              h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null));
+              h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null,
+          settingsPanel));
 
       const areaCopy = {
         literature: {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0 — 2026-12-20
+
+### Added
+
+- Top-bar Settings panel: UI activity history (view switches, task add/status, chart generation), export history as Markdown/JSON, one-click clear history.
+- Configuration backup/import as versioned JSON (theme, accent, reader font size, advanced mode, local annotation notes, activity history) with input validation.
+- Reader font size 12–22 is persisted in localStorage; `FONT_KEY`; page refresh restores it.
+- Basic/advanced research mode toggle stored locally: advanced reveals font-size slider and JSON config preview; Esc closes settings panel.
+
+### Verification
+
+- Client static tests updated (settings panel, export/import functions, activity/font keys); syntax passes. CUA visual check of this round was skipped because the DSH window was minimized by the environment; static + full automated tests used instead.
+
 ## 0.11.0 — 2026-12-20
 
 ### Changed

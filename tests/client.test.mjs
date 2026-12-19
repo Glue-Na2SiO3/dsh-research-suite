@@ -161,6 +161,12 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /rs-skeleton-card/);
   assert.match(code, /rs-skeleton-pulse/);
   assert.match(code, /translateY\(-2px\)/);
+  assert.match(code, /rs-settings-panel/);
+  assert.match(code, /exportCockpitConfig/);
+  assert.match(code, /importCockpitConfig/);
+  assert.match(code, /exportActivityLog/);
+  assert.match(code, /FONT_KEY/);
+  assert.match(code, /ACTIVITY_KEY/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

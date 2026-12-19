@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.11.0",
-  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: muted low-saturation science theme, refined motion/focus/loading polish, visual dashboards, editable task board, Idea score board, external paper/code links, interactive PDF highlights, chart workbench, seven navigable areas and a deterministic 1500-round campaign harness.",
+  "version": "0.12.0",
+  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: muted low-saturation theme, motion/focus/skeleton polish, UI history/log export, configuration backup/import, advanced mode, visual dashboards, editable task board, Idea score board, external links, interactive PDF highlights and chart workbench.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
