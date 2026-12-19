@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0 — 2026-12-20
+
+### Added
+
+- Client RPC calls now race a 120s timeout (`CLIENT_TIMEOUT`) so a hung local host request cannot freeze the UI indicators forever; callers can opt into a per-call `timeoutMs` (minimum 1000ms).
+- Task board owner input maxLength 300 and notes maxLength 10000; previously title had 500.
+
+### Verification
+
+- Syntax + client static tests updated (`CLIENT_TIMEOUT`, `maxLength: 10000`).
+
 ## 0.13.0 — 2026-12-20
 
 ### Added

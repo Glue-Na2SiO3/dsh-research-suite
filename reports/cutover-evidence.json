@@ -1,7 +1,7 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "date": "2026-12-19",
-  "status": "v0.13.0 released; long-task progress bar, scrollbar polish, browser fallbacks, config import size guard",
+  "status": "v0.14.0 released; client RPC timeout guard and task input length hardening",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.12.0 (settings/history/config backup; superseded by v0.13.0)",
-  "releaseNotes": "docs/RELEASE-v0.13.0.md",
+  "previousRelease": "v0.13.0 (long-task progress and browser fallback; superseded by v0.14.0)",
+  "releaseNotes": "docs/RELEASE-v0.14.0.md",
   "nextSteps": ["real cross-browser test matrix", "long-task progress wiring to backend stages", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }

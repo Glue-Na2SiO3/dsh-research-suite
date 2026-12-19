@@ -714,10 +714,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [bridgeBusy, setBridgeBusy] = React.useState(false);
       const connection = (ctx.get && ctx.get('connection')) || ctx.connection;
       const sessions = (ctx.get && ctx.get('sessions')) || ctx.sessions;
-      const callBridge = async (endpoint, payload = {}) => {
+      const callBridge = async (endpoint, payload = {}, options = {}) => {
         if (!connection || !connection.rpc || typeof connection.rpc.call !== 'function') throw new Error('科研界面暂时无法连接本地 Host（connection 服务不可用）。');
         const sessionId = currentSessionId(sessions);
-        const result = await connection.rpc.call('/research-suite', endpoint, { sessionId, ...payload });
+        const timeoutMs = Number.isFinite(options.timeoutMs) ? Math.max(1000, options.timeoutMs) : 120000;
+        let timer;
+        const timeout = new Promise((_, reject) => { timer = setTimeout(() => { const error = new Error('本地科研服务响应超时，请稍后重试或缩小任务规模。'); error.code = 'CLIENT_TIMEOUT'; reject(error); }, timeoutMs); });
+        let result;
+        try { result = await Promise.race([connection.rpc.call('/research-suite', endpoint, { sessionId, ...payload }), timeout]); }
+        finally { clearTimeout(timer); }
         if (!result || !result.ok) {
           const error = new Error((result && result.error && result.error.message) || '本地科研服务调用失败。');
           error.code = result && result.error && result.error.code;
@@ -1713,12 +1718,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`)),
         h('div', { className: 'rs-task-composer' }, h('div', { className: 'rs-task-composer-grid' },
           h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
-          h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, maxLength: 300, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('截止日', 'Due')), h('input', { type: 'date', className: 'rs-task-input', value: taskDue, onChange: event => setTaskDue(event.target.value), 'aria-label': L('任务截止日', 'Task due date') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('优先级', 'Priority')), h('select', { className: 'rs-task-input', value: taskPriority, onChange: event => setTaskPriority(event.target.value), 'aria-label': L('任务优先级', 'Task priority') }, ...taskPriorityOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
           h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: taskStatus, onChange: event => setTaskStatus(event.target.value), 'aria-label': L('新任务状态', 'New task status') }, ...taskStatusOptions.map(item => h('option', { key: item.id, value: item.id }, item.label)))),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: taskBusy || !taskTitle.trim(), onClick: addWorkspaceTask }, taskBusy ? L('保存中…', 'Saving…') : L('＋ 添加任务', '＋ Add task')),
-          h('label', { className: 'rs-task-field rs-task-field-notes' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', className: 'rs-task-input', value: taskNotes, placeholder: L('补充说明、链接或依赖…', 'Context, link or dependency…'), onChange: event => setTaskNotes(event.target.value), 'aria-label': L('任务备注', 'Task notes') }))),
+          h('label', { className: 'rs-task-field rs-task-field-notes' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', className: 'rs-task-input', value: taskNotes, maxLength: 10000, placeholder: L('补充说明、链接或依赖…', 'Context, link or dependency…'), onChange: event => setTaskNotes(event.target.value), 'aria-label': L('任务备注', 'Task notes') }))),
           taskError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, taskError) : null,
           taskNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, taskNotice) : null),
         h('div', { className: 'rs-task-board' }, ...taskStatusOptions.map(status => {
