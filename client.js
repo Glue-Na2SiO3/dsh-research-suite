@@ -707,6 +707,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskNotice, setTaskNotice] = React.useState('');
       const [editingTaskId, setEditingTaskId] = React.useState('');
       const [ideaTitle, setIdeaTitle] = React.useState('');
+      const [ideaQuery, setIdeaQuery] = React.useState('');
       const [ideaQuestion, setIdeaQuestion] = React.useState('');
       const [ideaHypothesis, setIdeaHypothesis] = React.useState('');
       const [ideaMethod, setIdeaMethod] = React.useState('');
@@ -1857,8 +1858,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         })));
       const ideaMetricDefs = [['novelty', L('新颖性', 'Novelty')], ['impact', L('影响力', 'Impact')], ['feasibility', L('可行性', 'Feasibility')], ['dataReadiness', L('数据就绪', 'Data readiness')], ['risk', L('风险', 'Risk')]];
       const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };
+      const ideaQueryNorm = ideaQuery.trim().toLowerCase();
+      const visibleIdeaList = ideaQueryNorm ? ideaList.filter(idea => [idea.title, idea.question, idea.hypothesis, idea.method, idea.status, ...(idea.tags || [])].join(' ').toLowerCase().includes(ideaQueryNorm)) : ideaList;
       const ideaBoard = h('section', { className: 'rs-idea-board-shell', 'aria-label': L('Idea 候选看板', 'Idea candidates') },
-        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('Idea 候选看板', 'Idea candidates')), h('p', null, L('把研究问题、假设、方法、所需数据与风险摆在一起；评分为研究者自评，仅用于排序，不代表新颖性已被证明。', 'See the question, hypothesis, method, data needs and risks together; self-entered scores only help ranking, not proof of novelty.'))), h('span', { className: 'rs-task-board-summary' }, `${ideaList.length} ${L('个想法', 'ideas')}`)),
+        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('Idea 候选看板', 'Idea candidates')), h('p', null, L('把研究问题、假设、方法、所需数据与风险摆在一起；评分为研究者自评，仅用于排序，不代表新颖性已被证明。', 'See the question, hypothesis, method, data needs and risks together; self-entered scores only help ranking, not proof of novelty.'))), h('div', { className: 'rs-task-board-tools' }, h('input', { type: 'search', className: 'rs-task-search', value: ideaQuery, placeholder: L('筛选 Idea…', 'Filter ideas…'), 'aria-label': L('筛选 Idea', 'Filter ideas'), onChange: event => setIdeaQuery(event.target.value) }), h('span', { className: 'rs-task-board-summary' }, `${visibleIdeaList.length} / ${ideaList.length} ${L('个想法', 'ideas')}`))),
         h('div', { className: 'rs-idea-composer' },
           h('div', { className: 'rs-idea-composer-title' }, L('快速记录 Idea', 'Quick idea capture')),
           h('div', { className: 'rs-idea-composer-grid' },
@@ -1879,13 +1882,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-module-hint' }, L('评分为研究者自评，仅用于排序；风险越低越好，不代表新颖性已被证明。', 'Self-entered scores only rank ideas; lower risk is better and scores do not prove novelty.')),
           ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
           ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaScoreNotice) : null) : null,
-        ideaList.length ? h('div', { className: 'rs-idea-grid' }, ...ideaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
+        visibleIdeaList.length ? h('div', { className: 'rs-idea-grid' }, ...visibleIdeaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
           h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`)),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
           idea.recommendation && idea.recommendation !== 'unscored' ? h('div', { className: 'rs-idea-recommend' }, `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}`) : null,
-          (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, L('还没有 Idea。在对话里用 research_idea create 保存问题、假设、方法、所需数据与风险，再用 research_idea score 评分。', 'No ideas yet. Use research_idea create in the conversation, then score with research_idea score.')));
+          (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, ideaList.length ? L('没有匹配的 Idea。', 'No matching ideas.') : L('还没有 Idea。在对话里用 research_idea create 保存问题、假设、方法、所需数据与风险，再用 research_idea score 评分。', 'No ideas yet. Use research_idea create in the conversation, then score with research_idea score.')));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
         [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, ideaBoard, taskBoard));

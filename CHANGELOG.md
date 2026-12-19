@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0 — 2026-12-20
+
+### Added
+
+- Idea candidate board search/filter (`ideaQuery` / `visibleIdeaList`) by title,
+  question, hypothesis, method, status and tags; header shows filtered/total
+  idea count; no-match message distinguishes from empty board.
+
 ## 0.23.0 — 2026-12-20
 
 ### Added
