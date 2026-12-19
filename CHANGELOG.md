@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.36.0 — 2026-12-20
+
+### Changed
+
+- Task board export always exports all tasks (not just filtered results). While a
+  search filter is active, buttons now say “导出全部 CSV / Export all CSV” and
+  “导出全部 MD / Export all MD” so the scope is explicit.
+
 ## 0.35.0 — 2026-12-20
 
 ### Fixed
