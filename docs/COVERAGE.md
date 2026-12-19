@@ -1,4 +1,4 @@
-# 覆盖矩阵（v0.7.0）
+# 覆盖矩阵（v0.8.0）
 
 完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
 
@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；263 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；264 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，39,882 字符索引，词间距修复） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -46,8 +46,9 @@
 | 驾驶舱六区导航（v0.6.0） | 六张能力卡可点击；`workspace.overview` 真实本地计数；`app.status` 动态版本；面板列工具、已接通能力和示例 | `tests/client.test.mjs` + `tests/ui-bridge.test.mjs`；真实 CUA 点击实验与分析卡并看到 0 实验/0 复现/1 图/1 数据集与 v0.5.1 动态页脚（发版前） |
 | 交互式 PDF 划词（v0.7.0） | `pdf.page` RPC + `lib/pdf-viewer.js` + `scripts/pdf_view.py`：pypdfium2 渲染页图、pdfplumber 词框透明文字层、已有批注高亮框；「PDF 划词」拖选后由词框重建空格、保存 page/quote/comment/color 批注；批注刷新后回显 | `tests/pdf-viewer.test.mjs` 2 项；真实 CUA 在 Attention 第 1 页拖选标题，捕获带空格引句，保存后显示 2 处高亮/批注 2 |
 | 可视化图表工作台（v0.7.0） | `chart.sources/inspect/generate` RPC + `lib/chart-workbench.js` + Python `chart_inspect/chart_data`；登记数据集或工作区路径 → 列画像 → 9 类图型映射/聚合/主题 → PNG/SVG/spec/manifest → 图库自动刷新 | `tests/chart-workbench.test.mjs` 2 项（真实 matplotlib）；真实 CUA 用 demo scores.csv 读取 6 行/2 列并生成 bar 图，图库出现新图 |
-| 跨平台适配 | MCP stdio（32 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；263 tests |
-| GitHub 发布 | 公开仓库、v0.7.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
+| 真实科研用户旅程与七区工作区（v0.8.0） | `docs/RESEARCH-USER-JOURNEY-PROMPT.md`；顶栏 总览/文献与阅读/数据与实验/写作与投稿/项目与证据/汇报与申报/科研规范；`workspace.records` RPC；数据/写作/项目/汇报/规范页展示真实记录或可执行空状态；能力卡直达；切页滚顶与字体优化 | `tests/ui-bridge.test.mjs` 项目/日志 records；`tests/client.test.mjs` 七区 tab 与 area page；真实 CUA 逐页检查数据/写作/项目/汇报/规范与记录显示 |
+| 跨平台适配 | MCP stdio（32 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；264 tests |
+| GitHub 发布 | 公开仓库、v0.8.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
 
 ## 已移除/不再提供
 
@@ -60,4 +61,5 @@
 见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
 
 1. 扫描版 PDF 的 OCR 文字层，以及拖拽矩形/画笔/自由线条批注（当前拖选依赖 PDF 文本层，保存整词引句；无 OCR）。
-2. 更深入的报告/投稿/伦理工作流等增强，详见 FEATURES.md。
+2. 非文献区页面的直接编辑/新建表单：当前数据/写作/项目/汇报/规范页为真实只读记录视图，新建、修改、删除与导出仍通过对话调用 `research_*` 工具（页面给出可执行提示）。
+3. 更深入的报告/投稿/伦理工作流等增强，详见 FEATURES.md。

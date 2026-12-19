@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createResearchUiRpcHandler, registerResearchUiBridge } from '../lib/ui-bridge.js';
 import { addAnnotation, addAttachment, addNote, addPaper, createCollection, getPaper, setCollectionMembership, setPaperTextIndex } from '../lib/paper-library.js';
+import { addLog, createProject } from '../lib/workspace.js';
 import { withTempDir } from './helpers.mjs';
 
 const OWNER = { principal: { kind: 'owner' } };
@@ -142,6 +143,19 @@ test('cockpit RPC reports package version and real workspace overview counts', a
     assert.equal(overview.ok, true);
     assert.equal(overview.value.papers, 1);
     for (const key of ['queries', 'knowledgeCards', 'evidence', 'protocols', 'proposals', 'labTasks', 'ideas', 'manuscripts', 'reproductions', 'figures', 'datasets', 'designs', 'reviews', 'submissions', 'reports', 'citations', 'projects', 'logs', 'claims', 'experiments']) assert.ok(key in overview.value, `missing overview count ${key}`);
+  });
+});
+
+test('cockpit RPC returns records for the data, writing, projects, communication and integrity views', async () => {
+  await withTempDir(async root => {
+    await createProject(root, { id: 'records-proj', title: 'Records project', question: 'What should the cockpit show?' });
+    await addLog(root, { projectId: 'records-proj', kind: 'note', title: 'First note', content: 'A real log entry.' });
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const result = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    for (const key of ['datasets', 'figures', 'protocols', 'reproductions', 'designs', 'experiments', 'projects', 'logs', 'claims', 'evidence', 'tasks', 'manuscripts', 'proposals', 'submissions', 'reports']) assert.ok(Array.isArray(result.value[key]), `missing records array ${key}`);
+    assert.equal(result.value.projects[0].title, 'Records project');
+    assert.equal(result.value.logs[0].title, 'First note');
   });
 });
 

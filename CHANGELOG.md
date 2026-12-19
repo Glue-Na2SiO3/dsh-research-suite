@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 — 2026-12-19
+
+### Added
+
+- Researcher-perspective task prompt (`docs/RESEARCH-USER-JOURNEY-PROMPT.md`) covering literature, data/experiments, writing/submission, projects/evidence, talks/proposals, integrity, UI/aesthetics and release checks.
+- Seven navigable cockpit views: Overview, Literature & reading, Data & experiments, Writing & submission, Projects & evidence, Talks & proposals, Integrity. Overview capability cards now enter their mapped workspace.
+- Owner-only `workspace.records` RPC and per-area pages backed by real records: datasets, figures, protocols, reproductions, designs, experiments, projects, logs, claims, evidence, lab tasks, manuscripts, proposals, submissions and reports. Data view includes chart workbench/figure gallery entries; empty pages give concrete tool guidance.
+
+### Changed
+
+- Fixed view-switch scroll retention by resetting the overlay scroll to top.
+- Improved area-page metadata typography and added wrapped tabs + subtle page animation.
+
 ## 0.7.0 — 2026-12-19
 
 ### Added

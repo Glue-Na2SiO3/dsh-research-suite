@@ -33,6 +33,14 @@
 | `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
 | `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
 
+## v0.8.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
+
+- `workspace.records`：按当前工作区返回 datasets / figures / protocols / reproductions / designs / experiments / projects / logs / claims / evidence / tasks / manuscripts / proposals / submissions / reports，供七个驾驶舱区域渲染真实记录或空状态。
+- 驾驶舱顶栏：总览、文献与阅读、数据与实验、写作与投稿、项目与证据、汇报与申报、科研规范；首页六张能力卡直接进入对应区域。
+- 数据与实验页：登记数据集、图库、协议、复现、设计、实验模块；可从真实数据集直接打开图表工作台；图表工作台与图库也在此内嵌。
+- 写作/项目/汇报/规范页：真实只读记录卡片 + 空状态工具提示（如 research_dataset register、research_protocol create、research_evidence add）；记录的新建/修改仍在对话中由对应 `research_*` 工具完成。
+- 切换视图时 overlay 滚动回顶；新页面文字层级提高（模块标题 14px、实体标题 12px、元数据 10px）。
+
 ## v0.7.0 新增 / 扩展（界面 RPC，不是额外 MCP 工具）
 
 - `pdf.page`：`{paperId,page,scale?}` → 当前页 PNG base64、页数、PDF 点宽高、`words`（pdfplumber 词框）与 `highlights`（已保存批注引文匹配的框）；先核验原 PDF SHA-256。驾驶舱「PDF 划词」用这些词框渲染透明可拖选文字层，拖选后把选中的词重建成带空格的引句，并通过既有 `annotation.add` 保存 `page/quote/comment/color`。

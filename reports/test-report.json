@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
-  "version": "0.7.0",
-  "startedAt": "2026-12-19T15:51:44.497Z",
-  "finishedAt": "2026-12-19T15:53:08.279Z",
+  "version": "0.8.0",
+  "startedAt": "2026-12-19T16:11:39.208Z",
+  "finishedAt": "2026-12-19T16:12:57.904Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -37,8 +37,8 @@
     "tests\\verification.test.mjs",
     "tests\\workspace.test.mjs"
   ],
-  "tests": 263,
-  "pass": 263,
+  "tests": 264,
+  "pass": 264,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -1150,211 +1150,216 @@
     {
       "ok": true,
       "index": 222,
-      "name": "cockpit RPC returns a bounded text window and reader metadata"
+      "name": "cockpit RPC returns records for the data, writing, projects, communication and integrity views"
     },
     {
       "ok": true,
       "index": 223,
-      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
+      "name": "cockpit RPC returns a bounded text window and reader metadata"
     },
     {
       "ok": true,
       "index": 224,
-      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
+      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
     },
     {
       "ok": true,
       "index": 225,
-      "name": "cockpit RPC can return the stored original PDF as verified base64"
+      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
     },
     {
       "ok": true,
       "index": 226,
-      "name": "ui bridge registers only when a Connection RPC service exists"
+      "name": "cockpit RPC can return the stored original PDF as verified base64"
     },
     {
       "ok": true,
       "index": 227,
-      "name": "verifyReferences marks a matching DOI reference as verified"
+      "name": "ui bridge registers only when a Connection RPC service exists"
     },
     {
       "ok": true,
       "index": 228,
-      "name": "verifyReferences flags a year mismatch without declaring the work missing"
+      "name": "verifyReferences marks a matching DOI reference as verified"
     },
     {
       "ok": true,
       "index": 229,
-      "name": "verifyReferences flags a missing first-author match"
+      "name": "verifyReferences flags a year mismatch without declaring the work missing"
     },
     {
       "ok": true,
       "index": 230,
-      "name": "verifyReferences reports a retracted work separately"
+      "name": "verifyReferences flags a missing first-author match"
     },
     {
       "ok": true,
       "index": 231,
-      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
+      "name": "verifyReferences reports a retracted work separately"
     },
     {
       "ok": true,
       "index": 232,
-      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
+      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
     },
     {
       "ok": true,
       "index": 233,
-      "name": "verifyReferences maps a network failure to unavailable, not not_found"
+      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
     },
     {
       "ok": true,
       "index": 234,
-      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
+      "name": "verifyReferences maps a network failure to unavailable, not not_found"
     },
     {
       "ok": true,
       "index": 235,
-      "name": "verifyReferences returns not_found for a weak title match without DOI"
+      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
     },
     {
       "ok": true,
       "index": 236,
-      "name": "verifyReferences validates reference count and item types"
+      "name": "verifyReferences returns not_found for a weak title match without DOI"
     },
     {
       "ok": true,
       "index": 237,
-      "name": "verifyReferences handles mixed results and summarizes counts"
+      "name": "verifyReferences validates reference count and item types"
     },
     {
       "ok": true,
       "index": 238,
-      "name": "verifyReferences includes a limitations statement about coverage"
+      "name": "verifyReferences handles mixed results and summarizes counts"
     },
     {
       "ok": true,
       "index": 239,
-      "name": "createProject fills defaults and persists a project"
+      "name": "verifyReferences includes a limitations statement about coverage"
     },
     {
       "ok": true,
       "index": 240,
-      "name": "createProject rejects duplicate IDs"
+      "name": "createProject fills defaults and persists a project"
     },
     {
       "ok": true,
       "index": 241,
-      "name": "createProject validates titles and tags"
+      "name": "createProject rejects duplicate IDs"
     },
     {
       "ok": true,
       "index": 242,
-      "name": "createProject rejects invalid status and deadline types"
+      "name": "createProject validates titles and tags"
     },
     {
       "ok": true,
       "index": 243,
-      "name": "listProjects filters by status and orders by recent update"
+      "name": "createProject rejects invalid status and deadline types"
     },
     {
       "ok": true,
       "index": 244,
-      "name": "getProject reports a missing project"
+      "name": "listProjects filters by status and orders by recent update"
     },
     {
       "ok": true,
       "index": 245,
-      "name": "updateProject merges allowed fields and bumps updatedAt"
+      "name": "getProject reports a missing project"
     },
     {
       "ok": true,
       "index": 246,
-      "name": "updateProject rejects an invalid status"
+      "name": "updateProject merges allowed fields and bumps updatedAt"
     },
     {
       "ok": true,
       "index": 247,
-      "name": "addLog appends an entry and listLogs returns newest first"
+      "name": "updateProject rejects an invalid status"
     },
     {
       "ok": true,
       "index": 248,
-      "name": "listLogs filters by project, kind, limit and offset"
+      "name": "addLog appends an entry and listLogs returns newest first"
     },
     {
       "ok": true,
       "index": 249,
-      "name": "searchLogs uses all query terms and ignores case"
+      "name": "listLogs filters by project, kind, limit and offset"
     },
     {
       "ok": true,
       "index": 250,
-      "name": "searchLogs rejects an empty query and invalid log kind"
+      "name": "searchLogs uses all query terms and ignores case"
     },
     {
       "ok": true,
       "index": 251,
-      "name": "addLog validates unknown project and long titles"
+      "name": "searchLogs rejects an empty query and invalid log kind"
     },
     {
       "ok": true,
       "index": 252,
-      "name": "addClaim defaults status, confidence and evidence"
+      "name": "addLog validates unknown project and long titles"
     },
     {
       "ok": true,
       "index": 253,
-      "name": "addClaim validates evidence stance and confidence bounds"
+      "name": "addClaim defaults status, confidence and evidence"
     },
     {
       "ok": true,
       "index": 254,
-      "name": "listClaims filters by project and status"
+      "name": "addClaim validates evidence stance and confidence bounds"
     },
     {
       "ok": true,
       "index": 255,
-      "name": "addExperiment fills defaults and stores variables and metrics"
+      "name": "listClaims filters by project and status"
     },
     {
       "ok": true,
       "index": 256,
-      "name": "updateExperiment updates status and results"
+      "name": "addExperiment fills defaults and stores variables and metrics"
     },
     {
       "ok": true,
       "index": 257,
-      "name": "updateExperiment rejects a missing experiment and invalid status"
+      "name": "updateExperiment updates status and results"
     },
     {
       "ok": true,
       "index": 258,
-      "name": "experiment inputs reject invalid arrays"
+      "name": "updateExperiment rejects a missing experiment and invalid status"
     },
     {
       "ok": true,
       "index": 259,
-      "name": "malformed state.json produces a typed corruption error"
+      "name": "experiment inputs reject invalid arrays"
     },
     {
       "ok": true,
       "index": 260,
-      "name": "concurrent log writes are not lost"
+      "name": "malformed state.json produces a typed corruption error"
     },
     {
       "ok": true,
       "index": 261,
-      "name": "concurrent claim writes preserve all claims"
+      "name": "concurrent log writes are not lost"
     },
     {
       "ok": true,
       "index": 262,
-      "name": "listLogs handles empty store and limit bounds"
+      "name": "concurrent claim writes preserve all claims"
     },
     {
       "ok": true,
       "index": 263,
+      "name": "listLogs handles empty store and limit bounds"
+    },
+    {
+      "ok": true,
+      "index": 264,
       "name": "addLog accepts empty content but not an omitted title"
     }
   ]

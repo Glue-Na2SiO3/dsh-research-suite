@@ -246,6 +246,29 @@ window.__ModuleLoader__.load({
       .rs-area-example { margin-top:10px; padding:9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-chip, rgba(127,127,127,.1)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
       .rs-area-example code { display:block; margin-top:4px; color:var(--rs-text, inherit); font-family:inherit; }
       .rs-area-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+      .rs-viewtabs { flex-wrap:wrap; }
+      .rs-area-page { display:flex; flex-direction:column; gap:14px; animation:rs-rise .35s ease both; }
+      .rs-area-page-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; padding:22px 24px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-area-page-head h1 { margin:0 0 6px; font-size:28px; line-height:1.2; }
+      .rs-area-page-lead { margin:0; max-width:760px; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.75; }
+      .rs-area-stats { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+      .rs-area-stat { display:inline-flex; align-items:baseline; gap:5px; padding:5px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-area-stat b { color:var(--rs-text, inherit); font-size:13px; }
+      .rs-area-page-note { padding:10px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
+      .rs-module-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px; align-items:start; }
+      .rs-module-card { padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.06)); min-width:0; }
+      .rs-module-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+      .rs-module-head h3 { margin:0; font-size:14px; }
+      .rs-module-count { padding:2px 8px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-accent, #6db8ff); font-size:10px; }
+      .rs-module-hint { margin-top:8px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.65; }
+      .rs-entity-list { display:flex; flex-direction:column; gap:7px; max-height:330px; overflow:auto; }
+      .rs-entity { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-entity-title { color:var(--rs-text, inherit); font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+      .rs-entity-meta, .rs-entity-notes { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-line; }
+      .rs-entity-empty { padding:10px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
+      .rs-entity-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+      .rs-chip-btn { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:9px; padding:4px 7px; cursor:pointer; }
+      .rs-chip-btn:hover { background:var(--rs-chip, rgba(127,127,127,.14)); border-color:var(--rs-accent, #6db8ff); }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -471,6 +494,9 @@ window.__ModuleLoader__.load({
       const [overviewStatus, setOverviewStatus] = React.useState('idle');
       const [overviewError, setOverviewError] = React.useState('');
       const [appVersion, setAppVersion] = React.useState('');
+      const [records, setRecords] = React.useState(null);
+      const [recordsStatus, setRecordsStatus] = React.useState('idle');
+      const [recordsError, setRecordsError] = React.useState('');
       const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
       const [chartSources, setChartSources] = React.useState([]);
       const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
@@ -549,6 +575,10 @@ window.__ModuleLoader__.load({
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
       }, [mode, paletteOpen, store]);
+      React.useEffect(() => {
+        if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
+        rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      }, [mode, view]);
       React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
       React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
@@ -565,6 +595,13 @@ window.__ModuleLoader__.load({
         callBridge('workspace.overview').then(result => { if (!alive) return; setWorkspaceOverview(result || {}); setOverviewStatus('ready'); }).catch(error => { if (!alive) return; setOverviewStatus('error'); setOverviewError(error.message || String(error)); });
         return () => { alive = false; };
       }, [mode, areaPanel]);
+      React.useEffect(() => {
+        if (!mode || view === 'home' || view === 'library') return;
+        let alive = true;
+        setRecordsStatus('loading'); setRecordsError('');
+        callBridge('workspace.records').then(result => { if (!alive) return; setRecords(result || {}); setRecordsStatus('ready'); }).catch(error => { if (!alive) return; setRecordsStatus('error'); setRecordsError(error.message || String(error)); });
+        return () => { alive = false; };
+      }, [mode, view, libRefresh]);
       React.useEffect(() => () => {
         if (pdfUrlRef.current && window.URL && typeof window.URL.revokeObjectURL === 'function') window.URL.revokeObjectURL(pdfUrlRef.current);
         pdfUrlRef.current = '';
@@ -1009,7 +1046,8 @@ window.__ModuleLoader__.load({
       };
       const activeArea = areaPanel ? areaCopy[areaPanel] : null;
       const areaMetrics = activeArea && workspaceOverview ? activeArea.metrics.map(item => [item[0], workspaceOverview[item[1]] ?? '—']) : [];
-      const cardViews = (Array.isArray(cards) ? cards : []).map((card, index) => h('button', { type: 'button', className: `rs-card rs-card-action${areaPanel === card[3] ? ' is-active' : ''}`, key: index, 'aria-pressed': areaPanel === card[3], onClick: () => setAreaPanel(areaPanel === card[3] ? '' : card[3]), style: { animationDelay: `${index * 45}ms` } },
+      const areaViewId = { literature: 'library', writing: 'writing', analysis: 'data', projects: 'projects', communication: 'communication', integrity: 'integrity' };
+      const cardViews = (Array.isArray(cards) ? cards : []).map((card, index) => h('button', { type: 'button', className: `rs-card rs-card-action${areaPanel === card[3] ? ' is-active' : ''}`, key: index, 'aria-pressed': areaPanel === card[3], onClick: () => { setAreaPanel(card[3]); setView(areaViewId[card[3]] || 'home'); }, style: { animationDelay: `${index * 45}ms` } },
         h('div', { className: 'rs-card-head' },
           h('span', { className: 'rs-card-icon', 'aria-hidden': true }, card[0]),
           h('span', null, card[1])),
@@ -1024,7 +1062,7 @@ window.__ModuleLoader__.load({
           h('div', null, h('h3', null, L('对应工具', 'Tools')), h('div', { className: 'rs-area-tools' }, ...activeArea.tools.map(tool => h('code', { key: tool }, tool))))),
         h('div', { className: 'rs-area-example' }, h('span', null, L('回到对话中可以直接这样用', 'Try asking in the conversation')), h('code', null, activeArea.example)),
         h('div', { className: 'rs-area-actions' },
-          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { setView('library'); setAreaPanel(''); } }, L('打开文献库', 'Open library')),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { setView(areaViewId[areaPanel] || 'library'); setAreaPanel(''); } }, L('打开该工作区', 'Open this workspace')),
           areaPanel === 'analysis' ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setView('library'); if (!figurePanelOpen) toggleFigureGallery(); } }, L('打开科研图库', 'Open figure gallery')) : null)) : null;
       const exampleViews = (Array.isArray(examples) ? examples : []).map((example, index) => h('div', { className: 'rs-example', key: index }, example));
       const left = h('div', { className: 'rs-left' },
@@ -1323,12 +1361,85 @@ window.__ModuleLoader__.load({
         chartError ? h('div', { className: 'rs-chart-status rs-web-error', role: 'alert' }, chartError) : null,
         chartNotice ? h('div', { className: 'rs-chart-status rs-chart-success', role: 'status' }, chartNotice) : null) : null;
       const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel);
+      const rec = records || {};
+      const shortDate = value => value ? String(value).slice(0, 10) : '—';
+      const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
+      const entity = (key, title, meta, notes, actions = null) => h('article', { className: 'rs-entity', key },
+        h('div', { className: 'rs-entity-title' }, title || L('未命名', 'Untitled')),
+        meta ? h('div', { className: 'rs-entity-meta' }, meta) : null,
+        notes ? h('div', { className: 'rs-entity-notes' }, notes) : null,
+        actions || null);
+      const entityList = (items, renderer, emptyText) => items?.length ? h('div', { className: 'rs-entity-list' }, ...items.map(renderer)) : h('div', { className: 'rs-entity-empty' }, emptyText);
+      const moduleCard = (key, title, count, body, hint = null) => h('section', { className: 'rs-module-card', key },
+        h('div', { className: 'rs-module-head' }, h('h3', null, title), h('span', { className: 'rs-module-count' }, String(count ?? '—'))),
+        body,
+        hint ? h('div', { className: 'rs-module-hint' }, hint) : null);
+      const recordsNotice = recordsStatus === 'loading' && !records
+        ? h('div', { className: 'rs-area-page-note' }, L('正在读取工作区记录…', 'Loading workspace records…'))
+        : recordsError ? h('div', { className: 'rs-area-page-note rs-web-error' }, `${L('读取工作区记录失败：', 'Could not load workspace records: ')}${recordsError}`) : null;
+      const areaPage = (title, subtitle, stats, modules, actions = null, extra = null) => h('section', { className: 'rs-area-page' },
+        h('div', { className: 'rs-area-page-head' }, h('div', null, h('h1', null, title), h('p', { className: 'rs-area-page-lead' }, subtitle), h('div', { className: 'rs-area-stats' }, ...stats.map(item => h('span', { className: 'rs-area-stat', key: item[0] }, h('b', null, String(item[1] ?? '—')), item[0])))),
+          h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), actions)),
+        recordsNotice, h('div', { className: 'rs-module-grid' }, ...modules), extra);
+      const datasetList = rec.datasets || [], figureList = rec.figures || [], protocolList = rec.protocols || [], reproList = rec.reproductions || [], designList = rec.designs || [], experimentList = rec.experiments || [];
+      const manuscriptList = rec.manuscripts || [], proposalList = rec.proposals || [], submissionList = rec.submissions || [], reportList = rec.reports || [];
+      const projectList = rec.projects || [], logList = rec.logs || [], claimList = rec.claims || [], evidenceList = rec.evidence || [], taskList = rec.tasks || [];
+      const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
+        `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
+        `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`);
+      const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
+        entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
+          h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setChartPath(dataset.path || ''); setChartMeta(null); setChartError(''); setChartNotice(''); setChartPanelOpen(true); } }, L('在图表工作台打开', 'Open in chart workbench')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
+        L('登记数据后可生成数据字典、SHA-256、provenance，并进入图表工作台。', 'Registering adds a dictionary, SHA-256, provenance and makes the data available to the chart workbench.'));
+      const figureModule = moduleCard('figures', L('科研图库', 'Figure gallery'), figureList.length,
+        h('div', null, entityList(figureList, (figure, index) => entity(`figure-${figure.id || index}`, figure.title || figure.type, `${figure.type || ''} · ${shortDate(figure.createdAt)} · ${figure.files?.[0]?.path || ''}`, null), L('还没有图。打开图表工作台生成第一张图，或让 Agent 用 research_plot 生成。', 'No figures yet. Generate one in the chart workbench or ask the Agent to use research_plot.')),
+          h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setFigurePanelOpen(true); loadFigureGallery(); } }, L('打开图库预览', 'Open gallery preview')))),
+        L('图表以 PNG/SVG 保存；spec 记录数据映射，manifest 供驾驶舱预览。', 'Figures are stored as PNG/SVG; specs record the data mapping and the manifest powers cockpit previews.'));
+      const chartModule = moduleCard('chart-workbench', L('图表工作台', 'Chart workbench'), figureList.length,
+        h('div', { className: 'rs-module-hint' }, L('读取本地数据列 → 选择图型/变量 → 生成可复现图表并自动进入图库。', 'Inspect local columns → choose chart and variables → generate a reproducible figure into the gallery.')),
+        null);
+      const protocolModule = moduleCard('protocols', L('协议与记录', 'Protocols'), protocolList.length, entityList(protocolList, (item, index) => entity(`protocol-${item.id || index}`, item.title, `${item.status || 'draft'} · v${item.version ?? 1} · ${item.stepsCount ?? 0} ${L('步', 'steps')} · ${item.deviationCount ?? 0} ${L('偏离', 'deviations')}`, clip(item.objective, 200)), L('还没有协议。可在对话里用 research_protocol create 建立版本化材料/步骤记录。', 'No protocols yet. Use research_protocol create in the conversation to start a versioned protocol.')));
+      const reproModule = moduleCard('reproductions', L('复现实验', 'Reproductions'), reproList.length, entityList(reproList, (item, index) => entity(`repro-${item.id || index}`, item.title, `${item.status || ''} · ${item.runCount ?? 0} ${L('次运行', 'runs')} · ${item.comparisonCount ?? 0} ${L('次对照', 'comparisons')}${item.lastVerdict ? ` · ${item.lastVerdict}` : ''}`, item.paperTitle || item.paperId || clip(item.codeUrl, 160)), L('还没有复现记录。在对话里用 research_repro create 建立复现信息卡。', 'No reproduction records yet. Use research_repro create in the conversation.')));
+      const designModule = moduleCard('designs', L('研究设计', 'Study designs'), designList.length, entityList(designList, (item, index) => entity(`design-${item.id || index}`, item.title, `${item.status || ''} · ${item.percentComplete ?? 0}% ${L('完成', 'complete')} · ${shortDate(item.updatedAt)}`, null), L('还没有研究设计。在对话里用 research_design create 建立假设、结局和伦理字段。', 'No designs yet. Use research_design create in the conversation.')));
+      const experimentModule = moduleCard('experiments', L('实验台账', 'Experiments'), experimentList.length, entityList(experimentList, (item, index) => entity(`experiment-${item.id || index}`, item.title, `${item.status || ''} · ${shortDate(item.updatedAt)}`, item.results ? clip(item.results, 200) : null), L('还没有实验记录。可在对话里用 research_experiment add 记下假设、状态与结果。', 'No experiment records yet. Use research_experiment add in the conversation.')));
+      const dataView = h(React.Fragment, null,
+        areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
+          [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
+          [datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule],
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
+        chartPanel, figurePanel);
+      const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
+      const proposalModule = moduleCard('proposals', L('申报书', 'Proposals'), proposalList.length, entityList(proposalList, (item, index) => entity(`proposal-${item.id || index}`, item.title, `${item.type || 'grant'} · ${item.status || 'draft'} · ${item.funder || L('资助方未填', 'funder unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.wordCount ?? 0} ${L('词', 'words')}`, item.summary ? clip(item.summary, 220) : null), L('还没有申报书草稿。在对话里用 research_proposal create 建立模板与章节。', 'No proposal drafts yet. Use research_proposal create in the conversation.')), L('默认章节模板可增删改；preflight 标出占位符与空章节；仅本地起草，不代替资助方检查。', 'Edit the default sections, run preflight for placeholders/empty sections, and verify funder rules manually.'));
+      const submissionModule = moduleCard('submissions', L('投稿与审稿', 'Submissions'), submissionList.length, entityList(submissionList, (item, index) => entity(`submission-${item.id || index}`, item.title, `${item.venue || L('未填期刊/会议', 'venue unset')} · ${item.status || ''} · ${item.deadline || L('无截止日期', 'no deadline')}`, null), L('还没有投稿记录。在对话里用 research_submission create 建立清单与审稿回复。', 'No submissions yet. Use research_submission create in the conversation.')));
+      const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
+        [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
+        [manuscriptModule, proposalModule, submissionModule]);
+      const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}`, item.question ? clip(item.question, 240) : clip(item.description, 200)), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
+      const logModule = moduleCard('logs', L('项目日志', 'Project logs'), logList.length, entityList(logList, (item, index) => entity(`log-${item.id || index}`, item.title || item.kind, `${item.kind || 'note'} · ${shortDate(item.createdAt || item.at)}`, clip(item.content, 220)), L('还没有日志。在对话里用 research_log add 记录阅读、决策、实验与失败。', 'No logs yet. Use research_log add in the conversation.')));
+      const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), claimList.length, entityList(claimList, (item, index) => { const text = item.text || item.statement || item.claim || item.title || ''; const meta = `${item.status || ''}${item.confidence !== undefined ? ` · ${item.confidence}/5` : ''}`; return entity(`claim-${item.id || index}`, text, meta, null); }, L('还没有主张。在对话里用 research_claim add 保存假设/支持/争议/反驳状态。', 'No claims yet. Use research_claim add in the conversation.')));
+      const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), evidenceList.length, entityList(evidenceList, renderEvidence, L('还没有证据。可以截取原文引句，用 research_evidence add（verify=true）记录来源、定位、支持/矛盾与限制。', 'No evidence records yet. Add a source quote with research_evidence add and verify=true.')));
+      const taskModule = moduleCard('tasks', L('协作任务', 'Lab tasks'), taskList.length, entityList(taskList, (item, index) => entity(`task-${item.id || index}`, item.title, `${item.status || 'todo'} · ${item.owner || L('未指派', 'unassigned')} · ${item.due || L('无截止日', 'no due')} · ${item.priority || 'normal'}`, item.notes ? clip(item.notes, 200) : null), L('还没有任务。在对话里用 research_lab task_add 记录负责人、截止日与状态。', 'No tasks yet. Use research_lab task_add in the conversation.')));
+      const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
+        [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('任务', 'Tasks'), taskList.length]],
+        [projectModule, logModule, claimModule, evidenceModule, taskModule]);
+      const communicationProposalModule = proposalModule;
+      const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
+      const communicationView = areaPage(L('汇报与申报', 'Talks & proposals'), L('周报、组会、幻灯片、答辩提纲与申报书草稿都在这里；从本地项目、实验和手稿生成，再人工核对。', 'Weekly reports, group meeting, slides, defense outlines and proposal drafts — generated from local records, then checked by a human.'),
+        [[L('申报书', 'Proposals'), proposalList.length], [L('报告/提纲', 'Reports/outlines'), reportList.length], [L('手稿', 'Manuscripts'), manuscriptList.length]],
+        [communicationProposalModule, reportModule, manuscriptModule]);
+      const integrityView = areaPage(L('科研规范', 'Research integrity'), L('证据要能回到原文：这里显示每条证据的引句、来源、支持/矛盾关系、强度、本地核验与 AI 蒸馏标记及限制。', 'Evidence must lead back to the source: inspect each record’s quote, source, relation, strength, local verification, AI-distilled flag and limitations.'),
+        [[L('证据', 'Evidence'), evidenceList.length], [L('本地核验', 'Locally verified'), evidenceList.filter(item => item.verified).length], [L('AI 蒸馏', 'AI-distilled'), evidenceList.filter(item => item.aiDistilled).length]],
+        [evidenceModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean));
+      const viewTabs = [
+        ['home', L('总览', 'Overview')], ['library', L('文献与阅读', 'Literature & reading')], ['data', L('数据与实验', 'Data & experiments')], ['writing', L('写作与投稿', 'Writing & submission')],
+        ['projects', L('项目与证据', 'Projects & evidence')], ['communication', L('汇报与申报', 'Talks & proposals')], ['integrity', L('科研规范', 'Integrity')],
+      ];
+      const contentView = view === 'home' ? h(React.Fragment, null, hero, layout) : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
-        h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'home', onClick: () => setView('home') }, L('总览', 'Overview')),
-        h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'library', onClick: () => setView('library') }, L('文献库', 'Library')));
+        ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], onClick: () => setView(item[0]) }, item[1])));
       return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
         h('style', null, STYLE, COCKPIT_STYLE),
-        h('div', { className: 'rs-shell' }, header, nav, h('main', null, view === 'library' ? libraryView : h(React.Fragment, null, hero, layout)), footer));
+        h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer));
     }
 
     return {

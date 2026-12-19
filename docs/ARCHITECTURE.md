@@ -1,8 +1,8 @@
-# 架构（v0.7.0 自包含）
+# 架构（v0.8.0 自包含）
 
 ## 设计目标
 
-`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.7.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、知识卡、证据、协议、申报书、引文 trace、lab 记录、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
+`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.8.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、知识卡、证据、协议、申报书、引文 trace、lab 记录、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
 
 ```text
 用户 ↔ DSH Agent（多轮会话）
@@ -98,6 +98,7 @@ Paper {
 - PDF 高亮由 `scripts/highlight_pdf.py` + `lib/pdf-highlight.js` 负责：批注引文经 pdfplumber 词框定位，reportlab 生成半透明覆盖层，pypdf 合并到派生副本 `.research-suite/papers/annotated/`；原件不修改，未匹配项返回 skipped。驾驶舱通过 `pdf.highlighted` 读取派生 PDF base64。
 - v0.6.0 新增 `lib/search-queries.js`、`lib/evidence.js`、`lib/protocol.js`、`lib/proposals.js`、`lib/run-compare.js`、`lib/repro-package.js` 与 `lib/library-export.js`；驾驶舱通过 `app.status`/`workspace.overview` RPC 读取版本和六区统计。
 - v0.7.0 新增 `lib/pdf-viewer.js` + `scripts/pdf_view.py`（pypdfium2 页图、pdfplumber 词框、批注高亮框；透明文字层可选择并保存批注）与 `lib/chart-workbench.js`（`chart.sources/inspect/generate`，列画像 → 图表数据 → `research_plot`）。两者仅经 owner-only RPC 或驾驶舱使用，不增加 MCP 工具面；工具数保持 32。
+- v0.8.0 的 `workspace.records` RPC 将各本地 registry 汇总为七个研究工作区的只读记录；`client.js` 顶栏视图从 2 个（总览/文献库）扩为 7 个，首页能力卡映射到对应区域。工具面仍为 32 个 MCP 工具，新增记录页不伪装成新工具。
 - MCP/CLI 适配器仅导出 32 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除

@@ -144,4 +144,11 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /chart\.inspect/);
   assert.match(code, /chart\.generate/);
   assert.match(code, /generateWorkbenchChart/);
+  assert.match(code, /workspace\.records/);
+  assert.match(code, /数据与实验/);
+  assert.match(code, /写作与投稿/);
+  assert.match(code, /项目与证据/);
+  assert.match(code, /汇报与申报/);
+  assert.match(code, /rs-area-page/);
+  assert.match(code, /rs-module-card/);
 });

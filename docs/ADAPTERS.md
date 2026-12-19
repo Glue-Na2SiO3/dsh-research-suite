@@ -2,7 +2,7 @@
 
 核心能力不依赖 DSH：`lib/tools.js` 的 32 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
 
-> v0.7.0 的 MCP/CLI 适配器仍导出 32 个原生 `research_*` 工具（新增 `research_queries`、`research_evidence`、`research_protocol`、`research_proposal`；扩展 library/repro/data/plot/manuscript/report/idea 动作）与 25 个 research 提示词；浏览器科研模式 UI 不会导出到 MCP。v0.7.0 的 PDF 划词与图表工作台通过驾驶舱 owner-only RPC 提供，不导出到 MCP。v0.3.0 已完全移除 Zotero。
+> v0.8.0 的 MCP/CLI 适配器仍导出 32 个原生 `research_*` 工具（v0.6.0 新增 `research_queries`、`research_evidence`、`research_protocol`、`research_proposal`；扩展 library/repro/data/plot/manuscript/report/idea 动作）与 25 个 research 提示词；浏览器科研模式七区 UI 与 `workspace.records` RPC 不会导出到 MCP。v0.7.0 的 PDF 划词与图表工作台通过驾驶舱 owner-only RPC 提供；v0.8.0 新增七区工作区只读记录页。v0.3.0 已完全移除 Zotero。
 
 ## 1. WorkBuddy（MCP stdio）
 

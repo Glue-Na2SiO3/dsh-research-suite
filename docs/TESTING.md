@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **263 个自动化测试用例**
-- **263 passed / 0 failed**
+- **264 个自动化测试用例**
+- **264 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -64,4 +64,4 @@ python -m pip install -r requirements-test.txt
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 263 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.5.0 已实测 `research_scholar status/links` 和驾驶舱「联网检索」面板、Google 学术/知网链接、导入按钮；Google Scholar 直连/CNKI 自动检索受网络与验证码限制时如实报错，不绕过。科研图库真实加载 smoke PNG；星评分控件可见；在真实 Attention PDF 上生成带可见黄色高亮的派生 PDF（1 条匹配批注），派生文件 2,259,785 字节，原件 SHA-256 保持 `bdfaa68d…8df697`。v0.6.0 真实 DSH：保存结构化检索式；证据台账对本地 Attention 文本核验引句成功；run_compare 返回 accuracy/loss 最佳与配置差异；已有手稿 preflight 报告 3 章节/170 词/2 引用/0 问题；驾驶舱六张能力卡可点击，实验与分析面板展示真实统计（0 实验/0 复现/1 图/1 数据集）和工具，页脚动态显示 `dsh-research-suite · v0.5.1`（发版前版本）。v0.7.0 真实 DSH CUA：Attention PDF 第 1 页页图与 396 个词框渲染成功（1 处高亮）；拖选标题后捕获 “Attention Is All You Need”（空格正确），保存后页面显示 2 处高亮且批注库为 2；已登记 demo 数据集经图表工作台读取（6 行/2 列），生成 bar 图并刷新图库。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 264 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.5.0 已实测 `research_scholar status/links` 和驾驶舱「联网检索」面板、Google 学术/知网链接、导入按钮；Google Scholar 直连/CNKI 自动检索受网络与验证码限制时如实报错，不绕过。科研图库真实加载 smoke PNG；星评分控件可见；在真实 Attention PDF 上生成带可见黄色高亮的派生 PDF（1 条匹配批注），派生文件 2,259,785 字节，原件 SHA-256 保持 `bdfaa68d…8df697`。v0.6.0 真实 DSH：保存结构化检索式；证据台账对本地 Attention 文本核验引句成功；run_compare 返回 accuracy/loss 最佳与配置差异；已有手稿 preflight 报告 3 章节/170 词/2 引用/0 问题；驾驶舱六张能力卡可点击，实验与分析面板展示真实统计（0 实验/0 复现/1 图/1 数据集）和工具，页脚动态显示 `dsh-research-suite · v0.5.1`（发版前版本）。v0.7.0 真实 DSH CUA：Attention PDF 第 1 页页图与 396 个词框渲染成功（1 处高亮）；拖选标题后捕获 “Attention Is All You Need”（空格正确），保存后页面显示 2 处高亮且批注库为 2；已登记 demo 数据集经图表工作台读取（6 行/2 列），生成 bar 图并刷新图库。v0.8.0 真实 DSH CUA：顶栏出现 总览/文献与阅读/数据与实验/写作与投稿/项目与证据/汇报与申报/科研规范 七个 tab；数据页显示真实 demo 数据集与两张图并可打开图表工作台；写作页显示已有手稿/投稿；项目与规范页显示 Attention 真实证据；空页显示下一步提示；页面切换滚动回落顶部与字体层级已优化。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
