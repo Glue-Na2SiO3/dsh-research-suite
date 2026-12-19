@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **223 个自动化测试用例**
-- **223 passed / 0 failed**
+- **226 个自动化测试用例**
+- **226 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -37,13 +37,14 @@ python -m pip install -r requirements-test.txt
 | `extract.test.mjs` | PDF/DOCX 真实解析、页码、章节标题、摘要提取、长文档窗口、批量成功/失败混合、路径逃逸 |
 | `verification.test.mjs` | DOI 验证、年份/作者差异、撤稿、404/网络失败区分、无 DOI 搜索、汇总计数 |
 | `similarity.test.mjs` | 中英文分词、shingles、相同/无关/部分重叠、高重叠段落、边界校验 |
-| `integration.test.mjs` | `apply` 注册 22 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
+| `integration.test.mjs` | `apply` 注册 24 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
 | `ideas.test.mjs` | Idea 创建/持久化、筛选、结构化字段、加权评分/风险提示、novelty 报告与来源失败/声明 |
 | `reproduction.test.mjs` | 复现脚手架与信息卡、更新校验、真实子进程 stdout/stderr/退出码/耗时/日志、reproduced/partial/not_reproduced/insufficient_data verdict、Markdown/JSON 报告 |
 | `data.test.mjs` | 真实 Python/pandas/SciPy/matplotlib/statsmodels：CSV profile、Welch/Mann-Whitney/ANOVA 效应量与 Holm 事后检验、Pearson 相关、样本量/功效（t/ANOVA/两比例/相关）、bar/scatter/line/box/hist/heatmap 输出 PNG/SVG、spec/manifest、路径逃逸拒绝 |
 | `manuscripts.test.mjs` | 手稿结构与章节增改删、版本快照、本地引用解析（author-year/numeric）、unknown key 拒绝、Markdown/LaTeX 内容、真实 python-docx 生成并读取 DOCX 段落/样式 |
 | `review.test.mjs` | 综述项目/纳排/来源、本地 paperId 筛选、PRISMA-lite 计数、证据矩阵合并自定义列、偏倚域校验、Markdown/JSON/4 CSV 导出 |
 | `design-dataset.test.mjs` | 方案完整性/伦理、本地预注册快照不可变、数据文件 SHA-256/自动字典、provenance、篡改检测、字典导出 |
+| `submission-report.test.mjs` | 投稿清单/审稿回复更新/状态/Markdown 导出、真实 zip 包内容读取、周报/组会/海报从工作区记录生成 |
 | `paper-library.test.mjs` | 本地文献库：稳定 ID/去重合并、搜索/过滤、合集、笔记、彩色批注、状态/标签/评分、缓存全文搜索、汇总统计 |
 | `download.test.mjs` | OA 下载与复用、arXiv PDF URL、无 OA 明确失败、非 PDF 拒绝、真实 PDF 抽取文本并索引 |
 | `client.test.mjs` | 客户端模块加载、`shell.overlay`/`sidebar.footer.action` 注册、主题与标注、科研驾驶舱 RPC、本地库视图、原版 PDF 查看入口 |
@@ -53,4 +54,4 @@ python -m pip install -r requirements-test.txt
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX 测试使用真实子进程和本地 Python），不是 223 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 目前新增 review/design/dataset/power 的确定性测试。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 226 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。

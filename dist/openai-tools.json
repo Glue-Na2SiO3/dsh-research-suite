@@ -1588,6 +1588,250 @@
   {
     "type": "function",
     "function": {
+      "name": "research_submission",
+      "description": "Submission workspace in .research-suite/submissions/: reporting-guideline checklists (CONSORT/STROBE/PRISMA/ARRIVE/TRIPOD/GENERIC templates—not a substitute for the official checklist), submission status/venue/deadline, reviewer comments with responses/changes/locations/status, Markdown exports, and a local zip submission package combining the latest manuscript exports, extra workspace files, summary, checklist and response letter.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "checklist_set",
+              "reviewer_add",
+              "reviewer_update",
+              "export",
+              "package"
+            ]
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "manuscriptId": {
+            "type": "string"
+          },
+          "venue": {
+            "type": "string"
+          },
+          "articleType": {
+            "type": "string"
+          },
+          "guideline": {
+            "type": "string",
+            "enum": [
+              "CONSORT",
+              "STROBE",
+              "PRISMA",
+              "ARRIVE",
+              "TRIPOD",
+              "GENERIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "ready",
+              "submitted",
+              "accepted",
+              "rejected",
+              "revise",
+              "withdrawn"
+            ]
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Optional initial checklist items: [{label,status?,evidence?,owner?,notes?}]."
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "itemStatus": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "done",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 1
+          },
+          "comment": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "open",
+              "responded",
+              "resolved"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "checklist",
+              "response",
+              "summary"
+            ]
+          },
+          "output": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional extra workspace files for the submission package."
+          },
+          "includeManuscript": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "research_report",
+      "description": "Generate local research communication artifacts from workspace records: action generate with kind weekly, group_meeting or poster outline; optional highlights/nextSteps and period (days/since, projectId). Reads projects, logs, claims, experiments, reproductions, reviews, designs, datasets and manuscripts within the period and writes a Markdown report under .research-suite/reports/. Drafts must be verified before sharing.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "list",
+              "get"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "group_meeting",
+              "poster"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextSteps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 7
+          },
+          "since": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "research_project",
       "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
       "parameters": {

@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.3.0",
-  "startedAt": "2026-12-19T13:35:59.844Z",
-  "finishedAt": "2026-12-19T13:37:50.396Z",
+  "startedAt": "2026-12-19T13:42:05.152Z",
+  "finishedAt": "2026-12-19T13:43:23.750Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -22,12 +22,13 @@
     "tests\\reproduction.test.mjs",
     "tests\\review.test.mjs",
     "tests\\similarity.test.mjs",
+    "tests\\submission-report.test.mjs",
     "tests\\ui-bridge.test.mjs",
     "tests\\verification.test.mjs",
     "tests\\workspace.test.mjs"
   ],
-  "tests": 223,
-  "pass": 223,
+  "tests": 226,
+  "pass": 226,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -39,7 +40,7 @@
     {
       "ok": true,
       "index": 2,
-      "name": "MCP tools/list exposes 22 tools with JSON Schemas"
+      "name": "MCP tools/list exposes 24 tools with JSON Schemas"
     },
     {
       "ok": true,
@@ -514,7 +515,7 @@
     {
       "ok": true,
       "index": 97,
-      "name": "apply registers all 22 research tools and the full prompt set"
+      "name": "apply registers all 24 research tools and the full prompt set"
     },
     {
       "ok": true,
@@ -934,216 +935,231 @@
     {
       "ok": true,
       "index": 181,
-      "name": "cockpit RPC lists local papers for the current session workspace"
+      "name": "submission checklist, reviewer responses, status and Markdown exports work together"
     },
     {
       "ok": true,
       "index": 182,
-      "name": "cockpit RPC returns a bounded text window and reader metadata"
+      "name": "submission package combines manuscript exports, extra files and generated response files"
     },
     {
       "ok": true,
       "index": 183,
-      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
+      "name": "research_report generates weekly, group meeting and poster outlines from local records"
     },
     {
       "ok": true,
       "index": 184,
-      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
+      "name": "cockpit RPC lists local papers for the current session workspace"
     },
     {
       "ok": true,
       "index": 185,
-      "name": "cockpit RPC can return the stored original PDF as verified base64"
+      "name": "cockpit RPC returns a bounded text window and reader metadata"
     },
     {
       "ok": true,
       "index": 186,
-      "name": "ui bridge registers only when a Connection RPC service exists"
+      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
     },
     {
       "ok": true,
       "index": 187,
-      "name": "verifyReferences marks a matching DOI reference as verified"
+      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
     },
     {
       "ok": true,
       "index": 188,
-      "name": "verifyReferences flags a year mismatch without declaring the work missing"
+      "name": "cockpit RPC can return the stored original PDF as verified base64"
     },
     {
       "ok": true,
       "index": 189,
-      "name": "verifyReferences flags a missing first-author match"
+      "name": "ui bridge registers only when a Connection RPC service exists"
     },
     {
       "ok": true,
       "index": 190,
-      "name": "verifyReferences reports a retracted work separately"
+      "name": "verifyReferences marks a matching DOI reference as verified"
     },
     {
       "ok": true,
       "index": 191,
-      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
+      "name": "verifyReferences flags a year mismatch without declaring the work missing"
     },
     {
       "ok": true,
       "index": 192,
-      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
+      "name": "verifyReferences flags a missing first-author match"
     },
     {
       "ok": true,
       "index": 193,
-      "name": "verifyReferences maps a network failure to unavailable, not not_found"
+      "name": "verifyReferences reports a retracted work separately"
     },
     {
       "ok": true,
       "index": 194,
-      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
+      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
     },
     {
       "ok": true,
       "index": 195,
-      "name": "verifyReferences returns not_found for a weak title match without DOI"
+      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
     },
     {
       "ok": true,
       "index": 196,
-      "name": "verifyReferences validates reference count and item types"
+      "name": "verifyReferences maps a network failure to unavailable, not not_found"
     },
     {
       "ok": true,
       "index": 197,
-      "name": "verifyReferences handles mixed results and summarizes counts"
+      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
     },
     {
       "ok": true,
       "index": 198,
-      "name": "verifyReferences includes a limitations statement about coverage"
+      "name": "verifyReferences returns not_found for a weak title match without DOI"
     },
     {
       "ok": true,
       "index": 199,
-      "name": "createProject fills defaults and persists a project"
+      "name": "verifyReferences validates reference count and item types"
     },
     {
       "ok": true,
       "index": 200,
-      "name": "createProject rejects duplicate IDs"
+      "name": "verifyReferences handles mixed results and summarizes counts"
     },
     {
       "ok": true,
       "index": 201,
-      "name": "createProject validates titles and tags"
+      "name": "verifyReferences includes a limitations statement about coverage"
     },
     {
       "ok": true,
       "index": 202,
-      "name": "createProject rejects invalid status and deadline types"
+      "name": "createProject fills defaults and persists a project"
     },
     {
       "ok": true,
       "index": 203,
-      "name": "listProjects filters by status and orders by recent update"
+      "name": "createProject rejects duplicate IDs"
     },
     {
       "ok": true,
       "index": 204,
-      "name": "getProject reports a missing project"
+      "name": "createProject validates titles and tags"
     },
     {
       "ok": true,
       "index": 205,
-      "name": "updateProject merges allowed fields and bumps updatedAt"
+      "name": "createProject rejects invalid status and deadline types"
     },
     {
       "ok": true,
       "index": 206,
-      "name": "updateProject rejects an invalid status"
+      "name": "listProjects filters by status and orders by recent update"
     },
     {
       "ok": true,
       "index": 207,
-      "name": "addLog appends an entry and listLogs returns newest first"
+      "name": "getProject reports a missing project"
     },
     {
       "ok": true,
       "index": 208,
-      "name": "listLogs filters by project, kind, limit and offset"
+      "name": "updateProject merges allowed fields and bumps updatedAt"
     },
     {
       "ok": true,
       "index": 209,
-      "name": "searchLogs uses all query terms and ignores case"
+      "name": "updateProject rejects an invalid status"
     },
     {
       "ok": true,
       "index": 210,
-      "name": "searchLogs rejects an empty query and invalid log kind"
+      "name": "addLog appends an entry and listLogs returns newest first"
     },
     {
       "ok": true,
       "index": 211,
-      "name": "addLog validates unknown project and long titles"
+      "name": "listLogs filters by project, kind, limit and offset"
     },
     {
       "ok": true,
       "index": 212,
-      "name": "addClaim defaults status, confidence and evidence"
+      "name": "searchLogs uses all query terms and ignores case"
     },
     {
       "ok": true,
       "index": 213,
-      "name": "addClaim validates evidence stance and confidence bounds"
+      "name": "searchLogs rejects an empty query and invalid log kind"
     },
     {
       "ok": true,
       "index": 214,
-      "name": "listClaims filters by project and status"
+      "name": "addLog validates unknown project and long titles"
     },
     {
       "ok": true,
       "index": 215,
-      "name": "addExperiment fills defaults and stores variables and metrics"
+      "name": "addClaim defaults status, confidence and evidence"
     },
     {
       "ok": true,
       "index": 216,
-      "name": "updateExperiment updates status and results"
+      "name": "addClaim validates evidence stance and confidence bounds"
     },
     {
       "ok": true,
       "index": 217,
-      "name": "updateExperiment rejects a missing experiment and invalid status"
+      "name": "listClaims filters by project and status"
     },
     {
       "ok": true,
       "index": 218,
-      "name": "experiment inputs reject invalid arrays"
+      "name": "addExperiment fills defaults and stores variables and metrics"
     },
     {
       "ok": true,
       "index": 219,
-      "name": "malformed state.json produces a typed corruption error"
+      "name": "updateExperiment updates status and results"
     },
     {
       "ok": true,
       "index": 220,
-      "name": "concurrent log writes are not lost"
+      "name": "updateExperiment rejects a missing experiment and invalid status"
     },
     {
       "ok": true,
       "index": 221,
-      "name": "concurrent claim writes preserve all claims"
+      "name": "experiment inputs reject invalid arrays"
     },
     {
       "ok": true,
       "index": 222,
-      "name": "listLogs handles empty store and limit bounds"
+      "name": "malformed state.json produces a typed corruption error"
     },
     {
       "ok": true,
       "index": 223,
+      "name": "concurrent log writes are not lost"
+    },
+    {
+      "ok": true,
+      "index": 224,
+      "name": "concurrent claim writes preserve all claims"
+    },
+    {
+      "ok": true,
+      "index": 225,
+      "name": "listLogs handles empty store and limit bounds"
+    },
+    {
+      "ok": true,
+      "index": 226,
       "name": "addLog accepts empty content but not an omitted title"
     }
   ]

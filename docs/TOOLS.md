@@ -21,6 +21,8 @@
 | `research_review` | 系统综述/证据综合 | 综述项目与纳排标准/来源记录数；`screen` 标题摘要/全文筛选（可 link 本地 paperId）；从本地筛选记录推导 PRISMA-lite 计数；`matrix_upsert` 证据矩阵（默认/自定义列）；`bias_upsert` 风险偏倚工具/域 judgement（low/some_concerns/high/unclear）/理由；`export` Markdown/JSON + 4 张 CSV 表 |
 | `research_design` | 研究设计与预注册 | 研究问题/设计/假设/结局/分析计划/样本量/随机化/盲法/停止规则/纳排/伦理字段（审批、同意、数据保护、风险、缓解）；完整性检查；`preregister` 本地不可变 JSON+Markdown 快照（明确非外部注册提交） |
 | `research_dataset` | 数据字典与 provenance | `register` 登记本地路径并算 SHA-256/字节数，可选 `profile=true` 推断列类型；`dictionary_set` 列字典（名称/类型/描述/单位/角色/缺失策略）；`provenance_add` 事件；`verify` 校验文件哈希；`export` Markdown/JSON |
+| `research_submission` | 投稿与审稿回复 | 清单模板（CONSORT/STROBE/PRISMA/ARRIVE/TRIPOD/GENERIC）、状态/venue/deadline；`checklist_set` 条目状态/证据/负责人；`reviewer_add/update` 逐条意见/回复/修改/位置/状态；`export` 清单/回复/摘要 Markdown；`package` 用 Python zipfile 打包最新手稿导出、附加文件和生成的摘要/清单/回复 |
+| `research_report` | 周报/组会/海报 | `generate` kind=weekly/group_meeting/poster；从工作区项目、日志、主张、实验、复现、综述、设计、数据集、手稿（按 days/since/projectId）自动汇总，可加 highlights/nextSteps；`list/get` |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |
@@ -39,4 +41,4 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.3.0 → v0.4.0 开发中**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 22 个 `research_*` 原生工具（v0.3.0 核心 + P1：综述/证据矩阵/偏倚、设计/预注册/伦理、数据集字典/provenance、样本量功效）。投稿与审稿回复、周报组会、驾驶舱进阶继续实现。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.3.0 → v0.4.0 开发中**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 24 个 `research_*` 原生工具（v0.3.0 核心 + P1：综述/证据矩阵/偏倚、设计/预注册/伦理、数据集字典/provenance、样本量功效、投稿清单/审稿回复/投稿包、周报组会/海报）。驾驶舱筛选/导出增强与最终 v0.4.0 发布继续。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

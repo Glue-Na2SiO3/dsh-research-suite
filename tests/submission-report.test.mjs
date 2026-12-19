@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { candidatePython } from '../lib/extract.js';
+import { createManuscript, exportManuscript } from '../lib/manuscripts.js';
+import { addReviewerComment, buildSubmissionPackage, createSubmission, exportSubmissionArtifact, getSubmission, listSubmissions, setChecklistItem, updateReviewerComment, updateSubmission } from '../lib/submission.js';
+import { generateReport, getReport, listReports } from '../lib/report.js';
+import { addClaim, addExperiment, addLog, createProject } from '../lib/workspace.js';
+import { withTempDir } from './helpers.mjs';
+
+test('submission checklist, reviewer responses, status and Markdown exports work together', async () => {
+  await withTempDir(async root => {
+    const created = await createSubmission(root, { title: 'Calibration paper submission', venue: 'Journal of Reproducible Research', articleType: 'Original article', guideline: 'CONSORT', checklist: [{ label: 'Custom data statement', status: 'in_progress' }] });
+    const submission = created.submission;
+    assert.match(submission.id, /^sub_/);
+    assert.ok(submission.checklist.length > 10);
+    assert.ok(submission.checklist.some(item => item.label === 'Custom data statement' && item.status === 'in_progress'));
+    const done = await setChecklistItem(root, submission.id, { label: 'Randomisation and sequence generation', itemStatus: 'done', evidence: 'Protocol section 5.' });
+    assert.equal(done.item.status, 'done');
+    assert.equal(done.submission.checklistSummary.done, 1);
+    assert.ok(done.submission.checklistSummary.completionPercent > 0);
+    const extra = await setChecklistItem(root, submission.id, { label: 'Institutional approval letter', itemStatus: 'done', owner: 'PI' });
+    assert.equal(extra.submission.checklist.some(item => item.label === 'Institutional approval letter'), true);
+    const updated = await updateSubmission(root, submission.id, { status: 'ready', notes: 'Ready to submit after final proofreading.' });
+    assert.equal(updated.submission.status, 'ready');
+    const comment = await addReviewerComment(root, submission.id, { round: 1, reviewer: 'Reviewer 1', comment: 'Clarify the sample size calculation.' });
+    assert.equal(comment.comment.status, 'open');
+    const responded = await updateReviewerComment(root, submission.id, comment.comment.id, { response: 'We added the power analysis and assumptions.', changes: 'Methods paragraph 2; Table 1.', location: 'Section 2.3', status: 'resolved' });
+    assert.equal(responded.comment.status, 'resolved');
+    assert.equal(responded.submission.reviewerSummary.open, 0);
+    const exported = await exportSubmissionArtifact(root, submission.id, { kind: 'response', output: '.research-suite/submissions/test-response' });
+    const response = await readFile(path.join(root, exported.file), 'utf8');
+    assert.match(response, /# Response to reviewers: Calibration paper submission/);
+    assert.match(response, /Clarify the sample size calculation/);
+    assert.match(response, /We added the power analysis/);
+    const checklistExport = await exportSubmissionArtifact(root, submission.id, { kind: 'checklist', output: '.research-suite/submissions/test-checklist' });
+    assert.match(await readFile(path.join(root, checklistExport.file), 'utf8'), /Randomisation and sequence generation.*done/);
+    assert.equal((await listSubmissions(root, { status: 'ready' })).total, 1);
+    await assert.rejects(() => createSubmission(root, { title: 'Bad', guideline: 'NOPE' }), error => error.code === 'INVALID_INPUT');
+  });
+});
+
+test('submission package combines manuscript exports, extra files and generated response files', async () => {
+  await withTempDir(async root => {
+    const { manuscript } = await createManuscript(root, { title: 'Packaged Paper', authors: ['Researcher'], abstract: 'Abstract.', sections: [{ title: 'Introduction', content: 'Intro body.' }] });
+    await exportManuscript(root, manuscript.id, { formats: ['markdown', 'docx'], output: '.research-suite/submissions/packaged-manuscript' });
+    await writeFile(path.join(root, 'cover-letter.txt'), 'Dear Editor,\nPlease consider our manuscript.\n', 'utf8');
+    const { submission } = await createSubmission(root, { title: 'Packaged Paper submission', venue: 'Journal X', manuscriptId: manuscript.id, guideline: 'GENERIC' });
+    await addReviewerComment(root, submission.id, { comment: 'Explain the design.', response: 'We expanded the design paragraph.', status: 'responded' });
+    const packaged = await buildSubmissionPackage(root, submission.id, { files: ['cover-letter.txt'], output: '.research-suite/submissions/test-package.zip' });
+    assert.match(packaged.archive, /\.zip$/);
+    assert.ok(packaged.bytes > 1000);
+    const python = candidatePython();
+    const script = "import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); names=z.namelist(); print(json.dumps({'names':names,'summary':z.read('submission-summary.md').decode('utf-8'),'checklist':z.read('submission-checklist.md').decode('utf-8'),'response':z.read('response-to-reviewers.md').decode('utf-8')}, ensure_ascii=False))";
+    const checked = spawnSync(python, ['-c', script, path.join(root, packaged.archive)], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } });
+    assert.equal(checked.status, 0, checked.stderr);
+    const parsed = JSON.parse(checked.stdout);
+    assert.ok(parsed.names.some(name => name.startsWith('manuscript/') && name.endsWith('.md')));
+    assert.ok(parsed.names.some(name => name.startsWith('manuscript/') && name.endsWith('.docx')));
+    assert.ok(parsed.names.includes('files/cover-letter.txt'));
+    assert.ok(parsed.names.includes('submission-summary.md'));
+    assert.match(parsed.summary, /# Submission package summary/);
+    assert.match(parsed.summary, /Packaged Paper/);
+    assert.match(parsed.checklist, /Submission checklist/);
+    assert.match(parsed.response, /Explain the design/);
+    assert.equal((await getSubmission(root, submission.id)).packages.length, 1);
+    const noManuscript = await createSubmission(root, { title: 'No manuscript yet' });
+    await assert.rejects(() => buildSubmissionPackage(root, noManuscript.submission.id, {}), error => error.code === 'INVALID_INPUT');
+  });
+});
+
+test('research_report generates weekly, group meeting and poster outlines from local records', async () => {
+  await withTempDir(async root => {
+    await createProject(root, { id: 'p-report', title: 'Report generation study', question: 'Does local synthesis improve reporting?', description: 'A local reporting pilot.' });
+    await addLog(root, { projectId: 'p-report', title: 'Pilot completed', content: 'Draft report generated before the meeting.', kind: 'result' });
+    await addClaim(root, { projectId: 'p-report', text: 'A structured report reduces missing sections.', status: 'supported' });
+    await addExperiment(root, { projectId: 'p-report', title: 'Reporting pilot', hypothesis: 'Checklist completeness improves.', design: 'Before/after pilot', metrics: ['completion'] });
+    const weekly = await generateReport(root, { kind: 'weekly', title: 'Week 1 report', highlights: ['Pilot finished'], nextSteps: ['Review the draft'], days: 7 });
+    assert.match(weekly.report.id, /^report_/);
+    const weeklyMd = await readFile(path.join(root, weekly.markdownFile), 'utf8');
+    assert.match(weeklyMd, /^# Weekly research report: Week 1 report/);
+    assert.match(weeklyMd, /Pilot finished/);
+    assert.match(weeklyMd, /Report generation study/);
+    assert.match(weeklyMd, /Pilot completed/);
+    const meeting = await generateReport(root, { kind: 'group_meeting', title: 'Weekly meeting', highlights: ['One finding'], nextSteps: ['Feedback on design'], days: 7 });
+    const meetingMd = await readFile(path.join(root, meeting.markdownFile), 'utf8');
+    assert.match(meetingMd, /^# Group meeting outline: Weekly meeting/);
+    assert.match(meetingMd, /60-second story/);
+    assert.match(meetingMd, /Feedback on design/);
+    const poster = await generateReport(root, { kind: 'poster', title: 'Poster draft', highlights: ['Structured reports reduce omissions'], nextSteps: ['Validate with a larger sample'], days: 7 });
+    const posterMd = await readFile(path.join(root, poster.markdownFile), 'utf8');
+    assert.match(posterMd, /^# Poster outline: Poster draft/);
+    assert.match(posterMd, /Take-home message/);
+    assert.match(posterMd, /Structured reports reduce omissions/);
+    assert.match(posterMd, /Data\/code availability/);
+    assert.equal((await listReports(root, { kind: 'weekly' })).total, 1);
+    assert.equal((await getReport(root, meeting.report.id)).kind, 'group_meeting');
+    await assert.rejects(() => generateReport(root, { kind: 'unknown' }), error => error.code === 'INVALID_INPUT');
+  });
+});

@@ -26,9 +26,11 @@
     "researchReview": "systematic review screening/PRISMA-lite/evidence matrix/risk of bias with Markdown+JSON+CSV exports",
     "researchDesign": "study protocol/pre-registration local snapshots, completeness and ethics fields",
     "researchDataset": "dataset registry with SHA-256, data dictionary, provenance, verification and exports",
-    "powerAnalysis": "research_data power for two-sample t, ANOVA, two proportions and correlation"
+    "powerAnalysis": "research_data power for two-sample t, ANOVA, two proportions and correlation",
+    "researchSubmission": "reporting-guideline checklists, reviewer comments/responses, Markdown exports, zipped submission packages",
+    "researchReport": "weekly, group meeting and poster outline generation from local workspace records"
   },
-  "tests": { "passed": 223, "failed": 0 },
+  "tests": { "passed": 226, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",

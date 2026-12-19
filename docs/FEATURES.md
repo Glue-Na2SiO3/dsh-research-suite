@@ -4,7 +4,7 @@
 >
 > 状态标记：✅ 已有并可用；🟡 部分已有/需要补齐；⬜ 计划实现。P0 为本轮主线，P1 为紧接着完善，P2 为增强项。
 
-> **实施进展（2026-12-19，v0.3.0 已发布；v0.4.0 P1 开发中）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`（综述筛选、PRISMA-lite、证据矩阵、风险偏倚）、`research_design`（方案/伦理/本地预注册快照）、`research_dataset`（数据字典/provenance/SHA-256 核验），并为 `research_data` 增加样本量/功效 `power`。总测试 **223 通过**。投稿/审稿回复、周报组会/海报、投稿包与驾驶舱筛选导出仍在继续；表中旧状态未逐行重写，以本说明与 README/COVERAGE 为准。
+> **实施进展（2026-12-19，v0.3.0 已发布；v0.4.0 P1 开发中）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`（综述筛选、PRISMA-lite、证据矩阵、风险偏倚）、`research_design`（方案/伦理/本地预注册快照）、`research_dataset`（数据字典/provenance/SHA-256 核验）、`research_submission`（清单/审稿回复/zip 投稿包）、`research_report`（周报/组会/海报），并为 `research_data` 增加样本量/功效 `power`。总测试 **226 通过**。驾驶舱合集/标签筛选与笔记导出增强、最终 v0.4.0 发布仍在继续；表中旧状态未逐行重写，以本说明与 README/COVERAGE 为准。
 
 ## 1. 文献发现与获取
 

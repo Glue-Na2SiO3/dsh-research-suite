@@ -9,7 +9,7 @@
           │
           ├─ 25 个 research-* 技能（lib/skills.js → ctx.skills.register）
           │
-          ├─ 22 个 research_* 工具（lib/tools.js → ctx.tools.register）
+          ├─ 24 个 research_* 工具（lib/tools.js → ctx.tools.register）
           │      ├─ literature.js      多源检索/引文读取
           │      ├─ reading.js         DOI/arXiv/URL/本地文件分段阅读
           │      ├─ extract.js         pdfplumber/python-docx（UTF-8 子进程）
@@ -46,6 +46,8 @@
 | `.research-suite/designs/designs.json` | 研究方案、完整性、本地预注册快照索引 |
 | `.research-suite/designs/<id>/` | 预注册 JSON/Markdown 快照 |
 | `.research-suite/datasets/datasets.json` | 数据登记、SHA-256、数据字典、provenance 事件 |
+| `.research-suite/submissions/submissions.json` | 投稿状态、清单、审稿回复、投稿包记录 |
+| `.research-suite/reports/` | 周报/组会/海报 Markdown 与报告索引 |
 
 原子写 + 进程内文件锁由 `lib/store.js` 提供。
 
@@ -84,7 +86,8 @@ Paper {
 - 数据与绘图由 `scripts/data_analysis.py`（pandas/SciPy/statsmodels/matplotlib/seaborn）执行，Host 工具 `lib/data.js` 只做参数校验、子进程调用、文件/清单管理。
 - 论文 DOCX 由 `scripts/export_manuscript.py`（python-docx）在本地生成；Markdown/LaTeX 由 `lib/manuscripts.js` 生成，引用解析只读本地 bibliography。
 - 统计功效由 `scripts/data_analysis.py` 中 statsmodels 的 TTestIndPower/FTestAnovaPower/NormalIndPower 与 Fisher-z 近似完成；最终功效结果以字段和假设提示返回。
-- MCP/CLI 适配器仅导出 22 个原生工具+25 prompts；浏览器 UI 不入 MCP。
+- 投稿包 zip 由 `scripts/build_package.py`（Python zipfile）本地生成，不访问网络；手稿正文需先导出。
+- MCP/CLI 适配器仅导出 24 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除
 

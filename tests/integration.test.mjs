@@ -26,11 +26,11 @@ function findTool(tools, name) {
   return value;
 }
 
-test('apply registers all 22 research tools and the full prompt set', async () => {
+test('apply registers all 24 research tools and the full prompt set', async () => {
   await withTempDir(async root => {
     const { ctx, tools, skills } = mockContext(root);
     apply(ctx, { workspaceRoot: root });
-    assert.deepEqual(tools.map(tool => tool.name), ['research_search', 'research_read', 'research_cite', 'research_verify', 'research_bib', 'research_ingest', 'research_venue', 'research_library', 'research_download', 'research_repro', 'research_idea', 'research_data', 'research_plot', 'research_manuscript', 'research_review', 'research_design', 'research_dataset', 'research_project', 'research_log', 'research_claim', 'research_experiment', 'research_similarity']);
+    assert.deepEqual(tools.map(tool => tool.name), ['research_search', 'research_read', 'research_cite', 'research_verify', 'research_bib', 'research_ingest', 'research_venue', 'research_library', 'research_download', 'research_repro', 'research_idea', 'research_data', 'research_plot', 'research_manuscript', 'research_review', 'research_design', 'research_dataset', 'research_submission', 'research_report', 'research_project', 'research_log', 'research_claim', 'research_experiment', 'research_similarity']);
     assert.equal(skills.length, SKILLS.length);
     assert.ok(skills.length >= 20);
   });
