@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.28.0 — 2026-12-20
+
+### Documentation
+
+- Consolidated v0.16–v0.27 delivered capabilities into the dated feature
+  documentation: task edit/bulk/500-limit, toast success/error, Idea create/
+  score/search, task/Idea search-clear, compatibility audit and 1500-round
+  campaign Idea coverage.
+
 ## 0.27.0 — 2026-12-20
 
 ### Added

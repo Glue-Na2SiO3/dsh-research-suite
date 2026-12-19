@@ -1,7 +1,7 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "date": "2026-12-19",
-  "status": "v0.27.0 released; one-click clear buttons for task and Idea search filters",
+  "status": "v0.28.0 released; consolidated v0.16-v0.27 feature documentation and final-state verification index",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.26.0 (error toast coverage; superseded by v0.27.0)",
-  "releaseNotes": "docs/RELEASE-v0.27.0.md",
+  "previousRelease": "v0.27.0 (search clear buttons; superseded by v0.28.0)",
+  "releaseNotes": "docs/RELEASE-v0.28.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
