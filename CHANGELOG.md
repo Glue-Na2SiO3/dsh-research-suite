@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0 — 2026-12-20
+
+### Added
+
+- Each Idea card has a “评分 / Score” shortcut: preselects that Idea in the
+  score form and scrolls the form into view. Useful in long Idea lists.
+
 ## 0.31.0 — 2026-12-20
 
 ### Added

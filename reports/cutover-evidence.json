@@ -1,7 +1,7 @@
 {
-  "version": "0.31.0",
+  "version": "0.32.0",
   "date": "2026-12-19",
-  "status": "v0.31.0 released; Escape key clears task and Idea search filters in addition to clear buttons",
+  "status": "v0.32.0 released; each Idea card has a Score shortcut that preselects the idea and scrolls to the score form",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.30.0 (view tab keyboard navigation; superseded by v0.31.0)",
-  "releaseNotes": "docs/RELEASE-v0.31.0.md",
+  "previousRelease": "v0.31.0 (Escape clears search; superseded by v0.32.0)",
+  "releaseNotes": "docs/RELEASE-v0.32.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

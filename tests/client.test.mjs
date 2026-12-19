@@ -198,6 +198,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /ArrowRight/);
   assert.match(code, /tabIndex: view === item\[0\] \? 0 : -1/);
   assert.match(code, /event\.key === 'Escape'/);
+  assert.match(code, /rs-idea-score-link/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

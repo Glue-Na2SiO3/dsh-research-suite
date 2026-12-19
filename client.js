@@ -291,6 +291,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); align-items:start; gap:12px; margin-top:14px; }
       .rs-idea-card { min-width:0; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-bg, rgba(127,127,127,.05)); }
       .rs-idea-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .rs-idea-top-actions { display:flex; align-items:center; gap:6px; }
+      .rs-idea-score-link { padding:2px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; background:transparent; color:var(--rs-accent, #7d9fc4); font:inherit; font-size:9px; cursor:pointer; }
+      .rs-idea-score-link:hover { border-color:var(--rs-accent, #7d9fc4); background:var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-idea-status { padding:2px 7px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:9px; letter-spacing:.04em; text-transform:uppercase; }
       .rs-idea-score { color:var(--rs-text, inherit); font-size:11px; font-weight:600; }
       .rs-idea-card h3 { margin:9px 0 4px; font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
@@ -1885,7 +1888,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
           ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaScoreNotice) : null) : null,
         visibleIdeaList.length ? h('div', { className: 'rs-idea-grid' }, ...visibleIdeaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
-          h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`)),
+          h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 0); } }, L('评分', 'Score')))),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
