@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0 — 2026-12-20
+
+### Added
+
+- Task composer keyboard submit: pressing Enter in any single-line INPUT
+  (title, owner, due, priority/status select excluded) creates or saves the task;
+  textarea notes still allow newlines; Escape still cancels edit mode.
+
 ## 0.37.0 — 2026-12-20
 
 ### Changed

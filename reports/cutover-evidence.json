@@ -1,7 +1,7 @@
 {
-  "version": "0.37.0",
+  "version": "0.38.0",
   "date": "2026-12-19",
-  "status": "v0.37.0 released; after creating an Idea, the new idea is automatically selected in the five-dimension score form",
+  "status": "v0.38.0 released; pressing Enter in task composer single-line inputs creates/saves the task while textarea keeps newline",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.36.0 (export scope label clarification; superseded by v0.37.0)",
-  "releaseNotes": "docs/RELEASE-v0.37.0.md",
+  "previousRelease": "v0.37.0 (preselect new Idea for scoring; superseded by v0.38.0)",
+  "releaseNotes": "docs/RELEASE-v0.38.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
