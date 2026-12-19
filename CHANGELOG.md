@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.33.0 — 2026-12-20
+
+### Changed
+
+- Task card “编辑 / Edit” now scrolls the task composer into view and focuses
+  the title input (preventScroll) after loading task fields, matching the Idea
+  score shortcut behavior.
+
 ## 0.32.0 — 2026-12-20
 
 ### Added

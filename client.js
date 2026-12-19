@@ -1110,6 +1110,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setEditingTaskId(task.id);
         setTaskTitle(task.title || ''); setTaskOwner(task.owner || ''); setTaskDue(task.due || ''); setTaskPriority(task.priority || 'normal'); setTaskStatus(task.status || 'todo'); setTaskNotes(task.notes || '');
         setTaskError(''); setTaskNotice(L('正在编辑任务，修改后点击“保存修改”。', 'Editing task — change fields then click Save changes.'));
+        setTimeout(() => {
+          const composer = rootRef.current && rootRef.current.querySelector('.rs-task-composer');
+          if (!composer) return;
+          if (composer.scrollIntoView) composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const titleInput = composer.querySelector('.rs-task-field-title input');
+          if (titleInput) titleInput.focus({ preventScroll: true });
+        }, 0);
       };
       const cancelEditingTask = () => {
         setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');

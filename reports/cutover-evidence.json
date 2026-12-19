@@ -1,7 +1,7 @@
 {
-  "version": "0.32.0",
+  "version": "0.33.0",
   "date": "2026-12-19",
-  "status": "v0.32.0 released; each Idea card has a Score shortcut that preselects the idea and scrolls to the score form",
+  "status": "v0.33.0 released; clicking Edit on a task scrolls the composer into view and focuses the title input",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.31.0 (Escape clears search; superseded by v0.32.0)",
-  "releaseNotes": "docs/RELEASE-v0.32.0.md",
+  "previousRelease": "v0.32.0 (Idea score shortcut; superseded by v0.33.0)",
+  "releaseNotes": "docs/RELEASE-v0.33.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
