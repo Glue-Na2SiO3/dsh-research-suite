@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.35.0 — 2026-12-20
+
+### Fixed
+
+- When a task filter is active, the column bulk button previously said
+  “完成本列 / Complete all” while only completing filtered tasks. It now
+  displays “完成可见 / Complete shown” and aria-label “完成当前筛选结果”
+  when filtered; unfiltered behavior/label remains 完成本列 / Complete all.
+
 ## 0.34.0 — 2026-12-20
 
 ### Added
