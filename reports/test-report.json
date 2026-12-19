@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
-  "version": "0.40.0",
-  "startedAt": "2026-12-19T23:32:41.427Z",
-  "finishedAt": "2026-12-19T23:35:45.218Z",
+  "version": "0.41.0",
+  "startedAt": "2026-12-19T23:50:59.938Z",
+  "finishedAt": "2026-12-19T23:53:58.250Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",

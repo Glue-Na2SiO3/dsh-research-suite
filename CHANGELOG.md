@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.41.0 — 2026-12-20
+
+### Changed
+
+- Clicking the Score shortcut on an Idea card now also focuses the score form's
+  idea selector after scrolling, so keyboard users can proceed with the
+  five-dimension scoring controls directly.
+
 ## 0.40.0 — 2026-12-20
 
 ### Added
