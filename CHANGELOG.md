@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.25.0 — 2026-12-20
+
+### Testing
+
+- 1500-round campaign now creates an Idea every 100 rounds, scores it with
+  novelty/impact/feasibility/dataReadiness=4/risk=2 via `workspace.ideaScore`,
+  verifies score 80 + prioritize, and checks `workspace.records` idea count and
+  scored idea presence. Final cross-check includes overview/records ideas count.
+- Re-run after extension: 1500 rounds / 10,166 probes / 0 issues / 0 slow /
+  0 throws / 441 expected rejections / 150 task mutations / 145,507 ms.
+
 ## 0.24.0 — 2026-12-20
 
 ### Added

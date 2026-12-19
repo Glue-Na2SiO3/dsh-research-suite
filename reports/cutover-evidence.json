@@ -1,7 +1,7 @@
 {
-  "version": "0.24.0",
+  "version": "0.25.0",
   "date": "2026-12-19",
-  "status": "v0.24.0 released; Idea candidate search/filter across title/question/hypothesis/method/status/tags",
+  "status": "v0.25.0 released; 1500-round campaign extended with Idea create/score/readback invariants (10,166 probes, 0 issues)",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.23.0 (task board search; superseded by v0.24.0)",
-  "releaseNotes": "docs/RELEASE-v0.24.0.md",
+  "previousRelease": "v0.24.0 (Idea board search; superseded by v0.25.0)",
+  "releaseNotes": "docs/RELEASE-v0.25.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

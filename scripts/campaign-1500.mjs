@@ -89,6 +89,7 @@ try {
   if (!coldInspect?.ok) throw new Error(`chart warmup failed: ${JSON.stringify(coldInspect?.error || coldInspect)}`);
   const pkgVersion = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')).version;
   const customTaskIds = [];
+  const customIdeaIds = [];
   const queries = ['', 'Campaign', 'calibration', 'retrieval', 'no-such-campaign-paper'];
   const statuses = [undefined, 'unread', 'reading', 'read'];
   const tags = [undefined, 'campaign', 'baseline', 'missing-tag'];
@@ -150,12 +151,20 @@ try {
       await probe(round, 'workspace.overview', {}, r => { expectOk(r); if (r.value.labTasks !== customTaskIds.length + 1) throw new Error(`overview tasks ${r.value.labTasks} != expected ${customTaskIds.length + 1}`); });
         await probe(round, 'workspace.records', {}, r => { expectOk(r); if (r.value.tasks.length !== customTaskIds.length + 1) throw new Error(`records tasks ${r.value.tasks.length} != expected ${customTaskIds.length + 1}`); for (const t of r.value.tasks) if (!STATUSES.includes(t.status)) throw new Error(`invalid task status ${t.status}`); });
     }
+    if (round % 100 === 0) {
+      const createdIdea = await probe(round, 'workspace.ideaAdd', { title: `Campaign idea ${round}`, question: 'Does the campaign verify Idea creation?', hypothesis: 'An automated idea is scoreable.', method: 'Create and score via UI RPC.' }, r => { expectOk(r); if (typeof r.value?.idea?.id !== 'string') throw new Error('idea id missing'); });
+      if (createdIdea?.ok) {
+        const ideaId = createdIdea.value.idea.id; customIdeaIds.push(ideaId);
+        await probe(round, 'workspace.ideaScore', { ideaId, metrics: { novelty: 4, impact: 4, feasibility: 4, dataReadiness: 4, risk: 2 }, rationale: 'Campaign regression.' }, r => { expectOk(r); if (Math.round(r.value?.idea?.score) !== 80) throw new Error(`idea score ${r.value?.idea?.score}`); if (r.value?.idea?.recommendation !== 'prioritize') throw new Error(`idea recommendation ${r.value?.idea?.recommendation}`); });
+        await probe(round, 'workspace.records', {}, r => { expectOk(r); if (r.value.ideas.length !== customIdeaIds.length) throw new Error(`records ideas ${r.value.ideas.length} != expected ${customIdeaIds.length}`); if (!r.value.ideas.some(idea => idea.id === ideaId && idea.score === 80)) throw new Error('scored idea missing in records'); });
+      }
+    }
   }
   // After the loop, compare invariant counts against the seeded independent overview.
   const ov = await handler('workspace.overview', { sessionId: SESSION }, undefined, OWNER);
   const rec = await handler('workspace.records', { sessionId: SESSION }, undefined, OWNER);
   if (ov.ok && rec.ok) {
-    for (const key of ['papers', 'figures', 'datasets', 'protocols', 'proposals', 'manuscripts', 'evidence', 'projects', 'claims', 'experiments']) {
+  for (const key of ['papers', 'figures', 'datasets', 'protocols', 'proposals', 'manuscripts', 'evidence', 'projects', 'claims', 'experiments', 'ideas']) {
       const rk = key === 'papers' ? 'papers' : key;
       if (Array.isArray(rec.value[rk]) && Number.isFinite(ov.value[key]) && ov.value[key] !== rec.value[rk].length) issue(0, `${key}.count`, 'CROSS_CHECK', `overview=${ov.value[key]} records=${rec.value[rk].length}`);
     }
