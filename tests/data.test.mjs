@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { compareData, correlateData, plotFigure, profileData } from '../lib/data.js';
+import { compareData, correlateData, plotFigure, powerAnalysis, profileData } from '../lib/data.js';
 import { withTempDir } from './helpers.mjs';
 
 const CSV = [
@@ -73,6 +73,28 @@ test('research_data correlate reports Pearson/Spearman statistics and a linear f
     assert.equal(result.linearFit.slope, 2);
     assert.equal(result.linearFit.intercept, 1);
     await assert.rejects(() => correlateData(root, { x: [1, 2], y: [1, 2], method: 'spearman' }), error => error.code === 'DATA_ANALYSIS_ERROR');
+  });
+});
+
+test('research_data power estimates sample size and achieved power for common designs', async () => {
+  await withTempDir(async root => {
+    const t = await powerAnalysis(root, { design: 'two_sample_t', effectSize: 0.5, alpha: 0.05, desiredPower: 0.8 });
+    assert.equal(t.design, 'two_sample_t');
+    assert.ok(t.requiredNPerGroup >= 60 && t.requiredNPerGroup <= 68);
+    assert.ok(t.achievedPower >= 0.79 && t.achievedPower <= 0.83);
+    const checked = await powerAnalysis(root, { design: 'two_sample_t', effectSize: 0.5, nPerGroup: 100 });
+    assert.equal(checked.nPerGroupUsed, 100);
+    assert.ok(checked.achievedPower > 0.93);
+    const anova = await powerAnalysis(root, { design: 'one_way_anova', effectSize: 0.25, kGroups: 3 });
+    assert.equal(anova.kGroups, 3);
+    assert.ok(anova.requiredNPerGroup * 3 >= anova.requiredTotalN);
+    const corr = await powerAnalysis(root, { design: 'correlation', effectSize: 0.3 });
+    assert.ok(corr.requiredNPerGroup >= 80 && corr.requiredNPerGroup <= 90);
+    const props = await powerAnalysis(root, { design: 'two_proportions', p1: 0.5, p2: 0.65 });
+    assert.ok(props.requiredNPerGroup > 50);
+    assert.ok(props.achievedPower >= 0.79);
+    assert.match(t.caveat, /Power calculations are approximations/);
+    await assert.rejects(() => powerAnalysis(root, { design: 'correlation', effectSize: 1.2 }), error => error.code === 'DATA_ANALYSIS_ERROR');
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "version": "0.3.0",
   "date": "2026-12-19",
-  "status": "v0.3.0 release; self-contained research suite",
+  "status": "v0.3.0 released; v0.4.0 P1 in development",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -22,9 +22,13 @@
     "researchRepro": "reproduction scaffold, metadata card, real subprocess runs with stdout/stderr/logs/exit/timing/metrics, reported-vs-observed comparison reports",
     "researchData": "local pandas/SciPy profile (CSV/TSV/JSON/XLSX), group comparisons with assumption checks/effect sizes/Holm posthoc, Pearson/Spearman/Kendall correlation",
     "researchPlot": "matplotlib/seaborn bar/line/scatter/box/hist/heatmap to PNG/SVG with reproducible spec and manifest",
-    "researchManuscript": "structured manuscript sections/metadata, immutable snapshots, local-BibTeX citation resolution, Markdown/LaTeX/styled DOCX export; unknown citations fail"
+    "researchManuscript": "structured manuscript sections/metadata, immutable snapshots, local-BibTeX citation resolution, Markdown/LaTeX/styled DOCX export; unknown citations fail",
+    "researchReview": "systematic review screening/PRISMA-lite/evidence matrix/risk of bias with Markdown+JSON+CSV exports",
+    "researchDesign": "study protocol/pre-registration local snapshots, completeness and ethics fields",
+    "researchDataset": "dataset registry with SHA-256, data dictionary, provenance, verification and exports",
+    "powerAnalysis": "research_data power for two-sample t, ANOVA, two proportions and correlation"
   },
-  "tests": { "passed": 212, "failed": 0 },
+  "tests": { "passed": 223, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",

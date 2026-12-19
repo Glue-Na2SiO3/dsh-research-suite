@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；212 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；223 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，35,680 字符索引） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -26,6 +26,10 @@
 | 数据分析与统计 | `research_data`：真实 pandas/SciPy 本机执行；profile、Welch/Student/Mann-Whitney/ANOVA/Kruskal、Shapiro/Levene、效应量、Holm 事后比较、相关与线性拟合 | `tests/data.test.mjs` 前 4 项；真实 DSH `profile`/`compare` 成功 |
 | 科研作图 | `research_plot`：matplotlib/seaborn；bar/line/scatter/box/hist/heatmap；PNG/SVG + spec + manifest；色盲友好主题 | `tests/data.test.mjs` 3 项绘图；真实 DSH `research_plot bar` 生成 46KB PNG + 38KB SVG，实际查看图面清晰；可复现检查 |
 | 论文写作与导出 | `research_manuscript`：手稿元数据/有序章节增改删；版本快照 JSON；本地 BibTeX 引用占位符解析；APA/IEEE/GBT/MLA/Chicago；Markdown/LaTeX/DOCX 导出 | `tests/manuscripts.test.mjs` 6 项，含真实 python-docx 生成并回读；真实 DSH 创建示例手稿、快照、三格式导出，DOCX 18 段可读，引用与参考文献解析成功；顺手修复 GB/T 作者双句点与页码范围归一化 |
+| 系统综述（P1） | `research_review`：综述项目/纳排/来源计数；筛选记录与 paperId 关联；PRISMA-lite；证据矩阵自定义列；偏倚域评估；Markdown/JSON/4 CSV 导出 | `tests/review.test.mjs` 6 项；223 tests |
+| 研究设计与伦理（P1） | `research_design`：方案元数据/分析计划/随机化盲法/纳排/伦理字段；完整性检查；本地不可变预注册 JSON+Markdown 快照 | `tests/design-dataset.test.mjs` 前 2 项 |
+| 数据字典与 provenance（P1） | `research_dataset`：SHA-256 登记、字典列、provenance 事件、完整性核验、Markdown/JSON 导出、可选 profile 自动字典 | `tests/design-dataset.test.mjs` 后 2 项；篡改检测返回 HASH_OR_SIZE_MISMATCH |
+| 样本量/功效（P1） | `research_data action=power`：two-sample t / one-way ANOVA / two proportions / correlation；样本量与已实现功效、假设提示 | `tests/data.test.mjs` 新增 power 测试；真实本地 statsmodels 计算 |
 | 跨平台适配 | MCP stdio（14 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs` |
 | GitHub 发布基础 | 公开仓库、v0.2.0 Release、CI Windows/Linux；本 v0.3.0 尚未发布 | 仓库/Release 链接见 README；本轮完成后需再推送 |
 
@@ -40,5 +44,5 @@
 见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
 
 1. 阅读器进阶：合集/标签/评分筛选控件、PDF 内直接高亮、导出笔记/批注、图表/统计工作台。
-2. 研究员补充能力：系统综述筛选/PRISMA、证据矩阵、质量/偏倚、样本量/功效、数据字典/provenance、投稿包/审稿回复、周报/组会/海报、伦理清单等。
-3. v0.3.0 的 GitHub Release 与 CI 更新。
+2. 投稿清单、审稿回复、周报/组会/海报、投稿包导出。
+3. 驾驶舱合集/标签/状态筛选、笔记/批注导出，及 v0.4.0 发布。

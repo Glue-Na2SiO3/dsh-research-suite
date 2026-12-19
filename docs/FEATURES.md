@@ -4,7 +4,7 @@
 >
 > 状态标记：✅ 已有并可用；🟡 部分已有/需要补齐；⬜ 计划实现。P0 为本轮主线，P1 为紧接着完善，P2 为增强项。
 
-> **实施进展（2026-12-19，v0.3.0 开发快照）**：P0-a 去 Zotero 化已完成（依赖/行/工具/技能/测试全部移除）。已新增 `research_download`（OA PDF 下载、校验、哈希归档、原始 PDF 保留、真实 PDF 全文索引）、`research_library`（本地库/合集/标签/状态/评分/笔记/彩色批注/全文搜索/统计）、`research_idea`（结构化 Idea 工作台、加权评分、外部+本地 novelty 辅助检索）、`research_repro`（复现脚手架、信息卡、真实命令运行日志、原论文 vs 本地指标对照报告）、`research_data`（真实 pandas/SciPy 数据画像/统计检验/相关）、`research_plot`（matplotlib/seaborn 6 类图型，PNG/SVG + spec/manifest）和 `research_manuscript`（有序章节/版本快照、本地 BibTeX 引用解析、Markdown/LaTeX/DOCX 导出）。自建「科研驾驶舱」已加入科研模式「文献库」标签：三栏 UI 展示本地库列表、统计卡、全文精读、笔记/批注编辑，并可在「原版 PDF」内嵌浏览与「文本精读」之间切换；与原版 PDF 写入/读取 SHA-256 完整性校验。总测试 **212 通过**；真实 arXiv:1706.03762 下载/15页39882字符索引/内嵌原版显示已实测；数据画像/统计/bar 出图、手稿创建/快照/三格式导出经 DSH 实机运行并验证。表中以下旧状态尚未逐行改写，以本进展说明与 README/COVERAGE 为准；P0 核心功能闭环已完成，驾驶舱进阶与 P1 扩展待继续完善。
+> **实施进展（2026-12-19，v0.3.0 已发布；v0.4.0 P1 开发中）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`（综述筛选、PRISMA-lite、证据矩阵、风险偏倚）、`research_design`（方案/伦理/本地预注册快照）、`research_dataset`（数据字典/provenance/SHA-256 核验），并为 `research_data` 增加样本量/功效 `power`。总测试 **223 通过**。投稿/审稿回复、周报组会/海报、投稿包与驾驶舱筛选导出仍在继续；表中旧状态未逐行重写，以本说明与 README/COVERAGE 为准。
 
 ## 1. 文献发现与获取
 

@@ -326,6 +326,80 @@ def action_correlate(req):
     }
 
 
+def action_power(req):
+    from scipy import stats
+    import statsmodels.stats.power as smp
+    from statsmodels.stats.proportion import proportion_effectsize
+
+    design = req.get("design")
+    alpha = float(req.get("alpha", 0.05))
+    desired = float(req.get("desiredPower", 0.8))
+    if not (0 < alpha < 1):
+        raise ValueError("alpha must be between 0 and 1.")
+    if not (0 < desired < 1):
+        raise ValueError("desiredPower must be between 0 and 1.")
+    n_per = req.get("nPerGroup")
+    if n_per is not None:
+        n_per = int(n_per)
+        if n_per < 2:
+            raise ValueError("nPerGroup must be at least 2.")
+    out = {"design": design, "alpha": alpha, "desiredPower": desired}
+    if design == "two_sample_t":
+        d = abs(float(req["effectSize"]))
+        if d <= 0:
+            raise ValueError("effectSize (Cohen's d) must be nonzero.")
+        obj = smp.TTestIndPower()
+        solved = obj.solve_power(effect_size=d, alpha=alpha, power=desired, ratio=1, alternative="two-sided")
+        required = int(math.ceil(solved))
+        used = n_per or required
+        achieved = obj.power(effect_size=d, nobs1=used, alpha=alpha, ratio=1, alternative="two-sided")
+        out.update({"effectSize": d, "effectSizeName": "cohens_d", "requiredNPerGroup": required, "requiredTotalN": required * 2, "nPerGroupUsed": used, "achievedPower": clean_float(achieved)})
+    elif design == "one_way_anova":
+        f = abs(float(req["effectSize"]))
+        if f <= 0:
+            raise ValueError("effectSize (Cohen's f) must be nonzero.")
+        k = int(req.get("kGroups", 3))
+        if k < 2:
+            raise ValueError("kGroups must be at least 2.")
+        obj = smp.FTestAnovaPower()
+        solved = obj.solve_power(effect_size=f, alpha=alpha, power=desired, k_groups=k)
+        total_req = int(math.ceil(solved))
+        required_per = int(math.ceil(total_req / k))
+        used_per = n_per or required_per
+        used_total = used_per * k
+        achieved = obj.power(effect_size=f, nobs=used_total, alpha=alpha, k_groups=k)
+        out.update({"effectSize": f, "effectSizeName": "cohens_f", "kGroups": k, "requiredNPerGroup": required_per, "requiredTotalN": required_per * k, "nPerGroupUsed": used_per, "achievedPower": clean_float(achieved)})
+    elif design == "two_proportions":
+        p1, p2 = float(req["p1"]), float(req["p2"])
+        if not (0 < p1 < 1 and 0 < p2 < 1):
+            raise ValueError("p1 and p2 must each be between 0 and 1.")
+        if abs(p1 - p2) < 1e-12:
+            raise ValueError("p1 and p2 must differ.")
+        h = abs(float(proportion_effectsize(p1, p2)))
+        obj = smp.NormalIndPower()
+        solved = obj.solve_power(effect_size=h, alpha=alpha, power=desired, ratio=1, alternative="two-sided")
+        required = int(math.ceil(solved))
+        used = n_per or required
+        achieved = obj.power(effect_size=h, nobs1=used, alpha=alpha, ratio=1, alternative="two-sided")
+        out.update({"p1": p1, "p2": p2, "effectSize": clean_float(h), "effectSizeName": "cohens_h", "requiredNPerGroup": required, "requiredTotalN": required * 2, "nPerGroupUsed": used, "achievedPower": clean_float(achieved)})
+    elif design == "correlation":
+        r = abs(float(req["effectSize"]))
+        if not (0 < r < 1):
+            raise ValueError("effectSize (|r|) must be between 0 and 1.")
+        zr = math.atanh(r)
+        z_alpha = stats.norm.ppf(1 - alpha / 2)
+        z_power = stats.norm.ppf(desired)
+        required = int(math.ceil(((z_alpha + z_power) / zr) ** 2 + 3))
+        used = n_per or required
+        delta = zr * math.sqrt(max(0, used - 3))
+        achieved = 1 - stats.norm.cdf(z_alpha - delta) + stats.norm.cdf(-z_alpha - delta)
+        out.update({"effectSize": r, "effectSizeName": "pearson_r", "requiredNPerGroup": required, "requiredTotalN": required, "nPerGroupUsed": used, "achievedPower": clean_float(achieved)})
+    else:
+        raise ValueError("design must be two_sample_t, one_way_anova, two_proportions or correlation.")
+    out["caveat"] = "Power calculations are approximations based on the stated effect size, alpha, allocation and test assumptions. Pilot data, clustering, attrition and multiple outcomes require more advanced planning."
+    return out
+
+
 PALETTES = {
     "colorblind": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442", "#333333"],
     "ocean": ["#2563EB", "#0D9488", "#F59E0B", "#7C3AED", "#EF4444", "#0891B2", "#64748B"],
@@ -496,6 +570,8 @@ def dispatch(req):
         return action_compare(req)
     if action == "correlate":
         return action_correlate(req)
+    if action == "power":
+        return action_power(req)
     if action == "plot":
         return action_plot(req)
     raise ValueError(f"Unknown action: {action}")

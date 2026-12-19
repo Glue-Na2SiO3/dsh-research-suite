@@ -8,7 +8,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 
-## v0.3.0 已实现
+## 已实现能力（v0.3.0 稳定版 + v0.4.0 P1 开发中）
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -25,12 +25,15 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | 数据分析与统计 | `research_data` | CSV/TSV/JSON/XLSX 数据画像（行数/列/缺失/数值描述/预览）；组间检验 auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal，Shapiro/Levene 假设检查、效应量、Holm 校正事后比较；Pearson/Spearman/Kendall 相关与线性拟合 |
 | 科研作图 | `research_plot` | matplotlib/seaborn 本地出图：bar/line/scatter/box/hist/heatmap；误差棒、趋势线、色盲友好主题；PNG/SVG + 可复现 spec + `.research-suite/figures/manifest.json` |
 | 论文写作与导出 | `research_manuscript` | 结构化手稿/元数据/有序章节、章节增改删、不可变版本快照；`{{cite:bibkey}}`/`[@bibkey]` 只从本地 BibTeX 解析（未知 key 明确报错不伪造）；APA/IEEE/GB/T 7714/MLA/Chicago；Markdown/LaTeX/样式化 DOCX 导出 |
+| 系统综述与证据综合（P1） | `research_review` | 综述项目/纳排标准/来源计数；标题摘要与全文筛选；由本地记录推导 PRISMA-lite 流程；证据矩阵（自定义列）；风险偏倚域评估；Markdown/CSV/JSON 导出 |
+| 研究设计/预注册/伦理（P1） | `research_design` | 研究问题、可证伪假设、设计、主要/次要结局、分析计划、样本量、随机化/盲法/停止规则、纳排、伦理审批/知情同意/数据保护/风险与缓解；完整性检查；本地不可变预注册快照（JSON+Markdown） |
+| 数据字典与 provenance（P1） | `research_dataset` | 本地数据文件登记与 SHA-256、来源/许可/版本/负责人、列数据字典、来源/清洗/转换/验证事件、内容完整性校验、Markdown/JSON 导出；可选自动 profile 推断列类型 |
 | 科研工作流 | 25 个 `research-*` 技能 | 综述、精读、写作、润色、改写、公式推导、复现、实验设计、统计、可视化、结果分析、PPT 提纲、申报、审稿、投稿等 |
 | 专注科研界面 | 左下角「科研模式」 | 6 主题（跟随 DSH/石墨蓝/纸感暖光/森野青岚/星云暮紫/樱霞晨光）、自选强调色、渐变/玻璃卡片/动效、响应式、reduced-motion |
 | 科研模式批注 | 「批注与高亮」 | 选文捕获、五色色标、评论、时间、删除、localStorage 持久化；按需可关联到本地库（P1） |
 | 自包含科研驾驶舱 | 科研模式「文献库」标签 | 三栏玻璃质感界面：我的文库/精读工作区/笔记与批注；显示统计卡、搜索、元数据、状态/收藏、文本续读、笔记/批注增删；通过套件自有 RPC 读取当前会话工作区 |
 | 原版 PDF + 文本双视图 | 「原版 PDF」「文本精读」按钮 | **原始 PDF 按字节原样保存**（SHA-256 写入并校验），可内嵌浏览；同时保存词间距正确的抽取文本用于选中、搜索与批注。原始 PDF 或索引损坏时明确报错，不假装成功 |
-| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 19 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
+| 跨平台 | MCP stdio、CLI、OpenAI tools 清单 | 22 个原生 `research_*` 工具、25 个 prompts；适配器输出在 `dist/` |
 | 可视化伴侣 | `dsh-inline-visuals@1.2.0` | 通用会话内图表插件，非科研套件依赖，也不是 Zotero |
 
 ## 已彻底移除
@@ -96,9 +99,10 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 ## 质量与发布
 
-- 本轮测试：**212 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- 本轮测试：**223 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
 - **v0.3.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。历史 v0.2.0 仅作历史记录。
-- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 DOCX 导出另做冒烟），不是 212 次独立真实用户研究试验。
+- **v0.4.0 P1 开发中**：系统综述/证据矩阵/偏倚、研究设计与伦理、数据字典/provenance、样本量功效已实现；投稿与审稿回复、周报组会、驾驶舱筛选还在继续。
+- 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 DOCX 导出另做冒烟），不是 223 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
 ## 许可证

@@ -755,7 +755,7 @@
     },
     {
       "name": "research_data",
-      "description": "Local data analysis with pandas/SciPy: profile a CSV/TSV/JSON/XLSX dataset (rows, columns, missingness, numeric summaries, preview), compare numeric groups (auto/ Welch/Student t-test, Mann-Whitney, one-way ANOVA or Kruskal-Wallis with assumption checks, effect size and Holm-adjusted posthoc), or compute Pearson/Spearman/Kendall correlation. Returns explicit p-values, effect sizes and caveats; never proves causation.",
+      "description": "Local data analysis with pandas/SciPy/statsmodels: profile a CSV/TSV/JSON/XLSX dataset (rows, columns, missingness, numeric summaries, preview), compare numeric groups (auto/Welch/Student t-test, Mann-Whitney, one-way ANOVA or Kruskal-Wallis with assumption checks, effect size and Holm-adjusted posthoc), compute Pearson/Spearman/Kendall correlation, or estimate sample size/power (two-sample t, one-way ANOVA, two proportions, correlation). Returns explicit p-values, effect sizes and caveats; never proves causation.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -765,7 +765,8 @@
             "enum": [
               "profile",
               "compare",
-              "correlate"
+              "correlate",
+              "power"
             ]
           },
           "path": {
@@ -832,6 +833,53 @@
               "spearman",
               "kendall"
             ]
+          },
+          "design": {
+            "type": "string",
+            "enum": [
+              "two_sample_t",
+              "one_way_anova",
+              "two_proportions",
+              "correlation"
+            ],
+            "description": "Power analysis design for action=power."
+          },
+          "effectSize": {
+            "type": "number",
+            "description": "Power effect size: Cohen d for two_sample_t, Cohen f for one_way_anova, |r| for correlation."
+          },
+          "p1": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "p2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "alpha": {
+            "type": "number",
+            "minimum": 0.000001,
+            "maximum": 0.5,
+            "default": 0.05
+          },
+          "desiredPower": {
+            "type": "number",
+            "minimum": 0.000001,
+            "maximum": 0.999999,
+            "default": 0.8
+          },
+          "nPerGroup": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Optional achieved-power check at this per-group sample size."
+          },
+          "kGroups": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100,
+            "description": "Number of groups for one_way_anova."
           }
         },
         "required": [
@@ -1081,6 +1129,417 @@
           "output": {
             "type": "string",
             "description": "Optional export base path inside the workspace, without extension."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_review",
+      "description": "Systematic-review workspace in .research-suite/reviews/: eligibility criteria and protocol, source record counts, title-abstract/full-text screening decisions, PRISMA-lite flow derived from local records, evidence matrix (research question/method/data/findings/limitations/reproducibility/notes plus custom columns), risk-of-bias domain assessments, and Markdown/CSV/JSON exports. All entries are human/agent-entered local records; automated suggestions need source checking.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "screen",
+              "remove_screening",
+              "matrix_upsert",
+              "bias_upsert",
+              "export"
+            ]
+          },
+          "reviewId": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "rowId": {
+            "type": "string"
+          },
+          "biasId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "{include:[...], exclude:[...]} eligibility criteria."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Source record counts: [{name, records, note}]."
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          },
+          "paperId": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "venue": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "title_abstract",
+              "full_text"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "include",
+              "exclude",
+              "maybe"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "columns": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Evidence matrix values keyed by column name (e.g. researchQuestion, method, data, findings, limitations, reproducibility)."
+          },
+          "tool": {
+            "type": "string",
+            "description": "Risk-of-bias tool name, e.g. RoB 2, ROBIS, Newcastle-Ottawa, GRADE, custom."
+          },
+          "domains": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Risk-of-bias domains keyed by domain name: {judgement: low|some_concerns|high|unclear, rationale} or judgement string."
+          },
+          "overall": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "csv",
+              "json"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "csv",
+                "json"
+              ]
+            }
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_design",
+      "description": "Study-protocol / pre-registration workspace in .research-suite/designs/: research question, design, falsifiable hypothesis, outcomes, analysis plan, sample-size/power plan, randomization/blinding/stopping, eligibility, ethics approval/consent/data-protection/risks; completeness checklist; immutable local pre-registration snapshot (JSON + Markdown). This is a local snapshot, not a submission to an external registry.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "preregister"
+            ]
+          },
+          "designId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "designType": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "primaryOutcome": {
+            "type": "string"
+          },
+          "secondaryOutcomes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "analysisPlan": {
+            "type": "string"
+          },
+          "sampleSizePlan": {
+            "type": "string"
+          },
+          "randomization": {
+            "type": "string"
+          },
+          "blinding": {
+            "type": "string"
+          },
+          "stoppingRules": {
+            "type": "string"
+          },
+          "inclusionCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclusionCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "powerAnalysis": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "ethics": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "completed",
+              "archived"
+            ]
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          },
+          "platform": {
+            "type": "string",
+            "description": "Preregistration platform name (local snapshot only, not submitted)."
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_dataset",
+      "description": "Local dataset registry and provenance in .research-suite/datasets/: register a workspace data file with SHA-256/size, source/accession/license/owner, data dictionary columns (name/type/unit/role/description/missing policy), immutable-ish provenance events, content hash verification, Markdown/JSON data dictionary export. Optional profile=true derives column types via research_data.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "register",
+              "list",
+              "get",
+              "update",
+              "dictionary_set",
+              "provenance_add",
+              "verify",
+              "export"
+            ]
+          },
+          "datasetId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "accession": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "accessDate": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Data dictionary columns: {name,type,description,unit,role,missingPolicy,notes}."
+          },
+          "profile": {
+            "type": "boolean",
+            "description": "On register, profile the local file and prefill column types."
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "collected",
+              "cleaned",
+              "transformed",
+              "validated",
+              "analyzed",
+              "exported",
+              "other"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "json"
+              ]
+            }
+          },
+          "output": {
+            "type": "string"
           }
         },
         "required": [

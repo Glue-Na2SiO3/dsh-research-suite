@@ -2,1281 +2,1347 @@ TAP version 13
 # Subtest: MCP initialize negotiates a protocol and advertises tools and prompts
 ok 1 - MCP initialize negotiates a protocol and advertises tools and prompts
   ---
-  duration_ms: 618.3815
+  duration_ms: 623.2835
   type: 'test'
   ...
-# Subtest: MCP tools/list exposes 19 tools with JSON Schemas
-ok 2 - MCP tools/list exposes 19 tools with JSON Schemas
+# Subtest: MCP tools/list exposes 22 tools with JSON Schemas
+ok 2 - MCP tools/list exposes 22 tools with JSON Schemas
   ---
-  duration_ms: 465.9659
+  duration_ms: 669.6288
   type: 'test'
   ...
 # Subtest: MCP prompts/list and prompts/get expose the research workflow prompt set
 ok 3 - MCP prompts/list and prompts/get expose the research workflow prompt set
   ---
-  duration_ms: 534.9869
+  duration_ms: 477.9891
   type: 'test'
   ...
 # Subtest: MCP tools/call runs a local tool and returns rendered content plus structured output
 ok 4 - MCP tools/call runs a local tool and returns rendered content plus structured output
   ---
-  duration_ms: 569.1144
+  duration_ms: 546.8964
   type: 'test'
   ...
 # Subtest: MCP tools/call surfaces validation errors as tool errors
 ok 5 - MCP tools/call surfaces validation errors as tool errors
   ---
-  duration_ms: 432.0449
+  duration_ms: 506.0392
   type: 'test'
   ...
 # Subtest: MCP responds with JSON-RPC method-not-found for unknown methods
 ok 6 - MCP responds with JSON-RPC method-not-found for unknown methods
   ---
-  duration_ms: 373.9297
+  duration_ms: 436.2186
   type: 'test'
   ...
 # Subtest: CLI --list prints the provider-neutral tool catalog
 ok 7 - CLI --list prints the provider-neutral tool catalog
   ---
-  duration_ms: 339.3812
+  duration_ms: 378.0469
   type: 'test'
   ...
 # Subtest: CLI one-shot call returns JSON for a local tool
 ok 8 - CLI one-shot call returns JSON for a local tool
   ---
-  duration_ms: 370.4063
+  duration_ms: 339.7655
   type: 'test'
   ...
 # Subtest: addPaperToBibliography generates a key and persists the entry
 ok 9 - addPaperToBibliography generates a key and persists the entry
   ---
-  duration_ms: 102.4036
+  duration_ms: 97.2407
   type: 'test'
   ...
 # Subtest: addPaperToBibliography honors an explicit key and avoids key collisions
 ok 10 - addPaperToBibliography honors an explicit key and avoids key collisions
   ---
-  duration_ms: 122.2163
+  duration_ms: 116.6535
   type: 'test'
   ...
 # Subtest: addPaperToBibliography overwrite replaces only the same key
 ok 11 - addPaperToBibliography overwrite replaces only the same key
   ---
-  duration_ms: 135.8477
+  duration_ms: 151.1758
   type: 'test'
   ...
 # Subtest: addPaperToBibliography rejects missing or empty titles
 ok 12 - addPaperToBibliography rejects missing or empty titles
   ---
-  duration_ms: 20.3356
+  duration_ms: 14.2944
   type: 'test'
   ...
 # Subtest: searchBibliography searches key, title, author and abstract with a limit
 ok 13 - searchBibliography searches key, title, author and abstract with a limit
   ---
-  duration_ms: 117.8481
+  duration_ms: 133.6471
   type: 'test'
   ...
 # Subtest: importBibliography imports BibTeX and skips duplicate keys and DOIs
 ok 14 - importBibliography imports BibTeX and skips duplicate keys and DOIs
   ---
-  duration_ms: 117.2514
+  duration_ms: 166.8236
   type: 'test'
   ...
 # Subtest: importBibliography updates an existing entry when overwrite is true
 ok 15 - importBibliography updates an existing entry when overwrite is true
   ---
-  duration_ms: 95.2173
+  duration_ms: 125.1336
   type: 'test'
   ...
 # Subtest: importBibliography accepts JSON papers and pre-built entries
 ok 16 - importBibliography accepts JSON papers and pre-built entries
   ---
-  duration_ms: 53.9584
+  duration_ms: 83.7493
   type: 'test'
   ...
 # Subtest: importBibliography rejects empty and malformed content
 ok 17 - importBibliography rejects empty and malformed content
   ---
-  duration_ms: 8.9388
+  duration_ms: 11.9375
   type: 'test'
   ...
 # Subtest: exportBibliography emits bibtex, json and csljson
 ok 18 - exportBibliography emits bibtex, json and csljson
   ---
-  duration_ms: 62.3278
+  duration_ms: 75.0462
   type: 'test'
   ...
 # Subtest: removeFromBibliography removes by key and reports absence
 ok 19 - removeFromBibliography removes by key and reports absence
   ---
-  duration_ms: 56.0641
+  duration_ms: 86.8579
   type: 'test'
   ...
 # Subtest: dedupeBibliography merges entries sharing a DOI and keeps missing fields
 ok 20 - dedupeBibliography merges entries sharing a DOI and keeps missing fields
   ---
-  duration_ms: 81.6145
+  duration_ms: 82.2487
   type: 'test'
   ...
 # Subtest: formatStoredEntry delegates to citation styles
 ok 21 - formatStoredEntry delegates to citation styles
   ---
-  duration_ms: 53.0651
+  duration_ms: 50.6382
   type: 'test'
   ...
 # Subtest: a corrupt library.json produces a typed error
 ok 22 - a corrupt library.json produces a typed error
   ---
-  duration_ms: 26.1631
+  duration_ms: 36.2361
   type: 'test'
   ...
 # Subtest: concurrent additions do not lose bibliography entries
 ok 23 - concurrent additions do not lose bibliography entries
   ---
-  duration_ms: 163.1787
+  duration_ms: 238.5565
   type: 'test'
   ...
 # Subtest: importing a duplicate citation key skips it without corrupting the library
 ok 24 - importing a duplicate citation key skips it without corrupting the library
   ---
-  duration_ms: 68.5982
+  duration_ms: 65.9907
   type: 'test'
   ...
 # Subtest: generateCiteKey combines author, year and title and adds collision suffixes
 ok 25 - generateCiteKey combines author, year and title and adds collision suffixes
   ---
-  duration_ms: 7.661
+  duration_ms: 6.3594
   type: 'test'
   ...
 # Subtest: generateCiteKey handles missing author, year and punctuation-only titles
 ok 26 - generateCiteKey handles missing author, year and punctuation-only titles
   ---
-  duration_ms: 1.1582
+  duration_ms: 0.4229
   type: 'test'
   ...
 # Subtest: splitAuthor separates family and given names and handles mononyms
 ok 27 - splitAuthor separates family and given names and handles mononyms
   ---
-  duration_ms: 1.9356
+  duration_ms: 2.8816
   type: 'test'
   ...
 # Subtest: toBibTeX produces a valid article entry with fields
 ok 28 - toBibTeX produces a valid article entry with fields
   ---
-  duration_ms: 1.8361
+  duration_ms: 1.3383
   type: 'test'
   ...
 # Subtest: toBibTeX uses misc and arXiv fields for a preprint
 ok 29 - toBibTeX uses misc and arXiv fields for a preprint
   ---
-  duration_ms: 2.854
+  duration_ms: 0.5721
   type: 'test'
   ...
 # Subtest: toBibTeX escapes LaTeX-special characters
 ok 30 - toBibTeX escapes LaTeX-special characters
   ---
-  duration_ms: 0.5166
+  duration_ms: 0.3318
   type: 'test'
   ...
 # Subtest: toRIS emits one RIS record with required tags and terminator
 ok 31 - toRIS emits one RIS record with required tags and terminator
   ---
-  duration_ms: 0.9236
+  duration_ms: 1.2592
   type: 'test'
   ...
 # Subtest: toCslJson exposes structured author and publication fields
 ok 32 - toCslJson exposes structured author and publication fields
   ---
-  duration_ms: 0.6042
+  duration_ms: 2.7994
   type: 'test'
   ...
 # Subtest: formatCitation supports APA
 ok 33 - formatCitation supports APA
   ---
-  duration_ms: 2.9724
+  duration_ms: 2.374
   type: 'test'
   ...
 # Subtest: formatCitation supports IEEE
 ok 34 - formatCitation supports IEEE
   ---
-  duration_ms: 1.2853
+  duration_ms: 2.8174
   type: 'test'
   ...
 # Subtest: formatCitation supports GB/T 7714
 ok 35 - formatCitation supports GB/T 7714
   ---
-  duration_ms: 0.8847
+  duration_ms: 1.1226
   type: 'test'
   ...
 # Subtest: GB/T citation avoids doubled punctuation and normalizes multi-hyphen page ranges
 ok 36 - GB/T citation avoids doubled punctuation and normalizes multi-hyphen page ranges
   ---
-  duration_ms: 0.8494
+  duration_ms: 0.5342
   type: 'test'
   ...
 # Subtest: formatCitation supports MLA and Chicago author lists
 ok 37 - formatCitation supports MLA and Chicago author lists
   ---
-  duration_ms: 0.5781
+  duration_ms: 1.0215
   type: 'test'
   ...
 # Subtest: formatCitation supports ris, bibtex and csljson aliases
 ok 38 - formatCitation supports ris, bibtex and csljson aliases
   ---
-  duration_ms: 2.9599
+  duration_ms: 0.6783
   type: 'test'
   ...
 # Subtest: formatCitation rejects an unknown style
 ok 39 - formatCitation rejects an unknown style
   ---
-  duration_ms: 3.4736
+  duration_ms: 3.5359
   type: 'test'
   ...
 # Subtest: formatCitation rejects a paper without a title
 ok 40 - formatCitation rejects a paper without a title
   ---
-  duration_ms: 0.4216
+  duration_ms: 1.8389
   type: 'test'
   ...
 # Subtest: formatCitation handles missing authors and year without inventing them
 ok 41 - formatCitation handles missing authors and year without inventing them
   ---
-  duration_ms: 1.7804
+  duration_ms: 0.3634
   type: 'test'
   ...
 # Subtest: parseBibTeX parses braces, nested braces, quoted values and comments
 ok 42 - parseBibTeX parses braces, nested braces, quoted values and comments
   ---
-  duration_ms: 1.2598
+  duration_ms: 3.0575
   type: 'test'
   ...
 # Subtest: parseBibTeX skips @comment and @preamble blocks
 ok 43 - parseBibTeX skips @comment and @preamble blocks
   ---
-  duration_ms: 0.5385
+  duration_ms: 1.5389
   type: 'test'
   ...
 # Subtest: parseBibTeX rejects malformed entries with a typed error
 ok 44 - parseBibTeX rejects malformed entries with a typed error
   ---
-  duration_ms: 1.9753
+  duration_ms: 1.8206
   type: 'test'
   ...
 # Subtest: entriesToBibTeX round-trips simple entries
 ok 45 - entriesToBibTeX round-trips simple entries
   ---
-  duration_ms: 2.4558
+  duration_ms: 0.7083
   type: 'test'
   ...
 # Subtest: bibEntryToPaper converts author/venue/year fields
 ok 46 - bibEntryToPaper converts author/venue/year fields
   ---
-  duration_ms: 2.7229
+  duration_ms: 2.253
   type: 'test'
   ...
 # Subtest: toRIS handles a single page and book type
 ok 47 - toRIS handles a single page and book type
   ---
-  duration_ms: 0.3033
+  duration_ms: 2.1685
   type: 'test'
   ...
 # Subtest: client module registers the research-mode overlay and sidebar launcher
 ok 48 - client module registers the research-mode overlay and sidebar launcher
   ---
-  duration_ms: 48.6797
+  duration_ms: 41.6433
   type: 'test'
   ...
 # Subtest: client contains an explicit way back to the full DSH view
 ok 49 - client contains an explicit way back to the full DSH view
   ---
-  duration_ms: 13.5992
+  duration_ms: 11.6042
   type: 'test'
   ...
 # Subtest: research-mode state is persisted under a namespaced browser key
 ok 50 - research-mode state is persisted under a namespaced browser key
   ---
-  duration_ms: 14.621
+  duration_ms: 15.2199
   type: 'test'
   ...
 # Subtest: research mode exposes curated color themes and custom accent persistence
 ok 51 - research mode exposes curated color themes and custom accent persistence
   ---
-  duration_ms: 17.7793
+  duration_ms: 8.6636
   type: 'test'
   ...
 # Subtest: research mode includes colored annotations with local persistence and delete
 ok 52 - research mode includes colored annotations with local persistence and delete
   ---
-  duration_ms: 10.0162
+  duration_ms: 6.1486
   type: 'test'
   ...
 # Subtest: research mode includes the self-contained local library cockpit and host bridge
 ok 53 - research mode includes the self-contained local library cockpit and host bridge
   ---
-  duration_ms: 9.4746
+  duration_ms: 7.2918
   type: 'test'
   ...
 # Subtest: the suite bundle is self-contained and mounts only its own research plugin
 ok 54 - the suite bundle is self-contained and mounts only its own research plugin
   ---
-  duration_ms: 21.422
+  duration_ms: 18.4702
   type: 'test'
   ...
 # Subtest: the package manifest has no Zotero or legacy research plugin dependency
 ok 55 - the package manifest has no Zotero or legacy research plugin dependency
   ---
-  duration_ms: 14.6839
+  duration_ms: 15.7535
   type: 'test'
   ...
 # Subtest: research_data profile summarizes a local CSV including missingness and preview
 ok 56 - research_data profile summarizes a local CSV including missingness and preview
   ---
-  duration_ms: 3555.1838
+  duration_ms: 3526.8639
   type: 'test'
   ...
 # Subtest: research_data compare runs Welch, Mann-Whitney and ANOVA with effect sizes
 ok 57 - research_data compare runs Welch, Mann-Whitney and ANOVA with effect sizes
   ---
-  duration_ms: 12642.2604
+  duration_ms: 13585.6587
   type: 'test'
   ...
 # Subtest: research_data compare reads a CSV long table and rejects malformed groups
 ok 58 - research_data compare reads a CSV long table and rejects malformed groups
   ---
-  duration_ms: 9258.3563
+  duration_ms: 8924.7243
   type: 'test'
   ...
 # Subtest: research_data correlate reports Pearson/Spearman statistics and a linear fit
 ok 59 - research_data correlate reports Pearson/Spearman statistics and a linear fit
   ---
-  duration_ms: 10183.6532
+  duration_ms: 10486.7528
+  type: 'test'
+  ...
+# Subtest: research_data power estimates sample size and achieved power for common designs
+ok 60 - research_data power estimates sample size and achieved power for common designs
+  ---
+  duration_ms: 30308.0395
   type: 'test'
   ...
 # Subtest: research_plot writes PNG/SVG, spec, manifest and bar/scatter figure files
-ok 60 - research_plot writes PNG/SVG, spec, manifest and bar/scatter figure files
+ok 61 - research_plot writes PNG/SVG, spec, manifest and bar/scatter figure files
   ---
-  duration_ms: 14441.2322
+  duration_ms: 15892.3249
   type: 'test'
   ...
 # Subtest: research_plot supports line, box, hist and heatmap SVGs and rejects unsafe output
-ok 61 - research_plot supports line, box, hist and heatmap SVGs and rejects unsafe output
+ok 62 - research_plot supports line, box, hist and heatmap SVGs and rejects unsafe output
   ---
-  duration_ms: 29739.42
+  duration_ms: 26806.2714
+  type: 'test'
+  ...
+# Subtest: research_design tracks protocol completeness and ethics requirements
+ok 63 - research_design tracks protocol completeness and ethics requirements
+  ---
+  duration_ms: 249.2056
+  type: 'test'
+  ...
+# Subtest: research_design preregister creates immutable local JSON/Markdown snapshots
+ok 64 - research_design preregister creates immutable local JSON/Markdown snapshots
+  ---
+  duration_ms: 222.525
+  type: 'test'
+  ...
+# Subtest: research_dataset registers a file with checksum and optional profiled data dictionary
+ok 65 - research_dataset registers a file with checksum and optional profiled data dictionary
+  ---
+  duration_ms: 3298.6983
+  type: 'test'
+  ...
+# Subtest: research_dataset dictionary, provenance, verify, export and tamper detection
+ok 66 - research_dataset dictionary, provenance, verify, export and tamper detection
+  ---
+  duration_ms: 177.5234
   type: 'test'
   ...
 # Subtest: download saves a verified OA PDF into the suite library and reuses it
-ok 62 - download saves a verified OA PDF into the suite library and reuses it
+ok 67 - download saves a verified OA PDF into the suite library and reuses it
   ---
-  duration_ms: 325.0299
+  duration_ms: 448.4784
   type: 'test'
   ...
 # Subtest: arXiv records use the canonical PDF URL and accept octet-stream MIME with PDF magic
-ok 63 - arXiv records use the canonical PDF URL and accept octet-stream MIME with PDF magic
+ok 68 - arXiv records use the canonical PDF URL and accept octet-stream MIME with PDF magic
   ---
-  duration_ms: 96.5346
+  duration_ms: 126.1412
   type: 'test'
   ...
 # Subtest: records without an OA PDF fail explicitly and never bypass paywalls
-ok 64 - records without an OA PDF fail explicitly and never bypass paywalls
+ok 69 - records without an OA PDF fail explicitly and never bypass paywalls
   ---
-  duration_ms: 59.2419
+  duration_ms: 69.6103
   type: 'test'
   ...
 # Subtest: non-PDF responses are rejected as NOT_PDF without attaching a file
-ok 65 - non-PDF responses are rejected as NOT_PDF without attaching a file
+ok 70 - non-PDF responses are rejected as NOT_PDF without attaching a file
   ---
-  duration_ms: 73.2043
+  duration_ms: 59.8236
   type: 'test'
   ...
 # Subtest: stored PDF integrity is checked before reuse
-ok 66 - stored PDF integrity is checked before reuse
+ok 71 - stored PDF integrity is checked before reuse
   ---
-  duration_ms: 176.3478
+  duration_ms: 199.8365
   type: 'test'
   ...
 # Subtest: text indexing stores extracted PDF text and marks it searchable
-ok 67 - text indexing stores extracted PDF text and marks it searchable
+ok 72 - text indexing stores extracted PDF text and marks it searchable
   ---
-  duration_ms: 2235.0059
+  duration_ms: 2395.5684
   type: 'test'
   ...
 # Subtest: extractHeadings detects standard numbered and named sections
-ok 68 - extractHeadings detects standard numbered and named sections
+ok 73 - extractHeadings detects standard numbered and named sections
   ---
-  duration_ms: 12.6333
+  duration_ms: 7.2085
   type: 'test'
   ...
 # Subtest: extractHeadings ignores ordinary prose sentences
-ok 69 - extractHeadings ignores ordinary prose sentences
+ok 74 - extractHeadings ignores ordinary prose sentences
   ---
-  duration_ms: 0.7221
+  duration_ms: 0.6099
   type: 'test'
   ...
 # Subtest: extractHeadings returns at most 100 headings
-ok 70 - extractHeadings returns at most 100 headings
+ok 75 - extractHeadings returns at most 100 headings
   ---
-  duration_ms: 0.7028
+  duration_ms: 0.6684
   type: 'test'
   ...
 # Subtest: extractAbstract finds an English abstract and stops at the introduction
-ok 71 - extractAbstract finds an English abstract and stops at the introduction
+ok 76 - extractAbstract finds an English abstract and stops at the introduction
   ---
-  duration_ms: 7.81
+  duration_ms: 2.9532
   type: 'test'
   ...
 # Subtest: extractAbstract finds a Chinese abstract with a colon and stops at 引言
-ok 72 - extractAbstract finds a Chinese abstract with a colon and stops at 引言
+ok 77 - extractAbstract finds a Chinese abstract with a colon and stops at 引言
   ---
-  duration_ms: 1.3624
+  duration_ms: 2.7942
   type: 'test'
   ...
 # Subtest: windowed returns a bounded window with nextStart and truncation flag
-ok 73 - windowed returns a bounded window with nextStart and truncation flag
+ok 78 - windowed returns a bounded window with nextStart and truncation flag
   ---
-  duration_ms: 1.5157
+  duration_ms: 0.7179
   type: 'test'
   ...
 # Subtest: windowed returns nextStart null for the final window
-ok 74 - windowed returns nextStart null for the final window
+ok 79 - windowed returns nextStart null for the final window
   ---
-  duration_ms: 0.4038
+  duration_ms: 0.3374
   type: 'test'
   ...
 # Subtest: windowed rejects invalid offsets and limits
-ok 75 - windowed rejects invalid offsets and limits
+ok 80 - windowed rejects invalid offsets and limits
   ---
-  duration_ms: 3.5486
+  duration_ms: 1.7015
   type: 'test'
   ...
 # Subtest: extractDocument reads markdown and reports headings and metadata
-ok 76 - extractDocument reads markdown and reports headings and metadata
+ok 81 - extractDocument reads markdown and reports headings and metadata
   ---
-  duration_ms: 96.362
+  duration_ms: 64.6088
   type: 'test'
   ...
 # Subtest: extractDocument strips HTML markup
-ok 77 - extractDocument strips HTML markup
+ok 82 - extractDocument strips HTML markup
   ---
-  duration_ms: 27.9609
+  duration_ms: 24.8632
   type: 'test'
   ...
 # Subtest: extractDocument reports missing files and unsupported extensions
-ok 78 - extractDocument reports missing files and unsupported extensions
+ok 83 - extractDocument reports missing files and unsupported extensions
   ---
-  duration_ms: 25.0832
+  duration_ms: 20.0861
   type: 'test'
   ...
 # Subtest: extractDocument parses a real PDF and preserves page markers
-ok 79 - extractDocument parses a real PDF and preserves page markers
+ok 84 - extractDocument parses a real PDF and preserves page markers
   ---
-  duration_ms: 2243.4668
+  duration_ms: 1936.3577
   type: 'test'
   ...
 # Subtest: extractDocument reads a real DOCX file
-ok 80 - extractDocument reads a real DOCX file
+ok 85 - extractDocument reads a real DOCX file
   ---
-  duration_ms: 2210.3566
+  duration_ms: 2620.8421
   type: 'test'
   ...
 # Subtest: extractDocument windows long text and offers a continuation
-ok 81 - extractDocument windows long text and offers a continuation
+ok 86 - extractDocument windows long text and offers a continuation
   ---
-  duration_ms: 67.7771
+  duration_ms: 61.0496
   type: 'test'
   ...
 # Subtest: ingestDocuments batch-parses text and PDF, writes records and reports failures
-ok 82 - ingestDocuments batch-parses text and PDF, writes records and reports failures
+ok 87 - ingestDocuments batch-parses text and PDF, writes records and reports failures
   ---
-  duration_ms: 2951.7722
+  duration_ms: 3090.3954
   type: 'test'
   ...
 # Subtest: ingestDocuments accepts explicit paths and returns per-file errors for missing or unsupported files
-ok 83 - ingestDocuments accepts explicit paths and returns per-file errors for missing or unsupported files
+ok 88 - ingestDocuments accepts explicit paths and returns per-file errors for missing or unsupported files
   ---
-  duration_ms: 30.2647
+  duration_ms: 48.0735
   type: 'test'
   ...
 # Subtest: collectDocumentPaths rejects empty inputs and over-limit arrays
-ok 84 - collectDocumentPaths rejects empty inputs and over-limit arrays
+ok 89 - collectDocumentPaths rejects empty inputs and over-limit arrays
   ---
-  duration_ms: 4.1626
+  duration_ms: 3.5442
   type: 'test'
   ...
 # Subtest: readParsedRecord refuses path escape from the parsed directory
-ok 85 - readParsedRecord refuses path escape from the parsed directory
+ok 90 - readParsedRecord refuses path escape from the parsed directory
   ---
-  duration_ms: 3.8973
+  duration_ms: 4.8296
   type: 'test'
   ...
 # Subtest: ingestDocuments handles an empty document and reports zero characters
-ok 86 - ingestDocuments handles an empty document and reports zero characters
+ok 91 - ingestDocuments handles an empty document and reports zero characters
   ---
-  duration_ms: 31.6072
+  duration_ms: 36.325
   type: 'test'
   ...
 # Subtest: ideas are created with structured fields and persisted locally
-ok 87 - ideas are created with structured fields and persisted locally
+ok 92 - ideas are created with structured fields and persisted locally
   ---
-  duration_ms: 110.945
+  duration_ms: 48.2765
   type: 'test'
   ...
 # Subtest: idea list supports text, tag, project and status filters
-ok 88 - idea list supports text, tag, project and status filters
+ok 93 - idea list supports text, tag, project and status filters
   ---
-  duration_ms: 116.709
+  duration_ms: 108.3398
   type: 'test'
   ...
 # Subtest: idea metrics produce weighted score and risk-aware recommendation
-ok 89 - idea metrics produce weighted score and risk-aware recommendation
+ok 94 - idea metrics produce weighted score and risk-aware recommendation
   ---
-  duration_ms: 113.6205
+  duration_ms: 97.8594
   type: 'test'
   ...
 # Subtest: update accepts structured fields and can move an idea to exploring
-ok 90 - update accepts structured fields and can move an idea to exploring
+ok 95 - update accepts structured fields and can move an idea to exploring
   ---
-  duration_ms: 91.817
+  duration_ms: 81.2914
   type: 'test'
   ...
 # Subtest: novelty check stores external and local candidates with source failures and caveat
-ok 91 - novelty check stores external and local candidates with source failures and caveat
+ok 96 - novelty check stores external and local candidates with source failures and caveat
   ---
-  duration_ms: 114.4128
+  duration_ms: 108.677
   type: 'test'
   ...
-# Subtest: apply registers all 19 research tools and the full prompt set
-ok 92 - apply registers all 19 research tools and the full prompt set
+# Subtest: apply registers all 22 research tools and the full prompt set
+ok 97 - apply registers all 22 research tools and the full prompt set
   ---
-  duration_ms: 25.5791
+  duration_ms: 38.2603
   type: 'test'
   ...
 # Subtest: registered tools are well-formed and have unique names
-ok 93 - registered tools are well-formed and have unique names
+ok 98 - registered tools are well-formed and have unique names
   ---
-  duration_ms: 1.2784
+  duration_ms: 2.8607
   type: 'test'
   ...
 # Subtest: all skills are valid registrations with prompts and invocation metadata
-ok 94 - all skills are valid registrations with prompts and invocation metadata
+ok 99 - all skills are valid registrations with prompts and invocation metadata
   ---
-  duration_ms: 1.0941
+  duration_ms: 0.933
   type: 'test'
   ...
 # Subtest: research_cite tool formats supplied metadata without a network call
-ok 95 - research_cite tool formats supplied metadata without a network call
+ok 100 - research_cite tool formats supplied metadata without a network call
   ---
-  duration_ms: 14.799
+  duration_ms: 18.5668
   type: 'test'
   ...
 # Subtest: research_project and research_log tools persist and search records
-ok 96 - research_project and research_log tools persist and search records
+ok 101 - research_project and research_log tools persist and search records
   ---
-  duration_ms: 76.1323
+  duration_ms: 81.7174
   type: 'test'
   ...
 # Subtest: research_project rejects an invalid action
-ok 97 - research_project rejects an invalid action
+ok 102 - research_project rejects an invalid action
   ---
-  duration_ms: 6.7705
+  duration_ms: 12.3164
   type: 'test'
   ...
 # Subtest: research_bib tool adds, lists, searches and exports entries
-ok 98 - research_bib tool adds, lists, searches and exports entries
+ok 103 - research_bib tool adds, lists, searches and exports entries
   ---
-  duration_ms: 86.4871
+  duration_ms: 90.033
   type: 'test'
   ...
 # Subtest: research_bib import, dedupe and remove work through the tool surface
-ok 99 - research_bib import, dedupe and remove work through the tool surface
+ok 104 - research_bib import, dedupe and remove work through the tool surface
   ---
-  duration_ms: 96.8188
+  duration_ms: 130.9394
   type: 'test'
   ...
 # Subtest: research_ingest and research_read work on a workspace document via tools
-ok 100 - research_ingest and research_read work on a workspace document via tools
+ok 105 - research_ingest and research_read work on a workspace document via tools
   ---
-  duration_ms: 88.9622
+  duration_ms: 139.4224
   type: 'test'
   ...
 # Subtest: research_ingest reports missing paths as per-file errors instead of throwing the batch
-ok 101 - research_ingest reports missing paths as per-file errors instead of throwing the batch
+ok 106 - research_ingest reports missing paths as per-file errors instead of throwing the batch
   ---
-  duration_ms: 24.4474
+  duration_ms: 43.6466
   type: 'test'
   ...
 # Subtest: research_search tool uses the injected fetch implementation and renders results
-ok 102 - research_search tool uses the injected fetch implementation and renders results
+ok 107 - research_search tool uses the injected fetch implementation and renders results
   ---
-  duration_ms: 82.7804
+  duration_ms: 106.9542
   type: 'test'
   ...
 # Subtest: research_venue tool reports metadata and source caveat
-ok 103 - research_venue tool reports metadata and source caveat
+ok 108 - research_venue tool reports metadata and source caveat
   ---
-  duration_ms: 8.7585
+  duration_ms: 7.6862
   type: 'test'
   ...
 # Subtest: research_similarity tool works with inline draft and source text
-ok 104 - research_similarity tool works with inline draft and source text
+ok 109 - research_similarity tool works with inline draft and source text
   ---
-  duration_ms: 11.3425
+  duration_ms: 18.9493
   type: 'test'
   ...
 # Subtest: research_similarity tool reads draft and sources from paths
-ok 105 - research_similarity tool reads draft and sources from paths
+ok 110 - research_similarity tool reads draft and sources from paths
   ---
-  duration_ms: 48.5878
+  duration_ms: 49.8136
   type: 'test'
   ...
 # Subtest: tool execution without an agent Session uses the configured workspace fallback
-ok 106 - tool execution without an agent Session uses the configured workspace fallback
+ok 111 - tool execution without an agent Session uses the configured workspace fallback
   ---
-  duration_ms: 75.2006
+  duration_ms: 89.8668
   type: 'test'
   ...
 # Subtest: tool outputs are JSON-clean after execution
-ok 107 - tool outputs are JSON-clean after execution
+ok 112 - tool outputs are JSON-clean after execution
   ---
-  duration_ms: 41.8711
+  duration_ms: 69.2965
   type: 'test'
   ...
 # Subtest: normalizeDoi accepts DOI forms and strips trailing punctuation
-ok 108 - normalizeDoi accepts DOI forms and strips trailing punctuation
+ok 113 - normalizeDoi accepts DOI forms and strips trailing punctuation
   ---
-  duration_ms: 3.263
+  duration_ms: 3.6034
   type: 'test'
   ...
 # Subtest: normalizeDoi rejects non-DOI strings
-ok 109 - normalizeDoi rejects non-DOI strings
+ok 114 - normalizeDoi rejects non-DOI strings
   ---
-  duration_ms: 2.5156
+  duration_ms: 0.3567
   type: 'test'
   ...
 # Subtest: normalizeArxivId accepts IDs, URLs and version suffixes
-ok 110 - normalizeArxivId accepts IDs, URLs and version suffixes
+ok 115 - normalizeArxivId accepts IDs, URLs and version suffixes
   ---
-  duration_ms: 2.0888
+  duration_ms: 7.1868
   type: 'test'
   ...
 # Subtest: normalizeArxivId rejects unrelated text
-ok 111 - normalizeArxivId rejects unrelated text
+ok 116 - normalizeArxivId rejects unrelated text
   ---
-  duration_ms: 0.4165
+  duration_ms: 1.4239
   type: 'test'
   ...
 # Subtest: decodeEntities handles named, decimal and hex entities
-ok 112 - decodeEntities handles named, decimal and hex entities
+ok 117 - decodeEntities handles named, decimal and hex entities
   ---
-  duration_ms: 0.8413
+  duration_ms: 0.9808
   type: 'test'
   ...
 # Subtest: stripMarkup removes scripts/tags and collapses whitespace
-ok 113 - stripMarkup removes scripts/tags and collapses whitespace
+ok 118 - stripMarkup removes scripts/tags and collapses whitespace
   ---
-  duration_ms: 1.3154
+  duration_ms: 1.0456
   type: 'test'
   ...
 # Subtest: parseArxivFeed maps fields and strips version in the canonical ID
-ok 114 - parseArxivFeed maps fields and strips version in the canonical ID
+ok 119 - parseArxivFeed maps fields and strips version in the canonical ID
   ---
-  duration_ms: 5.2843
+  duration_ms: 7.2568
   type: 'test'
   ...
 # Subtest: parseArxivFeed rejects a non-feed response
-ok 115 - parseArxivFeed rejects a non-feed response
+ok 120 - parseArxivFeed rejects a non-feed response
   ---
-  duration_ms: 1.1358
+  duration_ms: 1.6023
   type: 'test'
   ...
 # Subtest: reconstructAbstract restores word order
-ok 116 - reconstructAbstract restores word order
+ok 121 - reconstructAbstract restores word order
   ---
-  duration_ms: 0.7481
+  duration_ms: 0.6041
   type: 'test'
   ...
 # Subtest: searchLiterature fans out, merges duplicates and preserves provenance
-ok 117 - searchLiterature fans out, merges duplicates and preserves provenance
+ok 122 - searchLiterature fans out, merges duplicates and preserves provenance
   ---
-  duration_ms: 62.2259
+  duration_ms: 92.2529
   type: 'test'
   ...
 # Subtest: searchLiterature reports a partial source failure and returns the other results
-ok 118 - searchLiterature reports a partial source failure and returns the other results
+ok 123 - searchLiterature reports a partial source failure and returns the other results
   ---
-  duration_ms: 3.0808
+  duration_ms: 2.9311
   type: 'test'
   ...
 # Subtest: searchLiterature reports all failed sources as errors, not empty evidence
-ok 119 - searchLiterature reports all failed sources as errors, not empty evidence
+ok 124 - searchLiterature reports all failed sources as errors, not empty evidence
   ---
-  duration_ms: 1.99
+  duration_ms: 3.2586
   type: 'test'
   ...
 # Subtest: searchLiterature validates short and blank queries
-ok 120 - searchLiterature validates short and blank queries
+ok 125 - searchLiterature validates short and blank queries
   ---
-  duration_ms: 0.8454
+  duration_ms: 0.5688
   type: 'test'
   ...
 # Subtest: searchLiterature rejects limit below 1 and above 20
-ok 121 - searchLiterature rejects limit below 1 and above 20
+ok 126 - searchLiterature rejects limit below 1 and above 20
   ---
-  duration_ms: 0.4515
+  duration_ms: 0.3366
   type: 'test'
   ...
 # Subtest: searchLiterature rejects invalid sources and duplicate source names
-ok 122 - searchLiterature rejects invalid sources and duplicate source names
+ok 127 - searchLiterature rejects invalid sources and duplicate source names
   ---
-  duration_ms: 0.4629
+  duration_ms: 0.3385
   type: 'test'
   ...
 # Subtest: searchLiterature rejects reversed year bounds and invalid filter type
-ok 123 - searchLiterature rejects reversed year bounds and invalid filter type
+ok 128 - searchLiterature rejects reversed year bounds and invalid filter type
   ---
-  duration_ms: 0.563
+  duration_ms: 0.3362
   type: 'test'
   ...
 # Subtest: searchLiterature applies client-side year and open-access filters
-ok 124 - searchLiterature applies client-side year and open-access filters
+ok 129 - searchLiterature applies client-side year and open-access filters
   ---
-  duration_ms: 1.4047
+  duration_ms: 7.4159
   type: 'test'
   ...
 # Subtest: mergePapers merges by shared title and prefers the richer record fields
-ok 125 - mergePapers merges by shared title and prefers the richer record fields
+ok 130 - mergePapers merges by shared title and prefers the richer record fields
   ---
-  duration_ms: 1.0547
+  duration_ms: 0.5976
   type: 'test'
   ...
 # Subtest: getWorkByDoi returns OpenAlex metadata when available
-ok 126 - getWorkByDoi returns OpenAlex metadata when available
+ok 131 - getWorkByDoi returns OpenAlex metadata when available
   ---
-  duration_ms: 1.8229
+  duration_ms: 1.3092
   type: 'test'
   ...
 # Subtest: getWorkByDoi falls back to Crossref after OpenAlex failure
-ok 127 - getWorkByDoi falls back to Crossref after OpenAlex failure
+ok 132 - getWorkByDoi falls back to Crossref after OpenAlex failure
   ---
-  duration_ms: 1.3619
+  duration_ms: 3.6088
   type: 'test'
   ...
 # Subtest: getWorkByDoi rejects malformed DOI without making a request
-ok 128 - getWorkByDoi rejects malformed DOI without making a request
+ok 133 - getWorkByDoi rejects malformed DOI without making a request
   ---
-  duration_ms: 0.5473
+  duration_ms: 0.6836
   type: 'test'
   ...
 # Subtest: getArxivById returns a normalized record and rejects a missing response
-ok 129 - getArxivById returns a normalized record and rejects a missing response
+ok 134 - getArxivById returns a normalized record and rejects a missing response
   ---
-  duration_ms: 1.6191
+  duration_ms: 4.6704
   type: 'test'
   ...
 # Subtest: formatPapersForDisplay summarizes result number, metadata and abstract
-ok 130 - formatPapersForDisplay summarizes result number, metadata and abstract
+ok 135 - formatPapersForDisplay summarizes result number, metadata and abstract
   ---
-  duration_ms: 0.8735
+  duration_ms: 0.7203
   type: 'test'
   ...
 # Subtest: default sources stay the four core indexes while extended sources are opt-in
-ok 131 - default sources stay the four core indexes while extended sources are opt-in
+ok 136 - default sources stay the four core indexes while extended sources are opt-in
   ---
-  duration_ms: 0.4399
+  duration_ms: 0.2266
   type: 'test'
   ...
 # Subtest: DBLP adapter maps authors, venue, year, DOI and PDF link
-ok 132 - DBLP adapter maps authors, venue, year, DOI and PDF link
+ok 137 - DBLP adapter maps authors, venue, year, DOI and PDF link
   ---
-  duration_ms: 3.6746
+  duration_ms: 2.7355
   type: 'test'
   ...
 # Subtest: DBLP adapter handles a single hit object and reports invalid responses
-ok 133 - DBLP adapter handles a single hit object and reports invalid responses
+ok 138 - DBLP adapter handles a single hit object and reports invalid responses
   ---
-  duration_ms: 4.314
+  duration_ms: 3.4599
   type: 'test'
   ...
 # Subtest: PubMed adapter chains esearch and esummary and maps a DOI record
-ok 134 - PubMed adapter chains esearch and esummary and maps a DOI record
+ok 139 - PubMed adapter chains esearch and esummary and maps a DOI record
   ---
-  duration_ms: 3.2901
+  duration_ms: 2.3773
   type: 'test'
   ...
 # Subtest: PubMed adapter returns no results when the id list is empty
-ok 135 - PubMed adapter returns no results when the id list is empty
+ok 140 - PubMed adapter returns no results when the id list is empty
   ---
-  duration_ms: 0.7237
+  duration_ms: 6.3073
   type: 'test'
   ...
 # Subtest: Europe PMC adapter maps metadata, abstract markup and open-access PDF
-ok 136 - Europe PMC adapter maps metadata, abstract markup and open-access PDF
+ok 141 - Europe PMC adapter maps metadata, abstract markup and open-access PDF
   ---
-  duration_ms: 6.2639
+  duration_ms: 3.7778
   type: 'test'
   ...
 # Subtest: Europe PMC rejects a malformed payload as a source failure
-ok 137 - Europe PMC rejects a malformed payload as a source failure
+ok 142 - Europe PMC rejects a malformed payload as a source failure
   ---
-  duration_ms: 0.9821
+  duration_ms: 0.992
   type: 'test'
   ...
 # Subtest: manuscript create stores metadata and ordered sections
-ok 138 - manuscript create stores metadata and ordered sections
+ok 143 - manuscript create stores metadata and ordered sections
   ---
-  duration_ms: 63.9314
+  duration_ms: 105.0943
   type: 'test'
   ...
 # Subtest: manuscript update, section upsert and delete enforce structure
-ok 139 - manuscript update, section upsert and delete enforce structure
+ok 144 - manuscript update, section upsert and delete enforce structure
   ---
-  duration_ms: 154.1938
+  duration_ms: 249.0118
   type: 'test'
   ...
 # Subtest: manuscript citations resolve from the local bibliography and export Markdown/LaTeX
-ok 140 - manuscript citations resolve from the local bibliography and export Markdown/LaTeX
+ok 145 - manuscript citations resolve from the local bibliography and export Markdown/LaTeX
   ---
-  duration_ms: 161.3961
+  duration_ms: 215.4427
   type: 'test'
   ...
 # Subtest: manuscript export writes styled DOCX with resolved numeric citations and references
-ok 141 - manuscript export writes styled DOCX with resolved numeric citations and references
+ok 146 - manuscript export writes styled DOCX with resolved numeric citations and references
   ---
-  duration_ms: 2443.9377
+  duration_ms: 2307.2942
   type: 'test'
   ...
 # Subtest: manuscript unresolved citations fail loudly and do not invent references
-ok 142 - manuscript unresolved citations fail loudly and do not invent references
+ok 147 - manuscript unresolved citations fail loudly and do not invent references
   ---
-  duration_ms: 131.3705
+  duration_ms: 81.3614
   type: 'test'
   ...
 # Subtest: manuscript snapshots capture immutable versions and list summary
-ok 143 - manuscript snapshots capture immutable versions and list summary
+ok 148 - manuscript snapshots capture immutable versions and list summary
   ---
-  duration_ms: 175.2174
+  duration_ms: 207.085
   type: 'test'
   ...
 # Subtest: local paper library adds papers with stable IDs and merges duplicates
-ok 144 - local paper library adds papers with stable IDs and merges duplicates
+ok 149 - local paper library adds papers with stable IDs and merges duplicates
   ---
-  duration_ms: 124.6482
+  duration_ms: 130.0781
   type: 'test'
   ...
 # Subtest: library list filters by query, tag, status and favorite
-ok 145 - library list filters by query, tag, status and favorite
+ok 150 - library list filters by query, tag, status and favorite
   ---
-  duration_ms: 130.287
+  duration_ms: 128.4434
   type: 'test'
   ...
 # Subtest: collections organize papers and report membership counts
-ok 146 - collections organize papers and report membership counts
+ok 151 - collections organize papers and report membership counts
   ---
-  duration_ms: 277.3073
+  duration_ms: 231.6406
   type: 'test'
   ...
 # Subtest: notes support add, update, delete and are searchable
-ok 147 - notes support add, update, delete and are searchable
+ok 152 - notes support add, update, delete and are searchable
   ---
-  duration_ms: 187.2464
+  duration_ms: 160.1374
   type: 'test'
   ...
 # Subtest: colored annotations persist page/offset anchors and can be deleted
-ok 148 - colored annotations persist page/offset anchors and can be deleted
+ok 153 - colored annotations persist page/offset anchors and can be deleted
   ---
-  duration_ms: 146.5615
+  duration_ms: 122.5116
   type: 'test'
   ...
 # Subtest: update changes reading state/tags/rating and rejects invalid values
-ok 149 - update changes reading state/tags/rating and rejects invalid values
+ok 154 - update changes reading state/tags/rating and rejects invalid values
   ---
-  duration_ms: 206.9153
+  duration_ms: 93.8859
   type: 'test'
   ...
 # Subtest: cached full text becomes searchable after text indexing
-ok 150 - cached full text becomes searchable after text indexing
+ok 155 - cached full text becomes searchable after text indexing
   ---
-  duration_ms: 202.0251
+  duration_ms: 121.8524
   type: 'test'
   ...
 # Subtest: library summary counts statuses, favorites, notes, annotations and tags
-ok 151 - library summary counts statuses, favorites, notes, annotations and tags
+ok 156 - library summary counts statuses, favorites, notes, annotations and tags
   ---
-  duration_ms: 197.3324
+  duration_ms: 388.5041
   type: 'test'
   ...
 # Subtest: reproduction create writes a structured scaffold and metadata card
-ok 152 - reproduction create writes a structured scaffold and metadata card
+ok 157 - reproduction create writes a structured scaffold and metadata card
   ---
-  duration_ms: 220.0241
+  duration_ms: 188.1752
   type: 'test'
   ...
 # Subtest: reproduction update edits metadata and rejects invalid status
-ok 153 - reproduction update edits metadata and rejects invalid status
+ok 158 - reproduction update edits metadata and rejects invalid status
   ---
-  duration_ms: 385.8826
+  duration_ms: 425.5226
   type: 'test'
   ...
 # Subtest: reproduction run captures real command output, exit code, timing and files
-ok 154 - reproduction run captures real command output, exit code, timing and files
+ok 159 - reproduction run captures real command output, exit code, timing and files
   ---
-  duration_ms: 799.2795
+  duration_ms: 721.3759
   type: 'test'
   ...
 # Subtest: reproduction compare produces reproduced verdict and Markdown/JSON reports
-ok 155 - reproduction compare produces reproduced verdict and Markdown/JSON reports
+ok 160 - reproduction compare produces reproduced verdict and Markdown/JSON reports
   ---
-  duration_ms: 476.7729
+  duration_ms: 542.0451
   type: 'test'
   ...
 # Subtest: reproduction compare distinguishes partial, not_reproduced and insufficient data
-ok 156 - reproduction compare distinguishes partial, not_reproduced and insufficient data
+ok 161 - reproduction compare distinguishes partial, not_reproduced and insufficient data
   ---
-  duration_ms: 299.9986
+  duration_ms: 299.3397
+  type: 'test'
+  ...
+# Subtest: review create stores eligibility criteria, protocol and source counts
+ok 162 - review create stores eligibility criteria, protocol and source counts
+  ---
+  duration_ms: 185.1354
+  type: 'test'
+  ...
+# Subtest: review screening links local papers and derives PRISMA-lite counts
+ok 163 - review screening links local papers and derives PRISMA-lite counts
+  ---
+  duration_ms: 269.1563
+  type: 'test'
+  ...
+# Subtest: review update edits protocol, eligibility criteria and source counts
+ok 164 - review update edits protocol, eligibility criteria and source counts
+  ---
+  duration_ms: 206.4803
+  type: 'test'
+  ...
+# Subtest: evidence matrix rows merge columns, pull local metadata and keep custom columns
+ok 165 - evidence matrix rows merge columns, pull local metadata and keep custom columns
+  ---
+  duration_ms: 181.1895
+  type: 'test'
+  ...
+# Subtest: risk-of-bias assessments validate domain judgements and retain rationale
+ok 166 - risk-of-bias assessments validate domain judgements and retain rationale
+  ---
+  duration_ms: 166.2663
+  type: 'test'
+  ...
+# Subtest: review export writes Markdown, JSON and four CSV tables with PRISMA and matrix columns
+ok 167 - review export writes Markdown, JSON and four CSV tables with PRISMA and matrix columns
+  ---
+  duration_ms: 320.3892
   type: 'test'
   ...
 # Subtest: tokenize lowercases and separates Latin words
-ok 157 - tokenize lowercases and separates Latin words
+ok 168 - tokenize lowercases and separates Latin words
   ---
-  duration_ms: 12.6842
+  duration_ms: 13.3095
   type: 'test'
   ...
 # Subtest: tokenize splits Chinese characters into individual tokens
-ok 158 - tokenize splits Chinese characters into individual tokens
+ok 169 - tokenize splits Chinese characters into individual tokens
   ---
-  duration_ms: 1.4283
+  duration_ms: 6.2936
   type: 'test'
   ...
 # Subtest: shingles produces overlapping word n-grams
-ok 159 - shingles produces overlapping word n-grams
+ok 170 - shingles produces overlapping word n-grams
   ---
-  duration_ms: 1.255
+  duration_ms: 0.6898
   type: 'test'
   ...
 # Subtest: shingles handles texts shorter than n
-ok 160 - shingles handles texts shorter than n
+ok 171 - shingles handles texts shorter than n
   ---
-  duration_ms: 0.8083
+  duration_ms: 3.9562
   type: 'test'
   ...
 # Subtest: shingles rejects an invalid size
-ok 161 - shingles rejects an invalid size
+ok 172 - shingles rejects an invalid size
   ---
-  duration_ms: 1.4626
+  duration_ms: 1.1557
   type: 'test'
   ...
 # Subtest: overlapRatio computes exact and partial overlap
-ok 162 - overlapRatio computes exact and partial overlap
+ok 173 - overlapRatio computes exact and partial overlap
   ---
-  duration_ms: 0.5515
+  duration_ms: 0.7557
   type: 'test'
   ...
 # Subtest: similarityReport returns 1 for an identical source
-ok 163 - similarityReport returns 1 for an identical source
+ok 174 - similarityReport returns 1 for an identical source
   ---
-  duration_ms: 1.9358
+  duration_ms: 7.4458
   type: 'test'
   ...
 # Subtest: similarityReport returns 0 for disjoint texts
-ok 164 - similarityReport returns 0 for disjoint texts
+ok 175 - similarityReport returns 0 for disjoint texts
   ---
-  duration_ms: 2.6043
+  duration_ms: 0.9431
   type: 'test'
   ...
 # Subtest: similarityReport surfaces copied passages above the threshold
-ok 165 - similarityReport surfaces copied passages above the threshold
+ok 176 - similarityReport surfaces copied passages above the threshold
   ---
-  duration_ms: 1.4244
+  duration_ms: 2.0097
   type: 'test'
   ...
 # Subtest: similarityReport handles Chinese text
-ok 166 - similarityReport handles Chinese text
+ok 177 - similarityReport handles Chinese text
   ---
-  duration_ms: 1.1627
+  duration_ms: 1.1454
   type: 'test'
   ...
 # Subtest: similarityReport distinguishes multiple sources
-ok 167 - similarityReport distinguishes multiple sources
+ok 178 - similarityReport distinguishes multiple sources
   ---
-  duration_ms: 1.2063
+  duration_ms: 0.5108
   type: 'test'
   ...
 # Subtest: similarityReport validates inputs and source count
-ok 168 - similarityReport validates inputs and source count
+ok 179 - similarityReport validates inputs and source count
   ---
-  duration_ms: 1.5563
+  duration_ms: 0.6607
   type: 'test'
   ...
 # Subtest: similarityReport caps suspicious passages at top
-ok 169 - similarityReport caps suspicious passages at top
+ok 180 - similarityReport caps suspicious passages at top
   ---
-  duration_ms: 0.9518
+  duration_ms: 1.9825
   type: 'test'
   ...
 # Subtest: cockpit RPC lists local papers for the current session workspace
-ok 170 - cockpit RPC lists local papers for the current session workspace
+ok 181 - cockpit RPC lists local papers for the current session workspace
   ---
-  duration_ms: 131.0693
+  duration_ms: 114.2341
   type: 'test'
   ...
 # Subtest: cockpit RPC returns a bounded text window and reader metadata
-ok 171 - cockpit RPC returns a bounded text window and reader metadata
+ok 182 - cockpit RPC returns a bounded text window and reader metadata
   ---
-  duration_ms: 120.0083
+  duration_ms: 166.7773
   type: 'test'
   ...
 # Subtest: cockpit RPC writes notes, annotations and reading status through the same local library
-ok 172 - cockpit RPC writes notes, annotations and reading status through the same local library
+ok 183 - cockpit RPC writes notes, annotations and reading status through the same local library
   ---
-  duration_ms: 180.8038
+  duration_ms: 123.7028
   type: 'test'
   ...
 # Subtest: cockpit RPC rejects non-owner calls and reports unknown endpoints
-ok 173 - cockpit RPC rejects non-owner calls and reports unknown endpoints
+ok 184 - cockpit RPC rejects non-owner calls and reports unknown endpoints
   ---
-  duration_ms: 8.0919
+  duration_ms: 3.822
   type: 'test'
   ...
 # Subtest: cockpit RPC can return the stored original PDF as verified base64
-ok 174 - cockpit RPC can return the stored original PDF as verified base64
+ok 185 - cockpit RPC can return the stored original PDF as verified base64
   ---
-  duration_ms: 114.8263
+  duration_ms: 78.9551
   type: 'test'
   ...
 # Subtest: ui bridge registers only when a Connection RPC service exists
-ok 175 - ui bridge registers only when a Connection RPC service exists
+ok 186 - ui bridge registers only when a Connection RPC service exists
   ---
-  duration_ms: 2.5656
+  duration_ms: 0.9124
   type: 'test'
   ...
 # Subtest: verifyReferences marks a matching DOI reference as verified
-ok 176 - verifyReferences marks a matching DOI reference as verified
+ok 187 - verifyReferences marks a matching DOI reference as verified
   ---
-  duration_ms: 72.7925
+  duration_ms: 107.6862
   type: 'test'
   ...
 # Subtest: verifyReferences flags a year mismatch without declaring the work missing
-ok 177 - verifyReferences flags a year mismatch without declaring the work missing
+ok 188 - verifyReferences flags a year mismatch without declaring the work missing
   ---
-  duration_ms: 5.1459
+  duration_ms: 2.9046
   type: 'test'
   ...
 # Subtest: verifyReferences flags a missing first-author match
-ok 178 - verifyReferences flags a missing first-author match
+ok 189 - verifyReferences flags a missing first-author match
   ---
-  duration_ms: 4.0288
+  duration_ms: 8.8384
   type: 'test'
   ...
 # Subtest: verifyReferences reports a retracted work separately
-ok 179 - verifyReferences reports a retracted work separately
+ok 190 - verifyReferences reports a retracted work separately
   ---
-  duration_ms: 3.9347
+  duration_ms: 4.5612
   type: 'test'
   ...
 # Subtest: verifyReferences leaves retractionCheck unavailable if OpenAlex fails
-ok 180 - verifyReferences leaves retractionCheck unavailable if OpenAlex fails
+ok 191 - verifyReferences leaves retractionCheck unavailable if OpenAlex fails
   ---
-  duration_ms: 4.1734
+  duration_ms: 2.995
   type: 'test'
   ...
 # Subtest: verifyReferences maps HTTP 404 on a DOI to not_found
-ok 181 - verifyReferences maps HTTP 404 on a DOI to not_found
+ok 192 - verifyReferences maps HTTP 404 on a DOI to not_found
   ---
-  duration_ms: 1.8742
+  duration_ms: 1.9698
   type: 'test'
   ...
 # Subtest: verifyReferences maps a network failure to unavailable, not not_found
-ok 182 - verifyReferences maps a network failure to unavailable, not not_found
+ok 193 - verifyReferences maps a network failure to unavailable, not not_found
   ---
-  duration_ms: 1.1527
+  duration_ms: 1.3811
   type: 'test'
   ...
 # Subtest: verifyReferences resolves a reference without DOI using Crossref bibliographic search
-ok 183 - verifyReferences resolves a reference without DOI using Crossref bibliographic search
+ok 194 - verifyReferences resolves a reference without DOI using Crossref bibliographic search
   ---
-  duration_ms: 2.9359
+  duration_ms: 3.7893
   type: 'test'
   ...
 # Subtest: verifyReferences returns not_found for a weak title match without DOI
-ok 184 - verifyReferences returns not_found for a weak title match without DOI
+ok 195 - verifyReferences returns not_found for a weak title match without DOI
   ---
-  duration_ms: 1.198
+  duration_ms: 1.5255
   type: 'test'
   ...
 # Subtest: verifyReferences validates reference count and item types
-ok 185 - verifyReferences validates reference count and item types
+ok 196 - verifyReferences validates reference count and item types
   ---
-  duration_ms: 3.9988
+  duration_ms: 1.7151
   type: 'test'
   ...
 # Subtest: verifyReferences handles mixed results and summarizes counts
-ok 186 - verifyReferences handles mixed results and summarizes counts
+ok 197 - verifyReferences handles mixed results and summarizes counts
   ---
-  duration_ms: 2.2916
+  duration_ms: 2.4088
   type: 'test'
   ...
 # Subtest: verifyReferences includes a limitations statement about coverage
-ok 187 - verifyReferences includes a limitations statement about coverage
+ok 198 - verifyReferences includes a limitations statement about coverage
   ---
-  duration_ms: 1.274
+  duration_ms: 1.4682
   type: 'test'
   ...
 # Subtest: createProject fills defaults and persists a project
-ok 188 - createProject fills defaults and persists a project
+ok 199 - createProject fills defaults and persists a project
   ---
-  duration_ms: 65.1727
+  duration_ms: 69.7669
   type: 'test'
   ...
 # Subtest: createProject rejects duplicate IDs
-ok 189 - createProject rejects duplicate IDs
+ok 200 - createProject rejects duplicate IDs
   ---
-  duration_ms: 48.7106
+  duration_ms: 32.0721
   type: 'test'
   ...
 # Subtest: createProject validates titles and tags
-ok 190 - createProject validates titles and tags
+ok 201 - createProject validates titles and tags
   ---
-  duration_ms: 6.4435
+  duration_ms: 4.8789
   type: 'test'
   ...
 # Subtest: createProject rejects invalid status and deadline types
-ok 191 - createProject rejects invalid status and deadline types
+ok 202 - createProject rejects invalid status and deadline types
   ---
-  duration_ms: 6.7238
+  duration_ms: 10.6966
   type: 'test'
   ...
 # Subtest: listProjects filters by status and orders by recent update
-ok 192 - listProjects filters by status and orders by recent update
+ok 203 - listProjects filters by status and orders by recent update
   ---
-  duration_ms: 77.9651
+  duration_ms: 92.2848
   type: 'test'
   ...
 # Subtest: getProject reports a missing project
-ok 193 - getProject reports a missing project
+ok 204 - getProject reports a missing project
   ---
-  duration_ms: 7.5783
+  duration_ms: 6.7668
   type: 'test'
   ...
 # Subtest: updateProject merges allowed fields and bumps updatedAt
-ok 194 - updateProject merges allowed fields and bumps updatedAt
+ok 205 - updateProject merges allowed fields and bumps updatedAt
   ---
-  duration_ms: 49.8386
+  duration_ms: 57.1399
   type: 'test'
   ...
 # Subtest: updateProject rejects an invalid status
-ok 195 - updateProject rejects an invalid status
+ok 206 - updateProject rejects an invalid status
   ---
-  duration_ms: 34.2862
+  duration_ms: 31.8778
   type: 'test'
   ...
 # Subtest: addLog appends an entry and listLogs returns newest first
-ok 196 - addLog appends an entry and listLogs returns newest first
+ok 207 - addLog appends an entry and listLogs returns newest first
   ---
-  duration_ms: 41.8931
+  duration_ms: 45.3243
   type: 'test'
   ...
 # Subtest: listLogs filters by project, kind, limit and offset
-ok 197 - listLogs filters by project, kind, limit and offset
+ok 208 - listLogs filters by project, kind, limit and offset
   ---
-  duration_ms: 65.0285
+  duration_ms: 72.3624
   type: 'test'
   ...
 # Subtest: searchLogs uses all query terms and ignores case
-ok 198 - searchLogs uses all query terms and ignores case
+ok 209 - searchLogs uses all query terms and ignores case
   ---
-  duration_ms: 36.9666
+  duration_ms: 39.6176
   type: 'test'
   ...
 # Subtest: searchLogs rejects an empty query and invalid log kind
-ok 199 - searchLogs rejects an empty query and invalid log kind
+ok 210 - searchLogs rejects an empty query and invalid log kind
   ---
-  duration_ms: 3.5317
+  duration_ms: 3.2406
   type: 'test'
   ...
 # Subtest: addLog validates unknown project and long titles
-ok 200 - addLog validates unknown project and long titles
+ok 211 - addLog validates unknown project and long titles
   ---
-  duration_ms: 3.8525
+  duration_ms: 3.8648
   type: 'test'
   ...
 # Subtest: addClaim defaults status, confidence and evidence
-ok 201 - addClaim defaults status, confidence and evidence
+ok 212 - addClaim defaults status, confidence and evidence
   ---
-  duration_ms: 28.8849
+  duration_ms: 29.621
   type: 'test'
   ...
 # Subtest: addClaim validates evidence stance and confidence bounds
-ok 202 - addClaim validates evidence stance and confidence bounds
+ok 213 - addClaim validates evidence stance and confidence bounds
   ---
-  duration_ms: 47.3703
+  duration_ms: 19.1483
   type: 'test'
   ...
 # Subtest: listClaims filters by project and status
-ok 203 - listClaims filters by project and status
+ok 214 - listClaims filters by project and status
   ---
-  duration_ms: 60.3714
+  duration_ms: 63.3035
   type: 'test'
   ...
 # Subtest: addExperiment fills defaults and stores variables and metrics
-ok 204 - addExperiment fills defaults and stores variables and metrics
+ok 215 - addExperiment fills defaults and stores variables and metrics
   ---
-  duration_ms: 21.4755
+  duration_ms: 25.4033
   type: 'test'
   ...
 # Subtest: updateExperiment updates status and results
-ok 205 - updateExperiment updates status and results
+ok 216 - updateExperiment updates status and results
   ---
-  duration_ms: 38.7367
+  duration_ms: 49.1638
   type: 'test'
   ...
 # Subtest: updateExperiment rejects a missing experiment and invalid status
-ok 206 - updateExperiment rejects a missing experiment and invalid status
+ok 217 - updateExperiment rejects a missing experiment and invalid status
   ---
-  duration_ms: 27.4382
+  duration_ms: 28.3988
   type: 'test'
   ...
 # Subtest: experiment inputs reject invalid arrays
-ok 207 - experiment inputs reject invalid arrays
+ok 218 - experiment inputs reject invalid arrays
   ---
-  duration_ms: 3.5338
+  duration_ms: 3.6855
   type: 'test'
   ...
 # Subtest: malformed state.json produces a typed corruption error
-ok 208 - malformed state.json produces a typed corruption error
+ok 219 - malformed state.json produces a typed corruption error
   ---
-  duration_ms: 14.5787
+  duration_ms: 14.7936
   type: 'test'
   ...
 # Subtest: concurrent log writes are not lost
-ok 209 - concurrent log writes are not lost
+ok 220 - concurrent log writes are not lost
   ---
-  duration_ms: 177.2209
+  duration_ms: 198.3364
   type: 'test'
   ...
 # Subtest: concurrent claim writes preserve all claims
-ok 210 - concurrent claim writes preserve all claims
+ok 221 - concurrent claim writes preserve all claims
   ---
-  duration_ms: 131.389
+  duration_ms: 151.8963
   type: 'test'
   ...
 # Subtest: listLogs handles empty store and limit bounds
-ok 211 - listLogs handles empty store and limit bounds
+ok 222 - listLogs handles empty store and limit bounds
   ---
-  duration_ms: 5.2272
+  duration_ms: 4.2675
   type: 'test'
   ...
 # Subtest: addLog accepts empty content but not an omitted title
-ok 212 - addLog accepts empty content but not an omitted title
+ok 223 - addLog accepts empty content but not an omitted title
   ---
-  duration_ms: 14.7441
+  duration_ms: 13.0051
   type: 'test'
   ...
-1..212
-# tests 212
+1..223
+# tests 223
 # suites 0
-# pass 212
+# pass 223
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 80760.8307
+# duration_ms 110388.0592
