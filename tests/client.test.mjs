@@ -119,4 +119,11 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /pdf\.import/);
   assert.match(code, /导入 PDF/);
   assert.match(code, /导入题录/);
+  assert.match(code, /rs-rating-row/);
+  assert.match(code, /setPaperRating/);
+  assert.match(code, /rs-figure-panel/);
+  assert.match(code, /toggleFigureGallery/);
+  assert.match(code, /figures\.list/);
+  assert.match(code, /figures\.image/);
+  assert.match(code, /图库/);
 });

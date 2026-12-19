@@ -1932,6 +1932,322 @@
       }
     },
     {
+      "name": "research_knowledge",
+      "description": "Local knowledge base and concept graph in .research-suite/knowledge/: structured cards (concept/method/dataset/metric/question/finding/term/note) with summary/body/question-answer/source quote/page/tags/local paperIds/links; filter/search; question-card review queue and mark-reviewed; graph across cards, papers, tags and free concept links; Markdown/JSON/Mermaid export. Local knowledge records are aids, not evidence by themselves.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "card_add",
+              "card_get",
+              "card_update",
+              "card_delete",
+              "card_list",
+              "review",
+              "mark_reviewed",
+              "graph",
+              "export"
+            ]
+          },
+          "cardId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "concept",
+              "method",
+              "dataset",
+              "metric",
+              "question",
+              "finding",
+              "term",
+              "note"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "sourceQuote": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paperIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json",
+              "mermaid"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "markdown",
+                "json",
+                "mermaid"
+              ]
+            }
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_citations",
+      "description": "Citation network and research landscape: action trace with local paperId (with DOI/title), doi or title fetches OpenAlex referenced works and citing works (bounded) and saves a trace JSON + Mermaid graph; action landscape searches multiple literature sources for a topic and returns by-year counts, top venues, keyword frequencies, most-cited sample papers, source failures and caveats. Indexed citation coverage is partial; verify against sources.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "trace",
+              "landscape"
+            ]
+          },
+          "paperId": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "arxiv",
+                "openalex",
+                "crossref",
+                "semanticscholar",
+                "pubmed",
+                "europepmc",
+                "dblp"
+              ]
+            }
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_lab",
+      "description": "Local lab collaboration and handoff workspace in .research-suite/lab/: tasks with owner/due/priority/status/notes/links, decisions with rationale/alternatives/impact, failures with what-tried/symptom/cause/resolution/lesson, handoff Markdown combining project context/tasks/decisions/failures/logs, and CRediT contributor matrices with Markdown+JSON export. Statuses are local records; verify before relying on them.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "task_add",
+              "task_update",
+              "task_list",
+              "decision_add",
+              "failure_add",
+              "handoff",
+              "contribution_set",
+              "contribution_list",
+              "contribution_export"
+            ]
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "blocked",
+              "done"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "impact": {
+            "type": "string"
+          },
+          "decidedBy": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "whatTried": {
+            "type": "string"
+          },
+          "symptom": {
+            "type": "string"
+          },
+          "cause": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "lesson": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "type": "string"
+          },
+          "manuscriptId": {
+            "type": "string"
+          },
+          "contributors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Each: {name, roles:[credited roles], affiliation?, notes?}. Roles are CRediT keys such as conceptualization, methodology, software, formal_analysis, writing_original_draft, writing_review_editing."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
       "name": "research_project",
       "description": "Create, list, read or update a workspace research project record (.research-suite/state.json): question, field, target venue, deadline, status and tags.",
       "inputSchema": {

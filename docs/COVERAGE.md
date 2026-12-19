@@ -1,4 +1,4 @@
-# 覆盖矩阵（v0.5.0 开发中）
+# 覆盖矩阵（v0.5.0）
 
 完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
 
@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；235 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；245 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，39,882 字符索引，词间距修复） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -33,9 +33,14 @@
 | 样本量/功效（P1） | `research_data action=power`：two-sample t / one-way ANOVA / two proportions / correlation；样本量与已实现功效、假设提示 | `tests/data.test.mjs` 新增 power 测试；真实本地 statsmodels 计算 |
 | 投稿与审稿回复（P1） | `research_submission`：投稿清单模板/状态、审稿人逐条回复、Markdown 导出、最新手稿+附件的 zip 投稿包 | `tests/submission-report.test.mjs` 前 2 项；真实 DSH 创建投稿、更新回复并打包 `smoke-package.zip`（7 entries，含 MD/TEX/DOCX/PNG/摘要/清单/回复） |
 | 周报/组会/海报（P1） | `research_report`：按日期/项目自动汇总本地项目/日志/主张/实验/复现/综述/设计/数据/手稿，结合手动 highlights/nextSteps 生成 Markdown | `tests/submission-report.test.mjs` 第 3 项；真实 DSH 生成 weekly + poster，读取周报内容 |
-| 网络文献检索（v0.5 开发中） | `research_scholar`：SerpAPI Google Scholar、Google Scholar 网页/用户配置镜像、CNKI 公共搜索（验证码/403 如实报错）；`links/status`；`import` 入库+可尝试 OA PDF；RIS/RefWorks/BibTeX 导入；本地/上传 PDF 入库与索引 | `tests/scholar-web.test.mjs` 6 项（mock SerpAPI/HTML/CNKI）；真实 DSH status/links 与驾驶舱联网面板、Google 学术/知网链接、导入按钮；未绕过验证码或付费墙 |
-| 跨平台适配 | MCP stdio（25 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；235 tests |
-| GitHub 发布 | 公开仓库、v0.4.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
+| 网络文献检索（v0.5.0） | `research_scholar`：SerpAPI Google Scholar、Google Scholar 网页/用户配置镜像、CNKI 公共搜索（验证码/403 如实报错）；`links/status`；`import` 入库+可尝试 OA PDF；RIS/RefWorks/BibTeX 导入；本地/上传 PDF 入库与索引 | `tests/scholar-web.test.mjs` 6 项（mock SerpAPI/HTML/CNKI）；真实 DSH status/links 与驾驶舱联网面板、Google 学术/知网链接、导入按钮；未绕过验证码或付费墙 |
+| 知识卡片与概念图（v0.5.0） | `research_knowledge`：8 类卡片、论文来源/标签/卡片互链、问题卡复习队列、图谱、Markdown/JSON/Mermaid 导出 | `tests/knowledge-citations.test.mjs` 前 2 项 |
+| 引文网络/领域图谱（v0.5.0） | `research_citations`：OpenAlex 引用 trace（references/citations，有界）JSON+Mermaid；主题 landscape（年份/venue/关键词/引用量/来源失败） | `tests/knowledge-citations.test.mjs` 后 2 项，mock OpenAlex |
+| 实验室协作/贡献（v0.5.0） | `research_lab`：任务/决策/失败、交接 README、CRediT 贡献矩阵与声明 | `tests/lab.test.mjs` 3 项 |
+| 驾驶舱评分/图库（v0.5.0） | 1–5 星评分写入本地库；图库从 `.research-suite/figures/manifest.json` 读取并通过受限 RPC 显示 PNG/SVG 预览 | `tests/ui-bridge.test.mjs` 图库安全预览/路径逃逸测试；client 静态断言 |
+| PDF 内高亮（v0.5.0） | `scripts/highlight_pdf.py` + `pdf.highlighted` RPC + 驾驶舱「带高亮 PDF」：保存批注引文→pdfplumber 词框定位→reportlab 半透明覆盖层→pypdf 合并派生副本；原件及 SHA-256 不变；未匹配/旋转页/越界明确 skipped | `tests/pdf-highlight.test.mjs` 2 项；真实 Attention PDF 派生文件可见黄色高亮；原 SHA 未变 |
+| 跨平台适配 | MCP stdio（28 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；245 tests |
+| GitHub 发布 | 公开仓库、v0.5.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
 
 ## 已移除/不再提供
 
@@ -47,5 +52,5 @@
 
 见 [FEATURES.md](FEATURES.md) 的 ⬜/🟡 项，优先：
 
-1. PDF 页内直接高亮、评分控件、图表/统计工作台。
-2. 概念图、贡献矩阵、更深入的报告/投稿/伦理工作流等 P2 / 后续增强，详见 FEATURES.md。
+1. 交互式 PDF 自由划词批注（当前高亮从保存批注引文定位生成派生副本，不对 PDF 本身做交互式文本选择/拖拽批注）。
+2. 图表创建 UI（当前由 `research_plot` 生成，驾驶舱图库只读预览）；以及更深入的报告/投稿/伦理工作流等增强，详见 FEATURES.md。

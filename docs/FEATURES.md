@@ -1,10 +1,10 @@
-# dsh-research-suite 功能集合与路线图（v0.3 目标）
+﻿# dsh-research-suite 功能集合与路线图（v0.3 目标）
 
 > 目标：做一个**自包含的科研 Agent 套件**。完全移除 Zotero / `dsh-zotero` 及其 UI、工具、技能依赖；不要求用户安装或运行 Zotero。只复现真正必要的文献管理能力，并把重点放在检索获取→阅读标注→想 idea→复现→分析作图→写作投稿的端到端科研工作流。
 >
 > 状态标记：✅ 已有并可用；🟡 部分已有/需要补齐；⬜ 计划实现。P0 为本轮主线，P1 为紧接着完善，P2 为增强项。
 
-> **实施进展（2026-12-19，v0.4.0 已发布；v0.5.0 开发中）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`、`research_design`、`research_dataset`、`research_submission`、`research_report`、`research_data power`，驾驶舱筛选与笔记导出增强。v0.5.0 开发中新增 `research_scholar` 网络连接器：SerpAPI Google Scholar、Google Scholar 网页/用户镜像、CNKI 公共搜索、RIS/RefWorks/BibTeX 导入、本地/上传 PDF 入库；驾驶舱加入「联网检索」面板、Google 学术/知网链接、导入 PDF/题录。总测试 **235 通过**。验证码/付费墙不绕过；PDF 页内高亮、知识图谱、引文网络、协作交接等 P2 仍在继续。
+> **实施进展（2026-12-19，v0.4.0 已发布；v0.5.0 已发布）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`、`research_design`、`research_dataset`、`research_submission`、`research_report`、`research_data power`。v0.5.0 已发布新增 `research_scholar`（SerpAPI Google Scholar、Google Scholar 网页/用户镜像、CNKI 公共搜索、RIS/RefWorks/BibTeX 导入、本地/上传 PDF 入库）、`research_knowledge`（知识卡/概念图/复习队列）、`research_citations`（引文网络/领域图谱）、`research_lab`（任务/决策/失败/交接/CRediT 贡献矩阵）；驾驶舱加入联网检索、Google 学术/知网链接、导入 PDF/题录、1–5 星评分、科研图库预览、**PDF 引文定位高亮派生副本**（原件不变，未匹配引文列出）。总测试 **245 通过**。验证码/付费墙不绕过；交互式 PDF 自由划词批注、图表创建 UI 等仍为后续增强。
 
 ## 1. 文献发现与获取
 
@@ -37,7 +37,7 @@
 | --- | --- | --- | --- |
 | C1 | 分段阅读与续读 | DOI/arXiv/URL/本地 PDF/DOCX/MD/TeX 返回有界窗口、`nextStart`、标题层级与摘要启发式 | ✅ `research_read`/`research_ingest` |
 | C2 | 结构化精读 | 研究问题、贡献、方法、数据、实验、结果、局限、可复现信息、下一步问题 | ✅ `research-paper-reading` 技能；可关联本地库 |
-| C3 | 自包含阅读 UI | 科研模式「文献库」：本地文献列表 + 文本精读/原版 PDF 双视图 + 笔记/批注面板；首版已完成，进阶筛选/PDF 内直接高亮仍待补 | 🟡 **首版已实现**（CUA 实测） |
+| C3 | 自包含阅读 UI | 科研模式「文献库」：本地文献列表 + 文本精读/原版 PDF 双视图 + 笔记/批注面板 + 组合筛选 + 评分/图库/联网检索/导入；保存引文批注后可生成带可见高亮的派生 PDF（原件不变，未匹配列出） | ✅ **v0.5.0 已实现并 CUA 实测** |
 | C4 | 选文捕获与高亮 | 现有科研模式批注栏支持选文、五色高亮、评论、删除、本地保存 | ✅ 界面层；与本地库记录关联待补（P0/P1） |
 | C5 | 知识卡片与复习 | 概念卡、问答卡、主题笔记、阅读清单 | 🟡 `research-research-notes` 提示词；本地持久化待补（P1） |
 | C6 | 证据抽取与原文核对 | 摘录带页码/来源位置/AI 蒸馏标签；不把摘要当全文，保留失败与覆盖缺口 | 🟡 提示词 + read 窗口；结构化 evidence 工具待补（P1） |

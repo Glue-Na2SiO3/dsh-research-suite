@@ -1,15 +1,15 @@
-# 架构（v0.4.0 自包含）
+﻿# 架构（v0.5.0 自包含）
 
 ## 设计目标
 
-`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.4.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
+`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.5.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、知识卡、引文 trace、lab 记录、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
 
 ```text
 用户 ↔ DSH Agent（多轮会话）
           │
           ├─ 25 个 research-* 技能（lib/skills.js → ctx.skills.register）
           │
-          ├─ 25 个 research_* 工具（lib/tools.js → ctx.tools.register）
+          ├─ 28 个 research_* 工具（lib/tools.js → ctx.tools.register）
           │      ├─ literature.js      多源检索/引文读取
           │      ├─ reading.js         DOI/arXiv/URL/本地文件分段阅读
           │      ├─ extract.js         pdfplumber/python-docx（UTF-8 子进程）
@@ -46,6 +46,9 @@
 | `.research-suite/designs/designs.json` | 研究方案、完整性、本地预注册快照索引 |
 | `.research-suite/designs/<id>/` | 预注册 JSON/Markdown 快照 |
 | `.research-suite/datasets/datasets.json` | 数据登记、SHA-256、数据字典、provenance 事件 |
+| `.research-suite/knowledge/cards.json` | 知识卡片、论文/标签/关联链接 |
+| `.research-suite/citations/` | 引文 trace（JSON）与领域图谱报告（JSON+Markdown） |
+| `.research-suite/lab/lab.json` | 任务、决策、失败记录、CRediT 贡献矩阵 |
 | `.research-suite/submissions/submissions.json` | 投稿状态、清单、审稿回复、投稿包记录 |
 | `.research-suite/reports/` | 周报/组会/海报 Markdown 与报告索引 |
 
@@ -88,7 +91,8 @@ Paper {
 - 统计功效由 `scripts/data_analysis.py` 中 statsmodels 的 TTestIndPower/FTestAnovaPower/NormalIndPower 与 Fisher-z 近似完成；最终功效结果以字段和假设提示返回。
 - 投稿包 zip 由 `scripts/build_package.py`（Python zipfile）本地生成，不访问网络；手稿正文需先导出。
 - 网络文献检索由 `lib/scholar-web.js` 封装：SerpAPI JSON、Scholar/Scholar 镜像 HTML 解析、CNKI 公共搜索 POST 与 HTML 片段解析、RIS/RefWorks/BibTeX 解析、本地 PDF 字节入库；对反爬/验证码/付费墙只报明确错误，不做绕过。
-- MCP/CLI 适配器仅导出 25 个原生工具+25 prompts；浏览器 UI 不入 MCP。
+- PDF 高亮由 `scripts/highlight_pdf.py` + `lib/pdf-highlight.js` 负责：批注引文经 pdfplumber 词框定位，reportlab 生成半透明覆盖层，pypdf 合并到派生副本 `.research-suite/papers/annotated/`；原件不修改，未匹配项返回 skipped。驾驶舱通过 `pdf.highlighted` 读取派生 PDF base64。
+- MCP/CLI 适配器仅导出 28 个原生工具+25 prompts；浏览器 UI 不入 MCP。
 
 ## 已移除
 

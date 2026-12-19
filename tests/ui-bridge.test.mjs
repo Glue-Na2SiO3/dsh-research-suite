@@ -108,6 +108,28 @@ test('cockpit RPC exposes online scholar links, SerpAPI search, record import an
   });
 });
 
+test('cockpit RPC lists scientific figures and returns bounded PNG previews safely', async () => {
+  await withTempDir(async root => {
+    const figuresDir = path.join(root, '.research-suite', 'figures');
+    await mkdir(figuresDir, { recursive: true });
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z1xkAAAAASUVORK5CYII=', 'base64');
+    await writeFile(path.join(figuresDir, 'sample.png'), png);
+    await writeFile(path.join(figuresDir, 'manifest.json'), JSON.stringify({ version: 1, figures: [{ id: 'plot_test', type: 'bar', title: 'Sample figure', createdAt: '2026-12-19T00:00:00.000Z', files: [{ format: 'png', path: '.research-suite/figures/sample.png', bytes: png.length }], specFile: '.research-suite/figures/sample.json' }] }), 'utf8');
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const listed = await handler('figures.list', { sessionId: 'session-test', limit: 12 }, undefined, OWNER);
+    assert.equal(listed.ok, true);
+    assert.equal(listed.value.figures[0].title, 'Sample figure');
+    assert.equal(listed.value.figures[0].previewPath, '.research-suite/figures/sample.png');
+    const image = await handler('figures.image', { sessionId: 'session-test', path: '.research-suite/figures/sample.png' }, undefined, OWNER);
+    assert.equal(image.ok, true);
+    assert.equal(image.value.mime, 'image/png');
+    assert.deepEqual(Buffer.from(image.value.base64, 'base64'), png);
+    const escaped = await handler('figures.image', { sessionId: 'session-test', path: 'outside.png' }, undefined, OWNER);
+    assert.equal(escaped.ok, false);
+    assert.equal(escaped.error.code, 'PATH_ESCAPE');
+  });
+});
+
 test('cockpit RPC returns a bounded text window and reader metadata', async () => {
   await withTempDir(async root => {
     const { paper } = await addPaper(root, { title: 'Readable Paper', authors: ['Grace Hopper'], year: 1952 });

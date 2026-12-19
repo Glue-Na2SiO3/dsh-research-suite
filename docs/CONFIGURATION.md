@@ -1,4 +1,4 @@
-# 配置
+﻿# 配置
 
 插件通过 `cordis.patch.yml` 或 profile 的插件配置层传入普通 JSON 配置；这是纯数据配置，不需要把任何 API key 写入代码。
 
@@ -50,7 +50,7 @@
 - `kns.cnki.net` / 用户配置的 CNKI 兼容基础地址
 - `doi.org` 仅作为输出链接
 
-查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.4.0 没有 Zotero、MinerU 或任何外部文献软件配置。
+查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.5.0 没有 Zotero、MinerU 或任何外部文献软件配置。
 
 ### Google Scholar / CNKI 边界
 

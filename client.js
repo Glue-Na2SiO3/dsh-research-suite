@@ -309,6 +309,19 @@ window.__ModuleLoader__.load({
       .rs-web-result-actions .rs-web-link { flex:0 1 auto; min-height:25px; padding:4px 8px; font-size:9px; }
       .rs-file-btn { position:relative; }
       .rs-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+      .rs-rating-row { display:flex; align-items:center; gap:3px; margin-top:8px; }
+      .rs-star { border:0; padding:1px 2px; background:transparent; color:var(--rs-muted, #aab4c0); font-size:18px; line-height:1; cursor:pointer; transition:transform .15s ease,color .15s ease,text-shadow .15s ease; }
+      .rs-star:hover { transform:scale(1.13); color:#f4c95d; }
+      .rs-star:disabled { opacity:.55; cursor:default; transform:none; }
+      .rs-star.is-on { color:#f4c95d; text-shadow:0 0 12px rgba(244,201,93,.38); }
+      .rs-rating-value { margin-left:4px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-figure-panel { margin-top:14px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(16px); }
+      .rs-figure-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; margin-top:10px; }
+      .rs-figure-card { padding:9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, rgba(127,127,127,.05)); min-width:0; }
+      .rs-figure-img { display:block; width:100%; height:130px; object-fit:contain; border-radius:8px; background:#fff; }
+      .rs-figure-nofig { display:grid; place-items:center; height:130px; border-radius:8px; background:var(--rs-chip, rgba(109,184,255,.08)); color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-figure-title { margin-top:7px; color:var(--rs-text, inherit); font-size:11px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+      .rs-figure-meta { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); transform:translateX(2px); }
@@ -400,6 +413,10 @@ window.__ModuleLoader__.load({
       const [webError, setWebError] = React.useState('');
       const [webBusy, setWebBusy] = React.useState(false);
       const [webImportId, setWebImportId] = React.useState('');
+      const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
+      const [figures, setFigures] = React.useState([]);
+      const [figuresStatus, setFiguresStatus] = React.useState('idle');
+      const [figuresError, setFiguresError] = React.useState('');
       const [libRefresh, setLibRefresh] = React.useState(0);
       const [papers, setPapers] = React.useState([]);
       const [libStats, setLibStats] = React.useState(null);
@@ -657,6 +674,24 @@ window.__ModuleLoader__.load({
         } catch (error) { setLibError(error.message || String(error)); }
         finally { setBridgeBusy(false); input.value = ''; }
       };
+      const setPaperRating = (value) => withBridge(async () => {
+        if (!selectedId || !selectedPaper) return;
+        await callBridge('update', { paperId: selectedId, patch: { rating: value } });
+        refreshLibrary();
+      });
+      const toggleFigureGallery = async () => {
+        if (figurePanelOpen) { setFigurePanelOpen(false); return; }
+        setFigurePanelOpen(true); setFiguresStatus('loading'); setFiguresError('');
+        try {
+          const response = await callBridge('figures.list', { limit: 12 });
+          const loaded = await Promise.all((response.figures || []).map(async figure => {
+            if (!figure.previewPath) return { ...figure, preview: '' };
+            try { const image = await callBridge('figures.image', { path: figure.previewPath }); return { ...figure, preview: `data:${image.mime};base64,${image.base64}` }; }
+            catch { return { ...figure, preview: '' }; }
+          }));
+          setFigures(loaded); setFiguresStatus('ready');
+        } catch (error) { setFiguresStatus('error'); setFiguresError(error.message || String(error)); }
+      };
       const showOriginalPdf = async () => {
         if (!selectedId || bridgeBusy) return;
         setBridgeBusy(true);
@@ -679,6 +714,21 @@ window.__ModuleLoader__.load({
         } finally {
           setBridgeBusy(false);
         }
+      };
+      const showHighlightedPdf = async () => {
+        if (!selectedId || bridgeBusy) return;
+        setBridgeBusy(true); setReaderFormat('pdf'); setPdfStatus('loading'); setPdfError(''); setLibExportNotice('');
+        try {
+          const result = await callBridge('pdf.highlighted', { paperId: selectedId });
+          const binary = window.atob(result.base64 || '');
+          const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          const url = window.URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          if (pdfUrlRef.current) window.URL.revokeObjectURL(pdfUrlRef.current);
+          pdfUrlRef.current = url; setPdfUrl(url); setPdfStatus('ready');
+          setLibExportNotice(L(`已生成带高亮 PDF：${result.matchedAnnotations} 条批注${result.skippedAnnotations ? `，${result.skippedAnnotations} 条未匹配` : ''}。原 PDF 保持不变。`, `Created highlighted PDF: ${result.matchedAnnotations} matched annotation(s)${result.skippedAnnotations ? `, ${result.skippedAnnotations} unmatched` : ''}. The original is unchanged.`));
+        } catch (error) { setPdfStatus('error'); setPdfError(error.message || String(error)); }
+        finally { setBridgeBusy(false); }
       };
       const themeLabel = lang === 'en' ? theme.en : theme.zh;
       const header = h('header', { className: 'rs-topbar' },
@@ -878,6 +928,10 @@ window.__ModuleLoader__.load({
           h('span', { className: 'rs-mini-badge' }, statusLabel[selectedPaper.status] || selectedPaper.status),
           ...(selectedPaper.tags || []).map((tag, index) => h('span', { className: 'rs-mini-badge rs-mini-badge-muted', key: `tag-${index}` }, tag)),
           selectedPaper.attachments?.length ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `PDF × ${selectedPaper.attachments.length}`) : null),
+        h('div', { className: 'rs-rating-row', role: 'group', 'aria-label': L('论文评分', 'Paper rating') },
+          h('span', { className: 'rs-filter-label' }, L('评分', 'Rating')),
+          ...Array.from({ length: 5 }, (_, index) => h('button', { key: index, type: 'button', className: `rs-star${(selectedPaper.rating || 0) >= index + 1 ? ' is-on' : ''}`, 'aria-label': L(`${index + 1} 星`, `${index + 1} star${index ? 's' : ''}`), 'aria-pressed': (selectedPaper.rating || 0) >= index + 1, disabled: bridgeBusy, onClick: () => setPaperRating(selectedPaper.rating === index + 1 ? 0 : index + 1) }, '★')),
+          h('span', { className: 'rs-rating-value' }, `${selectedPaper.rating || 0}/5`)),
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
@@ -885,6 +939,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('json') }, L('导出 JSON', 'Export JSON')),
           h('button', { type: 'button', className: readerFormat === 'text' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: () => setReaderFormat('text'), disabled: bridgeBusy }, L('文本精读', 'Text view')),
           h('button', { type: 'button', className: readerFormat === 'pdf' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showOriginalPdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('原版 PDF', 'Original PDF')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: showHighlightedPdf, disabled: bridgeBusy || !(selectedPaper.annotations || []).some(item => typeof item.quote === 'string' && item.quote.trim()), title: L('从已保存批注的引文生成带高亮的派生 PDF，原件不变', 'Generate a derived PDF with visible highlights from saved annotation quotes; the original stays untouched') }, L('带高亮 PDF', 'Highlighted PDF')),
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane' },
@@ -930,9 +985,19 @@ window.__ModuleLoader__.load({
       const cockpitHead = h('section', { className: 'rs-cockpit-top' },
         h('div', null, h('h1', null, L('我的本地文献库', 'My local paper library')), h('p', null, L('检索、精读、笔记与批注都在工作区里；不依赖 Zotero 或任何外部文献软件。', 'Search, read, note and annotate — all in your workspace, with no external reference manager.')), statsView),
         h('div', { className: 'rs-reader-actions' },
-          h('button', { type: 'button', className: 'rs-btn', onClick: refreshLibrary, disabled: libStatus === 'loading' }, libStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新文献库', 'Refresh library'))));
+          h('button', { type: 'button', className: 'rs-btn', onClick: refreshLibrary, disabled: libStatus === 'loading' }, libStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新文献库', 'Refresh library')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: toggleFigureGallery, 'aria-expanded': figurePanelOpen }, L('图库', 'Figure gallery'))));
       const libraryErrorView = libError ? h('div', { className: 'rs-cockpit-empty', style: { marginTop: '12px', color: 'var(--rs-state-error, var(--rs-accent))' } }, `${L('本地库暂时打不开：', 'Could not load the library: ')}${libError}`) : null;
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane));
+      const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery') },
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close'))),
+        figuresStatus === 'loading' ? h('div', { className: 'rs-cockpit-empty' }, L('正在载入图库…', 'Loading gallery…')) : null,
+        figuresError ? h('div', { className: 'rs-cockpit-empty' }, `${L('图库加载失败：', 'Gallery failed: ')}${figuresError}`) : null,
+        figuresStatus === 'ready' && !figures.length ? h('div', { className: 'rs-cockpit-empty' }, L('还没有图。让 Agent 用 research_plot 生成后在此查看。', 'No figures yet. Ask the Agent to create one with research_plot.')) : null,
+        figures.length ? h('div', { className: 'rs-figure-grid' }, ...figures.map(figure => h('article', { className: 'rs-figure-card', key: figure.id },
+          figure.preview ? h('img', { className: 'rs-figure-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-figure-nofig' }, L('无预览', 'No preview')),
+          h('div', { className: 'rs-figure-title' }, figure.title || figure.type || 'Untitled figure'),
+          h('div', { className: 'rs-figure-meta' }, `${figure.type || ''} · ${figure.files?.[0]?.path || ''}`)))) : null) : null;
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), figurePanel);
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
         h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'home', onClick: () => setView('home') }, L('总览', 'Overview')),
         h('button', { type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === 'library', onClick: () => setView('library') }, L('文献库', 'Library')));

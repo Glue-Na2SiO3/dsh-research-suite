@@ -1,4 +1,4 @@
-# 工具参考
+﻿# 工具参考
 
 所有工具属于 Host，统一使用 `research_*` 名称。数值上限超出时抛 `INVALID_INPUT`，不会静默截断（列出的服务端上限除外）。
 
@@ -14,6 +14,9 @@
 | `research_library` | 自包含本地文献库/笔记/批注 | `action`：add/list/get/update/stats/collections/collection_create/collection_add/remove/note_add/update/delete/annotation_add/delete；数据在 `.research-suite/papers/library.json`；搜索含元数据+笔记+批注+缓存全文；无 Zotero |
 | `research_download` | 开放获取 PDF 下载+索引 | 用 `paperId`/`paper`/`doi`/`arxivId`、可选 `pdfUrl`；保存 `.research-suite/papers/files/`；校验 `%PDF-`、sha256；默认抽全文到 `papers/text/`；无 OA 报 `NO_OPEN_ACCESS`，非 PDF 报 `NOT_PDF`，绝不绕过付费墙 |
 | `research_scholar` | Google Scholar / CNKI / 网络文献入库 | `search` provider=`google_scholar`（SerpAPI key）或 `google_scholar_web`（直接/用户配置镜像）或 `cnki`；`import` 将规范化结果存入本地库，可 `acquire:true` 尝试 OA PDF；`import_records` 支持 RIS/RefWorks/BibTeX（知网官方导出）；`import_pdf` 支持工作区 path 或 base64，校验 SHA-256 并抽全文；`links`/`status`。验证码/登录/付费墙不绕过，失败诚实报 `PROVIDER_NOT_CONFIGURED`/`PROVIDER_BLOCKED`/`PROVIDER_UNAVAILABLE` |
+| `research_knowledge` | 知识卡片与概念图 | `card_add/get/update/delete/list`；卡片字段：类型/摘要/正文/问答/摘录/页码/标签/本地论文 ID/链接；`review` 问题卡队列、`mark_reviewed`；`graph` 返回卡片/论文/标签/概念节点及边；`export` Markdown/JSON/Mermaid |
+| `research_citations` | 引文网络与领域图谱 | `trace` 通过本地 paperId/DOI/title 解析 seed，OpenAlex 取有界 referenced_works + citing works，保存 JSON 和 Mermaid；`landscape` 查询主题样本，返回年份、venue、标题关键词、最高引用论文、来源失败与覆盖声明 |
+| `research_lab` | 实验室协作/交接/贡献 | 任务（owner/due/priority/status/links）；决策（rationale/alternatives/impact）；失败（what tried/symptom/cause/resolution/lesson）；`handoff` 生成交接 README；`contribution_set/list/export` CRediT 角色矩阵与自动声明 |
 | `research_idea` | Idea 工作台/评分/novelty | `action`：create/list/get/update/score/novelty；字段：标题、问题、假设、动机、方法、替代方案、所需数据/资源、贡献、风险、竞争假设、关键词、标签、projectId；metrics 1–5 分；价值加权得到 0–100 分与风险提示；novelty 同时查外部源与本地库并记录失败源/非正式提示 |
 | `research_repro` | 论文复现工作台 | `action`：create/list/get/update/run/compare；脚手架含 src/data/config/runs/artifacts/README/config card；`run` 接受 command/args/env/timeoutMs/label/metrics 并真实执行，保存 stdout/stderr/run.json；`compare` 按 tolerancePct 对照 reportedMetrics 与 run/observed，生成 verdict + Markdown/JSON 报告。verdict 仅覆盖已给指标，不等同完整复现认证 |
 | `research_data` | 数据分析与统计 | `profile`（CSV/TSV/JSON/XLSX 行列/缺失/唯一值/数值描述/示例/预览）；`compare`（内联 groups 或 path+valueColumn/groupColumn；auto/Welch/Student/Mann-Whitney/ANOVA/Kruskal；Shapiro/Levene、均值 CI95、效应量、显著时 Holm 校正 pairwise）；`correlate`（x/y 数组或列；Pearson/Spearman/Kendall、p、线性拟合）。声明相关/显著不等于因果 |
@@ -42,4 +45,5 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.5.0 开发中**：在 v0.4.0 的 24 个工具基础上新增 `research_scholar`（共 25 个）：SerpAPI/Google Scholar 网页与镜像/知网连接、题录与本地 PDF 入库、联网检索 UI。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- 驾驶舱「带高亮 PDF」通过 `pdf.highlighted` RPC 调用 `scripts/highlight_pdf.py`：只对已保存的引文批注生成**派生 PDF 副本**，不修改原件/SHA；引文定位不到、旋转页或越界批注会列入 skipped。不是原生 PDF 自由划词编辑器。
+- **v0.5.0 已发布**：在 v0.4.0 的 24 个工具基础上新增 `research_scholar`、`research_knowledge`、`research_citations`、`research_lab`（共 28 个）：网络检索连接、知识卡片/概念图、引文网络/领域图谱、协作交接/CRediT 贡献。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
