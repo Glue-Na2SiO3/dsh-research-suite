@@ -71,5 +71,24 @@ test('research-mode state is persisted under a namespaced browser key', async ()
   const code = await readFile(path.join(root, 'client.js'), 'utf8');
   assert.match(code, /dsh-research-suite:research-mode/);
   assert.match(code, /localStorage\.getItem\(STORAGE_KEY\)/);
-  assert.match(code, /localStorage\.setItem\(STORAGE_KEY/);
+  assert.match(code, /writeStored\(STORAGE_KEY/);
+});
+
+test('research mode exposes curated color themes and custom accent persistence', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  for (const token of ['graphite', 'paper', 'forest', 'nebula', 'sakura']) assert.match(code, new RegExp(`id: '${token}'`));
+  assert.match(code, /dsh-research-suite:research-theme/);
+  assert.match(code, /dsh-research-suite:research-accent/);
+  assert.match(code, /界面调色台/);
+  assert.match(code, /type: 'color'/);
+});
+
+test('research mode includes colored annotations with local persistence and delete', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  assert.match(code, /dsh-research-suite:annotations/);
+  assert.match(code, /批注与高亮/);
+  for (const color of ['#f4d35e', '#65d8ae', '#73c4ff', '#ff8eaa', '#c0a2ff']) assert.ok(code.includes(color));
+  assert.match(code, /onMouseUp: captureSelection/);
+  assert.match(code, /rs-note-delete/);
+  assert.match(code, /--rs-note-color/);
 });

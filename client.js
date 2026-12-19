@@ -5,6 +5,9 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
     const STORAGE_KEY = 'dsh-research-suite:research-mode';
+    const THEME_KEY = 'dsh-research-suite:research-theme';
+    const ACCENT_KEY = 'dsh-research-suite:research-accent';
+    const NOTES_KEY = 'dsh-research-suite:annotations';
     const NS = 'researchSuiteUi';
 
     const COPY = {
@@ -19,7 +22,24 @@ window.__ModuleLoader__.load({
         headline: '把注意力留给研究问题。',
         lead: '这里收起了开发与调试界面。文献检索、精读、引文、写作、实验与分析，都在同一套科研工作流中。',
         continue: '返回当前对话',
-        hint: '你的会话、文件和设置都保持原样；这只是视图层，不会删除或改动工作区。需要完整开发工具时，点击右上角「切回完整 DSH」。',
+        palette: '调色',
+        paletteHint: '调整科研界面的主题配色与强调色',
+        paletteTitle: '界面调色台',
+        paletteSubtitle: '选一套科研氛围，立即生效并保存到本机。',
+        followSystem: '跟随 DSH',
+        customAccent: '自选强调色',
+        resetTheme: '恢复默认',
+        notesTitle: '批注与高亮',
+        notesSubtitle: '圈出灵感，留住证据',
+        notesEmpty: '还没有批注。在上方或任意卡片中选中文字，然后为它点一盏色标。',
+        notesPlaceholder: '写下批注想法…',
+        notesAdd: '保存标注',
+        notesSelection: '已捕获选文',
+        notesNoSelection: '先选中文字，或直接写下一条标注',
+        notesDelete: '删除',
+        notesColorHint: '标记颜色',
+        notesCount: '条标注',
+        hint: '你的会话、文件和设置都保持原样；这只是视图层，不会删除或改动工作区。Zotero 文献面板、PDF 阅读器与批注已内置在套件中；需要完整开发工具时，点击右上角「切回完整 DSH」。',
         cards: [
           ['文', '文献工作台', '多源检索 · DOI / arXiv 全文 · 批量解析 · BibTeX'],
           ['写', '写作与投稿', '大纲 · 润色改写 · 参考文献核验 · 会议期刊选择'],
@@ -43,7 +63,24 @@ window.__ModuleLoader__.load({
         headline: 'Keep your attention on the research question.',
         lead: 'The development and debugging surfaces are tucked away. Literature search, deep reading, citations, writing, experiments and analysis live in one research workflow.',
         continue: 'Return to current conversation',
-        hint: 'Your sessions, files and settings are unchanged. This is a view layer only. Click “Back to full DSH” at the top right whenever you need the developer tools.',
+        palette: 'Palette',
+        paletteHint: 'Adjust the research-mode theme and accent color',
+        paletteTitle: 'Research color studio',
+        paletteSubtitle: 'Choose a mood; it applies immediately and is saved on this computer.',
+        followSystem: 'Match DSH',
+        customAccent: 'Custom accent',
+        resetTheme: 'Reset',
+        notesTitle: 'Annotations & highlights',
+        notesSubtitle: 'Keep the sparks; keep the evidence',
+        notesEmpty: 'No annotations yet. Select text above or on any card, then give it a color.',
+        notesPlaceholder: 'Write a note…',
+        notesAdd: 'Save annotation',
+        notesSelection: 'Captured passage',
+        notesNoSelection: 'Select a passage, or write a standalone note',
+        notesDelete: 'Delete',
+        notesColorHint: 'Marker color',
+        notesCount: 'notes',
+        hint: 'Your sessions, files and settings are unchanged. This is a view layer only. The Zotero library panel, PDF reader and annotations are now built into the suite. Click “Back to full DSH” whenever you need the developer tools.',
         cards: [
           ['L', 'Literature desk', 'Multi-source search · DOI / arXiv full text · batch parsing · BibTeX'],
           ['W', 'Writing & submission', 'Outline · polishing · reference audit · venue selection'],
@@ -58,8 +95,62 @@ window.__ModuleLoader__.load({
       },
     };
 
+    const AUTO_VARS = {
+      bg: 'var(--dsw-alias-bg-base, #10141a)',
+      surface: 'var(--dsw-alias-bg-layer-1, rgba(23,32,43,.84))',
+      surface2: 'var(--dsw-alias-bg-layer-2, rgba(31,44,59,.8))',
+      surfaceHover: 'var(--dsw-alias-bg-layer-2, rgba(40,56,74,.95))',
+      text: 'var(--dsw-alias-label-primary, #edf2f7)',
+      muted: 'var(--dsw-alias-label-secondary, #a7b5c4)',
+      accent: 'var(--dsw-alias-brand-primary, #6db8ff)',
+      accent2: '#7be6ce',
+      border: 'var(--dsw-alias-border-l1, rgba(138,163,190,.24))',
+      borderStrong: 'var(--dsw-alias-border-l2, rgba(138,163,190,.4))',
+      shadow: 'rgba(0,0,0,.32)',
+      glow1: 'rgba(84,139,255,.2)',
+      glow2: 'rgba(58,220,180,.13)',
+      chip: 'rgba(109,184,255,.1)',
+    };
+
+    const THEMES = [
+      { id: 'auto', zh: '跟随 DSH', en: 'Match DSH', swatches: ['#5d8df0', '#6bd5bd'], vars: null },
+      { id: 'graphite', zh: '石墨蓝', en: 'Graphite blue', swatches: ['#6db8ff', '#7be6ce'], vars: {
+        bg: '#0a1420', surface: 'rgba(17,30,45,.82)', surface2: 'rgba(24,42,61,.78)', surfaceHover: 'rgba(30,52,76,.9)', text: '#ecf4fc', muted: '#9ab1c9', accent: '#6db8ff', accent2: '#7be6ce', border: 'rgba(128,177,224,.22)', borderStrong: 'rgba(128,177,224,.4)', shadow: 'rgba(0,0,0,.35)', glow1: 'rgba(57,136,255,.28)', glow2: 'rgba(58,220,180,.2)', chip: 'rgba(109,184,255,.12)' } },
+      { id: 'paper', zh: '纸感暖光', en: 'Warm paper', swatches: ['#a7562b', '#27736b'], vars: {
+        bg: '#f7f1e6', surface: 'rgba(255,251,241,.86)', surface2: 'rgba(244,234,217,.8)', surfaceHover: 'rgba(255,255,255,.95)', text: '#2c241b', muted: '#736555', accent: '#a7562b', accent2: '#27736b', border: 'rgba(92,67,39,.17)', borderStrong: 'rgba(92,67,39,.32)', shadow: 'rgba(83,59,35,.13)', glow1: 'rgba(214,139,82,.24)', glow2: 'rgba(82,162,146,.18)', chip: 'rgba(167,86,43,.1)' } },
+      { id: 'forest', zh: '森野青岚', en: 'Forest mist', swatches: ['#78e0ad', '#f4d58d'], vars: {
+        bg: '#091711', surface: 'rgba(15,37,29,.82)', surface2: 'rgba(23,52,41,.8)', surfaceHover: 'rgba(29,65,51,.92)', text: '#eaf8ef', muted: '#95bba8', accent: '#78e0ad', accent2: '#f4d58d', border: 'rgba(129,200,167,.22)', borderStrong: 'rgba(129,200,167,.4)', shadow: 'rgba(0,0,0,.3)', glow1: 'rgba(63,189,131,.22)', glow2: 'rgba(239,204,124,.15)', chip: 'rgba(120,224,173,.1)' } },
+      { id: 'nebula', zh: '星云暮紫', en: 'Nebula dusk', swatches: ['#c6a2ff', '#ff9fc4'], vars: {
+        bg: '#100d1e', surface: 'rgba(28,23,50,.84)', surface2: 'rgba(39,32,69,.8)', surfaceHover: 'rgba(49,40,86,.9)', text: '#f4eeff', muted: '#b5a8d8', accent: '#c6a2ff', accent2: '#ff9fc4', border: 'rgba(182,158,240,.23)', borderStrong: 'rgba(182,158,240,.42)', shadow: 'rgba(0,0,0,.35)', glow1: 'rgba(149,96,255,.25)', glow2: 'rgba(255,122,182,.18)', chip: 'rgba(198,162,255,.11)' } },
+      { id: 'sakura', zh: '樱霞晨光', en: 'Sakura dawn', swatches: ['#d24877', '#7a66c9'], vars: {
+        bg: '#fff5f7', surface: 'rgba(255,248,250,.9)', surface2: 'rgba(255,233,241,.8)', surfaceHover: '#fffafb', text: '#3c2530', muted: '#866777', accent: '#d24877', accent2: '#7a66c9', border: 'rgba(150,83,110,.18)', borderStrong: 'rgba(150,83,110,.34)', shadow: 'rgba(105,52,76,.12)', glow1: 'rgba(241,142,173,.3)', glow2: 'rgba(140,113,225,.2)', chip: 'rgba(210,72,119,.1)' } },
+    ];
+
+    const NOTE_COLORS = [
+      { id: 'sun', zh: '暖阳黄', en: 'Sun', hex: '#f4d35e' },
+      { id: 'mint', zh: '薄荷绿', en: 'Mint', hex: '#65d8ae' },
+      { id: 'sky', zh: '晴空蓝', en: 'Sky', hex: '#73c4ff' },
+      { id: 'rose', zh: '蔷薇粉', en: 'Rose', hex: '#ff8eaa' },
+      { id: 'violet', zh: '紫藤紫', en: 'Violet', hex: '#c0a2ff' },
+    ];
+
     function readInitialMode() {
       try { return window.localStorage.getItem(STORAGE_KEY) === '1'; } catch { return false; }
+    }
+
+    function readStored(key, fallback) {
+      try { const value = window.localStorage.getItem(key); return value === null ? fallback : value; } catch { return fallback; }
+    }
+
+    function writeStored(key, value) {
+      try { window.localStorage.setItem(key, value); } catch { /* storage is optional */ }
+    }
+
+    function readNotes() {
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem(NOTES_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(note => note && typeof note.quote === 'string').slice(0, 80) : [];
+      } catch { return []; }
     }
 
     function createModeStore() {
@@ -71,45 +162,101 @@ window.__ModuleLoader__.load({
         set: (next) => {
           if (enabled === next) return;
           enabled = next;
-          try { window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0'); } catch { /* storage is optional */ }
+          writeStored(STORAGE_KEY, next ? '1' : '0');
           for (const listener of [...listeners]) listener();
         },
       };
     }
 
+    function rgba(hex, alpha) {
+      const clean = /^#[0-9a-f]{6}$/i.test(String(hex)) ? hex.slice(1) : 'f4d35e';
+      const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function formatNoteTime(timestamp) {
+      try { return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+    }
+
     const STYLE = `
       .rs-launcher { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.28)); border-radius:8px; background:transparent; color:var(--dsw-alias-label-primary, inherit); font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
       .rs-launcher:hover { background:var(--dsw-alias-bg-layer-2, rgba(127,127,127,.12)); border-color:var(--dsw-alias-brand-primary, #4d8caa); }
-      .rs-launcher:focus-visible, .rs-btn:focus-visible { outline:2px solid var(--dsw-alias-brand-primary, #4d8caa); outline-offset:2px; }
-      .rs-launcher-dot { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; color:#fff; background:var(--dsw-alias-brand-primary, #3f6bc9); font-size:10px; font-weight:700; }
-      .rs-overlay { position:fixed; inset:0; z-index:2147483000; overflow:auto; color:var(--dsw-alias-label-primary, #e9edf2); background:var(--dsw-alias-bg-base, #10141a); }
-      .rs-shell { max-width:1180px; margin:0 auto; padding:28px clamp(20px,4vw,52px) 48px; }
-      .rs-topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:22px; border-bottom:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.24)); }
+      .rs-launcher:focus-visible, .rs-btn:focus-visible, .rs-icon-btn:focus-visible, .rs-theme-option:focus-visible, .rs-swatch:focus-visible, .rs-note-item:focus-visible { outline:2px solid var(--rs-accent, var(--dsw-alias-brand-primary, #4d8caa)); outline-offset:2px; }
+      .rs-launcher-dot { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; color:#fff; background:linear-gradient(135deg,var(--dsw-alias-brand-primary, #3f6bc9),#5b9caf); font-size:10px; font-weight:700; }
+      .rs-overlay { position:fixed; inset:0; z-index:2147483000; overflow:auto; color:var(--rs-text, var(--dsw-alias-label-primary, #e9edf2)); background: radial-gradient(72rem 48rem at 8% -8%, var(--rs-glow1, rgba(84,139,255,.2)), transparent 62%), radial-gradient(60rem 44rem at 106% 30%, var(--rs-glow2, rgba(58,220,180,.13)), transparent 60%), var(--rs-bg, var(--dsw-alias-bg-base, #10141a)); transition: background .3s ease, color .3s ease; }
+      .rs-overlay::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; background-image: radial-gradient(var(--rs-border, rgba(138,163,190,.24)) .6px, transparent .6px); background-size: 18px 18px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.45), transparent 55%); }
+      .rs-shell { position:relative; max-width:1240px; margin:0 auto; padding:22px clamp(20px,4vw,52px) 54px; }
+      .rs-topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:20px; border-bottom:1px solid var(--rs-border, var(--dsw-alias-border-l1, rgba(127,127,127,.24))); }
       .rs-brand { display:flex; align-items:center; gap:12px; }
-      .rs-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(135deg,var(--dsw-alias-brand-primary, #3f6bc9),#5b9caf); font-size:18px; font-weight:700; }
-      .rs-name { font-size:17px; font-weight:650; letter-spacing:.01em; }
-      .rs-badge { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dsw-alias-label-secondary, #aab4c0); margin-top:2px; }
-      .rs-btn { border-radius:10px; padding:9px 15px; min-height:38px; font:inherit; font-size:13px; cursor:pointer; border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.3)); background:transparent; color:var(--dsw-alias-label-primary, inherit); }
-      .rs-btn:hover { background:var(--dsw-alias-bg-layer-2, rgba(127,127,127,.12)); }
-      .rs-btn-primary { background:var(--dsw-alias-brand-primary, #3f6bc9); border-color:var(--dsw-alias-brand-primary, #3f6bc9); color:#fff; }
-      .rs-btn-primary:hover { filter:brightness(1.08); }
-      .rs-hero { padding:clamp(38px,6vw,76px) 0 26px; max-width:900px; }
-      .rs-kicker { margin:0 0 12px; font-size:11px; letter-spacing:.14em; color:var(--dsw-alias-brand-primary, #7fb8d6); font-weight:600; }
-      .rs-title { margin:0; font-size:clamp(30px,4.1vw,52px); line-height:1.12; font-weight:650; letter-spacing:-.015em; }
-      .rs-lead { margin:16px 0 0; max-width:720px; font-size:15px; line-height:1.8; color:var(--dsw-alias-label-secondary, #aab4c0); }
+      .rs-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:13px; color:#fff; background:linear-gradient(135deg,var(--rs-accent, #3f6bc9),var(--rs-accent2, #5b9caf)); box-shadow: 0 8px 24px var(--rs-glow1, rgba(84,139,255,.2)); font-size:18px; font-weight:700; }
+      .rs-name { font-size:17px; font-weight:680; letter-spacing:.01em; }
+      .rs-badge { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--rs-muted, #aab4c0); margin-top:2px; }
+      .rs-top-actions { display:flex; align-items:center; gap:9px; position:relative; flex-wrap:wrap; justify-content:flex-end; }
+      .rs-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:10px; padding:9px 14px; min-height:38px; font:inherit; font-size:13px; cursor:pointer; border:1px solid var(--rs-border, rgba(127,127,127,.3)); background:var(--rs-surface, transparent); color:var(--rs-text, inherit); transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+      .rs-btn:hover { background:var(--rs-surfaceHover, rgba(127,127,127,.12)); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); }
+      .rs-btn:active { transform:translateY(1px); }
+      .rs-btn-primary { background:linear-gradient(120deg,var(--rs-accent, #3f6bc9),var(--rs-accent2, #5b9caf)); border-color:transparent; color:#fff; box-shadow:0 10px 24px var(--rs-glow1, rgba(84,139,255,.2)); font-weight:600; }
+      .rs-btn-primary:hover { filter:brightness(1.06); background:linear-gradient(120deg,var(--rs-accent, #3f6bc9),var(--rs-accent2, #5b9caf)); }
+      .rs-palette-btn { position:relative; }
+      .rs-palette-dot { width:14px; height:14px; border-radius:50%; background:linear-gradient(135deg,var(--rs-accent, #6db8ff),var(--rs-accent2, #7be6ce)); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-palette-panel { position:absolute; top:48px; right:0; z-index:30; width:min(360px, calc(100vw - 32px)); padding:17px; border-radius:16px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); background:var(--rs-surface, rgba(20,28,38,.97)); box-shadow:0 24px 64px var(--rs-shadow, rgba(0,0,0,.35)); backdrop-filter: blur(18px); }
+      .rs-palette-title { display:flex; align-items:center; justify-content:space-between; margin:0 0 3px; font-size:14px; font-weight:650; }
+      .rs-palette-sub { margin:0 0 13px; font-size:11px; line-height:1.6; color:var(--rs-muted, #aab4c0); }
+      .rs-theme-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+      .rs-theme-option { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); background:transparent; color:var(--rs-text, inherit); font:inherit; font-size:12px; cursor:pointer; text-align:left; }
+      .rs-theme-option:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); }
+      .rs-theme-option[aria-pressed="true"] { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-theme-swatches { display:flex; flex:none; }
+      .rs-theme-swatch { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.28); }
+      .rs-theme-swatch + .rs-theme-swatch { margin-left:-4px; }
+      .rs-color-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:13px; padding-top:12px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); font-size:12px; color:var(--rs-muted, #aab4c0); }
+      .rs-color-picker { display:inline-flex; align-items:center; gap:8px; color:var(--rs-text, inherit); }
+      .rs-color-picker input { width:34px; height:28px; padding:0; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:7px; background:transparent; cursor:pointer; }
+      .rs-hero { padding:clamp(34px,5vw,64px) 0 24px; max-width:900px; }
+      .rs-kicker { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; padding:5px 10px; border-radius:999px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); background:var(--rs-chip, rgba(109,184,255,.1)); font-size:10px; letter-spacing:.13em; color:var(--rs-accent, #7fb8d6); font-weight:650; }
+      .rs-title { margin:0; font-size:clamp(30px,4.3vw,56px); line-height:1.1; font-weight:700; letter-spacing:-.022em; background:linear-gradient(115deg,var(--rs-text, #edf2f7) 8%,var(--rs-accent, #7fb8d6) 68%,var(--rs-accent2, #7be6ce)); -webkit-background-clip:text; background-clip:text; color:transparent; width:fit-content; max-width:100%; }
+      .rs-lead { margin:16px 0 0; max-width:720px; font-size:15px; line-height:1.8; color:var(--rs-muted, #aab4c0); }
       .rs-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:24px; }
-      .rs-note { margin-top:20px; padding:12px 14px; border-radius:10px; background:var(--dsw-alias-bg-layer-1, rgba(127,127,127,.08)); border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.18)); font-size:12px; line-height:1.7; color:var(--dsw-alias-label-secondary, #aab4c0); }
-      .rs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin-top:22px; }
-      .rs-card { border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.22)); border-radius:14px; padding:16px; background:var(--dsw-alias-bg-layer-1, rgba(127,127,127,.06)); }
-      .rs-card-head { display:flex; align-items:center; gap:9px; font-weight:600; font-size:14px; }
-      .rs-card-icon { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--dsw-alias-bg-layer-2, rgba(127,127,127,.16)); color:var(--dsw-alias-brand-primary, #7fb8d6); font-size:12px; font-weight:700; }
-      .rs-card p { margin:9px 0 0 37px; color:var(--dsw-alias-label-secondary, #aab4c0); font-size:12px; line-height:1.65; }
-      .rs-examples { margin-top:24px; }
-      .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:600; }
-      .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--dsw-alias-label-secondary, #aab4c0); }
-      .rs-example { display:block; width:100%; text-align:left; margin:6px 0; padding:10px 12px; border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.2)); border-radius:9px; background:transparent; color:var(--dsw-alias-label-primary, inherit); font:inherit; font-size:12px; cursor:default; }
-      .rs-footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.2)); color:var(--dsw-alias-label-secondary, #aab4c0); font-size:11px; line-height:1.7; }
-      @media (max-width:640px) { .rs-topbar { align-items:flex-start; } .rs-return-label { display:none; } .rs-title { font-size:30px; } }
+      .rs-note { margin-top:20px; padding:12px 14px; border-radius:11px; background:var(--rs-surface, rgba(127,127,127,.08)); border:1px solid var(--rs-border, rgba(127,127,127,.18)); font-size:12px; line-height:1.7; color:var(--rs-muted, #aab4c0); }
+      .rs-layout { display:grid; grid-template-columns:minmax(0,1fr) 326px; gap:20px; align-items:start; }
+      .rs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(216px,1fr)); gap:12px; margin-top:18px; }
+      .rs-card { position:relative; overflow:hidden; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; padding:16px; background:var(--rs-surface, rgba(127,127,127,.06)); animation:rs-rise .45s ease both; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+      .rs-card::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg,var(--rs-accent, #6db8ff),var(--rs-accent2, #7be6ce)); opacity:.78; }
+      .rs-card:hover { transform:translateY(-2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 10px 28px var(--rs-shadow, rgba(0,0,0,.2)); }
+      .rs-card-head { display:flex; align-items:center; gap:9px; font-weight:620; font-size:14px; }
+      .rs-card-icon { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--rs-chip, rgba(127,127,127,.16)); color:var(--rs-accent, #7fb8d6); font-size:12px; font-weight:700; }
+      .rs-card p { margin:9px 0 0 37px; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.65; }
+      .rs-examples { margin-top:26px; }
+      .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
+      .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
+      .rs-example { display:block; width:100%; text-align:left; margin:6px 0; padding:10px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.2)); border-radius:9px; background:transparent; color:var(--rs-text, inherit); font:inherit; font-size:12px; line-height:1.55; cursor:default; }
+      .rs-annotations { position:sticky; top:16px; margin-top:18px; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 16px 44px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(12px); animation:rs-rise .5s .1s ease both; }
+      .rs-ann-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+      .rs-ann-title { margin:0; font-size:14px; font-weight:650; }
+      .rs-ann-sub { margin:4px 0 0; color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-ann-count { flex:none; display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #7fb8d6); font-size:10px; font-weight:650; }
+      .rs-selected { margin-top:12px; padding:10px 11px; border-left:3px solid var(--rs-note-color, var(--rs-accent, #6db8ff)); border-radius:0 9px 9px 0; background:var(--rs-chip, rgba(109,184,255,.08)); font-size:11px; line-height:1.6; color:var(--rs-text, inherit); max-height:90px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+      .rs-selected-label { display:block; margin-bottom:3px; font-size:9px; letter-spacing:.09em; text-transform:uppercase; color:var(--rs-muted, #aab4c0); }
+      .rs-note-input { width:100%; box-sizing:border-box; resize:vertical; min-height:58px; margin-top:10px; padding:9px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:12px; line-height:1.55; }
+      .rs-note-input::placeholder { color:var(--rs-muted, #aab4c0); opacity:.76; }
+      .rs-swatches { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:10px; }
+      .rs-swatch { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid transparent; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+      .rs-swatch[aria-pressed="true"] { border-color:var(--rs-text, #fff); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.16)); }
+      .rs-ann-actions { display:flex; justify-content:flex-end; margin-top:11px; }
+      .rs-ann-add { min-height:32px; padding:6px 12px; font-size:12px; }
+      .rs-notes-list { margin-top:13px; display:flex; flex-direction:column; gap:8px; max-height:360px; overflow:auto; padding-right:2px; }
+      .rs-empty { padding:11px 12px; border:1px dashed var(--rs-border, rgba(127,127,127,.26)); border-radius:10px; font-size:11px; line-height:1.65; color:var(--rs-muted, #aab4c0); }
+      .rs-note-item { position:relative; padding:9px 30px 9px 11px; border-radius:9px; background:var(--rs-surface2, rgba(127,127,127,.08)); border-left:3px solid var(--rs-note-color, #f4d35e); box-shadow:inset 0 0 0 1px var(--rs-note-soft, transparent); }
+      .rs-note-quote { font-size:11px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+      .rs-note-comment { margin-top:4px; padding-top:4px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; white-space:pre-wrap; }
+      .rs-note-time { display:block; margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; opacity:.76; }
+      .rs-note-delete { position:absolute; top:6px; right:6px; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--rs-muted, #aab4c0); cursor:pointer; font-size:14px; line-height:1; }
+      .rs-note-delete:hover { background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-accent, inherit); }
+      .rs-footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      @keyframes rs-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+      @media (max-width:980px) { .rs-layout { grid-template-columns:1fr; } .rs-annotations { position:relative; top:auto; order:-1; margin-top:16px; } .rs-notes-list { max-height:240px; } }
+      @media (max-width:640px) { .rs-topbar { align-items:flex-start; } .rs-return-label { display:none; } .rs-title { font-size:30px; } .rs-shell { padding-top:16px; } }
+      @media (prefers-reduced-motion: reduce) { .rs-overlay * { animation:none !important; transition:none !important; } }
     `;
 
     function makeUi(ctx) {
@@ -139,34 +286,146 @@ window.__ModuleLoader__.load({
     function ResearchModeOverlay({ ctx, store, t, lang }) {
       const mode = React.useSyncExternalStore(store.subscribe, store.get, store.get);
       const rootRef = React.useRef(null);
+      const [themeId, setThemeId] = React.useState(() => {
+        const stored = readStored(THEME_KEY, 'auto');
+        return THEMES.some(theme => theme.id === stored) ? stored : 'auto';
+      });
+      const [customAccent, setCustomAccent] = React.useState(() => readStored(ACCENT_KEY, '') || '');
+      const [paletteOpen, setPaletteOpen] = React.useState(false);
+      const [notes, setNotes] = React.useState(readNotes);
+      const [selectedQuote, setSelectedQuote] = React.useState('');
+      const [draft, setDraft] = React.useState('');
+      const [noteColor, setNoteColor] = React.useState(NOTE_COLORS[0].hex);
       React.useEffect(() => {
         if (!mode) return;
-        const onKeyDown = (event) => { if (event.key === 'Escape') store.set(false); };
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            if (paletteOpen) setPaletteOpen(false);
+            else store.set(false);
+          }
+        };
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, store]);
+      }, [mode, paletteOpen, store]);
+      React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
+      React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
+      React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
       if (!mode) return null;
       const close = () => store.set(false);
       const copy = COPY[lang] || COPY.zh;
       const cards = copy.cards;
       const examples = copy.examples;
-      return h('div', { className: 'rs-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef },
+      const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
+      const vars = { ...(theme.vars || AUTO_VARS) };
+      const hasCustomAccent = /^#[0-9a-f]{6}$/i.test(customAccent);
+      if (hasCustomAccent) vars.accent = customAccent;
+      const rootStyle = {};
+      for (const [key, value] of Object.entries(vars)) rootStyle[`--rs-${key}`] = value;
+      const chooseTheme = (id) => { setThemeId(id); setCustomAccent(''); };
+      const captureSelection = () => {
+        try {
+          const selection = window.getSelection && window.getSelection();
+          if (!selection || !rootRef.current) return;
+          const anchor = selection.anchorNode;
+          if (anchor && !rootRef.current.contains(anchor)) return;
+          const text = String(selection.toString() || '').replace(/\s+/g, ' ').trim();
+          if (text.length >= 2) setSelectedQuote(text.slice(0, 500));
+        } catch { /* selection is optional */ }
+      };
+      const addAnnotation = () => {
+        const typed = draft.trim();
+        const quote = selectedQuote.trim() || typed;
+        if (!quote) return;
+        const comment = selectedQuote.trim() ? typed : '';
+        const note = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, quote: quote.slice(0, 500), comment: comment.slice(0, 800), color: noteColor, createdAt: Date.now() };
+        setNotes(previous => [note, ...previous].slice(0, 80));
+        setDraft('');
+        setSelectedQuote('');
+      };
+      const themeLabel = lang === 'en' ? theme.en : theme.zh;
+      const header = h('header', { className: 'rs-topbar' },
+        h('div', { className: 'rs-brand' },
+          h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
+          h('div', null,
+            h('div', { className: 'rs-name' }, t('brand')),
+            h('div', { className: 'rs-badge' }, t('badge')))),
+        h('div', { className: 'rs-top-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => setPaletteOpen(open => !open), title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
+            h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
+            h('span', null, t('palette')),
+            h('span', { 'aria-hidden': true }, '⌄')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') },
+            h('span', { 'aria-hidden': true }, '↩ '),
+            h('span', { className: 'rs-return-label' }, t('returnFull'))),
+          paletteOpen ? h('div', { className: 'rs-palette-panel', role: 'dialog', 'aria-label': t('paletteTitle') },
+            h('div', { className: 'rs-palette-title' },
+              h('span', null, t('paletteTitle')),
+              h('span', { className: 'rs-ann-count' }, themeLabel)),
+            h('p', { className: 'rs-palette-sub' }, t('paletteSubtitle')),
+            h('div', { className: 'rs-theme-list', role: 'group', 'aria-label': t('paletteTitle') },
+              ...THEMES.map(item => h('button', { key: item.id, type: 'button', className: 'rs-theme-option', 'aria-pressed': themeId === item.id, onClick: () => chooseTheme(item.id) },
+                h('span', { className: 'rs-theme-swatches', 'aria-hidden': true },
+                  ...item.swatches.map((color, index) => h('span', { key: index, className: 'rs-theme-swatch', style: { background: color } }))),
+                h('span', null, lang === 'en' ? item.en : item.zh)))),
+            h('div', { className: 'rs-color-row' },
+              h('span', null, t('customAccent')),
+              h('label', { className: 'rs-color-picker' },
+                h('input', { type: 'color', value: hasCustomAccent ? customAccent : (vars.accent.startsWith('#') ? vars.accent : '#6db8ff'), 'aria-label': t('customAccent'), onChange: event => setCustomAccent(event.target.value) }))),
+            h('div', { className: 'rs-color-row', style: { marginTop: '8px', paddingTop: '8px', borderTop: '0' } },
+              h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null));
+
+      const cardViews = (Array.isArray(cards) ? cards : []).map((card, index) => h('article', { className: 'rs-card', key: index, style: { animationDelay: `${index * 45}ms` } },
+        h('div', { className: 'rs-card-head' },
+          h('span', { className: 'rs-card-icon', 'aria-hidden': true }, card[0]),
+          h('span', null, card[1])),
+        h('p', null, card[2])));
+      const exampleViews = (Array.isArray(examples) ? examples : []).map((example, index) => h('div', { className: 'rs-example', key: index }, example));
+      const left = h('div', { className: 'rs-left' },
+        h('section', { className: 'rs-grid', 'aria-label': t('quick') }, ...cardViews),
+        h('section', { className: 'rs-examples' },
+          h('h2', null, t('quick')),
+          h('p', null, t('quickHint')),
+          ...exampleViews));
+
+      const selectedBlock = selectedQuote
+        ? h('div', { className: 'rs-selected', style: { '--rs-note-color': noteColor } }, h('span', { className: 'rs-selected-label' }, t('notesSelection')), selectedQuote)
+        : h('div', { className: 'rs-empty' }, t('notesNoSelection'));
+      const swatches = NOTE_COLORS.map(item => h('button', { key: item.id, type: 'button', className: 'rs-swatch', style: { background: item.hex }, title: lang === 'en' ? item.en : item.zh, 'aria-label': lang === 'en' ? item.en : item.zh, 'aria-pressed': noteColor === item.hex, onClick: () => setNoteColor(item.hex) }));
+      const noteItems = notes.length === 0
+        ? h('div', { className: 'rs-empty' }, t('notesEmpty'))
+        : notes.map(note => {
+          const color = NOTE_COLORS.some(item => item.hex === note.color) ? note.color : NOTE_COLORS[0].hex;
+          return h('article', { key: note.id, className: 'rs-note-item', tabIndex: 0, style: { '--rs-note-color': color, '--rs-note-soft': rgba(color, '.10') } },
+            h('div', { className: 'rs-note-quote' }, note.quote),
+            note.comment ? h('div', { className: 'rs-note-comment' }, note.comment) : null,
+            h('span', { className: 'rs-note-time' }, formatNoteTime(note.createdAt)),
+            h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': t('notesDelete'), title: t('notesDelete'), onClick: () => setNotes(previous => previous.filter(item => item.id !== note.id)) }, '×'));
+        });
+      const notesPanel = h('aside', { className: 'rs-annotations', 'aria-label': t('notesTitle') },
+        h('div', { className: 'rs-ann-head' },
+          h('div', null,
+            h('h2', { className: 'rs-ann-title' }, t('notesTitle')),
+            h('p', { className: 'rs-ann-sub' }, t('notesSubtitle'))),
+          h('span', { className: 'rs-ann-count' }, `${notes.length} ${t('notesCount')}`)),
+        selectedBlock,
+        h('textarea', { className: 'rs-note-input', value: draft, placeholder: t('notesPlaceholder'), 'aria-label': t('notesPlaceholder'), onChange: event => setDraft(event.target.value) }),
+        h('div', { className: 'rs-swatches', role: 'group', 'aria-label': t('notesColorHint') }, ...swatches),
+        h('div', { className: 'rs-ann-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-ann-add', onClick: addAnnotation }, t('notesAdd'))),
+        h('div', { className: 'rs-notes-list' }, noteItems));
+      const layout = h('div', { className: 'rs-layout' }, left, notesPanel);
+      const hero = h('section', { className: 'rs-hero' },
+        h('p', { className: 'rs-kicker' }, t('kicker')),
+        h('h1', { className: 'rs-title' }, t('headline')),
+        h('p', { className: 'rs-lead' }, t('lead')),
+        h('div', { className: 'rs-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: close }, t('continue'))),
+        h('div', { className: 'rs-note' }, t('hint')));
+      const footer = h('footer', { className: 'rs-footer' },
+        h('span', null, 'dsh-research-suite · v0.2.0'),
+        h('span', null, `${themeLabel}${hasCustomAccent ? ' · ' + customAccent : ''}`));
+      return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
         h('style', null, STYLE),
-        h('div', { className: 'rs-shell' },
-          h('header', { className: 'rs-topbar' },
-            h('div', { className: 'rs-brand' }, h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'), h('div', null, h('div', { className: 'rs-name' }, t('brand')), h('div', { className: 'rs-badge' }, t('badge')))),
-            h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') }, h('span', { 'aria-hidden': true }, '↩ '), h('span', { className: 'rs-return-label' }, t('returnFull')))),
-          h('main', null,
-            h('section', { className: 'rs-hero' },
-              h('p', { className: 'rs-kicker' }, t('kicker')),
-              h('h1', { className: 'rs-title' }, t('headline')),
-              h('p', { className: 'rs-lead' }, t('lead')),
-              h('div', { className: 'rs-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: close }, t('continue'))),
-              h('div', { className: 'rs-note' }, t('hint'))),
-            h('section', { className: 'rs-grid', 'aria-label': t('quick') }, ...(Array.isArray(cards) ? cards : []).map((card, index) => h('article', { className: 'rs-card', key: index }, h('div', { className: 'rs-card-head' }, h('span', { className: 'rs-card-icon', 'aria-hidden': true }, card[0]), h('span', null, card[1])), h('p', null, card[2])))),
-            h('section', { className: 'rs-examples' }, h('h2', null, t('quick')), h('p', null, t('quickHint')), ...(Array.isArray(examples) ? examples : []).map((example, index) => h('div', { className: 'rs-example', key: index }, example))),
-            h('footer', { className: 'rs-footer' }, 'dsh-research-suite · v0.1.0'))));
+        h('div', { className: 'rs-shell' }, header, h('main', null, hero, layout, footer)));
     }
 
     return {

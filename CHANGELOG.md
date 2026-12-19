@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 — 2026-12-19
+
+### Added
+
+- Migrated the old Zotero research surfaces into the suite as an internal dependency: `dsh-zotero@1.6.1` is mounted from the suite's own `cordis.patch.yml` (core, right-sidebar library panel, PDF reader, scholarly tools and legacy research skills). The standalone `dsh-zotero` bundle is no longer part of the profile's bundle list.
+- Research color studio: six persistent themes (Match DSH, Graphite blue, Warm paper, Forest mist, Nebula dusk, Sakura dawn) plus a custom accent color and reset.
+- Research annotation desk: capture selected text, five highlighter colors, optional comment, timestamped notes, deletion and local persistence.
+- New visual polish for research mode: gradient title, glow layers, glass cards, accent top bars, hover lift, entrance animation, responsive layout and reduced-motion support.
+
+### Fixed
+
+- `docs/CONFIGURATION.md` now lists all implemented literature sources and configurable Python / Zotero base settings.
+- CI installs the suite's npm UI dependency before running tests.
+- Added an npm override for `fast-xml-parser@5.12.1` to remediate the advisories pulled in by the migrated `dsh-zotero` dependency; `npm audit` reports 0 vulnerabilities.
+
+### Verification
+
+- 182 automated tests passing on Windows and Linux CI.
+- Actual DSH window: literature panel opens from the composed suite; color studio opens with six presets; Warm paper theme applied; colored annotation created and deleted; returned to full DSH and restored default theme/annotation state.
+
 ## 0.1.0 — 2026-12-19
 
 ### Added

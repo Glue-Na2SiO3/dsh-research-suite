@@ -1,28 +1,36 @@
 {
+  "version": "0.2.0",
   "date": "2026-12-19",
   "profile": "desktop",
-  "removedBundle": "dsh-zotero",
-  "removedVersion": "1.6.1",
-  "removedFromActiveSkillsAndTools": true,
-  "removedPackageDirectoryPresent": false,
+  "topLevelResearchBundlesAfterMigration": [
+    "dsh-research-suite"
+  ],
+  "legacyStandaloneBundleEnabled": false,
+  "legacyPackageMountedInternally": {
+    "name": "dsh-zotero",
+    "version": "1.6.1",
+    "mountRows": ["zotero", "library", "scholarly", "enrichment(disabled)", "reader"],
+    "surface": "suite cordis.patch.yml under single dsh-research-suite bundle"
+  },
   "retainedCompanion": {
     "name": "dsh-inline-visuals",
     "version": "1.2.0",
     "reason": "generic visualization companion, not a replaced research-workflow plugin"
   },
-  "enabledResearchBundle": "dsh-research-suite@0.1.0",
-  "tests": { "passed": 178, "failed": 0 },
-  "ci": {
-    "githubActionsRun": "https://github.com/Glue-Na2SiO3/dsh-research-suite/actions/runs/50483307105",
-    "conclusion": "success",
-    "platform": "ubuntu-latest"
+  "tests": { "passed": 182, "failed": 0 },
+  "uiVerification": {
+    "toolWindow": "CUA, DeepSeek Harness Desktop",
+    "literaturePanel": "Opened from composed suite; right-sidebar search/sort/refresh UI present; Zotero not running -> ZOTERO_NOT_RUNNING message shown without faking data.",
+    "themeStudio": "Opened; six presets + custom accent visible; Warm paper applied and screenshot confirmed color change.",
+    "annotationDesk": "Created colored note '重点关注：单迹恢复与跨设备泛化。'; count changed to 1; then deleted it.",
+    "cleanup": "Deleted test note, restored Match DSH theme, exited research mode; test state removed."
   },
   "github": {
     "repository": "https://github.com/Glue-Na2SiO3/dsh-research-suite",
-    "release": "https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.1.0",
+    "release": "https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.2.0",
     "visibility": "public",
     "license": "MIT"
   },
   "backup": "releases/before-cutover/",
-  "documentedDifference": "Legacy Zotero-specific panel/reader UI and non-overlapping legacy SOPs are retired/not one-to-one ported; tools and research-mode UI are the new unified surface."
+  "note": "dsh-zotero remains installed in node_modules as the suite's internal dependency (like an SDK), but is no longer a separate enabled bundle. Its full UI is loaded through the suite's patch rows."
 }

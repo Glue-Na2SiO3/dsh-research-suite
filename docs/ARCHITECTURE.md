@@ -2,7 +2,7 @@
 
 ## 设计目标
 
-`dsh-research-suite` 是一个 Host bundle，所有能力通过一个包、一个配置入口、统一的工具与技能命名空间（`research_*` / `research-*`）暴露给 Agent。
+`dsh-research-suite` 是一个 Host + Web Client bundle。用户只安装、只启用一个科研包：套件自有的 `research_*` / `research-*` 工具与工作流，以及通过内部依赖并入的 Zotero 文献面板、PDF 阅读器、批注、scholarly 工具与 zotero SOP 一起加载。
 
 ```text
 用户 ↔ Agent（多轮会话）
@@ -28,7 +28,8 @@
 - **不带任何模型密钥**：不直接调用 LLM；科研推理由 DSH 当前 Agent 完成。需要用户自己模型的场景由 DSH 负责。
 - **无强制外部账户**：文献检索不要求 API key；礼貌池 `contactEmail` 可选。
 - **非权威工具**：相似度不是正式查重；引文核验依赖 Crossref/OpenAlex 覆盖且有局限；venue 元数据不替代官方 CFP。
-- **Zotero 只读**：`research_zotero` 经官方本地 API（默认 `http://127.0.0.1:23119/api`）读取 search/collections/item/children/annotations、附件全文（file/url）与引文导出；不写 Zotero 数据库、不访问云端 key。旧 `dsh-zotero` 仍保留用于文献面板/阅读器 UI，待迁移对齐。
+- **Zotero UI 已并入**：`package.json` 声明内部依赖 `dsh-zotero@1.6.1`；`cordis.patch.yml` 以 `zotero`、`library`、`reader`、`scholarly`、`enrichment`（默认禁用）行挂载其实现在同一套件 bundle 内。客户端模块加载器会按这些行的包名解析内部 `node_modules/dsh-zotero` 并加载其 `client.js` 及 chunks，因此文献面板、PDF 阅读器、批注、学术工具和旧 SOP 可用。旧 `dsh-zotero` 不再在 profile 的 bundle 列表中独立启用；内部依赖包本身仍存在于 `node_modules`。写 Zotero 仍默认关闭。
+- **套件科研模式的视觉状态**：主题、强调色、批注/高亮存在浏览器 localStorage（keys 见 RESEARCH-MODE.md），不写工作区也不写 Zotero；`shell.overlay` 根节点通过 `--rs-*` CSS 变量注入主题。
 
 ## 数据模型
 
@@ -60,6 +61,13 @@
 ## PDF/DOCX 解析
 
 `scripts/extract_documents.py` 通过 stdin/stdout JSON 通信，支持一次多路径。`lib/extract.js` 用 `spawn` 运行 Python，避免在 shell 拼接路径。可选 Python 包缺失会报 `PYTHON_DEPENDENCY_MISSING`，不会尝试安装依赖。`pythonPath` 可显式配置，或从 DSH 运行时目录自动查找。
+
+## 客户端界面与迁移组件
+
+- `dsh-research-suite/client.js` 注册 `shell.overlay`（科研模式）与 `sidebar.footer.action`（左下角入口），提供主题调色、色标高亮与批注。
+- 内部依赖 `dsh-zotero` 的 `client.js` 由同一 suite bundle 的 `cordis.patch.yml` 激活，并注册原有文献面板/阅读器/文献轨迹等 slots；加载器从 `dsh-research-suite/node_modules/dsh-zotero` 读取其 chunks 与资源。
+- 不要在 profile 同时启用旧的顶层 `dsh-zotero` bundle，否则 client module loader 会报同一包来自多个 active Loader sources。
+- 安装/克隆后执行 `npm install --legacy-peer-deps --ignore-scripts`，以确保内部 Zotero UI 依赖完整。
 
 ## 扩展点
 

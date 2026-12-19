@@ -27,7 +27,7 @@
 
 ## 限制与边界
 
-- 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。未实现 Zotero 云端 API、Zotero 写入或本地阅读器 UI。
+- 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。Zotero 云端 API 未实现；本地写入与 MinerU 解析按并入旧组件的安全配置，默认关闭。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- 本版本不提供 Zotero 数据库写入（`research_zotero` 只读），也不移植旧 Zotero 专用面板/阅读器 UI；阅读与检索通过 `research_read`、`research_zotero` 和科研模式完成。通用 `dsh-inline-visuals@1.2.0` 作为伴随插件保留，仍提供旧 `show_visual`/`edit_visual` 会话内图表；它不属于科研工作流套件的替代对象。
+- **v0.2.0 更新**：套件通过内部依赖 `dsh-zotero@1.6.1` 同时暴露其完整能力（24 个本地工具、7 个 scholarly 工具、34 个旧 SOP、右侧文献面板、PDF 阅读器、批注/标注与文献轨迹）。因此除了上表 13 个原生 `research_*` 工具，DSH 中还会出现 `zotero_*`、`scholarly_*` 工具与 `zotero-*` 技能。原生 `research_zotero` 仍为轻量只读 API 工具；并入组件的 Zotero 写入默认关闭。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

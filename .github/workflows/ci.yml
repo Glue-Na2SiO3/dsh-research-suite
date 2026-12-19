@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: npm install --legacy-peer-deps --ignore-scripts
       - run: python -m pip install -r requirements-test.txt
       - run: node scripts/check-syntax.mjs
       - run: node scripts/run-tests.mjs

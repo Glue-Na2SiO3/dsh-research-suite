@@ -2,3 +2,22 @@
     - id: research-suite
       name: dsh-research-suite
       config: {}
+    # Internally composed legacy research surfaces (not a separately installed plugin):
+    # Zotero literature panel, reader, annotations and scholarly tools now ship under
+    # the single dsh-research-suite bundle.
+    - id: zotero
+      name: dsh-zotero
+      config: {}
+    - id: library
+      name: dsh-zotero/library
+      config:
+        rightSidebarEnabled: true
+    - id: scholarly
+      name: dsh-zotero/scholarly
+      disabled: false
+    - id: enrichment
+      name: dsh-zotero/enrichment
+      disabled: true
+    - id: reader
+      name: dsh-zotero/reader
+      disabled: false

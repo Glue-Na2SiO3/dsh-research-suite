@@ -1,12 +1,12 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Release: [v0.1.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.1.0)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Release: [v0.2.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.2.0)
 
 DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、阅读、引文、BibTeX、批量文档解析、科研项目记忆、相似度辅助检查，以及论文写作/推导/复现/实验/绘图/汇报等科研工作流，集中到一个可安装的 DSH bundle 中。
 
-> **当前版本：v0.1.0（初始公开版，迁移进行中）**
+> **当前版本：v0.2.0（Zotero 文献面板 / PDF 阅读器 / 批注并入；科研模式主题调色与高亮标注）**
 >
-> 本版本提供统一的 Host 工具层、25 个可调用的科研技能、DSH 内的全屏「科研模式」窗口，以及跨平台的 MCP / CLI 适配层，完成 178 个自动化测试用例（Windows 本地 + Linux GitHub Actions 均通过）。公开 GitHub 仓库与 v0.1.0 Release 已发布。**最终切换已执行：旧 `dsh-zotero@1.6.1` 已从 DSH profile 禁用并移除**；`dsh-inline-visuals@1.2.0` 保留为通用可视化伴随插件（不是被替代的科研检索/文献插件）。旧 Zotero 专用面板/阅读器没有逐控件迁移，其能力由 `research_read`、`research_zotero` 与科研模式以工具/对话方式承接；保留的差异见 [COVERAGE.md](docs/COVERAGE.md)。
+> v0.2.0 已将旧 `dsh-zotero@1.6.1` 的文献面板、PDF 阅读器、批注/标注、文献轨迹、scholarly 工具和 zotero 技能作为**套件内部组件依赖**统一挂载：用户只安装/启用 `dsh-research-suite` 一个科研 bundle，旧 bundle 不再独立激活。套件的新版科研模式还提供 6 套主题（含跟随 DSH）、自选强调色、五色标注/高亮、批注持久化与更精致的卡片/渐变/动效。自动化测试扩展到 182 项（Windows 本地 + Linux GitHub Actions）；`dsh-inline-visuals@1.2.0` 继续作为通用可视化伴随插件。详见 [COVERAGE.md](docs/COVERAGE.md) 与 [RESEARCH-MODE.md](docs/RESEARCH-MODE.md)。
 
 ## 主要能力
 
@@ -23,6 +23,8 @@ DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、�
 | 查重辅助 | `research_similarity` · `research-similarity-audit` | 本地词序列重叠定位；明确不是正式查重报告 |
 | 科研工作流 | 25 个 `research-*` 技能 | 综述、精读、写作、润色、改写、公式推导、复现、实验设计、统计、可视化、结果分析、PPT 提纲、项目申报、审稿、投稿等 |
 | 专注科研窗口 | DSH 客户端 `client.js` | 左下角「科研模式」进入全屏科研工作台，隐藏开发界面；右上角「切回完整 DSH」原样恢复 |
+| Zotero 文献面板 / PDF 阅读 | 内置 `dsh-zotero/library` + `dsh-zotero/reader` 组件 | 右侧「文献面板」标签、合集/筛选/详情、PDF 阅读与批注随套件一起加载；无需单独启用旧插件 |
+| 界面调色与标注 | 科研模式「调色」台 + 「批注与高亮」栏 | 6 套主题、自定义强调色、五色色标、选文捕获、批注增删与本地持久化 |
 | 跨平台接入 | `bin/research-suite-mcp.mjs`、`bin/research-suite-call.mjs` | 标准 MCP stdio（WorkBuddy 等 MCP 客户端）、单次 CLI JSON 调用、OpenAI function-calling 工具清单 |
 
 工具细节见 [docs/TOOLS.md](docs/TOOLS.md)，完整提示词集见 [prompts/README.md](prompts/README.md)。
@@ -33,11 +35,15 @@ DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、�
 
 - DeepSeek Harness `>=0.3.0-rc.3 <0.4.0`；
 - Node.js 运行环境使用 DSH 自带运行时即可（当前测试运行在 Node 24.22.3）；
+- 完整 Zotero 文献面板/阅读器纳入套件内部依赖，本地目录安装前先执行 `npm install --legacy-peer-deps --ignore-scripts`（将安装 `dsh-zotero@1.6.1` 及其依赖到本包 `node_modules`，GitHub Actions CI 同样执行此步骤）；
 - PDF/DOCX 解析需要 Python 3 及可选包：`pdfplumber`、`python-docx`（`pip install -r requirements.txt`）。没有 Python 时，纯文本/HTML 工具仍可使用，PDF/DOCX 会返回明确的 `PYTHON_UNAVAILABLE` 错误。
 
 从本地目录安装（PowerShell）：
 
 ```powershell
+# 在包目录先安装套件内部 UI 依赖（dsh-zotero 等）
+npm install --legacy-peer-deps --ignore-scripts
+
 # 在 DSH 的 plugin_manager 工具中：
 # plugin_manager({ action: "install_bundle", target: "C:\absolute\path\to\dsh-research-suite" })
 ```
@@ -52,7 +58,12 @@ dsh plugin --profile desktop add "C:/absolute/path/to/dsh-research-suite"
 
 ### 科研模式窗口
 
-插件启用后在 DSH 左下角出现 **「科研模式」** 按钮。点击会打开覆盖整个应用的全屏科研工作台，隐藏会话、插件、终端等开发杂项；点击右上角 **「切回完整 DSH」**（或按 Esc）立即恢复原界面。状态存在浏览器本地 `dsh-research-suite:research-mode`，不会修改会话或工作区。
+插件启用后在 DSH 左下角出现 **「科研模式」** 按钮。点击会打开覆盖整个应用的全屏科研工作台，隐藏会话、插件、终端等开发杂项；点击右上角 **「切回完整 DSH」**（或按 Esc）立即恢复原界面。
+
+- **调色台**：右上角「调色」可选择跟随 DSH、石墨蓝、纸感暖光、森野青岚、星云暮紫、樱霞晨光，并支持自定义强调色、恢复默认；主题与强调色保存在浏览器本地。
+- **批注与高亮**：右侧「批注与高亮」支持选中界面文字自动捕获选文、填写批注、选择五色色标（暖阳黄/薄荷绿/晴空蓝/蔷薇粉/紫藤紫）、保存与删除；批注保存在浏览器本地，不写入 Zotero 库。
+- **文献界面**：完整 Zotero 文献面板/PDF 阅读器由套件内部组件提供，右上「文献面板」标签打开；Zotero 本地 API 未启动时面板会给出可操作的连接提示。
+- 原有「科研模式」状态仍保存在浏览器本地 `dsh-research-suite:research-mode`，不会修改会话或工作区。
 
 ### 其他平台（WorkBuddy / 豆包 / 通用 MCP）
 
@@ -123,9 +134,9 @@ node scripts/run-tests.mjs        # 生成 reports/test-report.json 和 TAP 输�
 node scripts/export-prompts.mjs   # 重新生成 prompts/*.md
 ```
 
-当前测试：**178 个用例全部通过**，覆盖正常流程、边界输入、异常输入、长文档窗口、PDF/DOCX 解析、批处理、并发写入、客户端注册、MCP/CLI 协议、Zotero 只读适配和工具注册。测试报告在 [reports/test-report.json](reports/test-report.json)，详情见 [docs/TESTING.md](docs/TESTING.md)。
+当前测试：**182 个用例全部通过**，覆盖正常流程、边界输入、异常输入、长文档窗口、PDF/DOCX 解析、批处理、并发写入、客户端主题与标注 UI、Zotero 界面组件并包、MCP/CLI 协议、Zotero 只读适配和工具注册。测试报告在 [reports/test-report.json](reports/test-report.json)，详情见 [docs/TESTING.md](docs/TESTING.md)。
 
-> “178 个自动化用例通过”不等于 178 次独立真实用户试验，也不构成绝无缺陷的保证。真实环境的来源限流、校园网、不同系统和真实论文质量仍应在使用中持续观察。
+> “182 个自动化用例通过”不等于 182 次独立真实用户试验，也不构成绝无缺陷的保证。真实环境的来源限流、校园网、不同系统和真实论文质量仍应在使用中持续观察。
 
 ## 工程结构
 
@@ -145,7 +156,7 @@ lib/similarity.js        本地相似度辅助
 lib/venues.js            期刊会议查询
 lib/skills.js            25 个科研工作流提示词
 scripts/extract_documents.py  PDF/DOCX 解析桥
-tests/                   178 个自动化用例
+tests/                   182 个自动化用例
 prompts/                 由 lib/skills.js 生成的提示词集
 bin/                     MCP stdio 服务与单次 CLI 调用
 dist/                    平台无关工具清单 / OpenAI tools / prompts JSON

@@ -2,6 +2,8 @@
 
 核心能力不依赖 DSH：`lib/tools.js` 的 13 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
 
+> v0.2.0 新增的 Zotero 文献面板/PDF 阅读器/原生标注与 zotero/scholarly 工具属于 DSH 内部并包组件，通过 DSH 的 slots、文献面板 UI 和原服务暴露；MCP/CLI 适配器仍导出上述 13 个原生 `research_*` 工具与 25 个 research 提示词，不会导出浏览器 UI。其他平台如需使用 Zotero 本地只读，可用 `research_zotero` 工具。
+
 ## 1. WorkBuddy（MCP stdio）
 
 WorkBuddy 支持用户/项目级 `mcp.json`。本机已在 **`C:\Users\31005\.workbuddy\mcp.json`** 写入：
