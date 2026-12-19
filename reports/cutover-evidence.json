@@ -1,7 +1,7 @@
 {
-  "version": "0.15.0",
+  "version": "0.16.0",
   "date": "2026-12-19",
-  "status": "v0.15.0 released; task board CSV/Markdown export and accumulated unattended iterations",
+  "status": "v0.16.0 released; task board inline edit mode for existing tasks and accumulated unattended iterations",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.14.0 (client RPC timeout/input guards; superseded by v0.15.0)",
-  "releaseNotes": "docs/RELEASE-v0.15.0.md",
+  "previousRelease": "v0.15.0 (task board CSV/Markdown export; superseded by v0.16.0)",
+  "releaseNotes": "docs/RELEASE-v0.16.0.md",
   "nextSteps": ["real cross-browser test matrix", "long-task progress wiring to backend stages", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }

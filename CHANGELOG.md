@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0 — 2026-12-20
+
+### Added
+
+- Task board inline editing: each task card now has an Edit button that loads the task into the composer (title/owner/due/priority/status/notes); button becomes “保存修改” and uses workspace.taskUpdate for all fields; cancel edit button clears form; edit action recorded in UI history.
+
+### Verification
+
+- Syntax and client static tests updated (`editingTaskId`, `startEditingTask`, `保存修改`).
+
 ## 0.15.0 — 2026-12-20
 
 ### Added

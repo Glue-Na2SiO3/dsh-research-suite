@@ -174,6 +174,9 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /maxLength: 10000/);
   assert.match(code, /exportTaskBoard/);
   assert.match(code, /research-task-board/);
+  assert.match(code, /editingTaskId/);
+  assert.match(code, /startEditingTask/);
+  assert.match(code, /保存修改/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

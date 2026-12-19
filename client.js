@@ -683,6 +683,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskBusy, setTaskBusy] = React.useState(false);
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
+      const [editingTaskId, setEditingTaskId] = React.useState('');
       const [chartBusy, setChartBusy] = React.useState(false);
       const [chartError, setChartError] = React.useState('');
       const [chartNotice, setChartNotice] = React.useState('');
@@ -1042,13 +1043,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!taskTitle.trim() || taskBusy) return;
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
         try {
-          await callBridge('workspace.taskAdd', { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
+          const editing = Boolean(editingTaskId);
+          if (editing) await callBridge('workspace.taskUpdate', { taskId: editingTaskId, patch: { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() } });
+          else await callBridge('workspace.taskAdd', { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
           setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo');
-          setTaskNotice(L('任务已添加到看板。', 'Task added to the board.'));
-          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task', detail: taskTitle.trim() }, ...previous].slice(0, 80));
+          setEditingTaskId('');
+          setTaskNotice(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: editing ? 'task-edit' : 'task', detail: taskTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
         finally { setTaskBusy(false); }
+      };
+      const startEditingTask = (task) => {
+        setEditingTaskId(task.id);
+        setTaskTitle(task.title || ''); setTaskOwner(task.owner || ''); setTaskDue(task.due || ''); setTaskPriority(task.priority || 'normal'); setTaskStatus(task.status || 'todo'); setTaskNotes(task.notes || '');
+        setTaskError(''); setTaskNotice(L('正在编辑任务，修改后点击“保存修改”。', 'Editing task — change fields then click Save changes.'));
+      };
+      const cancelEditingTask = () => {
+        setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');
       };
       const setWorkspaceTaskStatus = async (taskId, status) => {
         if (!taskId || taskBusy) return;
@@ -1738,7 +1750,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-task-field' }, h('span', null, L('截止日', 'Due')), h('input', { type: 'date', className: 'rs-task-input', value: taskDue, onChange: event => setTaskDue(event.target.value), 'aria-label': L('任务截止日', 'Task due date') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('优先级', 'Priority')), h('select', { className: 'rs-task-input', value: taskPriority, onChange: event => setTaskPriority(event.target.value), 'aria-label': L('任务优先级', 'Task priority') }, ...taskPriorityOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
           h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: taskStatus, onChange: event => setTaskStatus(event.target.value), 'aria-label': L('新任务状态', 'New task status') }, ...taskStatusOptions.map(item => h('option', { key: item.id, value: item.id }, item.label)))),
-          h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: taskBusy || !taskTitle.trim(), onClick: addWorkspaceTask }, taskBusy ? L('保存中…', 'Saving…') : L('＋ 添加任务', '＋ Add task')),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: taskBusy || !taskTitle.trim(), onClick: addWorkspaceTask }, taskBusy ? L('保存中…', 'Saving…') : (editingTaskId ? L('保存修改', 'Save changes') : L('＋ 添加任务', '＋ Add task'))),
+          editingTaskId ? h('button', { type: 'button', className: 'rs-btn rs-task-cancel', disabled: taskBusy, onClick: cancelEditingTask }, L('取消编辑', 'Cancel edit')) : null,
           h('label', { className: 'rs-task-field rs-task-field-notes' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', className: 'rs-task-input', value: taskNotes, maxLength: 10000, placeholder: L('补充说明、链接或依赖…', 'Context, link or dependency…'), onChange: event => setTaskNotes(event.target.value), 'aria-label': L('任务备注', 'Task notes') }))),
           taskError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, taskError) : null,
           taskNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, taskNotice) : null),
@@ -1750,7 +1763,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
               h('div', { className: 'rs-task-card-meta' }, `${task.owner || L('未指派', 'Unassigned')}${task.due ? ` · ${task.due}` : ''} · ${task.priority || 'normal'}`),
               task.notes ? h('div', { className: 'rs-task-card-notes' }, clip(task.notes, 180)) : null,
-              h('div', { className: 'rs-task-card-actions' }, ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, L('暂无任务', 'No tasks'))]));
+              h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, L('暂无任务', 'No tasks'))]));
         })));
       const ideaMetricDefs = [['novelty', L('新颖性', 'Novelty')], ['impact', L('影响力', 'Impact')], ['feasibility', L('可行性', 'Feasibility')], ['dataReadiness', L('数据就绪', 'Data readiness')], ['risk', L('风险', 'Risk')]];
       const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };
