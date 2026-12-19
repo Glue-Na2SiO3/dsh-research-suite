@@ -1,4 +1,4 @@
-# 覆盖矩阵（v0.5.1，v0.5.0 功能集）
+# 覆盖矩阵（v0.6.0）
 
 完整的 P0/P1/P2 功能集合、研究员补充能力、界面设计原则和实施顺序见 **[FEATURES.md](FEATURES.md)**。本页只记录当前已经实现并经测试/实测的部分，避免把“列入计划”误写成“已经完成”。
 
@@ -6,7 +6,7 @@
 
 | 领域 | 已实现 | 证据 |
 | --- | --- | --- |
-| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；245 tests pass |
+| 去 Zotero 化 | `package.json` 无 `dsh-zotero`/dependencies；`cordis.patch.yml` 只挂 `research-suite`；`research_zotero`、`lib/zotero.js`、zotero/scholarly 技能/工具已删除；DSH profile 中 dsh-zotero bundle 与 package 目录已移除 | 工具/技能目录只剩 25 个 research-* 技能；profile 检查 `profileZoteroDir=False`；`composition.test.mjs` 断言无 Zotero；259 tests pass |
 | 多源检索 | `research_search`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；可注入 fetch，来源失败分开报告 | `tests/literature.test.mjs`；真实 PubMed/Europe PMC 成功，DBLP 反爬时如实报失败 |
 | OA 论文下载 | `research_download`：按 DOI/arXiv/paperId/元数据解析；候选 PDF URL；HTTP 超时/大小限制；校验 `%PDF-`；SHA-256；保存 `.research-suite/papers/files/pdf-*.pdf`；对无 OA/非 PDF 明确报错；不绕过付费墙 | `tests/download.test.mjs`（mock PDF、重复、无 OA、非 PDF、真实文本索引）；实机下载 arXiv:1706.03762（2,215,244 bytes，15 页，39,882 字符索引，词间距修复） |
 | PDF 文本索引 | 下载后使用 pdfplumber 抽取文本到 `.research-suite/papers/text/`，写入 `textFile/pageCount/textChars`；Python 缺失只影响索引并报告 `indexError`；自动发现 DSH 自带 Python；强制 UTF-8 子进程编码 | `download.test.mjs` 真实 reportlab PDF 索引；实机 arXiv 索引成功 |
@@ -39,8 +39,13 @@
 | 实验室协作/贡献（v0.5.0） | `research_lab`：任务/决策/失败、交接 README、CRediT 贡献矩阵与声明 | `tests/lab.test.mjs` 3 项 |
 | 驾驶舱评分/图库（v0.5.0） | 1–5 星评分写入本地库；图库从 `.research-suite/figures/manifest.json` 读取并通过受限 RPC 显示 PNG/SVG 预览 | `tests/ui-bridge.test.mjs` 图库安全预览/路径逃逸测试；client 静态断言 |
 | PDF 内高亮（v0.5.0） | `scripts/highlight_pdf.py` + `pdf.highlighted` RPC + 驾驶舱「带高亮 PDF」：保存批注引文→pdfplumber 词框定位→reportlab 半透明覆盖层→pypdf 合并派生副本；原件及 SHA-256 不变；未匹配/旋转页/越界明确 skipped | `tests/pdf-highlight.test.mjs` 2 项；真实 Attention PDF 派生文件可见黄色高亮；原 SHA 未变 |
-| 跨平台适配 | MCP stdio（28 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；245 tests |
-| GitHub 发布 | 公开仓库、v0.5.1 Release（v0.5.0 功能集 + 报告版本修复）、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
+| 文献检索式与本地库导出（v0.6.0） | `research_queries`：结构化 AND/OR/NOT、年份/OA/来源、保存/更新/列表/运行后过滤；`research_library export`（BibTeX/CSL JSON/RIS/Markdown/JSON）；`reading_matrix`（知识卡/笔记/复现→Markdown/CSV/JSON） | `tests/queries-library-export.test.mjs` 4 项；真实 DSH 保存“Calibration under shift”检索式 |
+| 证据台账与协议（v0.6.0） | `research_evidence`：引句/来源/定位/支持-矛盾-不确定/强度/AI 蒸馏/限制/本地全文核验/审计导出；`research_protocol`：版本快照、材料步骤、偏离记录、Markdown/JSON | `tests/evidence-protocol.test.mjs` 2 项；真实 Attention 引句本地核验成功 |
+| 实验输出收尾（v0.6.0） | `research_repro package` 受限 ZIP+omit manifest；`research_plot` ROC/PR/confusion；`research_data run_compare`；`research_manuscript preflight` + PDF 导出 | `tests/analysis-exports.test.mjs` 4 项（真实 matplotlib/pypdf/reportlab）；真实已有手稿 preflight 0 问题 |
+| 申报与汇报收尾（v0.6.0） | `research_proposal` 模板/章节/预检/Markdown+DOCX；`research_report` slides/defense；`research_idea compare` | `tests/proposal-report-ideas.test.mjs` 3 项 |
+| 驾驶舱六区导航（v0.6.0） | 六张能力卡可点击；`workspace.overview` 真实本地计数；`app.status` 动态版本；面板列工具、已接通能力和示例 | `tests/client.test.mjs` + `tests/ui-bridge.test.mjs`；真实 CUA 点击实验与分析卡并看到 0 实验/0 复现/1 图/1 数据集与 v0.5.1 动态页脚（发版前） |
+| 跨平台适配 | MCP stdio（32 原生工具+25 prompts）、CLI、OpenAI tools 清单 | `tests/adapters.test.mjs`；259 tests |
+| GitHub 发布 | 公开仓库、v0.6.0 Release、CI Windows/Linux | 发布链接与资产见 README / GitHub Releases |
 
 ## 已移除/不再提供
 

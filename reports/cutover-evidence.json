@@ -1,7 +1,7 @@
 {
-  "version": "0.5.1",
+  "version": "0.6.0",
   "date": "2026-12-19",
-  "status": "v0.5.1 released; v0.5.0 scholarly connectors and P2 feature set, with test-report version metadata derived from package.json",
+  "status": "v0.6.0 released; six-area research cockpit completion (queries/library export, evidence ledger, protocols, proposals, run comparison, more figure types, manuscript preflight/PDF, clickable area navigator)",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -75,7 +75,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.5.0 (scholarly web connectors and P2 research workbench; superseded by v0.5.1)",
-  "releaseNotes": "docs/RELEASE-v0.5.1.md",
-  "nextSteps": ["interactive PDF annotation editing", "visual chart builder UI", "deeper P2 workflow enhancements from docs/FEATURES.md"]
+  "previousRelease": "v0.5.1 (v0.5.0 feature set + test-report metadata fix; superseded by v0.6.0)",
+  "releaseNotes": "docs/RELEASE-v0.6.0.md",
+  "nextSteps": ["interactive freehand PDF annotations", "visual chart creation UI", "remaining roadmap items in docs/FEATURES.md"]
 }

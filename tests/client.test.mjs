@@ -126,4 +126,10 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /figures\.list/);
   assert.match(code, /figures\.image/);
   assert.match(code, /图库/);
+  assert.match(code, /rs-card-action/);
+  assert.match(code, /rs-area-panel/);
+  assert.match(code, /areaCopy/);
+  assert.match(code, /workspace\.overview/);
+  assert.match(code, /app\.status/);
+  assert.match(code, /toggleFigureGallery/);
 });

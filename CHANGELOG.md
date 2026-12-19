@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — 2026-12-19
+
+### Added
+
+- **Literature desk**: `research_queries` (structured AND/OR/NOT, filters, saved searches, run/delete), `research_library export` (BibTeX/CSL JSON/RIS/Markdown/JSON), `research_library reading_matrix` (Markdown/CSV/JSON derived from metadata, notes, knowledge cards and reproduction records).
+- **Research integrity**: `research_evidence` structured claim-evidence ledger (required quote/source, page/locator, supports/contradicts/neutral/unclear, strength, aiDistilled flag, limitations, optional local-text quote verification, Markdown/JSON/CSV audit export).
+- **Projects & protocols**: `research_protocol` versioned protocol/lab notebook (materials, ordered steps, parameters, revision snapshots, deviation records, Markdown/JSON export).
+- **Writing**: `research_manuscript action=preflight` (placeholders, unresolved citations, empty sections, missing figure files, error/warning levels) and `export format=pdf` via reportlab; `research_proposal` templated grant/project/thesis workspace with sections, preflight and Markdown/DOCX export; `research_report` adds `slides` and `defense` outlines; `research_idea action=compare`.
+- **Analysis**: `research_repro action=package` bounded ZIP package with omitted-file manifest; `research_data action=run_compare` with mean/std, best run, relative deltas and config differences; `research_plot` adds `roc`, `pr`, `confusion`.
+- **Cockpit**: the six overview capability cards are now clickable; each opens an area panel with connected capabilities, tool names, an example prompt and live `workspace.overview` counts; footer version is now read from package.json via `app.status` instead of a hard-coded value.
+
 ## 0.5.1 — 2026-12-19
 
 ### Fixed

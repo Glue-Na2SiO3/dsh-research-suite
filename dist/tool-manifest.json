@@ -66,6 +66,114 @@
       }
     },
     {
+      "name": "research_queries",
+      "description": "Structured literature search plans and reusable saved searches in .research-suite/queries/queries.json. build combines AND terms (all), OR alternatives (any), NOT exclusions (none), title/author approximate post-filters, year range, open-access and source selection; save/list/get/run/delete. Boolean/field syntax is source-dependent; results are candidates and source failures must be checked.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "build",
+              "save",
+              "list",
+              "get",
+              "run",
+              "delete"
+            ]
+          },
+          "queryId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "all": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "any": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "none": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Approximate post-filters on returned titles."
+          },
+          "author": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Approximate post-filters on returned author strings."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "",
+              "en",
+              "zh"
+            ],
+            "description": "Approximate title/abstract script-ratio filter after retrieval."
+          },
+          "yearFrom": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "yearTo": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200
+          },
+          "openAccessOnly": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "arxiv",
+                "openalex",
+                "crossref",
+                "semanticscholar",
+                "pubmed",
+                "europepmc",
+                "dblp"
+              ]
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
       "name": "research_read",
       "description": "Read a paper or document in bounded windows: DOI, arXiv ID, public URL, or a local PDF/DOCX/text path. Returns title/metadata when known, text, headings, abstract heuristic, total characters and next_start for continuation. Open-access full text is used when available; otherwise the abstract is returned with a clear reason.",
       "inputSchema": {
@@ -306,7 +414,9 @@
               "note_update",
               "note_delete",
               "annotation_add",
-              "annotation_delete"
+              "annotation_delete",
+              "export",
+              "reading_matrix"
             ]
           },
           "paper": {
@@ -412,6 +522,22 @@
           "endOffset": {
             "type": "integer",
             "minimum": 0
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "bibtex",
+              "csljson",
+              "ris",
+              "markdown",
+              "json",
+              "csv"
+            ],
+            "description": "For export: bibtex/csljson/ris/markdown/json; for reading_matrix: markdown/csv/json."
+          },
+          "output": {
+            "type": "string",
+            "description": "Optional workspace output path for export/reading_matrix."
           }
         },
         "required": [
@@ -630,7 +756,8 @@
               "get",
               "update",
               "run",
-              "compare"
+              "compare",
+              "package"
             ]
           },
           "reproId": {
@@ -748,6 +875,18 @@
           "observed": {
             "type": "object",
             "additionalProperties": true
+          },
+          "maxFileBytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 52428800,
+            "default": 5242880
+          },
+          "maxTotalBytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 209715200,
+            "default": 52428800
           }
         },
         "required": [
@@ -770,11 +909,19 @@
               "get",
               "update",
               "score",
-              "novelty"
+              "novelty",
+              "compare"
             ]
           },
           "ideaId": {
             "type": "string"
+          },
+          "ideaIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For compare: at least two idea ids."
           },
           "title": {
             "type": "string"
@@ -912,7 +1059,8 @@
               "profile",
               "compare",
               "correlate",
-              "power"
+              "power",
+              "run_compare"
             ]
           },
           "path": {
@@ -1026,6 +1174,25 @@
             "minimum": 2,
             "maximum": 100,
             "description": "Number of groups for one_way_anova."
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "For run_compare: [{name, metrics:{...}, config?}] at least two runs."
+          },
+          "baseline": {
+            "type": "string",
+            "description": "For run_compare: baseline run name (default first run)."
+          },
+          "lowerIsBetter": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "For run_compare: metric names where lower is better."
           }
         },
         "required": [
@@ -1035,7 +1202,7 @@
     },
     {
       "name": "research_plot",
-      "description": "Publication-style local scientific figures with matplotlib/seaborn: bar, line, scatter, box, hist or heatmap. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
+      "description": "Publication-style local scientific figures with matplotlib/seaborn: bar, line, scatter, box, hist, heatmap, roc, pr or confusion. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}; roc/pr: {y_true,scores}; confusion: {y_true,y_pred,labels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1048,7 +1215,10 @@
               "scatter",
               "box",
               "hist",
-              "heatmap"
+              "heatmap",
+              "roc",
+              "pr",
+              "confusion"
             ]
           },
           "data": {
@@ -1139,6 +1309,7 @@
               "upsert_section",
               "delete_section",
               "snapshot",
+              "preflight",
               "export"
             ]
           },
@@ -1245,7 +1416,8 @@
             "enum": [
               "markdown",
               "latex",
-              "docx"
+              "docx",
+              "pdf"
             ],
             "description": "Single export format (or use formats)."
           },
@@ -1256,10 +1428,11 @@
               "enum": [
                 "markdown",
                 "latex",
-                "docx"
+                "docx",
+                "pdf"
               ]
             },
-            "description": "Export formats to write."
+            "description": "Export formats to write; pdf uses local reportlab."
           },
           "style": {
             "type": "string",
@@ -1862,7 +2035,7 @@
     },
     {
       "name": "research_report",
-      "description": "Generate local research communication artifacts from workspace records: action generate with kind weekly, group_meeting or poster outline; optional highlights/nextSteps and period (days/since, projectId). Reads projects, logs, claims, experiments, reproductions, reviews, designs, datasets and manuscripts within the period and writes a Markdown report under .research-suite/reports/. Drafts must be verified before sharing.",
+      "description": "Generate local research communication artifacts from workspace records: action generate with kind weekly, group_meeting, poster, slides or defense outline; optional highlights/nextSteps and period (days/since, projectId). Reads projects, logs, claims, experiments, reproductions, reviews, designs, datasets and manuscripts within the period and writes a Markdown report under .research-suite/reports/. Drafts must be verified before sharing.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1880,7 +2053,9 @@
             "enum": [
               "weekly",
               "group_meeting",
-              "poster"
+              "poster",
+              "slides",
+              "defense"
             ]
           },
           "title": {
@@ -2108,6 +2283,349 @@
             "type": "integer",
             "minimum": 1800,
             "maximum": 2200
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_evidence",
+      "description": "Structured claim-evidence ledger in .research-suite/evidence/: every record requires a source quote plus source or local paperId, optional page/locator/tags/claim/project links, relation supports/contradicts/neutral/unclear, strength low/moderate/high, explicit aiDistilled flag and limitations. verify checks quotes against the local paper text index (not truth or study quality); Markdown/JSON/CSV audit export. Never fabricates quotes and never treats absence from a text index as proof of absence from the paper.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "list",
+              "get",
+              "update",
+              "verify",
+              "delete",
+              "export",
+              "summary"
+            ]
+          },
+          "evidenceId": {
+            "type": "string"
+          },
+          "paperId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "supports",
+              "contradicts",
+              "neutral",
+              "unclear"
+            ]
+          },
+          "strength": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high"
+            ]
+          },
+          "claimId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aiDistilled": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "verify": {
+            "type": "boolean",
+            "description": "Check the quote against the local linked paper text index on add/update."
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json",
+              "csv"
+            ]
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_protocol",
+      "description": "Versioned experimental protocol / lab notebook in .research-suite/protocols/: title, project/design links, status, objective, hypothesis, materials, ordered steps, parameters and notes; updates create revision snapshots; deviations record description/reason/impact/action/date/by; Markdown or JSON export. Local researcher-entered records, not certified compliance documents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "protocolId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "designId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "completed",
+              "archived"
+            ]
+          },
+          "objective": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notes": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "revisionNote": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "research_proposal",
+      "description": "Structured grant/project/thesis proposal workspace in .research-suite/proposals/: title/type/funder/call/deadline/amount/duration/summary/keywords, ordered sections (default grant template), create/list/get/update/upsert/delete sections, placeholder + empty-section preflight, Markdown or DOCX export. Local draft only; never submits to funders or verifies eligibility.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "list",
+              "get",
+              "update",
+              "section_upsert",
+              "section_delete",
+              "preflight",
+              "export"
+            ]
+          },
+          "proposalId": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "grant",
+              "project",
+              "thesis",
+              "other"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "idea",
+              "draft",
+              "internal_review",
+              "submitted",
+              "funded",
+              "rejected",
+              "archived"
+            ]
+          },
+          "funder": {
+            "type": "string"
+          },
+          "call": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "designId": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "content": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "docx"
+            ]
+          },
+          "output": {
+            "type": "string"
           }
         },
         "required": [

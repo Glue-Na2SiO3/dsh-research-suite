@@ -1,10 +1,12 @@
-﻿# dsh-research-suite 功能集合与路线图（v0.3 目标）
+# dsh-research-suite 功能集合与路线图（v0.6.0 进展）
 
 > 目标：做一个**自包含的科研 Agent 套件**。完全移除 Zotero / `dsh-zotero` 及其 UI、工具、技能依赖；不要求用户安装或运行 Zotero。只复现真正必要的文献管理能力，并把重点放在检索获取→阅读标注→想 idea→复现→分析作图→写作投稿的端到端科研工作流。
 >
 > 状态标记：✅ 已有并可用；🟡 部分已有/需要补齐；⬜ 计划实现。P0 为本轮主线，P1 为紧接着完善，P2 为增强项。
 
-> **实施进展（2026-12-19，v0.4.0 已发布；v0.5.0 已发布）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`、`research_design`、`research_dataset`、`research_submission`、`research_report`、`research_data power`。v0.5.0 已发布新增 `research_scholar`（SerpAPI Google Scholar、Google Scholar 网页/用户镜像、CNKI 公共搜索、RIS/RefWorks/BibTeX 导入、本地/上传 PDF 入库）、`research_knowledge`（知识卡/概念图/复习队列）、`research_citations`（引文网络/领域图谱）、`research_lab`（任务/决策/失败/交接/CRediT 贡献矩阵）；驾驶舱加入联网检索、Google 学术/知网链接、导入 PDF/题录、1–5 星评分、科研图库预览、**PDF 引文定位高亮派生副本**（原件不变，未匹配引文列出）。总测试 **245 通过**。验证码/付费墙不绕过；交互式 PDF 自由划词批注、图表创建 UI 等仍为后续增强。
+> 说明：下表原始 P0/P1/P2 状态是早期规划记录，很多已实现项仍保留旧标记；请以实现进展、README 和 COVERAGE 为准，未实现的交互式 PDF 自由批注与可视化图表创建器已明确列在 COVERAGE 的剩余项中。
+
+> **实施进展（2026-12-19，v0.4.0/v0.5.0 已发布；v0.6.0 已发布）**：P0-a 去 Zotero 化已完成。v0.3.0 核心包含 `research_download`、`research_library`、`research_idea`、`research_repro`、`research_data`、`research_plot`、`research_manuscript` 与自包含科研驾驶舱/原版 PDF 双视图。v0.4.0 P1 新增 `research_review`、`research_design`、`research_dataset`、`research_submission`、`research_report`、`research_data power`。v0.5.0 已发布新增 `research_scholar`（SerpAPI Google Scholar、Google Scholar 网页/用户镜像、CNKI 公共搜索、RIS/RefWorks/BibTeX 导入、本地/上传 PDF 入库）、`research_knowledge`（知识卡/概念图/复习队列）、`research_citations`（引文网络/领域图谱）、`research_lab`（任务/决策/失败/交接/CRediT 贡献矩阵）；驾驶舱加入联网检索、Google 学术/知网链接、导入 PDF/题录、1–5 星评分、科研图库预览、**PDF 引文定位高亮派生副本**（原件不变，未匹配引文列出）。v0.6.0 完成六区收尾：结构化检索/保存搜索、本地库导出与阅读矩阵、证据台账、版本化协议、申报书工作台、复现包 ZIP、运行对比、ROC/PR/混淆矩阵、稿件预检/PDF、slides/defense 提纲、Idea 对比、可点击六区导航与动态版本号。总测试 **259 通过**。验证码/付费墙不绕过；交互式 PDF 自由划词批注、图表创建 UI 等仍为后续增强。
 
 ## 1. 文献发现与获取
 

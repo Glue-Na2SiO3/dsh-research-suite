@@ -439,8 +439,8 @@ def action_plot(req):
     import matplotlib.pyplot as plt
 
     chart_type = req.get("type")
-    if chart_type not in ("bar", "line", "scatter", "box", "hist", "heatmap"):
-        raise ValueError("type must be bar, line, scatter, box, hist or heatmap.")
+    if chart_type not in ("bar", "line", "scatter", "box", "hist", "heatmap", "roc", "pr", "confusion"):
+        raise ValueError("type must be bar, line, scatter, box, hist, heatmap, roc, pr or confusion.")
     width = max(3.0, min(float(req.get("width", 9)), 20))
     height = max(2.5, min(float(req.get("height", 5.5)), 16))
     dpi = int(req.get("dpi", 180))
@@ -525,6 +525,64 @@ def action_plot(req):
             raise ValueError("data.values must contain at least two numbers.")
         bins = int(data.get("bins") or 20)
         ax.hist([float(v) for v in values], bins=max(3, min(bins, 100)), color=colors[0], edgecolor="white", alpha=0.88)
+    elif chart_type in ("roc", "pr"):
+        y_true, scores = data.get("y_true"), data.get("scores")
+        if not isinstance(y_true, list) or not isinstance(scores, list) or len(y_true) != len(scores) or len(y_true) < 2:
+            raise ValueError("data.y_true and data.scores must be numeric arrays of equal length (>=2).")
+        y_true = np.asarray(y_true, dtype=int)
+        scores = np.asarray(scores, dtype=float)
+        if not set(np.unique(y_true).tolist()).issubset({0, 1}) or not np.all(np.isfinite(scores)):
+            raise ValueError("y_true must contain only 0/1 labels and scores must be finite.")
+        positives = int(np.sum(y_true == 1)); negatives = len(y_true) - positives
+        if positives == 0 or negatives == 0:
+            raise ValueError("ROC/PR curves require both positive (1) and negative (0) cases.")
+        order = np.argsort(-scores, kind="stable")
+        y_sorted, s_sorted = y_true[order], scores[order]
+        tps = np.cumsum(y_sorted == 1); fps = np.cumsum(y_sorted == 0)
+        tpr = tps / positives; fpr = fps / negatives; precision = tps / np.maximum(tps + fps, 1)
+        if chart_type == "roc":
+            xx = np.concatenate([[0.0], fpr, [1.0]]); yy = np.concatenate([[0.0], tpr, [1.0]])
+            auc_value = float(np.trapezoid(yy, xx) if hasattr(np, "trapezoid") else np.trapz(yy, xx))
+            ax.plot(xx, yy, linewidth=2.2, color=colors[0], label=f"AUC = {auc_value:.3f}")
+            ax.plot([0, 1], [0, 1], "--", color="#94a3b8", linewidth=1.2, label="Chance")
+            ax.set_xlabel(xlabel or "False positive rate", fontsize=11); ax.set_ylabel(ylabel or "True positive rate", fontsize=11)
+            ax.set_xlim(0, 1); ax.set_ylim(0, 1.01)
+        else:
+            recall = tpr; baseline = positives / len(y_true)
+            # Average precision (area under the PR curve, sorted by recall).
+            order_pr = np.argsort(recall, kind="stable"); r = recall[order_pr]; p = precision[order_pr]
+            ap_value = float(np.sum(np.diff(np.concatenate([[0.0], r])) * p)) if len(r) else 0.0
+            ax.step(r, p, where="post", linewidth=2.2, color=colors[0], label=f"AP ≈ {ap_value:.3f}")
+            ax.axhline(baseline, linestyle="--", color="#94a3b8", linewidth=1.2, label=f"Prevalence = {baseline:.3f}")
+            ax.set_xlabel(xlabel or "Recall", fontsize=11); ax.set_ylabel(ylabel or "Precision", fontsize=11); ax.set_xlim(0, 1); ax.set_ylim(0, 1.01)
+        ax.legend(frameon=False, loc="lower left" if chart_type == "pr" else "lower right")
+    elif chart_type == "confusion":
+        y_true, y_pred = data.get("y_true"), data.get("y_pred")
+        if not isinstance(y_true, list) or not isinstance(y_pred, list) or len(y_true) != len(y_pred) or len(y_true) < 1:
+            raise ValueError("data.y_true and data.y_pred must be arrays of equal length.")
+        labels = data.get("labels")
+        if labels is None:
+            labels = sorted(set(map(str, y_true)) | set(map(str, y_pred)))
+        if not isinstance(labels, list) or not labels:
+            raise ValueError("data.labels must be a non-empty array when supplied.")
+        labels = [str(label) for label in labels]
+        index = {label: i for i, label in enumerate(labels)}
+        matrix = np.zeros((len(labels), len(labels)), dtype=int)
+        for true_value, predicted_value in zip(y_true, y_pred):
+            key_true, key_pred = str(true_value), str(predicted_value)
+            if key_true not in index or key_pred not in index:
+                raise ValueError("y_true/y_pred contain labels missing from data.labels.")
+            matrix[index[key_true], index[key_pred]] += 1
+        im = ax.imshow(matrix, cmap="Blues", aspect="auto")
+        figure.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Count")
+        ax.set_xticks(np.arange(len(labels))); ax.set_xticklabels(labels, rotation=25 if any(len(label) > 8 for label in labels) else 0, ha="right")
+        ax.set_yticks(np.arange(len(labels))); ax.set_yticklabels(labels)
+        ax.set_xlabel(xlabel or "Predicted label", fontsize=11); ax.set_ylabel(ylabel or "True label", fontsize=11)
+        threshold = matrix.max() / 2 if matrix.size else 0
+        for r in range(matrix.shape[0]):
+            for c in range(matrix.shape[1]):
+                ax.text(c, r, str(int(matrix[r, c])), ha="center", va="center", fontsize=11, fontweight="bold", color="white" if matrix[r, c] > threshold else "#0f172a")
+        ax.grid(False)
     else:  # heatmap
         matrix = data.get("matrix")
         if not isinstance(matrix, list) or not matrix or not all(isinstance(row, list) for row in matrix):

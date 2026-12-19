@@ -41,12 +41,12 @@ window.__ModuleLoader__.load({
         notesCount: '条标注',
         hint: '你的会话、文件和设置都保持原样；这只是视图层，不会删除或改动工作区。文献库、笔记与批注都由套件本地管理，不依赖任何外部文献软件；需要完整开发工具时，点击右上角「切回完整 DSH」。',
         cards: [
-          ['文', '文献工作台', '多源检索 · DOI / arXiv 全文 · 批量解析 · BibTeX'],
-          ['写', '写作与投稿', '大纲 · 润色改写 · 参考文献核验 · 会议期刊选择'],
-          ['实', '实验与分析', '实验设计 · 代码复现 · 统计检验 · 科研绘图与结果分析'],
-          ['项', '项目与积累', '科研项目 · 日志 · 主张与证据 · 实验台账'],
-          ['报', '汇报与申报', 'PPT 提纲 · 项目方案 · 开题与申报书工作流'],
-          ['规', '科研规范', '引用溯源 · 相似度辅助（非正式查重）· 证据限制提示'],
+          ['文', '文献工作台', '多源检索 · DOI / arXiv 全文 · 批量解析 · BibTeX', 'literature'],
+          ['写', '写作与投稿', '大纲 · 润色改写 · 参考文献核验 · 会议期刊选择', 'writing'],
+          ['实', '实验与分析', '实验设计 · 代码复现 · 统计检验 · 科研绘图与结果分析', 'analysis'],
+          ['项', '项目与积累', '科研项目 · 日志 · 主张与证据 · 实验台账', 'projects'],
+          ['报', '汇报与申报', 'PPT 提纲 · 项目方案 · 开题与申报书工作流', 'communication'],
+          ['规', '科研规范', '引用溯源 · 相似度辅助（非正式查重）· 证据限制提示', 'integrity'],
         ],
         quick: '快捷入口',
         quickHint: '回到对话后，直接用自然语言描述你的研究任务。例如：',
@@ -82,12 +82,12 @@ window.__ModuleLoader__.load({
         notesCount: 'notes',
         hint: 'Your sessions, files and settings are unchanged. This is a view layer only. The paper library, notes and annotations are managed locally by this suite with no external reference manager. Click “Back to full DSH” whenever you need the developer tools.',
         cards: [
-          ['L', 'Literature desk', 'Multi-source search · DOI / arXiv full text · batch parsing · BibTeX'],
-          ['W', 'Writing & submission', 'Outline · polishing · reference audit · venue selection'],
-          ['E', 'Experiments & analysis', 'Design · reproducibility · statistics · figures · result analysis'],
-          ['P', 'Projects & memory', 'Projects · logs · claims & evidence · experiment ledger'],
-          ['T', 'Talks & proposals', 'Slide outline · project plans · proposals and grant workflows'],
-          ['I', 'Research integrity', 'Citation provenance · similarity triage (not formal plagiarism detection)'],
+          ['L', 'Literature desk', 'Multi-source search · DOI / arXiv full text · batch parsing · BibTeX', 'literature'],
+          ['W', 'Writing & submission', 'Outline · polishing · reference audit · venue selection', 'writing'],
+          ['E', 'Experiments & analysis', 'Design · reproducibility · statistics · figures · result analysis', 'analysis'],
+          ['P', 'Projects & memory', 'Projects · logs · claims & evidence · experiment ledger', 'projects'],
+          ['T', 'Talks & proposals', 'Slide outline · project plans · proposals and grant workflows', 'communication'],
+          ['I', 'Research integrity', 'Citation provenance · similarity triage (not formal plagiarism detection)', 'integrity'],
         ],
         quick: 'Quick start',
         quickHint: 'Return to the conversation and describe your research task in natural language. Example:',
@@ -226,6 +226,26 @@ window.__ModuleLoader__.load({
       .rs-card-head { display:flex; align-items:center; gap:9px; font-weight:620; font-size:14px; }
       .rs-card-icon { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--rs-chip, rgba(127,127,127,.16)); color:var(--rs-accent, #7fb8d6); font-size:12px; font-weight:700; }
       .rs-card p { margin:9px 0 0 37px; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.65; }
+      .rs-card-action { display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+      .rs-card-action:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
+      .rs-card-action.is-active { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-accent, #6db8ff), 0 12px 30px var(--rs-shadow, rgba(0,0,0,.2)); }
+      .rs-area-panel { margin-top:14px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.06)); }
+      .rs-area-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+      .rs-area-head h2 { margin:0; font-size:15px; }
+      .rs-area-summary { margin:6px 0 0; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.6; }
+      .rs-area-status { margin-top:8px; color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-area-metrics { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+      .rs-area-metric { display:inline-flex; align-items:baseline; gap:5px; padding:4px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-area-metric b { color:var(--rs-text, inherit); font-size:12px; }
+      .rs-area-body { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+      @media (max-width:720px) { .rs-area-body { grid-template-columns:1fr; } }
+      .rs-area-body h3 { margin:0 0 4px; font-size:11px; }
+      .rs-area-body ul { margin:0; padding-left:18px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.65; }
+      .rs-area-tools { display:flex; flex-wrap:wrap; gap:4px; }
+      .rs-area-tools code { padding:3px 5px; border-radius:5px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-accent, #6db8ff); font-size:9px; }
+      .rs-area-example { margin-top:10px; padding:9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-chip, rgba(127,127,127,.1)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
+      .rs-area-example code { display:block; margin-top:4px; color:var(--rs-text, inherit); font-family:inherit; }
+      .rs-area-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -417,6 +437,11 @@ window.__ModuleLoader__.load({
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
       const [figuresError, setFiguresError] = React.useState('');
+      const [areaPanel, setAreaPanel] = React.useState('');
+      const [workspaceOverview, setWorkspaceOverview] = React.useState(null);
+      const [overviewStatus, setOverviewStatus] = React.useState('idle');
+      const [overviewError, setOverviewError] = React.useState('');
+      const [appVersion, setAppVersion] = React.useState('');
       const [libRefresh, setLibRefresh] = React.useState(0);
       const [papers, setPapers] = React.useState([]);
       const [libStats, setLibStats] = React.useState(null);
@@ -467,6 +492,19 @@ window.__ModuleLoader__.load({
       React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
       React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
+      React.useEffect(() => {
+        if (!mode) return;
+        let alive = true;
+        callBridge('app.status').then(result => { if (alive) setAppVersion(result.version || ''); }).catch(() => { if (alive) setAppVersion(''); });
+        return () => { alive = false; };
+      }, [mode]);
+      React.useEffect(() => {
+        if (!mode || !areaPanel) return;
+        let alive = true;
+        setOverviewStatus('loading'); setOverviewError('');
+        callBridge('workspace.overview').then(result => { if (!alive) return; setWorkspaceOverview(result || {}); setOverviewStatus('ready'); }).catch(error => { if (!alive) return; setOverviewStatus('error'); setOverviewError(error.message || String(error)); });
+        return () => { alive = false; };
+      }, [mode, areaPanel]);
       React.useEffect(() => () => {
         if (pdfUrlRef.current && window.URL && typeof window.URL.revokeObjectURL === 'function') window.URL.revokeObjectURL(pdfUrlRef.current);
         pdfUrlRef.current = '';
@@ -762,14 +800,79 @@ window.__ModuleLoader__.load({
             h('div', { className: 'rs-color-row', style: { marginTop: '8px', paddingTop: '8px', borderTop: '0' } },
               h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null));
 
-      const cardViews = (Array.isArray(cards) ? cards : []).map((card, index) => h('article', { className: 'rs-card', key: index, style: { animationDelay: `${index * 45}ms` } },
+      const areaCopy = {
+        literature: {
+          title: L('文献工作台', 'Literature desk'),
+          summary: L('从检索式、开放获取 PDF、批量解析到 BibTeX 和本地库，一整套文献入口都已接通。', 'Search plans, OA PDFs, batch parsing, BibTeX and the local library are connected in one workflow.'),
+          capabilities: [L('结构化 AND/OR/NOT 检索与保存搜索', 'Structured AND/OR/NOT plans and saved searches'), L('多源检索、BibTeX / CSL JSON / RIS / Markdown 导出', 'Multi-source search and BibTeX/CSL JSON/RIS/Markdown export'), L('Google 学术 SerpAPI/镜像、CNKI 链接与官方题录导入', 'SerpAPI/mirror Scholar, CNKI handoff and official record import'), L('上传或导入本地 PDF 并抽取全文', 'Upload/import local PDFs and extract indexed text')],
+          tools: ['research_search', 'research_queries', 'research_read', 'research_ingest', 'research_bib', 'research_library', 'research_scholar', 'research_download'],
+          example: L('帮我建立检索式“calibration AND selective prediction”，保存后运行；把合适合法 OA 的论文入库并导出 BibTeX。', 'Build and save a structured query for calibration AND selective prediction, run it, add appropriate OA papers, and export BibTeX.'),
+          metrics: [['文献', 'papers'], ['检索式', 'queries'], ['知识卡', 'knowledgeCards']],
+        },
+        writing: {
+          title: L('写作与投稿', 'Writing & submission'),
+          summary: L('大纲、章节版本、本地引用、导出前检查、PDF/DOCX、审稿回复和投稿包都已接入。', 'Outlines, section versions, local citations, preflight, PDF/DOCX, reviewer responses and submission packages are connected.'),
+          capabilities: [L('结构化手稿、快照、引用解析与 PDF/DOCX/Markdown/LaTeX 导出', 'Structured manuscripts, snapshots, citation resolution and PDF/DOCX/Markdown/LaTeX export'), L('导出前检查 TODO、未解析引用和缺失图文件', 'Preflight checks for TODO placeholders, unresolved citations and missing figure files'), L('期刊/会议选择、参考文献核验、投稿清单与审稿回复', 'Venue lookup, reference audit, submission checklist and reviewer responses'), L('Idea 对比与申报书工作台', 'Idea comparison and proposal workspace')],
+          tools: ['research_manuscript', 'research_bib', 'research_verify', 'research_venue', 'research_submission', 'research_report', 'research_idea', 'research_proposal'],
+          example: L('检查我的手稿有没有 TODO 和未解析引用，然后把最终版导出 PDF 和 DOCX。', 'Preflight my manuscript for TODO placeholders and unresolved citations, then export the final version as PDF and DOCX.'),
+          metrics: [['手稿', 'manuscripts'], ['投稿', 'submissions'], ['申报书', 'proposals']],
+        },
+        analysis: {
+          title: L('实验与分析', 'Experiments & analysis'),
+          summary: L('研究设计、版本化协议、复现实验、统计、运行对比和 9 类科研图都在同一条可追溯链路里。', 'Design, versioned protocols, reproduction runs, statistics, run comparison and nine figure types share one traceable workflow.'),
+          capabilities: [L('版本化协议、偏离记录、复现包 ZIP', 'Versioned protocols, deviations and reproduction ZIP packages'), L('pandas/SciPy 统计、功效与 run compare 对比表', 'pandas/SciPy statistics, power analysis and run comparison tables'), L('bar/line/scatter/box/hist/heatmap/ROC/PR/confusion 图', 'bar/line/scatter/box/hist/heatmap/ROC/PR/confusion figures'), L('数据字典、SHA-256、provenance 与数据文件核验', 'Data dictionaries, SHA-256, provenance and file verification')],
+          tools: ['research_design', 'research_protocol', 'research_repro', 'research_data', 'research_plot', 'research_dataset', 'research_review'],
+          example: L('对两组结果做 Welch t 检验并画 ROC 和混淆矩阵；把复现实验和统计文件整理成可分享 ZIP。', 'Run a Welch t test, plot ROC and a confusion matrix, and package the reproduction into a shareable ZIP.'),
+          metrics: [['实验', 'experiments'], ['复现', 'reproductions'], ['图', 'figures'], ['数据集', 'datasets']],
+        },
+        projects: {
+          title: L('项目与积累', 'Projects & memory'),
+          summary: L('科研项目、日志、主张、证据台账、实验记录和实验室交接都由本地工作区保存。', 'Projects, logs, claims, evidence ledger, experiment records and lab handoff are kept in your local workspace.'),
+          capabilities: [L('项目、日志、主张、实验台账', 'Projects, logs, claims and experiments'), L('结构化证据台账：引文/定位/支持-矛盾/核验/AI 蒸馏/限制', 'Evidence ledger: quote/locator/support-contradict/verification/AI-distilled/limitations'), L('任务、决策、失败与交接 README', 'Tasks, decisions, failures and handoff README'), L('知识卡片、复习队列与概念图', 'Knowledge cards, review queue and concept graph')],
+          tools: ['research_project', 'research_log', 'research_claim', 'research_evidence', 'research_experiment', 'research_lab', 'research_knowledge'],
+          example: L('把“校准在分布偏移下是否可靠”拆成可检验主张，关联原文引句与实验，生成交接文档。', 'Turn a calibration-under-shift question into testable claims, link quotes and experiments, then generate a handoff document.'),
+          metrics: [['项目', 'projects'], ['日志', 'logs'], ['主张', 'claims'], ['证据', 'evidence']],
+        },
+        communication: {
+          title: L('汇报与申报', 'Talks & proposals'),
+          summary: L('周报、组会、海报、幻灯片、答辩提纲和带默认章节模板的申报书工作台均可生成。', 'Weekly reports, group meetings, posters, slides, defense outlines and a templated proposal workspace are available.'),
+          capabilities: [L('周报 / 组会 / 海报 / 演示 / 答辩提纲', 'Weekly / group meeting / poster / slides / defense outlines'), L('申报书默认章节、状态、截止日期、预检与 Markdown/DOCX 导出', 'Proposal template, status, deadline, preflight and Markdown/DOCX export'), L('项目/日志/实验/数据/手稿自动汇入报告', 'Reports aggregate projects, logs, experiments, data and manuscripts'), L('明确草稿与未核实占位符', 'Drafts keep unresolved placeholders explicit')],
+          tools: ['research_report', 'research_proposal', 'research_design', 'research_protocol', 'research_manuscript'],
+          example: L('从本周项目和实验生成组会提纲，再准备一个包含风险、时间线和预算的申报书草稿。', 'Generate a group meeting outline from this week’s records and prepare a grant draft with risks, timeline and budget sections.'),
+          metrics: [['申报书', 'proposals'], ['报告', 'reports'], ['协议', 'protocols']],
+        },
+        integrity: {
+          title: L('科研规范', 'Research integrity'),
+          summary: L('引用核验、引文追溯、相似度辅助和证据限制提示全部可追溯；它们不会替代人工审查。', 'Reference verification, citation tracing, similarity triage and evidence limits are traceable aids — not substitutes for human review.'),
+          capabilities: [L('DOI/arXiv 核验、撤稿状态与 BibTeX 修复', 'DOI/arXiv verification, retraction status and BibTeX audit'), L('OpenAlex 引文 trace 与领域图谱', 'OpenAlex citation tracing and landscape reports'), L('局部相似度辅助，明确不是正式查重报告', 'Local similarity triage, explicitly not a formal plagiarism report'), L('证据台账强制引句/来源/限制，并标明 AI 蒸馏与本地核验', 'Evidence ledger requires quote/source/limitations and flags AI-distilled/local checks')],
+          tools: ['research_cite', 'research_verify', 'research_bib', 'research_citations', 'research_similarity', 'research_evidence', 'research_knowledge'],
+          example: L('核验这些参考文献是否真实，再为每个关键主张记录原文引句、页码和反证；无法本地核验的就标出来。', 'Verify these references, then record a source quote, page and counter-evidence for each key claim; flag anything that cannot be checked locally.'),
+          metrics: [['证据', 'evidence'], ['文献', 'papers'], ['知识卡', 'knowledgeCards']],
+        },
+      };
+      const activeArea = areaPanel ? areaCopy[areaPanel] : null;
+      const areaMetrics = activeArea && workspaceOverview ? activeArea.metrics.map(item => [item[0], workspaceOverview[item[1]] ?? '—']) : [];
+      const cardViews = (Array.isArray(cards) ? cards : []).map((card, index) => h('button', { type: 'button', className: `rs-card rs-card-action${areaPanel === card[3] ? ' is-active' : ''}`, key: index, 'aria-pressed': areaPanel === card[3], onClick: () => setAreaPanel(areaPanel === card[3] ? '' : card[3]), style: { animationDelay: `${index * 45}ms` } },
         h('div', { className: 'rs-card-head' },
           h('span', { className: 'rs-card-icon', 'aria-hidden': true }, card[0]),
           h('span', null, card[1])),
         h('p', null, card[2])));
+      const areaPanelView = activeArea ? h('section', { className: 'rs-area-panel', 'aria-label': activeArea.title },
+        h('div', { className: 'rs-area-head' }, h('div', null, h('h2', null, activeArea.title), h('p', { className: 'rs-area-summary' }, activeArea.summary)), h('button', { type: 'button', className: 'rs-btn', onClick: () => setAreaPanel('') }, L('收起', 'Close'))),
+        overviewStatus === 'loading' ? h('div', { className: 'rs-area-status' }, L('正在读取本地记录…', 'Loading local records…')) : null,
+        overviewError ? h('div', { className: 'rs-area-status rs-web-error' }, `${L('无法读取本地统计：', 'Could not read local counts: ')}${overviewError}`) : null,
+        areaMetrics.length ? h('div', { className: 'rs-area-metrics' }, ...areaMetrics.map(item => h('span', { className: 'rs-area-metric', key: item[0] }, h('b', null, String(item[1])), item[0]))) : null,
+        h('div', { className: 'rs-area-body' },
+          h('div', null, h('h3', null, L('已接通的能力', 'Connected capabilities')), h('ul', null, ...activeArea.capabilities.map((item, index) => h('li', { key: index }, item)))),
+          h('div', null, h('h3', null, L('对应工具', 'Tools')), h('div', { className: 'rs-area-tools' }, ...activeArea.tools.map(tool => h('code', { key: tool }, tool))))),
+        h('div', { className: 'rs-area-example' }, h('span', null, L('回到对话中可以直接这样用', 'Try asking in the conversation')), h('code', null, activeArea.example)),
+        h('div', { className: 'rs-area-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { setView('library'); setAreaPanel(''); } }, L('打开文献库', 'Open library')),
+          areaPanel === 'analysis' ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setView('library'); if (!figurePanelOpen) toggleFigureGallery(); } }, L('打开科研图库', 'Open figure gallery')) : null)) : null;
       const exampleViews = (Array.isArray(examples) ? examples : []).map((example, index) => h('div', { className: 'rs-example', key: index }, example));
       const left = h('div', { className: 'rs-left' },
         h('section', { className: 'rs-grid', 'aria-label': t('quick') }, ...cardViews),
+        areaPanelView,
         h('section', { className: 'rs-examples' },
           h('h2', null, t('quick')),
           h('p', null, t('quickHint')),
@@ -808,7 +911,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: close }, t('continue'))),
         h('div', { className: 'rs-note' }, t('hint')));
       const footer = h('footer', { className: 'rs-footer' },
-        h('span', null, 'dsh-research-suite · v0.4.0'),
+        h('span', null, `dsh-research-suite · ${appVersion ? `v${appVersion}` : '—'}`),
         h('span', null, `${themeLabel}${hasCustomAccent ? ' · ' + customAccent : ''}`));
       const statusLabel = { unread: L('待读', 'Unread'), reading: L('在读', 'Reading'), read: L('已读', 'Read'), archived: L('归档', 'Archived') };
       const statItems = [

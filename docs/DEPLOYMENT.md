@@ -1,10 +1,10 @@
-# 部署与发布（v0.5.1 自包含版）
+# 部署与发布（v0.6.0 自包含版）
 
 ## 本机 DSH 部署
 
-1. 确认 DSH 版本与 `package.json` 的 `engines.dsh` 相容（v0.5.1 面向 `^0.3.0-rc.3`）。
+1. 确认 DSH 版本与 `package.json` 的 `engines.dsh` 相容（v0.6.0 面向 `^0.3.0-rc.3`）。
 2. 安装可选 Python 解析依赖：`python -m pip install -r requirements.txt`。DSH 自带运行时的 Python 会被自动探测；`pythonPath`/`DSH_PYTHON`/`RESEARCH_SUITE_PYTHON` 可显式覆盖。
-3. **无需 npm install**：v0.5.0 没有运行时 npm 依赖，已完全移除 `dsh-zotero`、Zotero UI chunks 与其依赖。`node_modules` 可为空；测试/开发仅用 Node 内置能力。
+3. **无需 npm install**：v0.6.0 没有运行时 npm 依赖，已完全移除 `dsh-zotero`、Zotero UI chunks 与其依赖。`node_modules` 可为空；测试/开发仅用 Node 内置能力。
 4. 在 DSH 中调用：
 
 ```json
@@ -17,22 +17,22 @@
 
 ## 验证清单
 
-- `plugin_manager` 中出现 `dsh-research-suite`，版本 `0.5.1`；旧 `dsh-zotero` bundle 不在 bundles 列表，profile `node_modules/dsh-zotero` 不存在。
+- `plugin_manager` 中出现 `dsh-research-suite`，版本 `0.6.0`；旧 `dsh-zotero` bundle 不在 bundles 列表，profile `node_modules/dsh-zotero` 不存在。
 - `research_library add/list/stats` 可用；数据写入 `<workspace>/.research-suite/papers/library.json`。
 - `research_download` 可下载合法 OA PDF 到 `.research-suite/papers/files/` 并索引文本到 `.research-suite/papers/text/`。
 - 科研模式「调色」「批注与高亮」可用。
-- `node scripts/run-tests.mjs` 退出码 0，当前为 **245** 项（v0.5.1；v0.4.0 发布时为 228）。
+- `node scripts/run-tests.mjs` 退出码 0，当前为 **259** 项（v0.6.0；v0.4.0 发布时为 228）。
 - 对真实 arXiv:1706.03762 的冒烟：下载 2.2 MB PDF、15 页、39,882 字符索引（词间距已修复）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文；「原版 PDF」按钮内嵌显示原版页面。
 
 ## GitHub 与发布
 
 - 仓库：https://github.com/Glue-Na2SiO3/dsh-research-suite （public, MIT）。
-- v0.2.0/v0.3.0/v0.4.0 为历史发布；**v0.5.1 已发布**（v0.5.0 功能集 + 测试报告版本元数据修复），功能说明见 `docs/RELEASE-v0.5.0.md`、补丁说明见 `docs/RELEASE-v0.5.1.md`，附件见 GitHub Releases。
+- v0.2.0/v0.3.0/v0.4.0 为历史发布；**v0.6.0 已发布**（科研模式六区功能收尾），发行说明见 `docs/RELEASE-v0.6.0.md`，v0.5.0/0.5.1 见各自历史说明，附件见 GitHub Releases。
 - 推送使用本机 Git credential store；`gh` CLI 本身未登录并不影响 git push/API。
 
 ## 回滚
 
-- v0.5.0 不依赖 Zotero；若确需旧版 v0.2.0，可从 Git 标签 `v0.2.0` 检出并重新安装（该版本依赖 dsh-zotero 1.6.1）。v0.3.0/v0.4.0 仍可从各自标签获取。
+- v0.6.0 不依赖 Zotero；若确需旧版 v0.2.0，可从 Git 标签 `v0.2.0` 检出并重新安装（该版本依赖 dsh-zotero 1.6.1）。v0.3.0/v0.4.0/v0.5.x 仍可从各自标签获取。
 - `.research-suite/` 的 JSON/JSONL 是普通文件，可备份/恢复；`papers/files`、`papers/text` 可与 `library.json` 一起迁移。
 - 不要将包含未发表数据/笔记/标注的 `.research-suite/` 提交到公开仓库。
 
@@ -61,3 +61,8 @@
 - [x] 最终 v0.5.0 Release（版本、发布说明、tarball/SHA、GitHub Release）
 - [x] v0.5.0 GitHub Actions 与 CI（245 tests）
 - [x] v0.5.1 元数据修复：测试报告版本改为从 package.json 读取；重跑 245 tests、解包验证、tag/release 与资产校验
+- [x] v0.6.0 六区收尾：`research_queries`、`research_evidence`、`research_protocol`、`research_proposal`；library export/reading_matrix、repro package、data run_compare、plot ROC/PR/confusion、manuscript preflight/PDF、report slides/defense、idea compare
+- [x] v0.6.0 驾驶舱六张能力卡可点击 + workspace.overview 真实计数 + app.status 动态版本
+- [x] v0.6.0 259 项本地测试；真实 CUA 验证可点击能力面板、真实证据全文核验、run_compare 与手稿 preflight
+- [x] 最终 v0.6.0 Release（版本、发布说明、tarball/SHA、GitHub Release）
+- [x] v0.6.0 GitHub Actions 与 CI（259 tests）

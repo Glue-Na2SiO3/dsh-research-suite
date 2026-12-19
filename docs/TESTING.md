@@ -1,4 +1,4 @@
-﻿# 测试
+# 测试
 
 ## 运行
 
@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **245 个自动化测试用例**
-- **245 passed / 0 failed**
+- **259 个自动化测试用例**
+- **259 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -37,7 +37,7 @@ python -m pip install -r requirements-test.txt
 | `extract.test.mjs` | PDF/DOCX 真实解析、页码、章节标题、摘要提取、长文档窗口、批量成功/失败混合、路径逃逸 |
 | `verification.test.mjs` | DOI 验证、年份/作者差异、撤稿、404/网络失败区分、无 DOI 搜索、汇总计数 |
 | `similarity.test.mjs` | 中英文分词、shingles、相同/无关/部分重叠、高重叠段落、边界校验 |
-| `integration.test.mjs` | `apply` 注册 28 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
+| `integration.test.mjs` | `apply` 注册 32 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
 | `ideas.test.mjs` | Idea 创建/持久化、筛选、结构化字段、加权评分/风险提示、novelty 报告与来源失败/声明 |
 | `reproduction.test.mjs` | 复现脚手架与信息卡、更新校验、真实子进程 stdout/stderr/退出码/耗时/日志、reproduced/partial/not_reproduced/insufficient_data verdict、Markdown/JSON 报告 |
 | `data.test.mjs` | 真实 Python/pandas/SciPy/matplotlib/statsmodels：CSV profile、Welch/Mann-Whitney/ANOVA 效应量与 Holm 事后检验、Pearson 相关、样本量/功效（t/ANOVA/两比例/相关）、bar/scatter/line/box/hist/heatmap 输出 PNG/SVG、spec/manifest、路径逃逸拒绝 |
@@ -55,7 +55,11 @@ python -m pip install -r requirements-test.txt
 | `knowledge-citations.test.mjs` | 知识卡片/来源论文/标签/链接/复习队列；图谱节点边与 Markdown/JSON/Mermaid 导出；OpenAlex 引文 trace 模拟；主题 landscape 统计与文件 |
 | `lab.test.mjs` | 任务 owner/due/priority/status、blocked 更新；handoff README 聚合项目/任务/决策/失败/日志；CRediT 角色校验、矩阵与声明导出 |
 | `pdf-highlight.test.mjs` | 真实 reportlab PDF → 保存批注 → Python/pdfplumber/reportlab/pypdf 生成带可见高亮的派生副本；原附件 SHA-256 不变、页数保持；未匹配引文明确跳过；缺少批注/附件拒绝 |
+| `queries-library-export.test.mjs` | 结构化 AND/OR/NOT、保存搜索与更新/列表/运行后过滤；本地库 BibTeX/CSL JSON/RIS/Markdown/JSON 导出；阅读矩阵从知识卡/笔记生成 CSV/Markdown/JSON |
+| `evidence-protocol.test.mjs` | 证据台账强制引文来源、AI 蒸馏/限制、本地全文核验、审计导出；协议版本快照、偏离记录、Markdown/JSON 导出 |
+| `analysis-exports.test.mjs` | 复现包 ZIP（限制/omit manifest）、ROC/PR/confusion 真实出图、run compare、稿件 preflight 与真实 PDF 导出 |
+| `proposal-report-ideas.test.mjs` | 申报书模板/元数据/章节/preflight/DOCX+Markdown；slides/defense 提纲；Idea compare 排名与维度领先项 |
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 245 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.5.0 已发布已实测 `research_scholar status/links` 和驾驶舱「联网检索」面板、Google 学术/知网链接、导入按钮；Google Scholar 直连/CNKI 自动检索受网络与验证码限制时如实报错，不绕过。科研图库真实加载 smoke PNG；星评分控件可见；在真实 Attention PDF 上生成带可见黄色高亮的派生 PDF（1 条匹配批注），派生文件 2,259,785 字节，原件 SHA-256 保持 `bdfaa68d…8df697`。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行与数据/绘图/DOCX/ZIP 测试使用真实子进程和本地 Python），不是 259 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面；`research_data profile` 与 `compare`、`research_plot bar` 经 DSH 实机运行并生成 PNG/SVG；真实 `research_manuscript` 创建、快照、导出 Markdown/LaTeX/DOCX 并读取 DOCX 段落确认。v0.4.0 P1 在真实 DSH 验证 review/design/dataset/power、submission 审稿回复与 zip 投稿包、周报/组会/海报生成；驾驶舱实测仅收藏筛选将 2 篇缩为 1 篇并显示清除筛选，临时笔记导出 Markdown 成功（测试后已还原笔记/状态/收藏/合集）。v0.5.0 已实测 `research_scholar status/links` 和驾驶舱「联网检索」面板、Google 学术/知网链接、导入按钮；Google Scholar 直连/CNKI 自动检索受网络与验证码限制时如实报错，不绕过。科研图库真实加载 smoke PNG；星评分控件可见；在真实 Attention PDF 上生成带可见黄色高亮的派生 PDF（1 条匹配批注），派生文件 2,259,785 字节，原件 SHA-256 保持 `bdfaa68d…8df697`。v0.6.0 真实 DSH：保存结构化检索式；证据台账对本地 Attention 文本核验引句成功；run_compare 返回 accuracy/loss 最佳与配置差异；已有手稿 preflight 报告 3 章节/170 词/2 引用/0 问题；驾驶舱六张能力卡可点击，实验与分析面板展示真实统计（0 实验/0 复现/1 图/1 数据集）和工具，页脚动态显示 `dsh-research-suite · v0.5.1`（发版前版本）。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。

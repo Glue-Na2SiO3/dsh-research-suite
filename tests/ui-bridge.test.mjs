@@ -130,6 +130,21 @@ test('cockpit RPC lists scientific figures and returns bounded PNG previews safe
   });
 });
 
+test('cockpit RPC reports package version and real workspace overview counts', async () => {
+  await withTempDir(async root => {
+    await addPaper(root, { title: 'Overview Paper', authors: ['Ada'], year: 2025 });
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const status = await handler('app.status', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(status.ok, true);
+    const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+    assert.equal(status.value.version, pkg.version);
+    const overview = await handler('workspace.overview', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(overview.ok, true);
+    assert.equal(overview.value.papers, 1);
+    for (const key of ['queries', 'knowledgeCards', 'evidence', 'protocols', 'proposals', 'labTasks', 'ideas', 'manuscripts', 'reproductions', 'figures', 'datasets', 'designs', 'reviews', 'submissions', 'reports', 'citations', 'projects', 'logs', 'claims', 'experiments']) assert.ok(key in overview.value, `missing overview count ${key}`);
+  });
+});
+
 test('cockpit RPC returns a bounded text window and reader metadata', async () => {
   await withTempDir(async root => {
     const { paper } = await addPaper(root, { title: 'Readable Paper', authors: ['Grace Hopper'], year: 1952 });

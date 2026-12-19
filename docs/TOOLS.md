@@ -1,4 +1,4 @@
-﻿# 工具参考
+# 工具参考
 
 所有工具属于 Host，统一使用 `research_*` 名称。数值上限超出时抛 `INVALID_INPUT`，不会静默截断（列出的服务端上限除外）。
 
@@ -33,6 +33,21 @@
 | `research_experiment` | 实验记录 | `action`: add/update/list；status planned/running/completed/failed/abandoned；变量/指标数组，结果与结论 |
 | `research_similarity` | 本地相似度辅助 | 草稿 `text` 或 `path`；对照 `sources`（id/label/text）或 `source_paths`；`shingle_size` 3–12，`top` 1–50；不是正式查重 |
 
+## v0.6.0 新增 / 扩展
+
+- `research_queries` — `build/save/list/get/run/delete`：结构化 AND/OR/NOT、标题/作者近似过滤、年份、OA、来源；保存到 `.research-suite/queries/queries.json`；检索结果仍是候选，必须检查来源失败。
+- `research_library` 新动作 `export`（BibTeX/CSL JSON/RIS/Markdown/JSON）与 `reading_matrix`（从元数据、笔记、知识卡片、复现记录推导 Markdown/CSV/JSON 阅读矩阵）。
+- `research_evidence` — 结构化证据台账：必须提供 `quote` 与 `source`（或本地 `paperId`）；记录 `page/locator`、`relation`、`strength`、`aiDistilled`、`limitations`、`claimId/projectId`；`verify` 对本地全文索引核验引句（不是判断真实性）；`export` Markdown/JSON/CSV。
+- `research_protocol` — `create/list/get/update/deviation/export`：版本快照、材料、步骤、参数、偏离记录；Markdown/JSON 导出。
+- `research_proposal` — `create/list/get/update/section_upsert/section_delete/preflight/export`：基金/项目/学位论文申报书；默认 10 章节模板；Markdown/DOCX 导出；不向外部提交。
+- `research_idea action=compare` — 多 Idea 对比，按 score、各维度和 risk（越低越好）给出领先项；标记未评分或未做 novelty 检查的想法。
+- `research_repro action=package` — 将复现目录打包为 ZIP，受 `maxFileBytes/maxTotalBytes` 限制；超限文件列入 `package-manifest.json` 的 omitted，不偷偷丢弃。
+- `research_data action=run_compare` — 多次运行 `{name, metrics, config}` 的汇总表：均值±标准差、最佳、相对基线变化、配置差异与方向提示；不推断统计显著性。
+- `research_plot` 新图型 `roc/pr/confusion`：ROC/PR 用 `{y_true,scores}`（0/1 标签且两类都要有）；混淆矩阵用 `{y_true,y_pred,labels?}`；写入同一 manifest。
+- `research_manuscript` 新动作 `preflight`（TODO/TBD/XXX/占位符、未解析引用、空章节、缺失图文件，error/warning），`export` 新增 `pdf`（本地 reportlab）。
+- `research_report` 新 kind `slides`、`defense`：从本地项目和记录生成幻灯片/答辩提纲，包含讲稿提示、限制和预期问答。
+- 驾驶舱总览：六张能力卡可点击展开能力清单、对应工具、示例指令与 `workspace.overview` 实时本地统计；页脚版本由 `app.status` 读取 package.json。
+
 ## 返回风格
 
 - 文献搜索输出供阅读的论文表和结构化 results；失败来源单独列出。
@@ -46,4 +61,4 @@
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
 - 驾驶舱「带高亮 PDF」通过 `pdf.highlighted` RPC 调用 `scripts/highlight_pdf.py`：只对已保存的引文批注生成**派生 PDF 副本**，不修改原件/SHA；引文定位不到、旋转页或越界批注会列入 skipped。不是原生 PDF 自由划词编辑器。
-- **v0.5.0 已发布**：在 v0.4.0 的 24 个工具基础上新增 `research_scholar`、`research_knowledge`、`research_citations`、`research_lab`（共 28 个）：网络检索连接、知识卡片/概念图、引文网络/领域图谱、协作交接/CRediT 贡献。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.6.0 已发布**：在 v0.4.0 的 24 个工具基础上累计新增 `research_scholar`、`research_knowledge`、`research_citations`、`research_lab`、`research_queries`、`research_evidence`、`research_protocol`、`research_proposal`（共 32 个）；同时为 library/repro/data/plot/manuscript/report/idea 扩展动作。完全移除 Zotero 与旧 `dsh-zotero` 工具/技能保持不变。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

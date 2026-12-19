@@ -71,7 +71,7 @@ def add_hanging_reference(doc, text, prefix=None):
     add_inline(paragraph, text, italic=False)
 
 
-def build(request):
+def build_docx(request):
     doc = Document()
     section = doc.sections[0]
     section.top_margin = section.bottom_margin = Inches(1)
@@ -132,15 +132,108 @@ def build(request):
     return {"path": output, "bytes": os.path.getsize(output)}
 
 
+def _pdf_inline(text):
+    from xml.sax.saxutils import escape
+
+    value = escape(str(text or ""))
+    value = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", value)
+    value = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", value)
+    value = re.sub(r"`([^`]+)`", r'<font name="Courier">\1</font>', value)
+    return value
+
+
+def _pdf_blocks(story, styles, content):
+    from reportlab.platypus import Paragraph, Spacer
+
+    paragraph = []
+
+    def flush():
+        if paragraph:
+            story.append(Paragraph(_pdf_inline(" ".join(paragraph)), styles["BodyText"]))
+            paragraph.clear()
+
+    for raw in str(content or "").replace("\r\n", "\n").split("\n"):
+        line = raw.rstrip()
+        if not line.strip():
+            flush()
+            continue
+        heading = re.match(r"^(#{1,6})\s+(.+)$", line)
+        if heading:
+            flush()
+            level = min(3, max(2, len(heading.group(1))))
+            story.append(Paragraph(_pdf_inline(heading.group(2)), styles[f"Heading{level}"]))
+            continue
+        bullet = re.match(r"^\s*[-*]\s+(.+)$", line)
+        if bullet:
+            flush()
+            story.append(Paragraph(_pdf_inline(bullet.group(1)), styles["BodyText"], bulletText="•"))
+            continue
+        paragraph.append(line.strip())
+    flush()
+
+
+def build_pdf(request):
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import LETTER
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    output = request["output"]
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    styles = getSampleStyleSheet()
+    normal = ParagraphStyle("ResearchBody", parent=styles["BodyText"], fontName="Times-Roman", fontSize=10.5, leading=15, spaceAfter=7)
+    title_style = ParagraphStyle("ResearchTitle", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=20, leading=25, textColor=colors.HexColor("#1f3a5f"), spaceAfter=12)
+    center_small = ParagraphStyle("ResearchCenter", parent=normal, alignment=TA_CENTER, textColor=colors.HexColor("#334155"), spaceAfter=8)
+    heading1 = ParagraphStyle("ResearchH1", parent=styles["Heading1"], fontName="Helvetica-Bold", fontSize=14, leading=19, textColor=colors.HexColor("#1f3a5f"), spaceBefore=12, spaceAfter=7)
+    heading2 = ParagraphStyle("ResearchH2", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=11.5, leading=16, textColor=colors.HexColor("#274c72"), spaceBefore=9, spaceAfter=5)
+    heading3 = ParagraphStyle("ResearchH3", parent=styles["Heading3"], fontName="Helvetica-Bold", fontSize=10.5, leading=15, textColor=colors.HexColor("#274c72"), spaceBefore=7, spaceAfter=4)
+    styles.add(normal); styles.add(title_style); styles.add(center_small); styles.add(heading1); styles.add(heading2); styles.add(heading3)
+    local_styles = {"BodyText": normal, "Heading1": heading1, "Heading2": heading2, "Heading3": heading3}
+    story = []
+    title = str(request.get("title") or "").strip()
+    if title:
+        story.append(Paragraph(_pdf_inline(title), title_style))
+    if request.get("subtitle"):
+        story.append(Paragraph(_pdf_inline(request["subtitle"]), center_small))
+    if request.get("authors"):
+        story.append(Paragraph(_pdf_inline(", ".join(str(author) for author in request["authors"])), center_small))
+    if request.get("venue"):
+        story.append(Paragraph(_pdf_inline(request["venue"]), center_small))
+    abstract = str(request.get("abstract") or "").strip()
+    if abstract:
+        story.append(Paragraph("Abstract", heading1)); _pdf_blocks(story, local_styles, abstract)
+    keywords = request.get("keywords") or []
+    if keywords:
+        story.append(Paragraph("<b>Keywords:</b> " + _pdf_inline(", ".join(str(keyword) for keyword in keywords)), normal))
+    for section_item in request.get("sections") or []:
+        story.append(Paragraph(_pdf_inline(section_item.get("title") or "Section"), heading1))
+        _pdf_blocks(story, local_styles, section_item.get("content") or "")
+    references = request.get("references") or []
+    if references:
+        story.append(Paragraph("References", heading1))
+        numeric = bool(request.get("numericReferences"))
+        for index, reference in enumerate(references):
+            prefix = f"{index + 1}. " if numeric else ""
+            ref_style = ParagraphStyle(f"Ref{index}", parent=normal, leftIndent=0.28 * inch, firstLineIndent=-0.28 * inch, spaceAfter=4, fontSize=9.5, leading=13)
+            story.append(Paragraph(_pdf_inline(prefix + str(reference)), ref_style))
+    document = SimpleDocTemplate(output, pagesize=LETTER, leftMargin=inch, rightMargin=inch, topMargin=inch, bottomMargin=inch, title=title, author=", ".join(str(author) for author in request.get("authors") or []))
+    document.build(story)
+    return {"path": output, "bytes": os.path.getsize(output)}
+
+
 def main():
+    mode = "docx"
     try:
         request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-        result = build(request)
+        mode = "pdf" if request.get("format") == "pdf" or str(request.get("output", "")).lower().endswith(".pdf") else "docx"
+        result = build_pdf(request) if mode == "pdf" else build_docx(request)
         payload = json.dumps({"ok": True, "result": result}, ensure_ascii=False)
         sys.stdout.buffer.write(payload.encode("utf-8"))
         return 0
     except Exception as exc:
-        payload = json.dumps({"ok": False, "error": {"code": "DOCX_EXPORT_FAILED", "message": str(exc)[:1500]}}, ensure_ascii=False)
+        payload = json.dumps({"ok": False, "error": {"code": "PDF_EXPORT_FAILED" if mode == "pdf" else "DOCX_EXPORT_FAILED", "message": str(exc)[:1500]}}, ensure_ascii=False)
         sys.stdout.buffer.write(payload.encode("utf-8"))
         return 1
 
