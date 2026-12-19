@@ -1,7 +1,7 @@
 {
-  "version": "0.38.0",
+  "version": "0.39.0",
   "date": "2026-12-19",
-  "status": "v0.38.0 released; pressing Enter in task composer single-line inputs creates/saves the task while textarea keeps newline",
+  "status": "v0.39.0 released; Enter in Idea quick-create single-line inputs submits addWorkspaceIdea without affecting score form",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.37.0 (preselect new Idea for scoring; superseded by v0.38.0)",
-  "releaseNotes": "docs/RELEASE-v0.38.0.md",
+  "previousRelease": "v0.38.0 (Enter submits task composer; superseded by v0.39.0)",
+  "releaseNotes": "docs/RELEASE-v0.39.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

@@ -207,6 +207,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /setIdeaScoreId\(created && created\.idea \? created\.idea\.id : ''\)/);
   assert.match(code, /onTaskComposerKeyDown/);
   assert.match(code, /event\.target\.tagName === 'INPUT'/);
+  assert.match(code, /preventDefault\(\); addWorkspaceIdea\(\);/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

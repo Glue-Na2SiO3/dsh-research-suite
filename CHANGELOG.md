@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.39.0 — 2026-12-20
+
+### Added
+
+- Idea quick-create form now submits on Enter in its single-line title/question/
+  hypothesis/method inputs via `addWorkspaceIdea`; the score form is a separate
+  panel and is unaffected.
+
 ## 0.38.0 — 2026-12-20
 
 ### Added
