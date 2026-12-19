@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0 — 2026-12-20
+
+### Added
+
+- Task board export buttons: CSV (UTF-8 BOM, quoted/escaped cells, all tasks with status/owner/due/priority/notes) and Markdown table (escaped pipes/newlines).
+- Export action is recorded in UI activity history.
+
+### Verification
+
+- Syntax/client static tests (`exportTaskBoard`, `research-task-board`) pass.
+
 ## 0.14.0 — 2026-12-20
 
 ### Added

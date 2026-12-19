@@ -172,6 +172,8 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /Config file exceeds the 2MB limit/);
   assert.match(code, /CLIENT_TIMEOUT/);
   assert.match(code, /maxLength: 10000/);
+  assert.match(code, /exportTaskBoard/);
+  assert.match(code, /research-task-board/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

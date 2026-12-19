@@ -501,6 +501,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-board-head h2 { margin:0 0 4px; font-size:18px; }
       .rs-task-board-head p { margin:0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.6; }
       .rs-task-board-summary { flex-shrink:0; padding:5px 10px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:11px; font-weight:600; }
+      .rs-task-board-tools { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; }
+      .rs-task-board-tools .rs-btn { min-height:30px; padding:6px 9px; font-size:10px; }
       .rs-task-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
       .rs-task-composer-grid { display:grid; grid-template-columns:minmax(180px,1.8fr) repeat(2,minmax(110px,.9fr)) repeat(2,minmax(100px,.7fr)) auto; gap:8px; align-items:end; }
       .rs-task-field { display:flex; min-width:0; flex-direction:column; gap:4px; color:var(--rs-muted, #aab4c0); font-size:10px; }
@@ -1714,8 +1716,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { id: 'done', label: L('完成', 'Done'), action: L('完成', 'Done') },
       ];
       const taskPriorityOptions = [['normal', L('普通', 'Normal')], ['high', L('高', 'High')], ['urgent', L('紧急', 'Urgent')], ['low', L('低', 'Low')]];
+      const exportTaskBoard = (format) => {
+        const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        const mdCell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+        const rows = taskList.map(task => ({ id: task.id || '', title: task.title || '', status: task.status || 'todo', owner: task.owner || '', due: task.due || '', priority: task.priority || 'normal', notes: task.notes || '' }));
+        const stamp = new Date().toISOString().slice(0, 10);
+        if (format === 'csv') {
+          const keys = ['id', 'title', 'status', 'owner', 'due', 'priority', 'notes'];
+          triggerDownload(`research-task-board-${stamp}.csv`, '\uFEFF' + [keys.join(','), ...rows.map(row => keys.map(key => csvCell(row[key])).join(','))].join('\n') + '\n', 'text/csv;charset=utf-8');
+        } else {
+          const lines = ['# Research task board', '', '| Status | Title | Owner | Due | Priority | Notes |', '| --- | --- | --- | --- | --- | --- |', ...rows.map(row => `| ${mdCell(row.status)} | ${mdCell(row.title)} | ${mdCell(row.owner)} | ${mdCell(row.due)} | ${mdCell(row.priority)} | ${mdCell(row.notes)} |`)];
+          triggerDownload(`research-task-board-${stamp}.md`, lines.join('\n') + '\n', 'text/markdown');
+        }
+        setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-export', detail: format }, ...previous].slice(0, 80));
+      };
       const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
-        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`)),
+        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('div', { className: 'rs-task-board-tools' }, h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('csv'), disabled: !taskList.length }, L('导出任务 CSV', 'Export tasks CSV')), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('markdown'), disabled: !taskList.length }, L('导出任务 MD', 'Export tasks MD')))),
         h('div', { className: 'rs-task-composer' }, h('div', { className: 'rs-task-composer-grid' },
           h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, maxLength: 300, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),

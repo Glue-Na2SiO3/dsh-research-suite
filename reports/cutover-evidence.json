@@ -1,7 +1,7 @@
 {
-  "version": "0.14.0",
+  "version": "0.15.0",
   "date": "2026-12-19",
-  "status": "v0.14.0 released; client RPC timeout guard and task input length hardening",
+  "status": "v0.15.0 released; task board CSV/Markdown export and accumulated unattended iterations",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.13.0 (long-task progress and browser fallback; superseded by v0.14.0)",
-  "releaseNotes": "docs/RELEASE-v0.14.0.md",
+  "previousRelease": "v0.14.0 (client RPC timeout/input guards; superseded by v0.15.0)",
+  "releaseNotes": "docs/RELEASE-v0.15.0.md",
   "nextSteps": ["real cross-browser test matrix", "long-task progress wiring to backend stages", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }

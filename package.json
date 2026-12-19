@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.14.0",
-  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, motion/focus/skeleton polish, settings/history/backup, long-task progress and client RPC timeouts, input length guards, scrollbar/backdrop browser fallbacks, visual dashboards, editable task board, Idea board, external links, PDF highlights and chart workbench.",
+  "version": "0.15.0",
+  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, settings/history/backup, task board CSV/Markdown export, timeouts/input guards, visual dashboards, editable task board, Idea board, external links, PDF highlights and chart workbench.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",
