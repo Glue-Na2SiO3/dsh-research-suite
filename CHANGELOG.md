@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0 — 2026-12-20
+
+### Changed
+
+- Low-saturation science palette for auto theme: muted accent `#7d9fc4`, secondary `#89b8b0`, lower glow alpha and chip tint.
+- Unified motion polish: card hover lift, button press feedback, disabled saturation/opacity, consistent `:focus-visible` rings on key interactive controls; reduced-motion rule preserved.
+- Workspace area loading now shows six shimmer skeleton cards instead of empty modules/zero stats.
+- Added dated autonomous-iteration deliverables under workspace `2026-12-20/` (dev log, test report, feature doc, README, before/after screenshots).
+
 ## 0.10.0 — 2026-12-20
 
 ### Added

@@ -102,14 +102,14 @@ window.__ModuleLoader__.load({
       surfaceHover: 'var(--dsw-alias-bg-layer-2, rgba(40,56,74,.95))',
       text: 'var(--dsw-alias-label-primary, #edf2f7)',
       muted: 'var(--dsw-alias-label-secondary, #a7b5c4)',
-      accent: 'var(--dsw-alias-brand-primary, #6db8ff)',
-      accent2: '#7be6ce',
+accent: 'var(--dsw-alias-brand-primary, #7d9fc4)',
+accent2: '#89b8b0',
       border: 'var(--dsw-alias-border-l1, rgba(138,163,190,.24))',
       borderStrong: 'var(--dsw-alias-border-l2, rgba(138,163,190,.4))',
       shadow: 'rgba(0,0,0,.32)',
-      glow1: 'rgba(84,139,255,.2)',
-      glow2: 'rgba(58,220,180,.13)',
-      chip: 'rgba(109,184,255,.1)',
+glow1: 'rgba(96,132,170,.14)',
+glow2: 'rgba(105,167,153,.09)',
+chip: 'rgba(125,159,196,.09)',
     };
 
     const THEMES = [
@@ -295,6 +295,18 @@ window.__ModuleLoader__.load({
       .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
       .rs-idea-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
       .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; }
+      @keyframes rs-skeleton-pulse { 0%, 100% { opacity:.42; } 50% { opacity:.82; } }
+      .rs-skeleton-card { display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.06)); min-height:126px; }
+      .rs-skeleton { display:block; height:10px; border-radius:999px; background:linear-gradient(90deg, var(--rs-chip, rgba(127,127,127,.14)), var(--rs-surface2, rgba(127,127,127,.24)), var(--rs-chip, rgba(127,127,127,.14))); background-size:200% 100%; animation:rs-skeleton-pulse 1.35s ease-in-out infinite; }
+      .rs-skeleton-title { width:38%; height:14px; }
+      .rs-skeleton-line { width:100%; }
+      .rs-skeleton-short { width:62%; }
+      .rs-btn, .rs-card, .rs-module-card, .rs-entity, .rs-task-card, .rs-idea-card, .rs-dashboard-card, .rs-gallery-showcase, .rs-task-board-shell, .rs-idea-board-shell, .rs-chart-panel { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease, opacity .2s ease; }
+      .rs-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 20px var(--rs-glow1, rgba(84,139,255,.14)); }
+      .rs-btn:active:not(:disabled) { transform:translateY(0) scale(.985); }
+      .rs-btn:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.65); }
+      .rs-card:hover, .rs-module-card:hover, .rs-idea-card:hover, .rs-dashboard-card:hover, .rs-gallery-showcase:hover { transform:translateY(-2px); border-color:var(--rs-borderStrong, rgba(138,163,190,.4)); box-shadow:0 16px 34px var(--rs-shadow, rgba(0,0,0,.24)); }
+      .rs-btn:focus-visible, .rs-viewtab:focus-visible, .rs-card:focus-visible, .rs-chip-link:focus-visible, .rs-chip-btn:focus-visible, .rs-task-input:focus-visible, .rs-chart-field select:focus-visible, .rs-chart-field input:focus-visible, .rs-note-input:focus-visible, .rs-note-delete:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4); outline-offset:2px; }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -1521,10 +1533,13 @@ window.__ModuleLoader__.load({
       const recordsNotice = recordsStatus === 'loading' && !records
         ? h('div', { className: 'rs-area-page-note' }, L('正在读取工作区记录…', 'Loading workspace records…'))
         : recordsError ? h('div', { className: 'rs-area-page-note rs-web-error' }, `${L('读取工作区记录失败：', 'Could not load workspace records: ')}${recordsError}`) : null;
+      const areaLoading = recordsStatus === 'loading' && !records;
+      const skeletonCards = areaLoading ? Array.from({ length: 6 }, (_, index) => h('div', { className: 'rs-skeleton-card', key: `skeleton-${index}`, 'aria-hidden': 'true' },
+        h('span', { className: 'rs-skeleton rs-skeleton-title' }), h('span', { className: 'rs-skeleton rs-skeleton-line' }), h('span', { className: 'rs-skeleton rs-skeleton-line rs-skeleton-short' }))) : [];
       const areaPage = (title, subtitle, stats, modules, actions = null, extra = null) => h('section', { className: 'rs-area-page' },
         h('div', { className: 'rs-area-page-head' }, h('div', null, h('h1', null, title), h('p', { className: 'rs-area-page-lead' }, subtitle), h('div', { className: 'rs-area-stats' }, ...stats.map(item => h('span', { className: 'rs-area-stat', key: item[0] }, h('b', null, String(item[1] ?? '—')), item[0])))),
           h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), actions)),
-        recordsNotice, h('div', { className: 'rs-module-grid' }, ...modules), extra);
+        recordsNotice, h('div', { className: 'rs-module-grid' }, ...(areaLoading ? skeletonCards : modules)), extra);
       const datasetList = rec.datasets || [], figureList = rec.figures || [], protocolList = rec.protocols || [], reproList = rec.reproductions || [], designList = rec.designs || [], experimentList = rec.experiments || [];
       const manuscriptList = rec.manuscripts || [], proposalList = rec.proposals || [], submissionList = rec.submissions || [], reportList = rec.reports || [];
       const projectList = rec.projects || [], logList = rec.logs || [], claimList = rec.claims || [], evidenceList = rec.evidence || [], taskList = rec.tasks || [];

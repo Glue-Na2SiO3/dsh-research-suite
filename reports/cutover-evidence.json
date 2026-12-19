@@ -1,7 +1,7 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "date": "2026-12-19",
-  "status": "v0.10.0 released; deterministic 1500-round RPC campaign passed after chart inspection cache fix (10,121 probes, 0 issues)",
+  "status": "v0.11.0 released; low-saturation science palette, motion/focus/disabled polish, skeleton loaders and dated autonomous iteration deliverables",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.9.0 (visual dashboard, task board, Idea board, links; superseded by v0.10.0)",
-  "releaseNotes": "docs/RELEASE-v0.10.0.md",
-  "nextSteps": ["extend campaign to more write endpoints and browser DOM flows", "OCR for scanned PDFs", "drag/resize rectangle annotations", "direct editing for more record types beyond tasks"]
+  "previousRelease": "v0.10.0 (1500-round campaign + chart inspection cache; superseded by v0.11.0)",
+  "releaseNotes": "docs/RELEASE-v0.11.0.md",
+  "nextSteps": ["continue unattended loop rounds for history/log export/config backup", "extend campaign to more write endpoints and browser DOM flows", "OCR for scanned PDFs", "drag/resize rectangle annotations"]
 }
