@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.0 — 2026-12-20
+
+### Added
+
+- Idea five-dimension scoring form in the Idea candidate board:
+  select idea, novelty/impact/feasibility/dataReadiness/risk 1–5, rationale.
+  New `workspace.ideaScore` RPC wraps `scoreIdea`; on save shows score/100 +
+  recommendation in toast and refreshes records.
+- New UI bridge test scores an idea 4×4 with risk 2 → 80/100 prioritize.
+
 ## 0.21.0 — 2026-12-20
 
 ### Added

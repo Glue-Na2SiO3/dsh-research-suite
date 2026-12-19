@@ -310,7 +310,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-composer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; }
       .rs-idea-composer-grid .rs-task-field-title { grid-column:1 / -1; }
       .rs-idea-composer-grid .rs-task-add-btn { grid-column:1 / -1; justify-self:start; }
+      .rs-idea-score-grid { display:grid; grid-template-columns:minmax(170px,1.5fr) repeat(5, minmax(78px, .55fr)); gap:8px; align-items:end; }
+      .rs-idea-score-grid .rs-idea-rationale-field { grid-column:1 / -2; }
+      .rs-idea-score-grid .rs-task-add-btn { align-self:end; white-space:nowrap; }
       @media (max-width:620px) { .rs-idea-composer-grid { grid-template-columns:1fr; } }
+      @media (max-width:980px) { .rs-idea-score-grid { grid-template-columns:repeat(3, minmax(0,1fr)); } .rs-idea-score-grid .rs-idea-rationale-field { grid-column:1 / -1; } }
       @keyframes rs-skeleton-pulse { 0%, 100% { opacity:.42; } 50% { opacity:.82; } }
       .rs-skeleton-card { display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.06)); min-height:126px; }
       .rs-skeleton { display:block; height:10px; border-radius:999px; background:linear-gradient(90deg, var(--rs-chip, rgba(127,127,127,.14)), var(--rs-surface2, rgba(127,127,127,.24)), var(--rs-chip, rgba(127,127,127,.14))); background-size:200% 100%; animation:rs-skeleton-pulse 1.35s ease-in-out infinite; }
@@ -706,6 +710,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [ideaBusy, setIdeaBusy] = React.useState(false);
       const [ideaError, setIdeaError] = React.useState('');
       const [ideaNotice, setIdeaNotice] = React.useState('');
+      const [ideaScoreId, setIdeaScoreId] = React.useState('');
+      const [ideaNovelty, setIdeaNovelty] = React.useState(3);
+      const [ideaImpact, setIdeaImpact] = React.useState(3);
+      const [ideaFeasibility, setIdeaFeasibility] = React.useState(3);
+      const [ideaDataReadiness, setIdeaDataReadiness] = React.useState(3);
+      const [ideaRisk, setIdeaRisk] = React.useState(3);
+      const [ideaRationale, setIdeaRationale] = React.useState('');
+      const [ideaScoreBusy, setIdeaScoreBusy] = React.useState(false);
+      const [ideaScoreError, setIdeaScoreError] = React.useState('');
+      const [ideaScoreNotice, setIdeaScoreNotice] = React.useState('');
       const [chartBusy, setChartBusy] = React.useState(false);
       const [chartError, setChartError] = React.useState('');
       const [chartNotice, setChartNotice] = React.useState('');
@@ -1127,7 +1141,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setIdeaError(error.message || String(error)); }
-        finally { setIdeaBusy(false); }
+      finally { setIdeaBusy(false); }
+      };
+      const scoreWorkspaceIdea = async () => {
+        if (!ideaScoreId || ideaScoreBusy) return;
+        setIdeaScoreBusy(true); setIdeaScoreError(''); setIdeaScoreNotice('');
+        try {
+          const metrics = { novelty: Number(ideaNovelty), impact: Number(ideaImpact), feasibility: Number(ideaFeasibility), dataReadiness: Number(ideaDataReadiness), risk: Number(ideaRisk) };
+          const result = await callBridge('workspace.ideaScore', { ideaId: ideaScoreId, metrics, rationale: ideaRationale.trim() });
+          const score = result?.idea?.score; const recommendation = result?.idea?.recommendation || 'unscored';
+          const message = L(`Idea 已评分${typeof score === 'number' ? `：${Math.round(score)}/100` : ''}（${recommendation}）。`, `Idea scored${typeof score === 'number' ? `: ${Math.round(score)}/100` : ''} (${recommendation}).`);
+          setIdeaScoreNotice(message); showToast(message);
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea-score', detail: `${ideaScoreId} ${score ?? ''}` }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setIdeaScoreError(error.message || String(error)); }
+        finally { setIdeaScoreBusy(false); }
       };
       const toggleFigureGallery = async () => {
         if (figurePanelOpen) { setFigurePanelOpen(false); return; }
@@ -1836,6 +1864,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : L('＋ 添加 Idea', '＋ Add idea'))),
           ideaError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaError) : null,
           ideaNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaNotice) : null),
+        ideaList.length ? h('div', { className: 'rs-idea-composer rs-idea-score-panel' },
+          h('div', { className: 'rs-idea-composer-title' }, L('为 Idea 评分（1–5）', 'Score an idea (1–5)')),
+          h('div', { className: 'rs-idea-score-grid' },
+            h('label', { className: 'rs-task-field' }, h('span', null, L('选择 Idea', 'Choose idea')), h('select', { className: 'rs-task-input', value: ideaScoreId, onChange: event => setIdeaScoreId(event.target.value) }, h('option', { value: '' }, L('请选择…', 'Choose…')), ...ideaList.map(idea => h('option', { key: idea.id, value: idea.id }, idea.title)))),
+            ...[['新颖性', 'Novelty', ideaNovelty, setIdeaNovelty], ['影响力', 'Impact', ideaImpact, setIdeaImpact], ['可行性', 'Feasibility', ideaFeasibility, setIdeaFeasibility], ['数据就绪', 'Data readiness', ideaDataReadiness, setIdeaDataReadiness], ['风险', 'Risk', ideaRisk, setIdeaRisk]].map(item => h('label', { className: 'rs-task-field', key: item[0] }, h('span', null, L(item[0], item[1])), h('select', { className: 'rs-task-input', value: item[2], onChange: event => item[3](Number(event.target.value)) }, ...[1, 2, 3, 4, 5].map(value => h('option', { key: value, value }, String(value)))))),
+            h('label', { className: 'rs-task-field rs-idea-rationale-field' }, h('span', null, L('评分理由（可选）', 'Rationale (optional)')), h('input', { type: 'text', className: 'rs-task-input', value: ideaRationale, maxLength: 5000, placeholder: L('为什么这样评分？', 'Why these scores?'), onChange: event => setIdeaRationale(event.target.value) })),
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: ideaScoreBusy || !ideaScoreId, onClick: scoreWorkspaceIdea }, ideaScoreBusy ? L('评分中…', 'Scoring…') : L('保存评分', 'Save scores'))),
+          h('div', { className: 'rs-module-hint' }, L('评分为研究者自评，仅用于排序；风险越低越好，不代表新颖性已被证明。', 'Self-entered scores only rank ideas; lower risk is better and scores do not prove novelty.')),
+          ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
+          ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaScoreNotice) : null) : null,
         ideaList.length ? h('div', { className: 'rs-idea-grid' }, ...ideaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
           h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`)),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),

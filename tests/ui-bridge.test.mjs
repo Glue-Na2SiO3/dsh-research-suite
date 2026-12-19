@@ -291,3 +291,18 @@ test('cockpit RPC creates an Idea visible in workspace.records', async () => {
     assert.equal(bad.ok, false);
   });
 });
+
+test('cockpit RPC scores an Idea and refreshes records score/recommendation', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const created = await handler('workspace.ideaAdd', { sessionId: 'session-test', title: 'Scoreable idea', question: 'Q?', hypothesis: 'H', method: 'M' }, undefined, OWNER);
+    const id = created.value.idea.id;
+    const scored = await handler('workspace.ideaScore', { sessionId: 'session-test', ideaId: id, metrics: { novelty: 4, impact: 4, feasibility: 4, dataReadiness: 4, risk: 2 }, rationale: 'Pilot evidence' }, undefined, OWNER);
+    assert.equal(scored.ok, true);
+    assert.equal(scored.value.idea.score, 80);
+    assert.equal(scored.value.idea.recommendation, 'prioritize');
+    assert.equal(scored.value.idea.metrics.novelty, 4);
+    const records = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(records.value.ideas[0].score, 80);
+  });
+});
