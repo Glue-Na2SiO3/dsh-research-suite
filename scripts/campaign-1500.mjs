@@ -151,7 +151,7 @@ try {
       await probe(round, 'workspace.overview', {}, r => { expectOk(r); if (r.value.labTasks !== customTaskIds.length + 1) throw new Error(`overview tasks ${r.value.labTasks} != expected ${customTaskIds.length + 1}`); });
         await probe(round, 'workspace.records', {}, r => { expectOk(r); if (r.value.tasks.length !== customTaskIds.length + 1) throw new Error(`records tasks ${r.value.tasks.length} != expected ${customTaskIds.length + 1}`); for (const t of r.value.tasks) if (!STATUSES.includes(t.status)) throw new Error(`invalid task status ${t.status}`); });
     }
-    if (round % 100 === 0) {
+    if (round % 10 === 0) {
       const createdIdea = await probe(round, 'workspace.ideaAdd', { title: `Campaign idea ${round}`, question: 'Does the campaign verify Idea creation?', hypothesis: 'An automated idea is scoreable.', method: 'Create and score via UI RPC.' }, r => { expectOk(r); if (typeof r.value?.idea?.id !== 'string') throw new Error('idea id missing'); });
       if (createdIdea?.ok) {
         const ideaId = createdIdea.value.idea.id; customIdeaIds.push(ideaId);

@@ -1,0 +1,36 @@
+{
+  "label": "after-round20",
+  "version": "0.28.0",
+  "startedAt": "2026-12-19T21:04:51.945Z",
+  "completedAt": "2026-12-19T21:06:02.913Z",
+  "durationMs": 70966,
+  "rounds": 1500,
+  "probes": 10571,
+  "throws": 0,
+  "slow": 0,
+  "coldInspectMs": 2632,
+  "expectedRejections": 441,
+  "taskMutations": 150,
+  "byProbe": {
+    "app.status": 1500,
+    "library": 2005,
+    "workspace.overview": 1650,
+    "workspace.records": 1950,
+    "notes.export": 1166,
+    "paper": 1022,
+    "scholar.links": 300,
+    "chart.sources": 214,
+    "workspace.taskAdd": 210,
+    "workspace.taskUpdate": 187,
+    "workspace.ideaAdd": 150,
+    "workspace.ideaScore": 150,
+    "chart.inspect": 60,
+    "no.such.endpoint": 7
+  },
+  "errorCodes": {
+    "NOT_FOUND": 344,
+    "INVALID_INPUT": 67,
+    "PATH_ESCAPE": 30
+  },
+  "issues": []
+}

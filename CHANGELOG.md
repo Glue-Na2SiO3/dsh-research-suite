@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.29.0 — 2026-12-20
+
+### Fixed
+
+- `workspace.records` now requests up to 200 Ideas (was 100), matching the
+  registry maximum, so Idea candidate boards beyond 100 entries are not truncated.
+- 1500-round campaign now creates/scores an Idea every 10 rounds (150 total;
+  previously 15) and asserts all 150 remain in `workspace.records`.
+  Re-run: 1500 rounds / 10,571 probes / 0 issues / 0 slow / 0 throws / 70,966 ms.
+
 ## 0.28.0 — 2026-12-20
 
 ### Documentation
