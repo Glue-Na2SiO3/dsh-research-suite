@@ -5,6 +5,14 @@
   "type": "module",
   "main": "index.js",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Glue-Na2SiO3/dsh-research-suite.git"
+  },
+  "homepage": "https://github.com/Glue-Na2SiO3/dsh-research-suite#readme",
+  "bugs": {
+    "url": "https://github.com/Glue-Na2SiO3/dsh-research-suite/issues"
+  },
   "engines": {
     "dsh": "^0.3.0-rc.3"
   },

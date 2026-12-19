@@ -1,6 +1,6 @@
 # dsh-research-suite v0.1.0 release notes
 
-Status: **local release candidate; not pushed to GitHub yet** (no target remote / GitHub authentication in the build environment).
+Status: **published v0.1.0** — https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.1.0
 
 ## Highlights
 
@@ -23,7 +23,9 @@ Status: **local release candidate; not pushed to GitHub yet** (no target remote 
 - WorkBuddy user-level MCP config is written, but its GUI connection status is not yet confirmed after reload.
 - Old `dsh-zotero` and `dsh-inline-visuals` plugins remain enabled as rollback while UI/reader parity is incomplete.
 
-## Local artifacts
+## Release artifacts
 
-- Git commit: see `git log -1`; annotated tag `v0.1.0`.
-- Release npm tarball: created locally via `npm pack` outside the repository; publish to GitHub releases after remote is configured.
+- GitHub repository: https://github.com/Glue-Na2SiO3/dsh-research-suite (public, MIT).
+- Git tag `v0.1.0` (annotated), pushed with `main`.
+- npm-compatible source tarball `dsh-research-suite-0.1.0.tgz` and its SHA-256 attached to the GitHub release.
+- CI workflow: `.github/workflows/ci.yml`.

@@ -27,18 +27,19 @@ DSH 插件通过 profile 的 `plugin_manager` 安装本地 bundle。该步骤会
 
 ## 从 GitHub 安装 / 同步
 
-当前环境 `gh auth status` 报“未登录任何 GitHub 主机”，用户也尚未给出目标仓库 URL。因此本机不能代为远端推送或创建仓库。拿到以下任一信息后即可完成：
+发布仓库：**https://github.com/Glue-Na2SiO3/dsh-research-suite**（公开，MIT）。`main` 与 `v0.1.0` 标签已推送；`gh` CLI 本身仍未登录，但本机 Git credential store 中的 GitHub 凭据可用于推送/API。克隆后按上文安装：
 
-1. 目标 GitHub 仓库 HTTPS/SSH URL 及访问方式；
-2. 或在此机执行 `gh auth login` / 提供已授权的 Git 凭据。
+```powershell
+git clone https://github.com/Glue-Na2SiO3/dsh-research-suite.git
+cd dsh-research-suite
+# 按上文本地安装步骤将路径加入 DSH profile
+```
 
-推送前本地仓库应包含完整源码、配置、docs、prompts、tests、reports、LICENSE、requirements 文件。建议发布：
+已有本地仓库的远端：
 
-```sh
-git remote add origin <REPO_URL>
-git push -u origin main
-git tag -a v0.1.0 -m "dsh-research-suite v0.1.0"
-git push origin v0.1.0
+```powershell
+git remote -v
+# origin https://github.com/Glue-Na2SiO3/dsh-research-suite.git
 ```
 
 DSH 没有从本机直接“上传到中央平台”的公开 API；官方/社区的插件发现通过 GitHub 仓库、市场索引和本机 `plugin_manager` 安装。市场收录需要在 awesome 列表提 PR，不能伪称已经上架。
@@ -57,8 +58,8 @@ DSH 没有从本机直接“上传到中央平台”的公开 API；官方/社�
 - [x] 科研模式客户端：实际 DSH 窗口进入、显示与「切回完整 DSH」验证
 - [x] 真实网络冒烟：`research_search` 与 `research_read` 返回真实结果（OpenAlex/Semantic Scholar 当时返回 429，已按来源失败报告）
 - [x] 跨平台适配层：MCP stdio / CLI 自动化测试通过；WorkBuddy 用户级 mcp.json 已写入
-- [ ] 旧 Zotero 插件 UI/本地文库/PubMed 等能力迁移对齐
+- [ ] 旧 Zotero 插件 UI/阅读器等展示层迁移对齐（本地 API 读取、全文、批注、导出已由 research_zotero 覆盖）
 - [ ] 旧 inline visuals 的客户端视觉渲染对齐
 - [ ] WorkBuddy 重载后的连接状态 / 豆包远程 MCP 网关
-- [ ] GitHub 目标仓库 + 远端推送/标签
+- [x] GitHub 目标仓库 + 远端推送/标签（https://github.com/Glue-Na2SiO3/dsh-research-suite）
 - [ ] 之后才启用新套件为主入口并移除被替代的旧科研插件

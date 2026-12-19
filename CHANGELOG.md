@@ -23,5 +23,5 @@
 ### Known limitations
 
 - Old DSH plugins are not removed yet; Zotero reader/panel UI, Zotero write/cloud API and inline visuals remain migration gaps. PubMed/Europe PMC/DBLP and read-only local Zotero access are now covered by the suite.
-- Remote GitHub publication is pending a repository target/auth; no push has occurred.
+- GitHub publication: https://github.com/Glue-Na2SiO3/dsh-research-suite (public, MIT); release v0.1.0.
 - Tests are deterministic automated tests; they do not guarantee absence of all defects.

@@ -1,5 +1,7 @@
 # dsh-research-suite
 
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Release: [v0.1.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.1.0)
+
 DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、阅读、引文、BibTeX、批量文档解析、科研项目记忆、相似度辅助检查，以及论文写作/推导/复现/实验/绘图/汇报等科研工作流，集中到一个可安装的 DSH bundle 中。
 
 > **当前版本：v0.1.0（初始公开版，迁移进行中）**
