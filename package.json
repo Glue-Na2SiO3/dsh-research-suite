@@ -28,6 +28,7 @@
     "adapters",
     "lib",
     "scripts",
+    "reports",
     "locale",
     "docs",
     "prompts",
@@ -38,7 +39,9 @@
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
-    "LICENSE"
+    "LICENSE",
+    "requirements.txt",
+    "requirements-test.txt"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
