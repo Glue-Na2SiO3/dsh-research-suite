@@ -1,7 +1,7 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "date": "2026-12-19",
-  "status": "v0.3.0 released; v0.4.0 P1 in development",
+  "status": "v0.4.0 released; P1 research workflow expansion",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -56,8 +56,21 @@
     "reproToolListed": true,
     "manuscriptToolListed": true
   },
+  "p1Smoke": {
+    "reviewScreenedLocalPaper": true,
+    "prismaIncluded": 1,
+    "datasetRegisteredAndProfiled": true,
+    "datasetSha256": "f2b02cb4bcd3f0f9e355e9f742e10837a87cb77657b9c0d0d158feffa34b6eea",
+    "powerTwoSampleTRequiredPerGroup": 64,
+    "submissionPackageEntries": 7,
+    "submissionPackageBytes": 79721,
+    "weeklyReportGenerated": true,
+    "posterReportGenerated": true,
+    "cockpitFavoritesFilter": "2/2 -> 1/2",
+    "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
+  },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.2.0 (historical Zotero-composition experiment; superseded)",
-  "releaseNotes": "docs/RELEASE-v0.3.0.md",
-  "nextSteps": ["reader UI advanced filters/PDF highlights", "researcher-perspective P1 features"]
+  "previousRelease": "v0.3.0 (self-contained core; superseded by v0.4.0)",
+  "releaseNotes": "docs/RELEASE-v0.4.0.md",
+  "nextSteps": ["PDF in-page highlighting", "rating/score controls and plotting workbench", "concept graph, contribution matrix and further P2 enhancements"]
 }

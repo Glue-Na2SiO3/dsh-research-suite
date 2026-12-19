@@ -2,7 +2,7 @@
 
 核心能力不依赖 DSH：`lib/tools.js` 的 24 个工具与 `lib/skills.js` 的 25 个 prompt 均可在其他 Agent 运行时中复用。DSH 的 Host 适配层只是 `index.js`，客户端科研窗口是 `client.js`。
 
-> v0.3.0 已完全移除 Zotero 及其 UI/工具/技能。v0.4.0 开发中的 MCP/CLI 适配器导出 24 个原生 `research_*` 工具（新增 review/design/dataset/submission/report；`research_data` 增加 power）与 25 个 research 提示词；浏览器科研模式 UI 不会导出到 MCP。
+> v0.3.0 已完全移除 Zotero 及其 UI/工具/技能。v0.4.0 已发布的 MCP/CLI 适配器导出 24 个原生 `research_*` 工具（新增 review/design/dataset/submission/report；`research_data` 增加 power）与 25 个 research 提示词；浏览器科研模式 UI 不会导出到 MCP。
 
 ## 1. WorkBuddy（MCP stdio）
 

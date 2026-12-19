@@ -1,8 +1,8 @@
-# 架构（v0.3.0 自包含）
+# 架构（v0.4.0 自包含）
 
 ## 设计目标
 
-`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.3.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载与索引数据都在当前工作区的 `.research-suite/`。
+`dsh-research-suite` 是一个 Host + Web Client bundle，用户只安装/启用一个科研包。v0.4.0 **没有运行时 npm 依赖、没有 Zotero、没有 `dsh-zotero`**。所有文献、笔记、批注、下载、综述、数据字典、投稿与报告数据都在当前工作区的 `.research-suite/`。
 
 ```text
 用户 ↔ DSH Agent（多轮会话）

@@ -41,7 +41,7 @@
 - `dblp.org`（DBLP；可能被反爬挑战拦截，工具会报告来源失败）
 - `doi.org` 仅作为输出链接
 
-查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.3.0 没有 Zotero、MinerU 或任何外部文献软件配置。
+查询词和 DOI 会发送给这些公开服务。不要在查询中写未公开敏感数据。`research_read` 与 `research_download` 的 URL 只允许公共 HTTP(S) 地址，拒绝 localhost/内网 IP。v0.4.0 没有 Zotero、MinerU 或任何外部文献软件配置。
 
 ## 错误码
 

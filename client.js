@@ -679,7 +679,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rs-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: close }, t('continue'))),
         h('div', { className: 'rs-note' }, t('hint')));
       const footer = h('footer', { className: 'rs-footer' },
-        h('span', null, 'dsh-research-suite · v0.3.0'),
+        h('span', null, 'dsh-research-suite · v0.4.0'),
         h('span', null, `${themeLabel}${hasCustomAccent ? ' · ' + customAccent : ''}`));
       const statusLabel = { unread: L('待读', 'Unread'), reading: L('在读', 'Reading'), read: L('已读', 'Read'), archived: L('归档', 'Archived') };
       const statItems = [

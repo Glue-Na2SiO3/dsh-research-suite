@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — v0.4.0 P1 development
+## 0.4.0 — 2026-12-19
 
 ### Added
 
@@ -14,7 +14,7 @@
 
 ### Verification
 
-- 228 automated tests passing locally after the P1 additions (review/design/dataset/power/submission/report and cockpit filters/exports). Next: v0.4.0 release.
+- 228 automated tests passing locally. Real DSH smoke covered review screening, dataset registration, power, submission ZIP export, weekly/poster reports, cockpit filters and notes export. GitHub Actions CI passed; v0.4.0 GitHub Release, npm-pack tarball, SHA-256 and release manifest published. See `docs/RELEASE-v0.4.0.md`.
 
 ## 0.3.0 — 2026-12-19
 

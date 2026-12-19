@@ -41,4 +41,4 @@
 - 原生 `research_search` 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- **v0.3.0 → v0.4.0 开发中**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 24 个 `research_*` 原生工具（v0.3.0 核心 + P1：综述/证据矩阵/偏倚、设计/预注册/伦理、数据集字典/provenance、样本量功效、投稿清单/审稿回复/投稿包、周报组会/海报）。驾驶舱筛选/导出增强与最终 v0.4.0 发布继续。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。
+- **v0.4.0 已发布**：完全移除 Zotero 与旧 `dsh-zotero` 工具/技能；当前共 24 个 `research_*` 原生工具（v0.3.0 核心 + P1：综述/证据矩阵/偏倚、设计/预注册/伦理、数据集字典/provenance、样本量功效、投稿清单/审稿回复/投稿包、周报组会/海报）以及驾驶舱筛选/导出增强。通用 `dsh-inline-visuals@1.2.0` 仍作为伴随插件提供 `show_visual`/`edit_visual`。

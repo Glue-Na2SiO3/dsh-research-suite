@@ -10,7 +10,7 @@ import { createResearchTools } from '../lib/tools.js';
 import { SKILLS, researchSkillRegistrations } from '../lib/skills.js';
 import { errorMessage } from '../lib/errors.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const argv = process.argv.slice(2);
 let workspace = process.env.RESEARCH_SUITE_WORKSPACE || process.cwd();
 for (let i = 0; i < argv.length; i += 1) {

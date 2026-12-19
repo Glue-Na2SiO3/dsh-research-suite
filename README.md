@@ -1,14 +1,14 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.3.0 (self-contained)](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.3.0) · 发行说明：[docs/RELEASE-v0.3.0.md](docs/RELEASE-v0.3.0.md)
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.4.0 (research workflow expansion)](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.4.0) · 发行说明：[docs/RELEASE-v0.4.0.md](docs/RELEASE-v0.4.0.md)
 
-DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；套件自己管理本地文献库、开放获取 PDF 下载与全文索引、笔记/批注、Idea、复现、分析作图与论文写作。
+DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；v0.4.0 增加系统综述/证据矩阵、研究设计与伦理、数据字典/provenance、投稿与报告等 P1 流程。套件自己管理本地文献库、开放获取 PDF 下载与全文索引、笔记/批注、Idea、复现、分析作图与论文写作。
 
 - **完整功能集合与路线图**：[docs/FEATURES.md](docs/FEATURES.md) — 包含用户点名功能，以及从研究员视角补充的系统综述、证据矩阵、质量/偏倚、样本量、数据字典、provenance、投稿与伦理等功能。
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 
-## 已实现能力（v0.3.0 稳定版 + v0.4.0 P1 开发中）
+## v0.4.0 已实现能力
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 - `cordis.patch.yml` 现在只挂载 `dsh-research-suite` 一个行；`package.json` 无任何运行时 npm 依赖。
 - 历史 v0.2.0 曾试验性并入 Zotero UI，本版本按用户要求完全撤销该路线；v0.2.0 的发布说明仅作历史记录。
 
-## 后续路线（P1 / v0.3.x）
+## 后续路线（P1 收尾 / P2）
 
 按 [docs/FEATURES.md](docs/FEATURES.md) 继续实现：
 
@@ -54,7 +54,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 3. ~~`research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib/seaborn 出图到 `figures/`~~ **已完成首版**；继续补诊断图（QQ/残差）与更多图型（P1）。
 4. ~~`research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出~~ **已完成首版**；继续补表格/图注/交叉引用与更细粒度修订（P1）。
 5. ~~驾驶舱合集/标签/状态/收藏筛选、笔记批注导出~~ **已完成**；继续补 PDF 内直接高亮、评分控件、绘图工作台。
-6. 系统综述筛选、证据矩阵、数据字典/provenance、投稿/审稿回复、周报、海报/组会等 P1 功能。
+6. ~~系统综述筛选、证据矩阵、数据字典/provenance、投稿/审稿回复、周报、海报/组会、研究设计与伦理、样本量功效~~ **v0.4.0 已实现首版**；继续补 PDF 内高亮、概念图、贡献矩阵、图表工作台等增强。
 
 ## 安装（本地）
 
@@ -102,8 +102,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 ## 质量与发布
 
 - 本轮测试：**228 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
-- **v0.3.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。历史 v0.2.0 仅作历史记录。
-- **v0.4.0 P1 开发中**：系统综述/证据矩阵/偏倚、研究设计与伦理、数据字典/provenance、样本量功效已实现；投稿与审稿回复、周报组会、驾驶舱筛选还在继续。
+- **v0.4.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。v0.3.0 与更早版本仅作历史记录。
 - 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 Word/ZIP 导出另做冒烟），不是 228 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 
