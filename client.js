@@ -305,6 +305,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
       .rs-idea-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
       .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; }
+      .rs-idea-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
+      .rs-idea-composer-title { margin-bottom:8px; color:var(--rs-text, inherit); font-size:11px; font-weight:600; }
+      .rs-idea-composer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; }
+      .rs-idea-composer-grid .rs-task-field-title { grid-column:1 / -1; }
+      .rs-idea-composer-grid .rs-task-add-btn { grid-column:1 / -1; justify-self:start; }
+      @media (max-width:620px) { .rs-idea-composer-grid { grid-template-columns:1fr; } }
       @keyframes rs-skeleton-pulse { 0%, 100% { opacity:.42; } 50% { opacity:.82; } }
       .rs-skeleton-card { display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.06)); min-height:126px; }
       .rs-skeleton { display:block; height:10px; border-radius:999px; background:linear-gradient(90deg, var(--rs-chip, rgba(127,127,127,.14)), var(--rs-surface2, rgba(127,127,127,.24)), var(--rs-chip, rgba(127,127,127,.14))); background-size:200% 100%; animation:rs-skeleton-pulse 1.35s ease-in-out infinite; }
@@ -693,6 +699,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
       const [editingTaskId, setEditingTaskId] = React.useState('');
+      const [ideaTitle, setIdeaTitle] = React.useState('');
+      const [ideaQuestion, setIdeaQuestion] = React.useState('');
+      const [ideaHypothesis, setIdeaHypothesis] = React.useState('');
+      const [ideaMethod, setIdeaMethod] = React.useState('');
+      const [ideaBusy, setIdeaBusy] = React.useState(false);
+      const [ideaError, setIdeaError] = React.useState('');
+      const [ideaNotice, setIdeaNotice] = React.useState('');
       const [chartBusy, setChartBusy] = React.useState(false);
       const [chartError, setChartError] = React.useState('');
       const [chartNotice, setChartNotice] = React.useState('');
@@ -1101,7 +1114,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-bulk', detail: `${taskIds.length} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
-        finally { setTaskBusy(false); }
+      finally { setTaskBusy(false); }
+      };
+      const addWorkspaceIdea = async () => {
+        if (!ideaTitle.trim() || ideaBusy) return;
+        setIdeaBusy(true); setIdeaError(''); setIdeaNotice('');
+        try {
+          await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
+          setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
+          setIdeaNotice(L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.'));
+          showToast(L('Idea 已添加。', 'Idea added.'));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setIdeaError(error.message || String(error)); }
+        finally { setIdeaBusy(false); }
       };
       const toggleFigureGallery = async () => {
         if (figurePanelOpen) { setFigurePanelOpen(false); return; }
@@ -1800,6 +1826,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };
       const ideaBoard = h('section', { className: 'rs-idea-board-shell', 'aria-label': L('Idea 候选看板', 'Idea candidates') },
         h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('Idea 候选看板', 'Idea candidates')), h('p', null, L('把研究问题、假设、方法、所需数据与风险摆在一起；评分为研究者自评，仅用于排序，不代表新颖性已被证明。', 'See the question, hypothesis, method, data needs and risks together; self-entered scores only help ranking, not proof of novelty.'))), h('span', { className: 'rs-task-board-summary' }, `${ideaList.length} ${L('个想法', 'ideas')}`)),
+        h('div', { className: 'rs-idea-composer' },
+          h('div', { className: 'rs-idea-composer-title' }, L('快速记录 Idea', 'Quick idea capture')),
+          h('div', { className: 'rs-idea-composer-grid' },
+            h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('标题 *', 'Title *')), h('input', { type: 'text', className: 'rs-task-input', value: ideaTitle, maxLength: 500, placeholder: L('一句话的想法标题', 'One-line idea title'), onChange: event => setIdeaTitle(event.target.value) })),
+            h('label', { className: 'rs-task-field' }, h('span', null, L('研究问题', 'Question')), h('input', { type: 'text', className: 'rs-task-input', value: ideaQuestion, maxLength: 5000, placeholder: L('想回答什么问题？', 'What question?'), onChange: event => setIdeaQuestion(event.target.value) })),
+            h('label', { className: 'rs-task-field' }, h('span', null, L('假设', 'Hypothesis')), h('input', { type: 'text', className: 'rs-task-input', value: ideaHypothesis, maxLength: 5000, placeholder: L('可检验的猜测', 'Testable claim'), onChange: event => setIdeaHypothesis(event.target.value) })),
+            h('label', { className: 'rs-task-field' }, h('span', null, L('方法', 'Method')), h('input', { type: 'text', className: 'rs-task-input', value: ideaMethod, maxLength: 5000, placeholder: L('打算怎么做？', 'How to test it?'), onChange: event => setIdeaMethod(event.target.value) })),
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : L('＋ 添加 Idea', '＋ Add idea'))),
+          ideaError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaError) : null,
+          ideaNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaNotice) : null),
         ideaList.length ? h('div', { className: 'rs-idea-grid' }, ...ideaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
           h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`)),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),

@@ -1,7 +1,7 @@
 {
-  "version": "0.20.0",
+  "version": "0.21.0",
   "date": "2026-12-19",
-  "status": "v0.20.0 released; global toast feedback for task/create/edit/status/bulk/chart with auto-dismiss and reduced-motion compatibility",
+  "status": "v0.21.0 released; Idea quick-create form from Projects board with workspace.ideaAdd and immediate records refresh",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.19.0 (Edge headless audit; superseded by v0.20.0)",
-  "releaseNotes": "docs/RELEASE-v0.20.0.md",
-  "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
+  "previousRelease": "v0.20.0 (global toast; superseded by v0.21.0)",
+  "releaseNotes": "docs/RELEASE-v0.21.0.md",
+  "nextSteps": ["Idea score UI form", "Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages"]
 }

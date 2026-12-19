@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.0 — 2026-12-20
+
+### Added
+
+- Idea quick-create form in the Idea candidate board:
+  title (required), research question, hypothesis, method; uses new
+  `workspace.ideaAdd` RPC backed by `createIdea`; success toast + UI history
+  `idea` + records refresh so the new card appears immediately.
+- Added UI bridge test for Idea creation and invalid empty title.
+
 ## 0.20.0 — 2026-12-20
 
 ### Added

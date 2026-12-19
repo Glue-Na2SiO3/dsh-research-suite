@@ -181,6 +181,8 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /workspace\.taskBulkStatus/);
   assert.match(code, /rs-toast/);
   assert.match(code, /showToast/);
+  assert.match(code, /addWorkspaceIdea/);
+  assert.match(code, /rs-idea-composer/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

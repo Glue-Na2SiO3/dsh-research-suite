@@ -276,3 +276,18 @@ test('cockpit RPC bulk-updates task status and rejects invalid bulk input', asyn
     assert.equal(bad.ok, false);
   });
 });
+
+test('cockpit RPC creates an Idea visible in workspace.records', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const created = await handler('workspace.ideaAdd', { sessionId: 'session-test', title: 'Cockpit idea', question: 'Does calibration transfer?', hypothesis: 'It degrades under shift', method: 'Compare on shifted split' }, undefined, OWNER);
+    assert.equal(created.ok, true);
+    assert.equal(created.value.idea.title, 'Cockpit idea');
+    assert.equal(created.value.idea.question, 'Does calibration transfer?');
+    const records = await handler('workspace.records', { sessionId: 'session-test' }, undefined, OWNER);
+    assert.equal(records.value.ideas.length, 1);
+    assert.equal(records.value.ideas[0].title, 'Cockpit idea');
+    const bad = await handler('workspace.ideaAdd', { sessionId: 'session-test', title: '' }, undefined, OWNER);
+    assert.equal(bad.ok, false);
+  });
+});
