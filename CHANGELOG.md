@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 — 2026-12-20
+
+### Fixed
+
+- `workspace.records` now requests up to 500 tasks (was 100), so the task board no
+  longer silently loses older tasks after more than 100 tasks exist.
+- 1500-round campaign now asserts `records.tasks.length` equals all expected
+  tasks (not just first 10 statuses). After the fix: 1500 rounds / 10,121 probes
+  / 0 issues / 0 slow; report `reports/campaign-1500-after-round8.json`.
+
 ## 0.17.0 — 2026-12-20
 
 ### Added

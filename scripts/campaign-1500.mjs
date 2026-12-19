@@ -148,7 +148,7 @@ try {
     }
     if (round % 10 === 0) {
       await probe(round, 'workspace.overview', {}, r => { expectOk(r); if (r.value.labTasks !== customTaskIds.length + 1) throw new Error(`overview tasks ${r.value.labTasks} != expected ${customTaskIds.length + 1}`); });
-      await probe(round, 'workspace.records', {}, r => { expectOk(r); for (const t of r.value.tasks.slice(0, 10)) if (!STATUSES.includes(t.status)) throw new Error(`invalid task status ${t.status}`); });
+        await probe(round, 'workspace.records', {}, r => { expectOk(r); if (r.value.tasks.length !== customTaskIds.length + 1) throw new Error(`records tasks ${r.value.tasks.length} != expected ${customTaskIds.length + 1}`); for (const t of r.value.tasks) if (!STATUSES.includes(t.status)) throw new Error(`invalid task status ${t.status}`); });
     }
   }
   // After the loop, compare invariant counts against the seeded independent overview.
