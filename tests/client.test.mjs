@@ -192,6 +192,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /ideaQuery/);
   assert.match(code, /visibleIdeaList/);
   assert.match(code, /筛选 Idea/);
+  assert.match(code, /showToast\(error\.message \|\| String\(error\), 'error'\)/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0 — 2026-12-20
+
+### Changed
+
+- Key task add/edit/status/bulk, Idea create/score and chart inspect/generate
+  failures now also emit the existing global error toast (`data-tone=error`)
+  while keeping inline error messages. Previously only success paths toasted.
+
 ## 0.25.0 — 2026-12-20
 
 ### Testing

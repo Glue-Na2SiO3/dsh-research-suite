@@ -1098,7 +1098,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: editing ? 'task-edit' : 'task', detail: taskTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
-        } catch (error) { setTaskError(error.message || String(error)); }
+        } catch (error) { setTaskError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
         finally { setTaskBusy(false); }
       };
       const startEditingTask = (task) => {
@@ -1118,7 +1118,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L('任务状态已更新。', 'Task status updated.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-status', detail: `${taskId} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
-        } catch (error) { setTaskError(error.message || String(error)); }
+        } catch (error) { setTaskError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
         finally { setTaskBusy(false); }
       };
       const bulkWorkspaceTaskStatus = async (taskIds, status) => {
@@ -1131,7 +1131,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L(`已批量更新 ${count} 个任务。`, `Updated ${count} tasks.`));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-bulk', detail: `${taskIds.length} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
-        } catch (error) { setTaskError(error.message || String(error)); }
+        } catch (error) { setTaskError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       finally { setTaskBusy(false); }
       };
       const addWorkspaceIdea = async () => {
@@ -1144,7 +1144,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L('Idea 已添加。', 'Idea added.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
-        } catch (error) { setIdeaError(error.message || String(error)); }
+        } catch (error) { setIdeaError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       finally { setIdeaBusy(false); }
       };
       const scoreWorkspaceIdea = async () => {
@@ -1158,7 +1158,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setIdeaScoreNotice(message); showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea-score', detail: `${ideaScoreId} ${score ?? ''}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
-        } catch (error) { setIdeaScoreError(error.message || String(error)); }
+        } catch (error) { setIdeaScoreError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
         finally { setIdeaScoreBusy(false); }
       };
       const toggleFigureGallery = async () => {
@@ -1220,7 +1220,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'chart', detail: result.title || chartType }, ...previous].slice(0, 80));
           setFigurePanelOpen(true); await loadFigureGallery();
-        } catch (error) { setChartError(error.message || String(error)); }
+        } catch (error) { setChartError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
         finally { setChartBusy(false); }
       };
       const showOriginalPdf = async () => {
