@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.27.0 — 2026-12-20
+
+### Added
+
+- One-click clear (×) button beside task search and Idea search when a query is
+  present; accessible labels “清除任务筛选 / Clear task filter” and
+  “清除 Idea 筛选 / Clear idea filter”; resets query to show full board.
+
 ## 0.26.0 — 2026-12-20
 
 ### Changed

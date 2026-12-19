@@ -1,7 +1,7 @@
 {
-  "version": "0.26.0",
+  "version": "0.27.0",
   "date": "2026-12-19",
-  "status": "v0.26.0 released; global error toasts for task/Idea/chart failures while keeping inline errors",
+  "status": "v0.27.0 released; one-click clear buttons for task and Idea search filters",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.25.0 (campaign Idea coverage; superseded by v0.26.0)",
-  "releaseNotes": "docs/RELEASE-v0.26.0.md",
+  "previousRelease": "v0.26.0 (error toast coverage; superseded by v0.27.0)",
+  "releaseNotes": "docs/RELEASE-v0.27.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
