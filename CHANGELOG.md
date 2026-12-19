@@ -20,8 +20,13 @@
 - Host deployment applied; live `research_search`/`research_read` smoke calls verified. WorkBuddy user MCP config written (verification requires WorkBuddy reload).
 - Documentation, prompt catalog, optional Python requirements, GitHub Actions CI.
 
+### Cutover and release
+
+- Cutover executed on 2026-12-19: `dsh-zotero@1.6.1` was disabled and removed from the desktop profile. `dsh-inline-visuals@1.2.0` is intentionally retained as a general visualization companion, not a replaced research-workflow plugin. Pre-cutover profile metadata backup: `releases/before-cutover/`.
+- CI fix: test Python discovery now falls back to `python3` on Linux; failing test names are printed on failure. GitHub Actions run succeeded on the final main commit.
+- GitHub publication: https://github.com/Glue-Na2SiO3/dsh-research-suite (public, MIT); release v0.1.0.
+
 ### Known limitations
 
-- Old DSH plugins are not removed yet; Zotero reader/panel UI, Zotero write/cloud API and inline visuals remain migration gaps. PubMed/Europe PMC/DBLP and read-only local Zotero access are now covered by the suite.
-- GitHub publication: https://github.com/Glue-Na2SiO3/dsh-research-suite (public, MIT); release v0.1.0.
+- The legacy Zotero-specific panel/reader UI and non-overlapping legacy SOPs are not ported one-to-one; agent-facing Zotero workflows are covered by `research_zotero` / `research_read` and the research-mode window is the new unified surface. Zotero write/cloud API is intentionally not supported.
 - Tests are deterministic automated tests; they do not guarantee absence of all defects.

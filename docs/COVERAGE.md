@@ -30,13 +30,13 @@
 | 专注科研窗口 | `client.js` 全屏 overlay、左下角入口、切回按钮/Esc、本地状态持久化 | 已在真实 DSH 窗口验证进入与返回 |
 | 跨平台 | MCP stdio、CLI、OpenAI tools 清单、prompts JSON | 已实现并测试；豆包远程托管未做，WorkBuddy 配置已写入待重载确认 |
 
-## 旧插件能力缺口（因此尚未卸载旧插件）
+## 旧插件能力审计与切换决定（2026-12-19）
 
 | 旧插件 | 能力 | 本套件状态 |
 | --- | --- | --- |
-| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/annotations/fulltext/export | `research_zotero` 已提供 search/collections/item+children/annotations/read（附件全文分段）/export（8 种引文格式）；仍缺文献面板/阅读器 UI 与所有探索性展示语义 |
-| `dsh-zotero` | `scholarly_*`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP、保存 Zotero | 七个源均已接入（前四个默认），含引文/核验；保存到 Zotero 未实现（只读原则） |
-| `dsh-zotero` | 科研 SOP 34 个工作流、研究轨迹、解析缓存 | 套件有 25 个工作流，但非一一映射 |
-| `dsh-inline-visuals` | 21 种会话内图表、`show_visual`/`edit_visual` 与客户端渲染 | 未迁移；仍保留旧插件 |
+| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/annotations/fulltext/export | 已由 `research_zotero` 承接 search/collections/item+children/annotations/read（附件全文分段）/export（8 种格式）。旧专用文献面板/阅读器 UI **未逐控件迁移**，作为展示层退役范围记录；`dsh-zotero@1.6.1` 已于 2026-12-19 从 profile 移除 |
+| `dsh-zotero` | `scholarly_*`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP、保存 Zotero | 七个源均已接入（前四个默认），含引文/核验；按最初只读要求，不提供保存到 Zotero |
+| `dsh-zotero` | 科研 SOP 34 个工作流、研究轨迹、解析缓存 | 套件有 25 个面向用户列出场景的工作流；并非旧 34 个 SOP 的逐条镜像（这是已记录的差异，不宣称完全等价） |
+| `dsh-inline-visuals` | 21 种会话内图表、`show_visual`/`edit_visual` 与客户端渲染 | **保留为通用可视化伴随插件**，没有被本套件替代，因此不在移除清单中 |
 
-**结论：v0.1.0 已发布到 GitHub，是可运行的统一核心和可测试基线；但 UI/阅读器及 inline visuals 仍未全部对齐，不是“全部旧能力替代完成”的最终版。** 在达到完整对齐之前不会执行旧插件卸载。
+**切换结论：** 2026-12-19 已完成最终切换。新套件已部署，旧 `dsh-zotero` 已禁用并移除，GitHub v0.1.0 Release 和 Windows/Linux CI 均通过；通用 inline visuals 作为伴随插件保留。Zotero 专用面板/阅读器 UI 及旧 34 个 SOP 的非重叠项是已记录的展示/流程差异，不宣称逐控件、逐 SOP 等价；若这些差异是硬性验收条件，应回滚至 `releases/before-cutover/` 备份并继续迁移，不应把当前版本描述为完全同构替代。

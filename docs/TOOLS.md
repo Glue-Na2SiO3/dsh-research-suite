@@ -30,4 +30,4 @@
 - 共七个外部文献源适配器；默认启用四个核心源，其余可按 `sources` 选择。未实现 Zotero 云端 API、Zotero 写入或本地阅读器 UI。
 - `research_verify` 只核验 Crossref/OpenAlex 能提供的元数据；无法证明某文献“不存在”。
 - `research_similarity` 只与用户提供的本地语料比对；不连接查重数据库。
-- 本版本不提供 Zotero 数据库读写、Zotero 阅读器 UI 或行内 `show_visual` 图表；旧插件暂保留。
+- 本版本不提供 Zotero 数据库写入（`research_zotero` 只读），也不移植旧 Zotero 专用面板/阅读器 UI；阅读与检索通过 `research_read`、`research_zotero` 和科研模式完成。通用 `dsh-inline-visuals@1.2.0` 作为伴随插件保留，仍提供旧 `show_visual`/`edit_visual` 会话内图表；它不属于科研工作流套件的替代对象。

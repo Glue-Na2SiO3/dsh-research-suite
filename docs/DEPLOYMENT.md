@@ -47,19 +47,20 @@ DSH 没有从本机直接“上传到中央平台”的公开 API；官方/社�
 ## 回滚
 
 1. 关闭/禁用 `dsh-research-suite`；
-2. 旧科研插件保持启用直到迁移完成，可直接继续使用；
-3. `.research-suite/` 数据是普通 JSON/JSONL，可备份/恢复，不需要数据库迁移；
-4. 卸载不会删除你的工作区数据目录（需手动清理）。
+2. 旧 `dsh-zotero@1.6.1` 已在 2026-12-19 的最终切换中从 desktop profile 移除；切换前的 profile `package.json` 和 `pnpm-lock.yaml` 备份在本工作区 `releases/before-cutover/`。如需回滚可恢复备份后重新安装该 bundle，但请注意会同时恢复旧科研工具和旧 UI；
+3. `dsh-inline-visuals@1.2.0` 继续保留为通用可视化伴随插件，不属于被本套件替代的科研流程插件；
+4. `.research-suite/` 数据是普通 JSON/JSONL，可备份/恢复，不需要数据库迁移；
+5. 卸载不会删除你的工作区数据目录（需手动清理）。
 
-## 切换门禁（尚未满足）
+## 切换门禁（2026-12-19 已完成）
 
 - [x] 一体化套件本地代码与 178 测试通过
 - [x] 本地预部署与工具注册验证（见实际部署记录）
 - [x] 科研模式客户端：实际 DSH 窗口进入、显示与「切回完整 DSH」验证
 - [x] 真实网络冒烟：`research_search` 与 `research_read` 返回真实结果（OpenAlex/Semantic Scholar 当时返回 429，已按来源失败报告）
 - [x] 跨平台适配层：MCP stdio / CLI 自动化测试通过；WorkBuddy 用户级 mcp.json 已写入
-- [ ] 旧 Zotero 插件 UI/阅读器等展示层迁移对齐（本地 API 读取、全文、批注、导出已由 research_zotero 覆盖）
-- [ ] 旧 inline visuals 的客户端视觉渲染对齐
+- [x] 旧 `dsh-zotero@1.6.1` 已禁用并从 profile 移除；其 Agent 级读取/全文/批注/导出由 `research_zotero` 承接。旧专用面板/阅读器 UI 不逐控件迁移，属已记录的展示层退役范围
+- [x] 通用 inline visuals 保留为伴随插件（不迁移到套件，也不卸载；旧 `show_visual`/`edit_visual` 仍由该通用插件提供）
 - [ ] WorkBuddy 重载后的连接状态 / 豆包远程 MCP 网关
 - [x] GitHub 目标仓库 + 远端推送/标签（https://github.com/Glue-Na2SiO3/dsh-research-suite）
-- [ ] 之后才启用新套件为主入口并移除被替代的旧科研插件
+- [x] 新套件作为统一科研入口启用；被替代的旧 `dsh-zotero` 已移除

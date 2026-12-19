@@ -6,7 +6,7 @@ DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、�
 
 > **当前版本：v0.1.0（初始公开版，迁移进行中）**
 >
-> 本版本已经提供统一的 Host 工具层、25 个可调用的科研技能、DSH 内的全屏「科研模式」窗口，以及跨平台的 MCP / CLI 适配层，完成 178 个自动化测试用例。旧科研插件（`dsh-zotero`、`dsh-inline-visuals`）**尚未移除**，作为 Zotero 界面/文献面板和行内可视化的回退保留；在完成全部旧能力对齐和远端发布之前，不执行最终切换。详见 [COVERAGE.md](docs/COVERAGE.md)。
+> 本版本提供统一的 Host 工具层、25 个可调用的科研技能、DSH 内的全屏「科研模式」窗口，以及跨平台的 MCP / CLI 适配层，完成 178 个自动化测试用例（Windows 本地 + Linux GitHub Actions 均通过）。公开 GitHub 仓库与 v0.1.0 Release 已发布。**最终切换已执行：旧 `dsh-zotero@1.6.1` 已从 DSH profile 禁用并移除**；`dsh-inline-visuals@1.2.0` 保留为通用可视化伴随插件（不是被替代的科研检索/文献插件）。旧 Zotero 专用面板/阅读器没有逐控件迁移，其能力由 `research_read`、`research_zotero` 与科研模式以工具/对话方式承接；保留的差异见 [COVERAGE.md](docs/COVERAGE.md)。
 
 ## 主要能力
 
@@ -125,7 +125,7 @@ node scripts/export-prompts.mjs   # 重新生成 prompts/*.md
 
 当前测试：**178 个用例全部通过**，覆盖正常流程、边界输入、异常输入、长文档窗口、PDF/DOCX 解析、批处理、并发写入、客户端注册、MCP/CLI 协议、Zotero 只读适配和工具注册。测试报告在 [reports/test-report.json](reports/test-report.json)，详情见 [docs/TESTING.md](docs/TESTING.md)。
 
-> “178 个自动化用例通过”不等于 178 次独立真实用户试验，也不构成绝无缺陷的保证。最终切换仍需完成旧插件能力对齐、真实环境冒烟测试和发布验证。
+> “178 个自动化用例通过”不等于 178 次独立真实用户试验，也不构成绝无缺陷的保证。真实环境的来源限流、校园网、不同系统和真实论文质量仍应在使用中持续观察。
 
 ## 工程结构
 

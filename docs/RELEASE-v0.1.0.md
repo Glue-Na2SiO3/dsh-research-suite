@@ -21,7 +21,7 @@ Status: **published v0.1.0** — https://github.com/Glue-Na2SiO3/dsh-research-su
 - DBLP returned an anti-bot HTTP 202 page during live smoke; DBLP code is covered by mocked tests and reports source failure honestly.
 - Zotero local API integration is tested with mocks; local Zotero must be running with Settings → Advanced local API enabled.
 - WorkBuddy user-level MCP config is written, but its GUI connection status is not yet confirmed after reload.
-- Old `dsh-zotero` and `dsh-inline-visuals` plugins remain enabled as rollback while UI/reader parity is incomplete.
+- Cutover after this release build: `dsh-zotero@1.6.1` was disabled and removed from the DSH profile; `dsh-inline-visuals@1.2.0` remains as a generic visualization companion. The old Zotero-specific panel/reader UI is not ported control-for-control; agent-facing Zotero tasks are covered by `research_zotero`/`research_read`, and the research-mode window is the new focused UI.
 
 ## Release artifacts
 
