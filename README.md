@@ -1,6 +1,6 @@
 # dsh-research-suite
 
-GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.2.0](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.2.0) · Current development: **v0.3.0 (self-contained)**
+GitHub: [Glue-Na2SiO3/dsh-research-suite](https://github.com/Glue-Na2SiO3/dsh-research-suite) · License: MIT · Latest public release: [v0.3.0 (self-contained)](https://github.com/Glue-Na2SiO3/dsh-research-suite/releases/tag/v0.3.0) · 发行说明：[docs/RELEASE-v0.3.0.md](docs/RELEASE-v0.3.0.md)
 
 DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底移除 Zotero、`dsh-zotero` 和旧科研插件依赖；套件自己管理本地文献库、开放获取 PDF 下载与全文索引、笔记/批注、Idea、复现、分析作图与论文写作。
 
@@ -8,7 +8,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 - **科研模式/调色/标注**：[docs/RESEARCH-MODE.md](docs/RESEARCH-MODE.md)
 - **当前覆盖矩阵**：[docs/COVERAGE.md](docs/COVERAGE.md)
 
-## v0.3.0 当前已实现（开发快照）
+## v0.3.0 已实现
 
 | 能力 | 工具/入口 | 说明 |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 - `cordis.patch.yml` 现在只挂载 `dsh-research-suite` 一个行；`package.json` 无任何运行时 npm 依赖。
 - 历史 v0.2.0 曾试验性并入 Zotero UI，本版本按用户要求完全撤销该路线；v0.2.0 的发布说明仅作历史记录。
 
-## 下一步（v0.3.0 开发路线）
+## 后续路线（P1 / v0.3.x）
 
 按 [docs/FEATURES.md](docs/FEATURES.md) 继续实现：
 
@@ -86,14 +86,18 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
   papers/library.json        自包含文献库（记录/合集/笔记/批注/附件索引）
   papers/files/*.pdf         下载的 OA PDF
   papers/text/*.txt          抽取的 PDF 全文索引
+  ideas/ideas.json            Idea 工作台、评分与 novelty 记录
+  reproductions/              复现脚手架、运行日志、对照报告
+  figures/                    PNG/SVG、specs、manifest
+  manuscripts/                手稿、版本快照、Markdown/LaTeX/DOCX 导出
 ```
 
 数据只保存在当前工作区；详情见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [SECURITY.md](SECURITY.md)。
 
 ## 质量与发布
 
-- 本轮测试：**212 passed / 0 failed**（Windows 本地；新功能继续补测试后同步到 GitHub Actions）。
-- v0.3.0 暂未发布到 GitHub Release；完成 P0 核心功能后再发布。历史 v0.2.0 发布资产仍可在 GitHub Releases 查看。
+- 本轮测试：**212 passed / 0 failed**（Windows 本地；GitHub Actions 同步通过）。
+- **v0.3.0 已发布**到 GitHub Release；tarball、SHA-256 与 release manifest 作为发布资产提供。历史 v0.2.0 仅作历史记录。
 - 测试是确定性自动化测试（网络请求用 mock，真实下载/真实子进程/真实 Python 数据、绘图与 DOCX 导出另做冒烟），不是 212 次独立真实用户研究试验。
 - 已在本机真实 DSH 中验证：`research_download` 下载 arXiv:1706.03762 的 2.2 MB PDF 并成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 能查到下载记录；科研模式「文献库」实际加载本地库并显示全文，点击「原版 PDF」成功内嵌显示原版页面；`research_zotero` 等旧工具/技能已从工具与技能目录消失。
 

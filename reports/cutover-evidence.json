@@ -1,7 +1,7 @@
 {
   "version": "0.3.0",
   "date": "2026-12-19",
-  "status": "development snapshot; not yet released to GitHub",
+  "status": "v0.3.0 release; self-contained research suite",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -32,14 +32,25 @@
     "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
     "pages": 15,
     "textChars": 39882,
-    "pdfPath": ".research-suite/papers/files/pdf-bdfaa68d8984f0dc02be02.pdf",
-    "textPath": ".research-suite/papers/text/pdf-bdfaa68d8984f0dc02be02.txt",
+    "pdfPath": ".research-suite/papers/files/pdf-bdfaa68d8984f0dc02be.pdf",
+    "textPath": ".research-suite/papers/text/pdf-bdfaa68d8984f0dc02be.txt",
     "librarySearchFound": true,
     "cockpitLoadedLibrary": true,
     "originalPdfRenderedInEmbeddedViewer": true,
-    "wordSpacingFixed": true
+    "wordSpacingFixed": true,
+    "dataProfileAndCompareVerified": true,
+    "plotPng": ".research-suite/figures/smoke-method-comparison.png",
+    "plotSvg": ".research-suite/figures/smoke-method-comparison.svg",
+    "manuscriptCreated": true,
+    "manuscriptExports": ["markdown", "latex", "docx"],
+    "manuscriptCitationStyle": "gbt7714",
+    "manuscriptDocxParagraphsReadBack": 18,
+    "ideaToolListed": true,
+    "reproToolListed": true,
+    "manuscriptToolListed": true
   },
   "featureRoadmap": "docs/FEATURES.md",
   "previousRelease": "v0.2.0 (historical Zotero-composition experiment; superseded)",
-  "nextSteps": ["reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
+  "releaseNotes": "docs/RELEASE-v0.3.0.md",
+  "nextSteps": ["reader UI advanced filters/PDF highlights", "researcher-perspective P1 features"]
 }

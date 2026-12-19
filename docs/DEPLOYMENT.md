@@ -21,13 +21,13 @@
 - `research_library add/list/stats` 可用；数据写入 `<workspace>/.research-suite/papers/library.json`。
 - `research_download` 可下载合法 OA PDF 到 `.research-suite/papers/files/` 并索引文本到 `.research-suite/papers/text/`。
 - 科研模式「调色」「批注与高亮」可用。
-- `node scripts/run-tests.mjs` 退出码 0，当前为 **212** 项（v0.3.0 开发快照；新功能继续补测试）。
+- `node scripts/run-tests.mjs` 退出码 0，当前为 **212** 项（v0.3.0 发布版；新功能继续补测试）。
 - 对真实 arXiv:1706.03762 的冒烟：下载 2.2 MB PDF、15 页、39,882 字符索引（词间距已修复）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文；「原版 PDF」按钮内嵌显示原版页面。
 
 ## GitHub 与发布
 
 - 仓库：https://github.com/Glue-Na2SiO3/dsh-research-suite （public, MIT）。
-- v0.2.0 Release 为历史发布（曾尝试 Zotero UI 并包）；v0.3.0 将发布移除 Zotero 后自包含的版本，发布前以 `main` 为准。
+- v0.2.0 Release 为历史发布（曾尝试 Zotero UI 并包）；**v0.3.0 已发布**移除 Zotero 后的自包含版本，发布说明见 `docs/RELEASE-v0.3.0.md`，附件见 GitHub Releases。
 - 推送使用本机 Git credential store；`gh` CLI 本身未登录并不影响 git push/API。
 
 ## 回滚
@@ -47,7 +47,7 @@
 - [x] `research_repro`：脚手架、信息卡、真实命令运行记录、指标对照报告
 - [x] `research_data` / `research_plot`：profile、统计检验、相关、PNG/SVG 出图与 manifest
 - [x] `research_manuscript`：章节/版本、本地引用解析、Markdown/LaTeX/DOCX 导出
-- [ ] P1 补充功能、驾驶舱进阶与最终 v0.3.0 Release
+- [x] 最终 v0.3.0 Release（tarball、SHA-256、release manifest）
 - [x] 自包含科研驾驶舱首版：本地库列表/文本精读/笔记批注/原版 PDF 嵌入；进阶筛选/PDF内高亮待续
-- [ ] 研究员补充能力（系统综述、证据矩阵、样本量、投稿/伦理等）
-- [ ] v0.3.0 GitHub Actions、Release 与 CI
+- [ ] P1 补充功能、驾驶舱进阶与研究员补充能力（系统综述、证据矩阵、样本量、投稿/伦理等）
+- [x] v0.3.0 GitHub Actions 与 CI（212 tests）

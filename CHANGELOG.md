@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — 2026-12-19 (development)
+## 0.3.0 — 2026-12-19
 
 ### Removed
 
@@ -29,6 +29,7 @@
 
 - 212 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 39,882 chars indexed with corrected spacing), visible and readable in the cockpit; original PDF embeds and renders in the DSH window; `research_idea list` and `research_repro list` live in the tool catalog; live `research_data profile/compare` and `research_plot bar` produced verified PNG/SVG and a readable figure; a real manuscript was created, snapshotted, and exported to Markdown/LaTeX/DOCX with local citations resolved and DOCX paragraphs read back.
 - Real DSH tool/skill catalog no longer contains Zotero capabilities; `research_library` and `research_download` are live.
+- GitHub Actions CI passed; v0.3.0 GitHub Release, npm-pack tarball, SHA-256 and release manifest published. See `docs/RELEASE-v0.3.0.md`.
 
 ## 0.2.0 — 2026-12-19
 
