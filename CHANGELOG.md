@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 — 2026-12-20
+
+### Added
+
+- Global toast notification (`role=status aria-live=polite`) for task created/updated, task status changed, bulk update and chart generated; auto-dismiss after 3.2s; bottom-right fixed, responsive full-width on narrow screens; reduced-motion compatible; logs remain inline too.
+
 ## 0.19.0 — 2026-12-20
 
 ### Added

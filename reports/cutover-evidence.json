@@ -1,7 +1,7 @@
 {
-  "version": "0.19.0",
+  "version": "0.20.0",
   "date": "2026-12-19",
-  "status": "v0.19.0 released; real Edge headless CSS compatibility audit added; DSH standalone URL auth boundary recorded",
+  "status": "v0.20.0 released; global toast feedback for task/create/edit/status/bulk/chart with auto-dismiss and reduced-motion compatibility",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.18.0 (task list >100 fix; superseded by v0.19.0)",
-  "releaseNotes": "docs/RELEASE-v0.19.0.md",
+  "previousRelease": "v0.19.0 (Edge headless audit; superseded by v0.20.0)",
+  "releaseNotes": "docs/RELEASE-v0.20.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

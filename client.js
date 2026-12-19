@@ -342,6 +342,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-overlay::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:var(--rs-borderStrong, rgba(138,163,190,.4)); background-clip:padding-box; }
       .rs-overlay::-webkit-scrollbar-thumb:hover { background:var(--rs-muted, #aab4c0); background-clip:padding-box; }
       @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rs-overlay .rs-card, .rs-overlay .rs-palette-panel, .rs-overlay .rs-chart-panel, .rs-overlay .rs-dashboard-card { background:var(--rs-surface, #18202b); } }
+      @keyframes rs-toast-in { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+      .rs-toast { position:fixed; right:26px; bottom:26px; z-index:60; max-width:min(360px, calc(100vw - 40px)); padding:11px 15px; border:1px solid var(--rs-accent, #7d9fc4); border-radius:12px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 16px 40px var(--rs-shadow, rgba(0,0,0,.28)); font-size:12px; line-height:1.55; animation:rs-toast-in .24s ease both; }
+      .rs-toast[data-tone="error"] { border-color:#e37272; color:#ffd6d6; }
+      @media (max-width:640px) { .rs-toast { right:14px; bottom:14px; left:14px; max-width:none; } }
       .rs-examples { margin-top:26px; }
       .rs-examples h2 { margin:0 0 6px; font-size:13px; font-weight:620; }
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
@@ -619,6 +623,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const [customAccent, setCustomAccent] = React.useState(() => readStored(ACCENT_KEY, '') || '');
       const [paletteOpen, setPaletteOpen] = React.useState(false);
+      const [toast, setToast] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
       const [settingsNotice, setSettingsNotice] = React.useState('');
       const [settingsError, setSettingsError] = React.useState('');
@@ -754,6 +759,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
       }, [mode, view]);
+      React.useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(current => current && current.id === toast.id ? null : current), 3200);
+        return () => clearTimeout(timer);
+      }, [toast]);
       React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
       React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
@@ -863,6 +873,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const cards = copy.cards;
       const examples = copy.examples;
       const L = (zh, en) => lang === 'en' ? en : zh;
+      const showToast = (message, tone = 'success') => setToast({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, message, tone });
       const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
       const vars = { ...(theme.vars || AUTO_VARS) };
       const hasCustomAccent = /^#[0-9a-f]{6}$/i.test(customAccent);
@@ -1053,6 +1064,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo');
           setEditingTaskId('');
           setTaskNotice(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
+          showToast(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: editing ? 'task-edit' : 'task', detail: taskTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
@@ -1072,6 +1084,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           await callBridge('workspace.taskUpdate', { taskId, patch: { status } });
           setTaskNotice(L('任务状态已更新。', 'Task status updated.'));
+          showToast(L('任务状态已更新。', 'Task status updated.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-status', detail: `${taskId} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
@@ -1084,6 +1097,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const result = await callBridge('workspace.taskBulkStatus', { taskIds, status });
           const count = result?.updated ?? taskIds.length;
           setTaskNotice(L(`已批量更新 ${count} 个任务。`, `Updated ${count} tasks.`));
+          showToast(L(`已批量更新 ${count} 个任务。`, `Updated ${count} tasks.`));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-bulk', detail: `${taskIds.length} → ${status}` }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); }
@@ -1145,6 +1159,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const result = await callBridge('chart.generate', payload);
           const message = L(`已生成图表：${result.title || chartType}（${result.id}）。对应图与 spec 已进入图库。`, `Generated chart: ${result.title || chartType} (${result.id}). The figure and spec are in the gallery.`);
           setChartNotice(message); setLibExportNotice(message);
+          showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'chart', detail: result.title || chartType }, ...previous].slice(0, 80));
           setFigurePanelOpen(true); await loadFigureGallery();
         } catch (error) { setChartError(error.message || String(error)); }
@@ -1837,9 +1852,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const contentView = view === 'home' ? homeView : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views') },
         ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], onClick: () => setView(item[0]) }, item[1])));
+      const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
       return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
         h('style', null, STYLE, COCKPIT_STYLE),
-        h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer));
+        h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer, toastView));
     }
 
     return {
