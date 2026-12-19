@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 — 2026-12-20
+
+### Added
+
+- Task board client-side filter (`taskQuery` / `visibleTaskList`) over title, owner, notes, priority, status and due date; empty state says “没有匹配任务”; header has `筛选任务…` search input.
+
 ## 0.22.0 — 2026-12-20
 
 ### Added

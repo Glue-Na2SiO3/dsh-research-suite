@@ -517,6 +517,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-board-summary { flex-shrink:0; padding:5px 10px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:11px; font-weight:600; }
       .rs-task-board-tools { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; }
       .rs-task-board-tools .rs-btn { min-height:30px; padding:6px 9px; font-size:10px; }
+      .rs-task-search { width:150px; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:var(--rs-surface, rgba(127,127,127,.06)); color:var(--rs-text, inherit); font:inherit; font-size:10px; }
+      .rs-task-search::placeholder { color:var(--rs-muted, #aab4c0); }
       .rs-task-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
       .rs-task-composer-grid { display:grid; grid-template-columns:minmax(180px,1.8fr) repeat(2,minmax(110px,.9fr)) repeat(2,minmax(100px,.7fr)) auto; gap:8px; align-items:end; }
       .rs-task-field { display:flex; min-width:0; flex-direction:column; gap:4px; color:var(--rs-muted, #aab4c0); font-size:10px; }
@@ -694,6 +696,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [chartTitle, setChartTitle] = React.useState('');
       const [chartTheme, setChartTheme] = React.useState('colorblind');
       const [taskTitle, setTaskTitle] = React.useState('');
+      const [taskQuery, setTaskQuery] = React.useState('');
       const [taskOwner, setTaskOwner] = React.useState('');
       const [taskDue, setTaskDue] = React.useState('');
       const [taskPriority, setTaskPriority] = React.useState('normal');
@@ -1827,8 +1830,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         }
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-export', detail: format }, ...previous].slice(0, 80));
       };
+      const taskQueryNorm = taskQuery.trim().toLowerCase();
+      const visibleTaskList = taskQueryNorm ? taskList.filter(task => [task.title, task.owner, task.notes, task.priority, task.status, task.due].join(' ').toLowerCase().includes(taskQueryNorm)) : taskList;
       const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
-        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('div', { className: 'rs-task-board-tools' }, h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('csv'), disabled: !taskList.length }, L('导出任务 CSV', 'Export tasks CSV')), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('markdown'), disabled: !taskList.length }, L('导出任务 MD', 'Export tasks MD')))),
+        h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('div', { className: 'rs-task-board-tools' }, h('input', { type: 'search', className: 'rs-task-search', value: taskQuery, placeholder: L('筛选任务…', 'Filter tasks…'), 'aria-label': L('筛选任务', 'Filter tasks'), onChange: event => setTaskQuery(event.target.value) }), h('span', { className: 'rs-task-board-summary' }, `${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('csv'), disabled: !taskList.length }, L('导出任务 CSV', 'Export tasks CSV')), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('markdown'), disabled: !taskList.length }, L('导出任务 MD', 'Export tasks MD')))),
         h('div', { className: 'rs-task-composer' }, h('div', { className: 'rs-task-composer-grid' },
           h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, maxLength: 300, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
@@ -1841,14 +1846,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           taskError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, taskError) : null,
           taskNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, taskNotice) : null),
         h('div', { className: 'rs-task-board' }, ...taskStatusOptions.map(status => {
-          const items = taskList.filter(item => (item.status || 'todo') === status.id);
+          const items = visibleTaskList.filter(item => (item.status || 'todo') === status.id);
           return h('section', { className: `rs-task-col rs-task-col-${status.id}`, key: status.id, 'aria-label': status.label },
             h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('div', { className: 'rs-task-col-tools' }, h('span', { className: 'rs-task-col-count' }, String(items.length)), status.id !== 'done' && items.length ? h('button', { type: 'button', className: 'rs-task-bulk', disabled: taskBusy, 'aria-label': `${L('完成本列全部任务', 'Complete all in column')}: ${status.label}`, onClick: () => bulkWorkspaceTaskStatus(items.map(item => item.id), 'done') }, L('完成本列', 'Complete all')) : null)),
             ...(items.length ? items.map(task => h('article', { className: 'rs-task-card', key: task.id },
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
               h('div', { className: 'rs-task-card-meta' }, `${task.owner || L('未指派', 'Unassigned')}${task.due ? ` · ${task.due}` : ''} · ${task.priority || 'normal'}`),
               task.notes ? h('div', { className: 'rs-task-card-notes' }, clip(task.notes, 180)) : null,
-              h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, L('暂无任务', 'No tasks'))]));
+              h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, taskQuery.trim() ? L('没有匹配任务', 'No matching tasks') : L('暂无任务', 'No tasks'))]));
         })));
       const ideaMetricDefs = [['novelty', L('新颖性', 'Novelty')], ['impact', L('影响力', 'Impact')], ['feasibility', L('可行性', 'Feasibility')], ['dataReadiness', L('数据就绪', 'Data readiness')], ['risk', L('风险', 'Risk')]];
       const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };

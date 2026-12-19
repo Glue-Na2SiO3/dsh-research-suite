@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -186,8 +186,10 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /scoreWorkspaceIdea/);
   assert.match(code, /workspace\.ideaScore/);
   assert.match(code, /rs-idea-score-grid/);
+  assert.match(code, /taskQuery/);
+  assert.match(code, /visibleTaskList/);
+  assert.match(code, /rs-task-search/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);
 });
-
