@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { mapZoteroItem, zoteroRequest, DEFAULT_ZOTERO_BASE_URL } from '../lib/zotero.js';
-import { jsonResponse, textResponse } from './helpers.mjs';
+import { jsonResponse, textResponse, withTempDir } from './helpers.mjs';
 
 const ITEM = {
   key: 'ITEM1',
@@ -105,4 +108,63 @@ test('zotero HTTP 403 produces a local-API-disabled error', async () => {
 test('zotero rejects unknown actions and non-loopback base URLs', async () => {
   await assert.rejects(() => zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'delete-everything', {}, { fetchImpl: async () => jsonResponse([]) }), error => error.code === 'INVALID_INPUT');
   await assert.rejects(() => zoteroRequest('https://example.org/api', 'collections', {}, { fetchImpl: async () => jsonResponse([]) }), error => error.code === 'INVALID_INPUT');
+});
+
+test('zotero read resolves a PDF/text attachment and reads its local content', async () => {
+  await withTempDir(async workspace => {
+    const localFile = path.join(workspace, 'zotero-note.txt');
+    await writeFile(localFile, 'Zotero full text sentence one. Second sentence.', 'utf8');
+    const fetchImpl = async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith('/file/view/url')) return textResponse(pathToFileURL(localFile).href, 200);
+      if (url.pathname.endsWith('/children')) return jsonResponse([{ key: 'ATTACH1', data: { key: 'ATTACH1', itemType: 'attachment', title: 'Paper text', contentType: 'text/plain', parentItem: 'ITEM1' } }]);
+      if (url.pathname.endsWith('/items/ATTACH1')) return jsonResponse({ key: 'ATTACH1', data: { key: 'ATTACH1', itemType: 'attachment', title: 'Paper text', contentType: 'text/plain', parentItem: 'ITEM1' } });
+      if (url.pathname.endsWith('/items/ITEM1')) return jsonResponse(ITEM);
+      throw new Error(`unexpected ${url.pathname}`);
+    };
+    const result = await zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'read', { itemKey: 'ITEM1' }, { fetchImpl, root: workspace });
+    assert.equal(result.attachmentKey, 'ATTACH1');
+    assert.equal(result.locationKind, 'file');
+    assert.equal(result.fulltextAvailable, true);
+    assert.match(result.document.text, /Zotero full text sentence one/);
+  });
+});
+
+test('zotero read returns a bounded window with continuation offset', async () => {
+  await withTempDir(async workspace => {
+    const localFile = path.join(workspace, 'long-note.txt');
+    await writeFile(localFile, `${'A'.repeat(180)} ${'B'.repeat(180)} ${'C'.repeat(180)}`, 'utf8');
+    const fetchImpl = async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith('/file/view/url')) return textResponse(pathToFileURL(localFile).href, 200);
+      if (url.pathname.endsWith('/items/ATTACH1')) return jsonResponse({ key: 'ATTACH1', data: { key: 'ATTACH1', itemType: 'attachment', title: 'Long note', contentType: 'text/plain', linkMode: 'imported_file' } });
+      throw new Error(`unexpected ${url.pathname}`);
+    };
+    const first = await zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'read', { itemKey: 'ATTACH1', maxChars: 200 }, { fetchImpl, root: workspace });
+    assert.equal(first.document.isTruncated, true);
+    assert.ok(first.document.nextStart > 0);
+    const second = await zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'read', { itemKey: 'ATTACH1', start: first.document.nextStart, maxChars: 200 }, { fetchImpl, root: workspace });
+    assert.equal(second.document.start, first.document.nextStart);
+    assert.match(second.document.text, /B/);
+  });
+});
+
+test('zotero read reports an item without attachments', async () => {
+  const fetchImpl = async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith('/children')) return jsonResponse([{ key: 'NOTE1', data: { itemType: 'note', parentItem: 'ITEM1' } }]);
+    return jsonResponse(ITEM);
+  };
+  await assert.rejects(() => zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'read', { itemKey: 'ITEM1' }, { fetchImpl }), error => error.code === 'ZOTERO_NO_ATTACHMENT');
+});
+
+test('zotero export formats a citation from the item metadata', async () => {
+  const exportItem = { ...ITEM, data: { ...ITEM.data, creators: [{ firstName: 'Alice', lastName: 'Doe' }, { firstName: 'Bob', lastName: 'Li' }] } };
+  const fetchImpl = async () => jsonResponse(exportItem);
+  const result = await zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'export', { itemKey: 'ITEM1', format: 'bibtex' }, { fetchImpl });
+  assert.equal(result.format, 'bibtex');
+  assert.match(result.citation, /@article/);
+  assert.match(result.citation, /A Zotero Paper/);
+  const apa = await zoteroRequest(DEFAULT_ZOTERO_BASE_URL, 'export', { itemKey: 'ITEM1' }, { fetchImpl });
+  assert.match(apa.citation, /^Doe, A\., & Li, B\./);
 });

@@ -11,9 +11,9 @@ Status: **local release candidate; not pushed to GitHub yet** (no target remote 
 - Citations: APA, IEEE, GB/T 7714, MLA, Chicago, BibTeX, RIS, CSL JSON; BibTeX parser/library/import/export/dedupe; Crossref/OpenAlex verification with retracted/unavailable distinctions.
 - Research records: projects, JSONL logs, claim/evidence ledger, experiments.
 - Local similarity triage (explicitly not formal plagiarism detection).
-- Read-only local Zotero API tool: search, collections, item children, annotations.
+- Read-only local Zotero API tool: search, collections, item children, annotations, attachment full text (local file/URL, bounded windows) and citation export.
 - Cross-platform: MCP stdio server, one-shot CLI, generated OpenAI tool definitions / prompt bundle.
-- Test suite: **174 passed / 0 failed** (Windows, Node 24.22.3, Python 3.12.14). See `reports/test-report.json`.
+- Test suite: **178 passed / 0 failed** (Windows, Node 24.22.3, Python 3.12.14). See `reports/test-report.json`.
 
 ## Verification caveats
 

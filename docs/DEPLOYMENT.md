@@ -23,7 +23,7 @@ DSH 插件通过 profile 的 `plugin_manager` 安装本地 bundle。该步骤会
 - 在测试工作区调用 `research_project create` 后在 `<workspace>/.research-suite/state.json` 看到项目；
 - 输入文本路径 `research_read` 返回文本窗口；
 - 以含 DOI 的文献运行 `research_cite` 得到格式；
-- 用临时目录运行 `node scripts/run-tests.mjs`，退出码 0 且 174 通过。
+- 用临时目录运行 `node scripts/run-tests.mjs`，退出码 0 且 178 通过。
 
 ## 从 GitHub 安装 / 同步
 
@@ -52,7 +52,7 @@ DSH 没有从本机直接“上传到中央平台”的公开 API；官方/社�
 
 ## 切换门禁（尚未满足）
 
-- [x] 一体化套件本地代码与 174 测试通过
+- [x] 一体化套件本地代码与 178 测试通过
 - [x] 本地预部署与工具注册验证（见实际部署记录）
 - [x] 科研模式客户端：实际 DSH 窗口进入、显示与「切回完整 DSH」验证
 - [x] 真实网络冒烟：`research_search` 与 `research_read` 返回真实结果（OpenAlex/Semantic Scholar 当时返回 429，已按来源失败报告）

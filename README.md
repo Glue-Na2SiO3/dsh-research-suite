@@ -4,14 +4,14 @@ DeepSeek Harness 的一体化科研 Agent 套件。目标是把文献检索、�
 
 > **当前版本：v0.1.0（初始公开版，迁移进行中）**
 >
-> 本版本已经提供统一的 Host 工具层、25 个可调用的科研技能、DSH 内的全屏「科研模式」窗口，以及跨平台的 MCP / CLI 适配层，完成 174 个自动化测试用例。旧科研插件（`dsh-zotero`、`dsh-inline-visuals`）**尚未移除**，作为 Zotero 界面/文献面板和行内可视化的回退保留；在完成全部旧能力对齐和远端发布之前，不执行最终切换。详见 [COVERAGE.md](docs/COVERAGE.md)。
+> 本版本已经提供统一的 Host 工具层、25 个可调用的科研技能、DSH 内的全屏「科研模式」窗口，以及跨平台的 MCP / CLI 适配层，完成 178 个自动化测试用例。旧科研插件（`dsh-zotero`、`dsh-inline-visuals`）**尚未移除**，作为 Zotero 界面/文献面板和行内可视化的回退保留；在完成全部旧能力对齐和远端发布之前，不执行最终切换。详见 [COVERAGE.md](docs/COVERAGE.md)。
 
 ## 主要能力
 
 | 能力 | 工具 / 工作流 | 说明 |
 | --- | --- | --- |
 | 多源文献检索 | `research_search` · `research-literature-search` | arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP；合并去重、保留来源状态和开放获取链接 |
-| Zotero 只读访问 | `research_zotero` | 经 Zotero 官方本地 API 读取本地文库检索、合集、条目、子项与批注；需要 Zotero 运行并开启本地 API |
+| Zotero 只读访问 | `research_zotero` | 经 Zotero 官方本地 API 读取本地文库检索、合集、条目、子项、批注、附件全文，并导出引文；需要 Zotero 运行并开启本地 API |
 | 分段阅读 | `research_read` · `research-paper-reading` | DOI / arXiv / URL / 本地 PDF、DOCX、Markdown、TeX；返回 `next_start` 便于续读 |
 | 批量文献解析 | `research_ingest` | 批量 PDF、DOCX、文本；抽取页数、标题层级、摘要启发式，保存规范化 JSON |
 | 引用与核验 | `research_cite` · `research_verify` | APA / IEEE / GB/T 7714 / MLA / Chicago / BibTeX / RIS / CSL JSON；Crossref 核验与撤稿状态 |
@@ -121,9 +121,9 @@ node scripts/run-tests.mjs        # 生成 reports/test-report.json 和 TAP 输�
 node scripts/export-prompts.mjs   # 重新生成 prompts/*.md
 ```
 
-当前测试：**174 个用例全部通过**，覆盖正常流程、边界输入、异常输入、长文档窗口、PDF/DOCX 解析、批处理、并发写入、客户端注册、MCP/CLI 协议、Zotero 只读适配和工具注册。测试报告在 [reports/test-report.json](reports/test-report.json)，详情见 [docs/TESTING.md](docs/TESTING.md)。
+当前测试：**178 个用例全部通过**，覆盖正常流程、边界输入、异常输入、长文档窗口、PDF/DOCX 解析、批处理、并发写入、客户端注册、MCP/CLI 协议、Zotero 只读适配和工具注册。测试报告在 [reports/test-report.json](reports/test-report.json)，详情见 [docs/TESTING.md](docs/TESTING.md)。
 
-> “174 个自动化用例通过”不等于 174 次独立真实用户试验，也不构成绝无缺陷的保证。最终切换仍需完成旧插件能力对齐、真实环境冒烟测试和发布验证。
+> “178 个自动化用例通过”不等于 178 次独立真实用户试验，也不构成绝无缺陷的保证。最终切换仍需完成旧插件能力对齐、真实环境冒烟测试和发布验证。
 
 ## 工程结构
 
@@ -143,7 +143,7 @@ lib/similarity.js        本地相似度辅助
 lib/venues.js            期刊会议查询
 lib/skills.js            25 个科研工作流提示词
 scripts/extract_documents.py  PDF/DOCX 解析桥
-tests/                   174 个自动化用例
+tests/                   178 个自动化用例
 prompts/                 由 lib/skills.js 生成的提示词集
 bin/                     MCP stdio 服务与单次 CLI 调用
 dist/                    平台无关工具清单 / OpenAI tools / prompts JSON

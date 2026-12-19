@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.1.0",
-  "startedAt": "2026-12-19T11:35:07.184Z",
-  "finishedAt": "2026-12-19T11:35:15.809Z",
+  "startedAt": "2026-12-19T11:39:28.230Z",
+  "finishedAt": "2026-12-19T11:39:36.863Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -17,8 +17,8 @@
     "tests\\workspace.test.mjs",
     "tests\\zotero.test.mjs"
   ],
-  "tests": 174,
-  "pass": 174,
+  "tests": 178,
+  "pass": 178,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -891,6 +891,26 @@
       "ok": true,
       "index": 174,
       "name": "zotero rejects unknown actions and non-loopback base URLs"
+    },
+    {
+      "ok": true,
+      "index": 175,
+      "name": "zotero read resolves a PDF/text attachment and reads its local content"
+    },
+    {
+      "ok": true,
+      "index": 176,
+      "name": "zotero read returns a bounded window with continuation offset"
+    },
+    {
+      "ok": true,
+      "index": 177,
+      "name": "zotero read reports an item without attachments"
+    },
+    {
+      "ok": true,
+      "index": 178,
+      "name": "zotero export formats a citation from the item metadata"
     }
   ]
 }

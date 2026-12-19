@@ -11,7 +11,7 @@
 | `research_bib` | 本地 BibTeX 文献库 | `action`: list/search/add/import/export/remove/dedupe；`content` 可为 BibTeX 或 JSON；可选 `output_file` 将导出写入工作区 |
 | `research_ingest` | 批量解析文献 | `paths`（≤100）或 `directory`、`recursive`、`limit` 1–100；PDF、DOCX、txt、md、tex、csv、json、html 等；按文件报告成功/失败；完整结果写 `.research-suite/parsed/` |
 | `research_venue` | 期刊/会议元数据 | `query`、`type` all/journal/conference/repository、`limit` 1–20；OpenAlex sources |
-| `research_zotero` | 本地 Zotero 只读访问 | `action`: search/collections/item/annotations；需本机 Zotero 运行并启用本地 API；只读，不写入数据库 |
+| `research_zotero` | 本地 Zotero 只读访问 | `action`: search/collections/item/annotations/read/export；read 支持原始附件 key 或自动选择 PDF 子附件并分段读全文，export 支持 apa/ieee/gbt7714/mla/chicago/bibtex/ris/csljson；需本机 Zotero 运行并启用本地 API；只读 |
 | `research_project` | 项目管理 | `action`: create/list/get/update；状态 planning/active/paused/completed/archived |
 | `research_log` | 科研日志 | `action`: add/list/search；kind：note/decision/experiment/reading/meeting/idea/todo/result/error；JSONL 追加 |
 | `research_claim` | 主张—证据台账 | `action`: add/list；status hypothesis/supported/contested/refuted；confidence 1–5；evidence 数组 |

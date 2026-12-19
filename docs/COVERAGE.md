@@ -34,7 +34,7 @@
 
 | 旧插件 | 能力 | 本套件状态 |
 | --- | --- | --- |
-| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/annotations | `research_zotero` 已提供 search/collections/item+children/annotations；仍缺文献面板/阅读器 UI 与完整 retrieve/export 语义 |
+| `dsh-zotero` | 本地 Zotero API 读：search/browse/get/annotations/fulltext/export | `research_zotero` 已提供 search/collections/item+children/annotations/read（附件全文分段）/export（8 种引文格式）；仍缺文献面板/阅读器 UI 与所有探索性展示语义 |
 | `dsh-zotero` | `scholarly_*`：arXiv、OpenAlex、Crossref、Semantic Scholar、PubMed、Europe PMC、DBLP、保存 Zotero | 七个源均已接入（前四个默认），含引文/核验；保存到 Zotero 未实现（只读原则） |
 | `dsh-zotero` | 科研 SOP 34 个工作流、研究轨迹、解析缓存 | 套件有 25 个工作流，但非一一映射 |
 | `dsh-inline-visuals` | 21 种会话内图表、`show_visual`/`edit_visual` 与客户端渲染 | 未迁移；仍保留旧插件 |

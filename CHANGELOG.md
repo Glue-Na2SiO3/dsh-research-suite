@@ -12,11 +12,11 @@
 - Local BibTeX library management, citation verification, venue metadata lookup.
 - Research project, log, claim-evidence and experiment records in `.research-suite/`.
 - Local similarity triage with explicit academic-integrity caveats.
-- 174 automated tests (all passing) and machine-readable test report.
+- 178 automated tests (all passing) and machine-readable test report.
 - DSH client research-mode overlay: `科研模式` launcher, full-screen research workspace, `切回完整 DSH`/Esc back, zh/en copy, persisted client-only state.
 - Cross-platform adapters: MCP stdio server (`bin/research-suite-mcp.mjs`), one-shot CLI (`bin/research-suite-call.mjs`), generated `dist/tool-manifest.json`, `dist/openai-tools.json`, `dist/prompts.json`.
 - Extended literature sources: PubMed, Europe PMC and DBLP in `research_search`; opt-in via `sources` while the original four remain the default.
-- Read-only `research_zotero` tool for the local Zotero API (search, collections, item/children, annotations).
+- Read-only `research_zotero` tool for the local Zotero API (search, collections, item/children, annotations, attachment full text via local file/URL, citation export).
 - Host deployment applied; live `research_search`/`research_read` smoke calls verified. WorkBuddy user MCP config written (verification requires WorkBuddy reload).
 - Documentation, prompt catalog, optional Python requirements, GitHub Actions CI.
 
