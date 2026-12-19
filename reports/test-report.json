@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
   "version": "0.3.0",
-  "startedAt": "2026-12-19T12:54:12.188Z",
-  "finishedAt": "2026-12-19T12:54:19.244Z",
+  "startedAt": "2026-12-19T12:58:37.261Z",
+  "finishedAt": "2026-12-19T12:58:45.911Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -16,13 +16,14 @@
     "tests\\integration.test.mjs",
     "tests\\literature.test.mjs",
     "tests\\paper-library.test.mjs",
+    "tests\\reproduction.test.mjs",
     "tests\\similarity.test.mjs",
     "tests\\ui-bridge.test.mjs",
     "tests\\verification.test.mjs",
     "tests\\workspace.test.mjs"
   ],
-  "tests": 194,
-  "pass": 194,
+  "tests": 199,
+  "pass": 199,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -34,7 +35,7 @@
     {
       "ok": true,
       "index": 2,
-      "name": "MCP tools/list exposes 15 tools with JSON Schemas"
+      "name": "MCP tools/list exposes 16 tools with JSON Schemas"
     },
     {
       "ok": true,
@@ -449,7 +450,7 @@
     {
       "ok": true,
       "index": 85,
-      "name": "apply registers all 15 research tools and the full prompt set"
+      "name": "apply registers all 16 research tools and the full prompt set"
     },
     {
       "ok": true,
@@ -719,281 +720,306 @@
     {
       "ok": true,
       "index": 139,
-      "name": "tokenize lowercases and separates Latin words"
+      "name": "reproduction create writes a structured scaffold and metadata card"
     },
     {
       "ok": true,
       "index": 140,
-      "name": "tokenize splits Chinese characters into individual tokens"
+      "name": "reproduction update edits metadata and rejects invalid status"
     },
     {
       "ok": true,
       "index": 141,
-      "name": "shingles produces overlapping word n-grams"
+      "name": "reproduction run captures real command output, exit code, timing and files"
     },
     {
       "ok": true,
       "index": 142,
-      "name": "shingles handles texts shorter than n"
+      "name": "reproduction compare produces reproduced verdict and Markdown/JSON reports"
     },
     {
       "ok": true,
       "index": 143,
-      "name": "shingles rejects an invalid size"
+      "name": "reproduction compare distinguishes partial, not_reproduced and insufficient data"
     },
     {
       "ok": true,
       "index": 144,
-      "name": "overlapRatio computes exact and partial overlap"
+      "name": "tokenize lowercases and separates Latin words"
     },
     {
       "ok": true,
       "index": 145,
-      "name": "similarityReport returns 1 for an identical source"
+      "name": "tokenize splits Chinese characters into individual tokens"
     },
     {
       "ok": true,
       "index": 146,
-      "name": "similarityReport returns 0 for disjoint texts"
+      "name": "shingles produces overlapping word n-grams"
     },
     {
       "ok": true,
       "index": 147,
-      "name": "similarityReport surfaces copied passages above the threshold"
+      "name": "shingles handles texts shorter than n"
     },
     {
       "ok": true,
       "index": 148,
-      "name": "similarityReport handles Chinese text"
+      "name": "shingles rejects an invalid size"
     },
     {
       "ok": true,
       "index": 149,
-      "name": "similarityReport distinguishes multiple sources"
+      "name": "overlapRatio computes exact and partial overlap"
     },
     {
       "ok": true,
       "index": 150,
-      "name": "similarityReport validates inputs and source count"
+      "name": "similarityReport returns 1 for an identical source"
     },
     {
       "ok": true,
       "index": 151,
-      "name": "similarityReport caps suspicious passages at top"
+      "name": "similarityReport returns 0 for disjoint texts"
     },
     {
       "ok": true,
       "index": 152,
-      "name": "cockpit RPC lists local papers for the current session workspace"
+      "name": "similarityReport surfaces copied passages above the threshold"
     },
     {
       "ok": true,
       "index": 153,
-      "name": "cockpit RPC returns a bounded text window and reader metadata"
+      "name": "similarityReport handles Chinese text"
     },
     {
       "ok": true,
       "index": 154,
-      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
+      "name": "similarityReport distinguishes multiple sources"
     },
     {
       "ok": true,
       "index": 155,
-      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
+      "name": "similarityReport validates inputs and source count"
     },
     {
       "ok": true,
       "index": 156,
-      "name": "cockpit RPC can return the stored original PDF as verified base64"
+      "name": "similarityReport caps suspicious passages at top"
     },
     {
       "ok": true,
       "index": 157,
-      "name": "ui bridge registers only when a Connection RPC service exists"
+      "name": "cockpit RPC lists local papers for the current session workspace"
     },
     {
       "ok": true,
       "index": 158,
-      "name": "verifyReferences marks a matching DOI reference as verified"
+      "name": "cockpit RPC returns a bounded text window and reader metadata"
     },
     {
       "ok": true,
       "index": 159,
-      "name": "verifyReferences flags a year mismatch without declaring the work missing"
+      "name": "cockpit RPC writes notes, annotations and reading status through the same local library"
     },
     {
       "ok": true,
       "index": 160,
-      "name": "verifyReferences flags a missing first-author match"
+      "name": "cockpit RPC rejects non-owner calls and reports unknown endpoints"
     },
     {
       "ok": true,
       "index": 161,
-      "name": "verifyReferences reports a retracted work separately"
+      "name": "cockpit RPC can return the stored original PDF as verified base64"
     },
     {
       "ok": true,
       "index": 162,
-      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
+      "name": "ui bridge registers only when a Connection RPC service exists"
     },
     {
       "ok": true,
       "index": 163,
-      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
+      "name": "verifyReferences marks a matching DOI reference as verified"
     },
     {
       "ok": true,
       "index": 164,
-      "name": "verifyReferences maps a network failure to unavailable, not not_found"
+      "name": "verifyReferences flags a year mismatch without declaring the work missing"
     },
     {
       "ok": true,
       "index": 165,
-      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
+      "name": "verifyReferences flags a missing first-author match"
     },
     {
       "ok": true,
       "index": 166,
-      "name": "verifyReferences returns not_found for a weak title match without DOI"
+      "name": "verifyReferences reports a retracted work separately"
     },
     {
       "ok": true,
       "index": 167,
-      "name": "verifyReferences validates reference count and item types"
+      "name": "verifyReferences leaves retractionCheck unavailable if OpenAlex fails"
     },
     {
       "ok": true,
       "index": 168,
-      "name": "verifyReferences handles mixed results and summarizes counts"
+      "name": "verifyReferences maps HTTP 404 on a DOI to not_found"
     },
     {
       "ok": true,
       "index": 169,
-      "name": "verifyReferences includes a limitations statement about coverage"
+      "name": "verifyReferences maps a network failure to unavailable, not not_found"
     },
     {
       "ok": true,
       "index": 170,
-      "name": "createProject fills defaults and persists a project"
+      "name": "verifyReferences resolves a reference without DOI using Crossref bibliographic search"
     },
     {
       "ok": true,
       "index": 171,
-      "name": "createProject rejects duplicate IDs"
+      "name": "verifyReferences returns not_found for a weak title match without DOI"
     },
     {
       "ok": true,
       "index": 172,
-      "name": "createProject validates titles and tags"
+      "name": "verifyReferences validates reference count and item types"
     },
     {
       "ok": true,
       "index": 173,
-      "name": "createProject rejects invalid status and deadline types"
+      "name": "verifyReferences handles mixed results and summarizes counts"
     },
     {
       "ok": true,
       "index": 174,
-      "name": "listProjects filters by status and orders by recent update"
+      "name": "verifyReferences includes a limitations statement about coverage"
     },
     {
       "ok": true,
       "index": 175,
-      "name": "getProject reports a missing project"
+      "name": "createProject fills defaults and persists a project"
     },
     {
       "ok": true,
       "index": 176,
-      "name": "updateProject merges allowed fields and bumps updatedAt"
+      "name": "createProject rejects duplicate IDs"
     },
     {
       "ok": true,
       "index": 177,
-      "name": "updateProject rejects an invalid status"
+      "name": "createProject validates titles and tags"
     },
     {
       "ok": true,
       "index": 178,
-      "name": "addLog appends an entry and listLogs returns newest first"
+      "name": "createProject rejects invalid status and deadline types"
     },
     {
       "ok": true,
       "index": 179,
-      "name": "listLogs filters by project, kind, limit and offset"
+      "name": "listProjects filters by status and orders by recent update"
     },
     {
       "ok": true,
       "index": 180,
-      "name": "searchLogs uses all query terms and ignores case"
+      "name": "getProject reports a missing project"
     },
     {
       "ok": true,
       "index": 181,
-      "name": "searchLogs rejects an empty query and invalid log kind"
+      "name": "updateProject merges allowed fields and bumps updatedAt"
     },
     {
       "ok": true,
       "index": 182,
-      "name": "addLog validates unknown project and long titles"
+      "name": "updateProject rejects an invalid status"
     },
     {
       "ok": true,
       "index": 183,
-      "name": "addClaim defaults status, confidence and evidence"
+      "name": "addLog appends an entry and listLogs returns newest first"
     },
     {
       "ok": true,
       "index": 184,
-      "name": "addClaim validates evidence stance and confidence bounds"
+      "name": "listLogs filters by project, kind, limit and offset"
     },
     {
       "ok": true,
       "index": 185,
-      "name": "listClaims filters by project and status"
+      "name": "searchLogs uses all query terms and ignores case"
     },
     {
       "ok": true,
       "index": 186,
-      "name": "addExperiment fills defaults and stores variables and metrics"
+      "name": "searchLogs rejects an empty query and invalid log kind"
     },
     {
       "ok": true,
       "index": 187,
-      "name": "updateExperiment updates status and results"
+      "name": "addLog validates unknown project and long titles"
     },
     {
       "ok": true,
       "index": 188,
-      "name": "updateExperiment rejects a missing experiment and invalid status"
+      "name": "addClaim defaults status, confidence and evidence"
     },
     {
       "ok": true,
       "index": 189,
-      "name": "experiment inputs reject invalid arrays"
+      "name": "addClaim validates evidence stance and confidence bounds"
     },
     {
       "ok": true,
       "index": 190,
-      "name": "malformed state.json produces a typed corruption error"
+      "name": "listClaims filters by project and status"
     },
     {
       "ok": true,
       "index": 191,
-      "name": "concurrent log writes are not lost"
+      "name": "addExperiment fills defaults and stores variables and metrics"
     },
     {
       "ok": true,
       "index": 192,
-      "name": "concurrent claim writes preserve all claims"
+      "name": "updateExperiment updates status and results"
     },
     {
       "ok": true,
       "index": 193,
-      "name": "listLogs handles empty store and limit bounds"
+      "name": "updateExperiment rejects a missing experiment and invalid status"
     },
     {
       "ok": true,
       "index": 194,
+      "name": "experiment inputs reject invalid arrays"
+    },
+    {
+      "ok": true,
+      "index": 195,
+      "name": "malformed state.json produces a typed corruption error"
+    },
+    {
+      "ok": true,
+      "index": 196,
+      "name": "concurrent log writes are not lost"
+    },
+    {
+      "ok": true,
+      "index": 197,
+      "name": "concurrent claim writes preserve all claims"
+    },
+    {
+      "ok": true,
+      "index": 198,
+      "name": "listLogs handles empty store and limit bounds"
+    },
+    {
+      "ok": true,
+      "index": 199,
       "name": "addLog accepts empty content but not an omitted title"
     }
   ]

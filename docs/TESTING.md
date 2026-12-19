@@ -22,8 +22,8 @@ python -m pip install -r requirements-test.txt
 
 ## 当前结果
 
-- **194 个自动化测试用例**
-- **194 passed / 0 failed**
+- **199 个自动化测试用例**
+- **199 passed / 0 failed**
 - 最近一次运行结果与逐用例清单：`reports/test-report.json`
 
 ## 覆盖范围
@@ -37,8 +37,9 @@ python -m pip install -r requirements-test.txt
 | `extract.test.mjs` | PDF/DOCX 真实解析、页码、章节标题、摘要提取、长文档窗口、批量成功/失败混合、路径逃逸 |
 | `verification.test.mjs` | DOI 验证、年份/作者差异、撤稿、404/网络失败区分、无 DOI 搜索、汇总计数 |
 | `similarity.test.mjs` | 中英文分词、shingles、相同/无关/部分重叠、高重叠段落、边界校验 |
-| `integration.test.mjs` | `apply` 注册 15 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
+| `integration.test.mjs` | `apply` 注册 16 个工具和 25 个技能、工具 schema、工具端到端示例、工作区回退、JSON 化输出 |
 | `ideas.test.mjs` | Idea 创建/持久化、筛选、结构化字段、加权评分/风险提示、novelty 报告与来源失败/声明 |
+| `reproduction.test.mjs` | 复现脚手架与信息卡、更新校验、真实子进程 stdout/stderr/退出码/耗时/日志、reproduced/partial/not_reproduced/insufficient_data verdict、Markdown/JSON 报告 |
 | `paper-library.test.mjs` | 本地文献库：稳定 ID/去重合并、搜索/过滤、合集、笔记、彩色批注、状态/标签/评分、缓存全文搜索、汇总统计 |
 | `download.test.mjs` | OA 下载与复用、arXiv PDF URL、无 OA 明确失败、非 PDF 拒绝、真实 PDF 抽取文本并索引 |
 | `client.test.mjs` | 客户端模块加载、`shell.overlay`/`sidebar.footer.action` 注册、主题与标注、科研驾驶舱 RPC、本地库视图、原版 PDF 查看入口 |
@@ -48,4 +49,4 @@ python -m pip install -r requirements-test.txt
 
 ## 诚实声明
 
-这些是确定性自动化测试（网络/HTTP 使用 mock），不是 194 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。
+这些是确定性自动化测试（网络/HTTP 使用 mock；复现运行测试使用真实子进程命令），不是 199 次独立真实用户临床试验，也不代替真实学术数据库限流、校园网、不同操作系统和真实论文的端到端质量评估。v0.3.0 真实冒烟：`research_download` 下载 arXiv:1706.03762 的 2.2MB PDF，成功索引 15 页 / 39882 字符（修复 x_tolerance 词间距）；`research_library list` 可查到；科研模式「文献库」实际加载本地库并显示全文，「原版 PDF」内嵌显示原版页面。v0.2.0 的主题、标注与 Zotero UI 验证已属历史；Zotero 在 v0.3.0 已完全移除。上线后仍应保留 canary/回滚和用户反馈。

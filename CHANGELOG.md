@@ -13,6 +13,7 @@
 - Self-contained research cockpit in research mode: new Library tab with local-library list/search, stats, reading pane, notes and annotations tabs, reading-status/favorite controls and host RPC (`/research-suite`) scoped to the current session workspace.
 - Original PDF + text dual view: stored original PDF is returned through owner-only RPC, rendered in an embedded Chromium PDF viewer; text view uses the indexed text for notes and annotations. Stored PDFs are verified by SHA-256 on write, reuse and preview; corrupt/missing files fail loudly.
 - `research_idea`: persisted Idea workspace in `.research-suite/ideas/ideas.json` with structured question/hypothesis/method/data/contributions/risks/competing hypotheses; weighted novelty-impact-feasibility-data-readiness scoring (0–100) and risk-aware recommendation; assistive novelty scan combining external indexes and the local paper library with explicit source failures and caveat.
+- `research_repro`: reproducible project scaffold under `.research-suite/reproductions/<id>/` (src/data/config/runs/artifacts/README/metadata card), real subprocess execution with captured stdout/stderr/exit code/timing/log files/metrics, and reported-vs-observed comparison verdicts with Markdown/JSON reports and tolerance. Missing/unobserved metrics remain explicit.
 - Research-oriented feature roadmap `docs/FEATURES.md` with P0/P1/P2 and a researcher-perspective supplement (systematic review, evidence matrices, bias appraisal, sample-size/power, data dictionary/provenance, reporting checklists, response-to-reviewers, lab notebooks, weekly reports, ethics, etc.).
 
 ### Fixed
@@ -22,7 +23,7 @@
 
 ### Verification
 
-- 194 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 39,882 chars indexed with corrected spacing), visible and readable in the cockpit; original PDF embeds and renders in the DSH window; `research_idea list` live in the tool catalog.
+- 199 automated tests passing (Windows local). Real smoke: arXiv:1706.03762 downloaded (2.2 MB, 15 pages, 39,882 chars indexed with corrected spacing), visible and readable in the cockpit; original PDF embeds and renders in the DSH window; `research_idea list` and `research_repro list` live in the tool catalog.
 - Real DSH tool/skill catalog no longer contains Zotero capabilities; `research_library` and `research_download` are live.
 
 ## 0.2.0 — 2026-12-19

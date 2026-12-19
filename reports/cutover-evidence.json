@@ -18,9 +18,10 @@
     "research_download": "legitimate OA PDF download, %PDF- validation, sha256 archive, PDF text extraction and indexing; refuses no-OA/non-PDF",
     "researchCockpit": "research mode Library tab: three-pane local library, stats, search, reader, notes/annotations CRUD via owner-only RPC scoped to current session workspace",
     "originalPdfView": "stored original PDF untouched (sha256 verified) + embedded Chromium PDF viewer; text view remains selectable for notes/annotations",
-    "researchIdea": "structured idea workspace, weighted scoring/risk-aware recommendation, assistive external+local novelty scan with explicit caveat and source failures"
+    "researchIdea": "structured idea workspace, weighted scoring/risk-aware recommendation, assistive external+local novelty scan with explicit caveat and source failures",
+    "researchRepro": "reproduction scaffold, metadata card, real subprocess runs with stdout/stderr/logs/exit/timing/metrics, reported-vs-observed comparison reports"
   },
-  "tests": { "passed": 194, "failed": 0 },
+  "tests": { "passed": 199, "failed": 0 },
   "realSmoke": {
     "paper": "arXiv:1706.03762",
     "title": "Attention Is All You Need",
@@ -37,5 +38,5 @@
   },
   "featureRoadmap": "docs/FEATURES.md",
   "previousRelease": "v0.2.0 (historical Zotero-composition experiment; superseded)",
-  "nextSteps": ["research_idea", "research_repro", "research_data/research_plot", "research_manuscript", "reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
+  "nextSteps": ["research_data/research_plot", "research_manuscript", "reader UI advanced filters/PDF highlights", "researcher-perspective P1 features", "v0.3.0 GitHub CI/release"]
 }
