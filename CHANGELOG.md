@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.44.0 — 2026-12-20
+
+### Added
+
+- Task board header summary shows `<matched> / <total> 项匹配 · <open> 项未完成`
+  while a search filter is active; without a filter it keeps the open count only.
+
 ## 0.43.0 — 2026-12-20
 
 ### Accessibility

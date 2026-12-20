@@ -1,7 +1,7 @@
 {
-  "version": "0.43.0",
+  "version": "0.44.0",
   "date": "2026-12-19",
-  "status": "v0.43.0 released; task edit / Idea score scrollIntoView now honors prefers-reduced-motion (auto instead of smooth)",
+  "status": "v0.44.0 released; task board header shows matched/total count alongside open count while search filter is active",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.42.0 (Idea score accessible names; superseded by v0.43.0)",
-  "releaseNotes": "docs/RELEASE-v0.43.0.md",
+  "previousRelease": "v0.43.0 (reduced-motion-aware scroll; superseded by v0.44.0)",
+  "releaseNotes": "docs/RELEASE-v0.44.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

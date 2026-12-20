@@ -213,6 +213,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /rs-idea-score-link', 'aria-label'/);
   assert.match(code, /function prefersReducedMotion\(\)/);
   assert.match(code, /prefersReducedMotion\(\) \? 'auto' : 'smooth'/);
+  assert.match(code, /项匹配/);
   assert.match(code, /workspace\.taskAdd/);
   assert.match(code, /workspace\.taskUpdate/);
   assert.match(code, /添加任务/);
