@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.42.0 — 2026-12-20
+
+### Accessibility
+
+- Each Idea card “评分 / Score” shortcut now has `aria-label` including the idea
+  title (e.g. 评分: <title>), so repeated buttons are distinguishable to screen
+  readers. Visual text/behavior unchanged.
+
 ## 0.41.0 — 2026-12-20
 
 ### Changed

@@ -1,7 +1,7 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "date": "2026-12-19",
-  "status": "v0.41.0 released; Idea card Score shortcut now focuses the scoring form select after scrolling",
+  "status": "v0.42.0 released; Idea card Score shortcut has an accessible name including the idea title",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.40.0 (Ctrl/Cmd+Enter submits task; superseded by v0.41.0)",
-  "releaseNotes": "docs/RELEASE-v0.41.0.md",
+  "previousRelease": "v0.41.0 (Score shortcut focus; superseded by v0.42.0)",
+  "releaseNotes": "docs/RELEASE-v0.42.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
