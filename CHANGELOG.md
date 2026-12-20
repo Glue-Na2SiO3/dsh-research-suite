@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.46.0 — 2026-12-20
+
+### Accessibility
+
+- Task board summary and Idea board summary are now `role="status"` with
+  `aria-live="polite"` and `aria-atomic="true"`, so dynamic filter counts
+  (matched/total and open count) can be announced to assistive technology.
+
 ## 0.45.0 — 2026-12-20
 
 ### Fixed
