@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.45.0 — 2026-12-20
+
+### Fixed
+
+- Task and Idea quick-create Enter-to-submit handlers now return early when
+  `event.isComposing || event.keyCode === 229`, so confirming a Chinese/Japanese
+  IME candidate with Enter no longer submits the form prematurely. Two guards
+  asserted by the client static test.
+
 ## 0.44.0 — 2026-12-20
 
 ### Added

@@ -1,7 +1,7 @@
 {
-  "version": "0.44.0",
+  "version": "0.45.0",
   "date": "2026-12-19",
-  "status": "v0.44.0 released; task board header shows matched/total count alongside open count while search filter is active",
+  "status": "v0.45.0 released; Enter-to-submit handlers for task and Idea forms ignore IME composition (isComposing/keyCode 229)",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.43.0 (reduced-motion-aware scroll; superseded by v0.44.0)",
-  "releaseNotes": "docs/RELEASE-v0.44.0.md",
+  "previousRelease": "v0.44.0 (filtered task count summary; superseded by v0.45.0)",
+  "releaseNotes": "docs/RELEASE-v0.45.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }
