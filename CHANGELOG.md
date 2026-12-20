@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.43.0 — 2026-12-20
+
+### Accessibility
+
+- Task edit focus and Idea score-shortcut scroll now honor
+  `prefers-reduced-motion: reduce`: scroll uses `auto` when requested and keeps
+  `smooth` otherwise. Helper guards missing window/matchMedia.
+
 ## 0.42.0 — 2026-12-20
 
 ### Accessibility

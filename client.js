@@ -145,7 +145,8 @@ chip: 'rgba(125,159,196,.09)',
       try { const value = window.localStorage.getItem(key); return value === null ? fallback : value; } catch { return fallback; }
     }
 
-function writeStored(key, value) {
+function prefersReducedMotion() { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function writeStored(key, value) {
 try { window.localStorage.setItem(key, value); } catch { /* storage is optional */ }
 }
 
@@ -1113,7 +1114,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setTimeout(() => {
           const composer = rootRef.current && rootRef.current.querySelector('.rs-task-composer');
           if (!composer) return;
-          if (composer.scrollIntoView) composer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (composer.scrollIntoView) composer.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
           const titleInput = composer.querySelector('.rs-task-field-title input');
           if (titleInput) titleInput.focus({ preventScroll: true });
         }, 0);
@@ -1901,7 +1902,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
           ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaScoreNotice) : null) : null,
         visibleIdeaList.length ? h('div', { className: 'rs-idea-grid' }, ...visibleIdeaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: 'rs-idea-card', key: idea.id },
-          h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')))),
+          h('div', { className: 'rs-idea-top' }, h('span', { className: 'rs-idea-status' }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: 'rs-idea-score' }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')))),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
