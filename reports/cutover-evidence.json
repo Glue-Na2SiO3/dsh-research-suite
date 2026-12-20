@@ -1,7 +1,7 @@
 {
-  "version": "0.46.0",
+  "version": "0.47.0",
   "date": "2026-12-19",
-  "status": "v0.46.0 released; task and Idea board summaries are aria-live status regions for dynamic filter counts",
+  "status": "v0.47.0 released; Escape-to-clear search filters ignore IME composition (4th and final composition guard); task/Idea Enter guards retained",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.45.0 (IME composition guard; superseded by v0.46.0)",
-  "releaseNotes": "docs/RELEASE-v0.46.0.md",
+  "previousRelease": "v0.46.0 (live board summaries; superseded by v0.47.0)",
+  "releaseNotes": "docs/RELEASE-v0.47.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
 }

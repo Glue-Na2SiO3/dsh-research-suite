@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.47.0 — 2026-12-20
+
+### Fixed
+
+- Task and Idea search Escape handlers now ignore IME composition
+  (`event.isComposing || event.keyCode === 229`), so pressing Escape to cancel a
+  Chinese/Japanese candidate no longer clears the search query. Composition
+  guards now total four (task composer, Idea quick-create, both search inputs).
+
 ## 0.46.0 — 2026-12-20
 
 ### Accessibility
