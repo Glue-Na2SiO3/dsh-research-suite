@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.49.0 — 2026-12-21
+
+### Fixed
+
+- UI local PDF import was missing `title` in the `pdf.import` RPC; backend now
+  falls back to the filename without `.pdf` and the client sends the filename
+  title. Base64 filename-only import is covered by a regression test.
+- Automatic classification now runs for every PDF download (`downloadPaper`,
+  including already-downloaded path) and every local PDF import
+  (`importPdfBytes`), not only discovery/acquire and metadata imports.
+
+### Added
+
+- Discovery result cards show a 3-line abstract snippet and a direct
+  “PDF 原文 ↗” external link when an OA PDF URL exists.
+- `pdf.import` returns classification; local imported PDFs immediately appear in
+  their auto-classified collection/tag.
+
+### Verification
+
+- Targeted 41 tests passed; full suite 276 expected.
+
 ## 0.48.0 — 2026-12-21
 
 ### Added

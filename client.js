@@ -472,6 +472,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-badge { flex:0 0 auto; padding:2px 6px; border:1px solid rgba(137,184,176,.45); border-radius:999px; color:var(--rs-accent2, #89b8b0); font-size:8px; white-space:nowrap; }
       .rs-disc-badge.is-muted { border-color:var(--rs-border, rgba(127,127,127,.22)); color:var(--rs-muted, #aab4c0); }
       .rs-disc-meta { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; }
+      .rs-disc-abstract { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
       .rs-disc-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
       .rs-disc-chip { padding:1px 5px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-muted, #aab4c0); font-size:8px; }
       .rs-disc-chip.is-cat { color:var(--rs-accent, #7d9fc4); }
@@ -1161,7 +1162,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             let binary = '';
             const chunk = 0x8000;
             for (let index = 0; index < bytes.length; index += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(index, index + chunk));
-            const result = await callBridge('pdf.import', { base64: window.btoa(binary), filename: file.name, indexText: true });
+          const result = await callBridge('pdf.import', { base64: window.btoa(binary), filename: file.name, title: file.name.replace(/\.pdf$/i, ''), indexText: true });
             setLibExportNotice(`${L('已导入本地 PDF', 'Imported local PDF')}：${result.pdfPath}`);
           } else {
             const content = await file.text();
@@ -1681,9 +1682,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         return h('article', { className: 'rs-disc-card', key },
           h('div', { className: 'rs-disc-card-top' }, h('span', { className: 'rs-disc-title' }, item.title || L('未命名结果', 'Untitled result')), h('span', { className: `rs-disc-badge${item.pdfAvailable ? '' : ' is-muted'}` }, item.pdfAvailable ? L('PDF 可下载', 'PDF available') : L('仅题录', 'Metadata only'))),
           h('div', { className: 'rs-disc-meta' }, [item.year, (item.authors || []).slice(0, 3).join(', '), item.venue].filter(Boolean).join(' · ') || L('元数据待核验', 'Verify metadata')),
+          item.abstract ? h('div', { className: 'rs-disc-abstract' }, clip(item.abstract, 280)) : null,
           (categoryName || sources.length) ? h('div', { className: 'rs-disc-chips' }, categoryName ? h('span', { className: 'rs-disc-chip is-cat' }, L(`预览分类：${categoryName}`, `Category preview: ${categoryName}`)) : null, ...sources.map(source => h('span', { className: 'rs-disc-chip', key: source }, source))) : null,
           h('div', { className: 'rs-disc-actions' },
             item.url ? h('a', { className: 'rs-web-link', href: item.url, target: '_blank', rel: 'noreferrer noopener' }, L('打开来源 ↗', 'Open source ↗')) : null,
+            item.openAccessUrl ? h('a', { className: 'rs-web-link', href: item.openAccessUrl, target: '_blank', rel: 'noreferrer noopener' }, L('PDF 原文 ↗', 'PDF ↗')) : null,
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-disc-acquire', disabled: discoverBusy, onClick: () => acquireDiscoveryResult(item) }, discoverAcquiringId === key ? L('下载并入库中…', 'Downloading…') : (item.pdfAvailable ? L('下载 PDF 并入库', 'Download PDF & add') : L('加入文献库', 'Add metadata')))));
       });
       const failedDiscoverSources = discoverSources.filter(source => source.status === 'error').map(source => source.name).join(', ');

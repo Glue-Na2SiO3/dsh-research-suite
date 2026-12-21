@@ -85,3 +85,15 @@ test('library.classify is idempotent for an existing paper', async () => {
     assert.equal(search.papers[0].tags.filter(tag => tag.startsWith('自动分类:')).length, 1);
   });
 });
+
+test('pdf.import works from UI filename-only payload and auto-classifies', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const result = await handler('pdf.import', { sessionId: 'session-test', base64: PDF_BYTES.toString('base64'), filename: 'gene therapy cancer trial.pdf', indexText: false }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    assert.equal(result.value.paper.title, 'gene therapy cancer trial');
+    assert.equal(result.value.classification.category.id, 'life-medicine');
+    assert.ok(result.value.paper.tags.includes('自动分类:生命科学与医学'));
+    await access(path.join(root, result.value.pdfPath));
+  });
+});
