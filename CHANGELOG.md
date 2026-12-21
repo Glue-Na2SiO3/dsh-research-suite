@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.48.0 — 2026-12-21
+
+### Added
+
+- Research mode launcher redesigned: exactly four visible characters “科研模式”,
+  independent style injection, low-saturation gradient capsule, breathing glow,
+  periodic sheen, orbiting dot, hover/active/focus-visible feedback, reduced-motion support.
+- Literature discovery inside the research-mode library:
+  `library.discover` aggregates arXiv / OpenAlex / Crossref / Semantic Scholar,
+  defaults to open-access PDF results and returns PDF availability + classification preview.
+- One-click `library.acquire`: adds metadata, downloads a legitimate OA PDF to the
+  default `.research-suite/papers/files/` directory (SHA-256 verified), attaches it,
+  builds the full-text index, auto-classifies into a topic collection/tag, and
+  returns the paper id so the UI selects it for direct reading.
+- Deterministic offline auto-classification rules (`lib/auto-classify.js`) across
+  computer/AI, life/medicine, physics/materials, mathematics/statistics, engineering,
+  earth/environment, chemistry, social/economic and humanities/arts, with explicit
+  “待归类” fallback; idempotent collection membership and automatic tags.
+- `library.classify` / `library.download` endpoints and reader actions for
+  reclassification and PDF retry; discovery UI has loading/empty/partial-source/
+  error/success feedback, OA-only toggle, download/busy states and auto-opens reader.
+
+### Fixed
+
+- Launcher styles no longer depend on the overlay being open: ResearchModeButton
+  injects its own style element.
+- Search text and discovery input ignore IME composition before Enter/Escape actions.
+
+### Verification
+
+- Full suite now 275 tests (6 new classification/discovery tests); syntax checked;
+  real network OpenAlex/arxiv/semanticscholar query returned 3 OA results and
+  semantic scholar 429 was reported as a partial source failure; a real OA PDF
+  (702,939 bytes) downloaded, extracted 24 pages / 92,549 chars, and auto-classified
+  as 计算机与人工智能 in a temporary workspace.
+
 ## 0.47.0 — 2026-12-20
 
 ### Fixed

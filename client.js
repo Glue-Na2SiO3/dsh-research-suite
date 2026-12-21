@@ -189,6 +189,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       try { return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
     }
 
+    const LAUNCHER_STYLE = `
+      @keyframes rs-launcher-shine { 0% { transform:translateX(-190%) skewX(-18deg); opacity:0; } 22% { opacity:.72; } 48% { opacity:.38; } 100% { transform:translateX(320%) skewX(-18deg); opacity:0; } }
+      @keyframes rs-launcher-breathe { 0%,100% { box-shadow:0 6px 18px rgba(65,96,128,.20), inset 0 1px 0 rgba(255,255,255,.28); } 50% { box-shadow:0 10px 28px rgba(84,126,167,.34), inset 0 1px 0 rgba(255,255,255,.46); } }
+      @keyframes rs-launcher-orbit { to { transform:rotate(360deg); } }
+      .rs-launcher-v2 { position:relative; isolation:isolate; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 18px; border:1px solid transparent; border-radius:999px; color:var(--dsw-alias-label-primary, inherit); background:linear-gradient(135deg, rgba(125,159,196,.17), rgba(137,184,176,.13)) padding-box, linear-gradient(115deg, rgba(125,159,196,.76), rgba(137,184,176,.70), rgba(125,159,196,.80)) border-box; font:inherit; font-size:12.5px; font-weight:650; letter-spacing:.11em; line-height:1; white-space:nowrap; cursor:pointer; animation:rs-launcher-breathe 4.6s ease-in-out infinite; transition:transform .22s ease, filter .22s ease; }
+      .rs-launcher-v2::after { content:""; position:absolute; z-index:0; top:-24%; bottom:-24%; left:0; width:38%; min-width:42px; pointer-events:none; background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,.34) 48%, transparent 100%); transform:translateX(-190%) skewX(-18deg); animation:rs-launcher-shine 5.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+      .rs-launcher-v2:hover { transform:translateY(-1.5px); filter:saturate(1.08) brightness(1.04); }
+      .rs-launcher-v2:active { transform:translateY(0) scale(.975); }
+      .rs-launcher-v2:focus-visible { outline:2px solid var(--dsw-alias-brand-primary, #7d9fc4); outline-offset:3px; }
+      .rs-launcher-orbit { position:relative; z-index:1; display:inline-block; flex:0 0 20px; width:20px; height:20px; border-radius:50%; border:1px solid rgba(125,159,196,.45); animation:rs-launcher-orbit 7s linear infinite; }
+      .rs-launcher-orbit::before { content:""; position:absolute; top:-2px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:linear-gradient(135deg, #a8c8e8, #9ad0bf); box-shadow:0 0 8px rgba(137,184,176,.9); }
+      .rs-launcher-orbit::after { content:""; position:absolute; inset:4px; border-radius:50%; background:radial-gradient(circle at 38% 35%, rgba(223,239,247,.95), rgba(125,159,196,.55) 55%, rgba(84,139,255,.1)); }
+      .rs-launcher-label { position:relative; z-index:1; text-shadow:0 0 12px rgba(125,159,196,.22); }
+      @media (prefers-reduced-motion: reduce) { .rs-launcher-v2 { animation:none; transition:none; } .rs-launcher-v2::after { animation:none; opacity:0; } .rs-launcher-orbit { animation:none; } }
+    `;
+
     const STYLE = `
       .rs-launcher { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border:1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.28)); border-radius:8px; background:transparent; color:var(--dsw-alias-label-primary, inherit); font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
       .rs-launcher:hover { background:var(--dsw-alias-bg-layer-2, rgba(127,127,127,.12)); border-color:var(--dsw-alias-brand-primary, #4d8caa); }
@@ -441,6 +457,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-web-result-snippet { font-size:10px; }
       .rs-web-result-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
       .rs-web-result-actions .rs-web-link { flex:0 1 auto; min-height:25px; padding:4px 8px; font-size:9px; }
+      .rs-discover { margin-top:9px; padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:12px; background:linear-gradient(135deg, rgba(125,159,196,.13), rgba(137,184,176,.08)); }
+      .rs-discover-title { margin-bottom:6px; color:var(--rs-text, inherit); font-size:11px; font-weight:650; }
+      .rs-discover-search { display:flex; gap:5px; }
+      .rs-discover-search input { flex:1; min-width:0; padding:8px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-surface, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; }
+      .rs-discover-search input:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-discover-search .rs-btn { min-height:32px; padding:6px 10px; font-size:10px; }
+      .rs-discover-option { display:flex; align-items:center; gap:5px; margin-top:6px; color:var(--rs-muted, #aab4c0); font-size:9px; cursor:pointer; }
+      .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
+      .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
+      .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
+      .rs-disc-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+      .rs-disc-title { color:var(--rs-text, inherit); font-size:11px; font-weight:650; line-height:1.45; }
+      .rs-disc-badge { flex:0 0 auto; padding:2px 6px; border:1px solid rgba(137,184,176,.45); border-radius:999px; color:var(--rs-accent2, #89b8b0); font-size:8px; white-space:nowrap; }
+      .rs-disc-badge.is-muted { border-color:var(--rs-border, rgba(127,127,127,.22)); color:var(--rs-muted, #aab4c0); }
+      .rs-disc-meta { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; }
+      .rs-disc-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+      .rs-disc-chip { padding:1px 5px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-muted, #aab4c0); font-size:8px; }
+      .rs-disc-chip.is-cat { color:var(--rs-accent, #7d9fc4); }
+      .rs-disc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px; }
+      .rs-disc-actions .rs-web-link { flex:0 1 auto; min-height:26px; padding:4px 8px; font-size:9px; }
+      .rs-disc-actions .rs-disc-acquire { min-height:26px; padding:4px 9px; font-size:9px; }
       .rs-file-btn { position:relative; }
       .rs-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
       .rs-rating-row { display:flex; align-items:center; gap:3px; margin-top:8px; }
@@ -626,10 +663,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
 
     function ResearchModeButton({ ctx, store, t }) {
       const mode = React.useSyncExternalStore(store.subscribe, store.get, store.get);
-      return h('button', {
-        type: 'button', className: 'rs-launcher', title: t('launcherHint'), 'aria-label': t('launcherHint'), 'aria-pressed': mode,
-        onClick: () => store.set(true),
-      }, h('span', { className: 'rs-launcher-dot', 'aria-hidden': true }, '研'), h('span', null, t('launcher')));
+      return h(React.Fragment, null,
+        h('style', null, LAUNCHER_STYLE),
+        h('button', {
+          type: 'button', className: 'rs-launcher rs-launcher-v2', title: t('launcherHint'), 'aria-label': t('launcherHint'), 'aria-pressed': mode,
+          onClick: () => store.set(true),
+        }, h('span', { className: 'rs-launcher-orbit', 'aria-hidden': true }), h('span', { className: 'rs-launcher-label' }, t('launcher'))));
     }
 
     function ResearchModeOverlay({ ctx, store, t, lang }) {
@@ -666,6 +705,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [webError, setWebError] = React.useState('');
       const [webBusy, setWebBusy] = React.useState(false);
       const [webImportId, setWebImportId] = React.useState('');
+      const [discoverQuery, setDiscoverQuery] = React.useState('');
+      const [discoverOpenAccess, setDiscoverOpenAccess] = React.useState(true);
+      const [discoverBusy, setDiscoverBusy] = React.useState(false);
+      const [discoverStatus, setDiscoverStatus] = React.useState('idle');
+      const [discoverResults, setDiscoverResults] = React.useState([]);
+      const [discoverSources, setDiscoverSources] = React.useState([]);
+      const [discoverError, setDiscoverError] = React.useState('');
+      const [discoverNotice, setDiscoverNotice] = React.useState('');
+      const [discoverAcquiringId, setDiscoverAcquiringId] = React.useState('');
       const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
@@ -1037,6 +1085,56 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setWebStatus('error'); setWebError(error.message || String(error));
         } finally { setWebBusy(false); }
       };
+      const runDiscovery = async () => {
+        const query = discoverQuery.trim();
+        if (query.length < 2 || discoverBusy) return;
+        setDiscoverBusy(true); setDiscoverStatus('loading'); setDiscoverError(''); setDiscoverNotice(''); setDiscoverResults([]); setDiscoverSources([]);
+        try {
+          const result = await callBridge('library.discover', { query, limit: 10, openAccessOnly: discoverOpenAccess });
+          setDiscoverResults(Array.isArray(result.results) ? result.results : []);
+          setDiscoverSources(Array.isArray(result.sources) ? result.sources : []);
+          setDiscoverStatus('ready');
+        } catch (error) {
+          setDiscoverStatus('error'); setDiscoverError(error.message || String(error)); showToast(error.message || String(error), 'error');
+        } finally { setDiscoverBusy(false); }
+      };
+      const acquireDiscoveryResult = async (item) => {
+        const key = item.id || item.title;
+        if (!key || discoverBusy) return;
+        setDiscoverBusy(true); setDiscoverAcquiringId(key); setDiscoverError(''); setDiscoverNotice('');
+        try {
+          const result = await callBridge('library.acquire', { item, acquire: true, indexText: true });
+          const dl = result.download; const cls = result.classification;
+          let message = dl
+            ? L(`已下载 PDF 并加入文献库：${item.title}`, `PDF downloaded and added to library: ${item.title}`)
+            : L(`已加入文献库题录（PDF 未下载）：${item.title}`, `Library record added (PDF not downloaded): ${item.title}`);
+          if (dl && dl.pdfPath) message += L(`；默认目录 ${dl.pdfPath}；${dl.bytes} 字节`, `; saved to ${dl.pdfPath}; ${dl.bytes} bytes`);
+          if (cls && cls.category && cls.category.name) message += L(`；自动分类：${cls.category.name}`, `; auto category: ${cls.category.name}`);
+          if (result.downloadError && result.downloadError.message) message += L(`；下载失败：${result.downloadError.message}`, `; download failed: ${result.downloadError.message}`);
+          refreshLibrary();
+          if (result.paperId) { selectPaper(result.paperId); setLibExportNotice(message); }
+          setDiscoverNotice(message); showToast(message, result.downloadError ? 'error' : 'success');
+        } catch (error) {
+          setDiscoverError(error.message || String(error)); showToast(error.message || String(error), 'error');
+        } finally { setDiscoverBusy(false); setDiscoverAcquiringId(''); }
+      };
+      const classifySelectedPaper = () => withBridge(async () => {
+        if (!selectedId) return;
+        const result = await callBridge('library.classify', { paperId: selectedId });
+        const message = L(`已自动分类：${result.category.name}`, `Auto-classified: ${result.category.name}`);
+        setLibExportNotice(message); showToast(message);
+        refreshLibrary();
+      });
+      const retrySelectedPdf = () => withBridge(async () => {
+        if (!selectedId) return;
+        const result = await callBridge('library.download', { paperId: selectedId, indexText: true });
+        const dl = result.download; const category = result.classification && result.classification.category;
+        let message = dl.alreadyDownloaded ? L('PDF 已在本地，可继续阅读。', 'PDF is already local; continue reading.') : L(`PDF 已保存到默认目录：${dl.pdfPath}`, `PDF saved to ${dl.pdfPath}`);
+        if (dl.textIndexed) message += L('；全文索引已生成', '; full-text index ready');
+        if (category && category.name) message += L(`；自动分类：${category.name}`, `; auto category: ${category.name}`);
+        setLibExportNotice(message); showToast(message);
+        refreshLibrary();
+      });
       const importWebResult = async (item) => {
         if (!item || webBusy) return;
         setWebBusy(true); setWebImportId(item.id || item.title); setWebError('');
@@ -1576,9 +1674,36 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         : hasActiveLibraryFilter
           ? L('没有符合当前筛选的文献。调整条件或清除筛选。', 'No papers match the current filters. Adjust them or clear all filters.')
           : L('还没有本地文献。让 Agent 检索并调用 research_download 下载开放获取 PDF，或用 research_library add 导入题录。', 'No local papers yet. Ask the Agent to search and call research_download for an OA PDF, or import metadata with research_library add.');
+      const discoverCards = discoverResults.map((item, index) => {
+        const key = item.id || item.title || `discover-${index}`;
+        const categoryName = item.classification && item.classification.primary ? item.classification.primary.name : '';
+        const sources = Array.isArray(item.sources) ? item.sources.slice(0, 3) : [];
+        return h('article', { className: 'rs-disc-card', key },
+          h('div', { className: 'rs-disc-card-top' }, h('span', { className: 'rs-disc-title' }, item.title || L('未命名结果', 'Untitled result')), h('span', { className: `rs-disc-badge${item.pdfAvailable ? '' : ' is-muted'}` }, item.pdfAvailable ? L('PDF 可下载', 'PDF available') : L('仅题录', 'Metadata only'))),
+          h('div', { className: 'rs-disc-meta' }, [item.year, (item.authors || []).slice(0, 3).join(', '), item.venue].filter(Boolean).join(' · ') || L('元数据待核验', 'Verify metadata')),
+          (categoryName || sources.length) ? h('div', { className: 'rs-disc-chips' }, categoryName ? h('span', { className: 'rs-disc-chip is-cat' }, L(`预览分类：${categoryName}`, `Category preview: ${categoryName}`)) : null, ...sources.map(source => h('span', { className: 'rs-disc-chip', key: source }, source))) : null,
+          h('div', { className: 'rs-disc-actions' },
+            item.url ? h('a', { className: 'rs-web-link', href: item.url, target: '_blank', rel: 'noreferrer noopener' }, L('打开来源 ↗', 'Open source ↗')) : null,
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-disc-acquire', disabled: discoverBusy, onClick: () => acquireDiscoveryResult(item) }, discoverAcquiringId === key ? L('下载并入库中…', 'Downloading…') : (item.pdfAvailable ? L('下载 PDF 并入库', 'Download PDF & add') : L('加入文献库', 'Add metadata')))));
+      });
+      const failedDiscoverSources = discoverSources.filter(source => source.status === 'error').map(source => source.name).join(', ');
+      const discoverPanel = h('section', { className: 'rs-discover', 'aria-label': L('文献发现与一键下载', 'Literature discovery and one-click download') },
+        h('div', { className: 'rs-discover-title' }, L('文献发现 · 搜索并直接下载 PDF', 'Discover · search and download PDFs')),
+        h('div', { className: 'rs-discover-search' },
+          h('input', { type: 'search', value: discoverQuery, maxLength: 500, placeholder: L('输入主题、题名或关键词，回车检索…', 'Enter a topic, title or keywords, then press Enter…'), 'aria-label': L('文献发现检索词', 'Discovery query'), onChange: event => setDiscoverQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); runDiscovery(); } } }),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: discoverBusy || discoverQuery.trim().length < 2, onClick: runDiscovery }, discoverBusy && discoverStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature'))),
+        h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: discoverOpenAccess, disabled: discoverBusy, onChange: event => setDiscoverOpenAccess(event.target.checked) }), L('仅显示带开放获取 PDF 的结果', 'Open-access PDF results only')),
+        h('div', { className: 'rs-discover-hint' }, L('聚合 arXiv / OpenAlex / Crossref / Semantic Scholar。点击“下载 PDF 并入库”会保存到默认目录 .research-suite/papers/files/，自动加入文献库、按主题分类并打开阅读。仅下载合法开放获取 PDF，不绕过付费墙。', 'Aggregates arXiv / OpenAlex / Crossref / Semantic Scholar. “Download PDF & add” saves into .research-suite/papers/files/, adds to the library, auto-classifies by topic and opens the reader. Only legal open-access PDFs; no paywall bypass.')),
+        discoverError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, `${L('检索失败：', 'Search failed: ')}${discoverError}`) : null,
+        discoverNotice ? h('div', { className: 'rs-web-status', role: 'status' }, discoverNotice) : null,
+        failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
+        discoverStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
+        discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Try turning off the open-access-only option.')) : null,
+        discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null);
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
-        h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索题名、作者、摘要、全文…', 'Search titles, authors, abstracts, full text…'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+        h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+        discoverPanel,
         webSearchRow,
         webPanel,
         fileImportRow,
@@ -1641,7 +1766,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', { className: 'rs-rating-value' }, `${selectedPaper.rating || 0}/5`)),
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
-          h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
+        h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
+        h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: classifySelectedPaper }, L('自动分类', 'Auto-classify')),
+        (selectedPaper.attachments || []).some(item => item.kind === 'pdf') ? null : h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: retrySelectedPdf }, L('下载 / 重试 PDF', 'Download / retry PDF')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('markdown') }, L('导出笔记 MD', 'Export notes MD')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('json') }, L('导出 JSON', 'Export JSON')),
           h('button', { type: 'button', className: readerFormat === 'text' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: () => setReaderFormat('text'), disabled: bridgeBusy }, L('文本精读', 'Text view')),

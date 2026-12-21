@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.47.0",
-  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, settings/history/backup, task board create/edit/status/export/bulk complete/search+clear, success/error global toast, Idea quick-create/scoring/search+clear, 1500-round campaign with Idea coverage, timeouts/input guards, Edge headless audit, visual dashboards, external links, PDF highlights and chart workbench.",
+  "version": "0.48.0",
+  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, AI launcher glow, literature discovery with one-click OA PDF download to .research-suite/papers/files, automatic topic classification into library collections, direct PDF/text reading, task board, Idea scoring, toasts, timeouts and chart workbench.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",

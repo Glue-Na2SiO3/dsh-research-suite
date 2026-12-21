@@ -1,7 +1,7 @@
 {
-  "version": "0.47.0",
-  "date": "2026-12-19",
-  "status": "v0.47.0 released; Escape-to-clear search filters ignore IME composition (4th and final composition guard); task/Idea Enter guards retained",
+  "version": "0.48.0",
+  "date": "2026-12-21",
+  "status": "v0.48.0 released; research-mode launcher glow animation; literature discovery with one-click OA PDF download, auto-classification collections and direct reading",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.46.0 (live board summaries; superseded by v0.47.0)",
-  "releaseNotes": "docs/RELEASE-v0.47.0.md",
-  "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "OCR for scanned PDFs"]
+  "previousRelease": "v0.47.0 (IME composition guard for search Escape; superseded by v0.48.0)",
+  "releaseNotes": "docs/RELEASE-v0.48.0.md",
+  "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }

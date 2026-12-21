@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import path from 'node:path';
+import { createResearchUiRpcHandler } from '../lib/ui-bridge.js';
+import { searchPapers } from '../lib/paper-library.js';
+import { withTempDir } from './helpers.mjs';
+
+const OWNER = { principal: { kind: 'owner' } };
+const PDF_BYTES = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n');
+
+function makeCtx(root) {
+  return {
+    get(name) {
+      if (name === 'sessions') return { get: id => id === 'session-test' ? { id: 'session-test' } : undefined };
+      if (name === 'workingDirectory') return { get: () => root };
+      return undefined;
+    },
+  };
+}
+
+function json(value) {
+  return new Response(JSON.stringify(value), { status: 200, headers: { 'content-type': 'application/json' } });
+}
+
+test('library.discover returns OA status and a classification preview', async () => {
+  await withTempDir(async root => {
+    const work = {
+      id: 'https://openalex.org/W9', doi: 'https://doi.org/10.1000/discover.9', display_name: 'Deep learning for scientific imaging',
+      publication_year: 2025, authorships: [{ author: { display_name: 'Ada Lovelace' } }],
+      primary_location: { source: { display_name: 'Journal of Imaging' }, landing_page_url: 'https://example.org/discover' },
+      open_access: { oa_url: 'https://example.org/discover.pdf' }, abstract_inverted_index: { neural: [0], network: [1] }, cited_by_count: 12,
+    };
+    const fetchImpl = async input => {
+      const url = new URL(String(input));
+      if (url.hostname === 'api.openalex.org') return json({ results: [work] });
+      return new Response('not mocked', { status: 599 });
+    };
+    const handler = createResearchUiRpcHandler(makeCtx(root), { config: { fetchImpl } });
+    const result = await handler('library.discover', { sessionId: 'session-test', query: 'deep learning imaging', sources: ['openalex'], limit: 3, openAccessOnly: true }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    assert.equal(result.value.count, 1);
+    assert.equal(result.value.results[0].pdfAvailable, true);
+    assert.equal(result.value.results[0].classification.primary.id, 'computing-ai');
+    assert.equal(result.value.results[0].openAccessUrl, 'https://example.org/discover.pdf');
+  });
+});
+
+test('library.acquire downloads a legal OA PDF, stores it, indexes off, and auto-classifies', async () => {
+  await withTempDir(async root => {
+    const fetchImpl = async input => {
+      assert.equal(String(input), 'https://example.org/acquire.pdf');
+      return new Response(PDF_BYTES, { status: 200, headers: { 'content-type': 'application/pdf' } });
+    };
+    const handler = createResearchUiRpcHandler(makeCtx(root), { config: { fetchImpl } });
+    const result = await handler('library.acquire', { sessionId: 'session-test', indexText: false, item: { title: 'Deep learning for scientific imaging', authors: ['Ada Lovelace'], year: 2025, openAccessUrl: 'https://example.org/acquire.pdf' } }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    assert.ok(result.value.paperId);
+    assert.ok(result.value.download.pdfPath);
+    assert.equal(result.value.download.sha256.length, 64);
+    assert.equal(result.value.classification.category.id, 'computing-ai');
+    await access(path.join(root, result.value.download.pdfPath));
+    const search = await searchPapers(root, { query: 'scientific imaging', limit: 10 });
+    assert.equal(search.total, 1);
+    assert.ok(search.papers[0].collections.length >= 1);
+    assert.ok(search.papers[0].tags.includes('自动分类:计算机与人工智能'));
+  });
+});
+
+test('library.classify is idempotent for an existing paper', async () => {
+  await withTempDir(async root => {
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const item = { title: 'Gene therapy and cancer immunotherapy', authors: ['Ada'], year: 2024 };
+    const acquired = await handler('library.acquire', { sessionId: 'session-test', item, acquire: true, indexText: false }, undefined, OWNER).catch(error => ({ ok: false, error }));
+    // The metadata-only result should still create the paper even when no OA PDF is available.
+    assert.equal(acquired.ok, true);
+    assert.equal(acquired.value.downloadError.code, 'NO_OPEN_ACCESS');
+    const again = await handler('library.classify', { sessionId: 'session-test', paperId: acquired.value.paperId }, undefined, OWNER);
+    assert.equal(again.ok, true);
+    assert.equal(again.value.category.id, 'life-medicine');
+    assert.equal(again.value.category.name, '生命科学与医学');
+    assert.equal(again.value.collection.created, false);
+    const search = await searchPapers(root, { query: 'Gene therapy', limit: 10 });
+    assert.equal(search.total, 1);
+    assert.equal(search.papers[0].tags.filter(tag => tag.startsWith('自动分类:')).length, 1);
+  });
+});
