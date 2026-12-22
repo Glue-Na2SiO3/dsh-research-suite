@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.50.0 — 2026-12-21
+
+### Added
+
+- Literature discovery result controls: sort by relevance / newest year /
+  most cited (client-side), filter by contributing source, matched/total count,
+  and “load more” to fetch up to 20 results (first request limit 10).
+- Changing the query resets source filter and limit; OA-only toggle keeps
+  working and resets limit to 10.
+
 ## 0.49.0 — 2026-12-21
 
 ### Fixed

@@ -464,6 +464,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-discover-search input:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-discover-search .rs-btn { min-height:32px; padding:6px 10px; font-size:10px; }
       .rs-discover-option { display:flex; align-items:center; gap:5px; margin-top:6px; color:var(--rs-muted, #aab4c0); font-size:9px; cursor:pointer; }
+      .rs-disc-controls { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:6px; }
+      .rs-disc-controls .rs-discover-option { margin-top:0; }
+      .rs-disc-select { padding:4px 6px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:9px; outline:none; }
+      .rs-disc-select:focus { border-color:var(--rs-accent, #6db8ff); }
+      .rs-discover-more { width:100%; margin-top:7px; min-height:29px; font-size:10px; }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
@@ -715,6 +720,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [discoverError, setDiscoverError] = React.useState('');
       const [discoverNotice, setDiscoverNotice] = React.useState('');
       const [discoverAcquiringId, setDiscoverAcquiringId] = React.useState('');
+      const [discoverSort, setDiscoverSort] = React.useState('relevance');
+      const [discoverSourceFilter, setDiscoverSourceFilter] = React.useState('');
+      const [discoverLimit, setDiscoverLimit] = React.useState(10);
       const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
@@ -1086,12 +1094,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setWebStatus('error'); setWebError(error.message || String(error));
         } finally { setWebBusy(false); }
       };
-      const runDiscovery = async () => {
+      const runDiscovery = async (requestedLimit) => {
         const query = discoverQuery.trim();
         if (query.length < 2 || discoverBusy) return;
+        const limit = typeof requestedLimit === 'number' ? Math.min(20, Math.max(2, requestedLimit)) : discoverLimit;
         setDiscoverBusy(true); setDiscoverStatus('loading'); setDiscoverError(''); setDiscoverNotice(''); setDiscoverResults([]); setDiscoverSources([]);
         try {
-          const result = await callBridge('library.discover', { query, limit: 10, openAccessOnly: discoverOpenAccess });
+          const result = await callBridge('library.discover', { query, limit, openAccessOnly: discoverOpenAccess });
           setDiscoverResults(Array.isArray(result.results) ? result.results : []);
           setDiscoverSources(Array.isArray(result.sources) ? result.sources : []);
           setDiscoverStatus('ready');
@@ -1675,7 +1684,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         : hasActiveLibraryFilter
           ? L('没有符合当前筛选的文献。调整条件或清除筛选。', 'No papers match the current filters. Adjust them or clear all filters.')
           : L('还没有本地文献。让 Agent 检索并调用 research_download 下载开放获取 PDF，或用 research_library add 导入题录。', 'No local papers yet. Ask the Agent to search and call research_download for an OA PDF, or import metadata with research_library add.');
-      const discoverCards = discoverResults.map((item, index) => {
+      const discoverSourceOptions = [...new Set(discoverResults.flatMap(item => Array.isArray(item.sources) ? item.sources : []))].sort();
+      const visibleDiscoverResults = discoverResults
+        .filter(item => !discoverSourceFilter || (Array.isArray(item.sources) && item.sources.includes(discoverSourceFilter)))
+        .slice()
+        .sort((a, b) => {
+          if (discoverSort === 'year') return (Number(b.year) || 0) - (Number(a.year) || 0);
+          if (discoverSort === 'citations') return (Number(b.citations) || 0) - (Number(a.citations) || 0);
+          return 0;
+        });
+      const discoverSortLabels = { relevance: L('相关度', 'Relevance'), year: L('最新年份', 'Newest year'), citations: L('高被引', 'Most cited') };
+      const discoverCards = visibleDiscoverResults.map((item, index) => {
         const key = item.id || item.title || `discover-${index}`;
         const categoryName = item.classification && item.classification.primary ? item.classification.primary.name : '';
         const sources = Array.isArray(item.sources) ? item.sources.slice(0, 3) : [];
@@ -1693,16 +1712,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const discoverPanel = h('section', { className: 'rs-discover', 'aria-label': L('文献发现与一键下载', 'Literature discovery and one-click download') },
         h('div', { className: 'rs-discover-title' }, L('文献发现 · 搜索并直接下载 PDF', 'Discover · search and download PDFs')),
         h('div', { className: 'rs-discover-search' },
-          h('input', { type: 'search', value: discoverQuery, maxLength: 500, placeholder: L('输入主题、题名或关键词，回车检索…', 'Enter a topic, title or keywords, then press Enter…'), 'aria-label': L('文献发现检索词', 'Discovery query'), onChange: event => setDiscoverQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); runDiscovery(); } } }),
-          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: discoverBusy || discoverQuery.trim().length < 2, onClick: runDiscovery }, discoverBusy && discoverStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature'))),
-        h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: discoverOpenAccess, disabled: discoverBusy, onChange: event => setDiscoverOpenAccess(event.target.checked) }), L('仅显示带开放获取 PDF 的结果', 'Open-access PDF results only')),
+          h('input', { type: 'search', value: discoverQuery, maxLength: 500, placeholder: L('输入主题、题名或关键词，回车检索…', 'Enter a topic, title or keywords, then press Enter…'), 'aria-label': L('文献发现检索词', 'Discovery query'), onChange: event => { setDiscoverQuery(event.target.value); setDiscoverLimit(10); setDiscoverSourceFilter(''); }, onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); runDiscovery(); } } }),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: discoverBusy || discoverQuery.trim().length < 2, onClick: () => runDiscovery() }, discoverBusy && discoverStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature'))),
+        h('div', { className: 'rs-disc-controls' },
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: discoverOpenAccess, disabled: discoverBusy, onChange: event => { setDiscoverOpenAccess(event.target.checked); setDiscoverLimit(10); } }), L('仅显示带开放获取 PDF 的结果', 'Open-access PDF results only')),
+          h('label', { className: 'rs-discover-option' }, L('排序', 'Sort'), h('select', { className: 'rs-disc-select', value: discoverSort, 'aria-label': L('结果排序', 'Sort results'), onChange: event => setDiscoverSort(event.target.value) }, ...Object.entries(discoverSortLabels).map(([value, label]) => h('option', { key: value, value }, label)))),
+          discoverSourceOptions.length ? h('label', { className: 'rs-discover-option' }, L('来源', 'Source'), h('select', { className: 'rs-disc-select', value: discoverSourceFilter, 'aria-label': L('按来源筛选', 'Filter by source'), onChange: event => setDiscoverSourceFilter(event.target.value) }, h('option', { value: '' }, L('全部来源', 'All sources')), ...discoverSourceOptions.map(source => h('option', { key: source, value: source }, source)))) : null),
         h('div', { className: 'rs-discover-hint' }, L('聚合 arXiv / OpenAlex / Crossref / Semantic Scholar。点击“下载 PDF 并入库”会保存到默认目录 .research-suite/papers/files/，自动加入文献库、按主题分类并打开阅读。仅下载合法开放获取 PDF，不绕过付费墙。', 'Aggregates arXiv / OpenAlex / Crossref / Semantic Scholar. “Download PDF & add” saves into .research-suite/papers/files/, adds to the library, auto-classifies by topic and opens the reader. Only legal open-access PDFs; no paywall bypass.')),
         discoverError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, `${L('检索失败：', 'Search failed: ')}${discoverError}`) : null,
         discoverNotice ? h('div', { className: 'rs-web-status', role: 'status' }, discoverNotice) : null,
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
+        discoverStatus === 'ready' && discoverResults.length ? h('div', { className: 'rs-web-status' }, `${L('显示', 'Showing')} ${visibleDiscoverResults.length} / ${discoverResults.length} ${L('条结果', 'results')} · ${L('排序', 'Sort')}：${discoverSortLabels[discoverSort] || discoverSort}`) : null,
         discoverStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
         discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Try turning off the open-access-only option.')) : null,
-        discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null);
+        discoverStatus === 'ready' && discoverResults.length && !visibleDiscoverResults.length ? h('div', { className: 'rs-web-status' }, L('当前来源筛选没有结果；切换为“全部来源”。', 'No results in this source; switch to “All sources”.')) : null,
+        discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null,
+        discoverStatus === 'ready' && discoverLimit < 20 && discoverResults.length >= discoverLimit ? h('button', { type: 'button', className: 'rs-btn rs-discover-more', disabled: discoverBusy, onClick: () => { setDiscoverLimit(20); runDiscovery(20); } }, discoverBusy ? L('加载中…', 'Loading…') : L('加载更多（最多 20 条）', 'Load more (up to 20)')) : null);
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
