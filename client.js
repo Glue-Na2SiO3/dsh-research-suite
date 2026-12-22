@@ -468,6 +468,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-controls .rs-discover-option { margin-top:0; }
       .rs-disc-select { padding:4px 6px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:9px; outline:none; }
       .rs-disc-select:focus { border-color:var(--rs-accent, #6db8ff); }
+      .rs-disc-year { width:64px; padding:4px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:9px; outline:none; }
+      .rs-disc-year:focus { border-color:var(--rs-accent, #6db8ff); }
       .rs-discover-more { width:100%; margin-top:7px; min-height:29px; font-size:10px; }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
@@ -723,6 +725,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [discoverSort, setDiscoverSort] = React.useState('relevance');
       const [discoverSourceFilter, setDiscoverSourceFilter] = React.useState('');
       const [discoverLimit, setDiscoverLimit] = React.useState(10);
+      const [discoverYearFrom, setDiscoverYearFrom] = React.useState('');
+      const [discoverYearTo, setDiscoverYearTo] = React.useState('');
       const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
@@ -1098,9 +1102,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const query = discoverQuery.trim();
         if (query.length < 2 || discoverBusy) return;
         const limit = typeof requestedLimit === 'number' ? Math.min(20, Math.max(2, requestedLimit)) : discoverLimit;
+        const yearFrom = discoverYearFrom.trim() === '' ? undefined : Number(discoverYearFrom);
+        const yearTo = discoverYearTo.trim() === '' ? undefined : Number(discoverYearTo);
+        if ((yearFrom !== undefined && !Number.isInteger(yearFrom)) || (yearTo !== undefined && !Number.isInteger(yearTo))) {
+          setDiscoverError(L('年份必须是整数（1800–2200）。', 'Year must be an integer (1800–2200).')); return;
+        }
+        if (yearFrom !== undefined && yearTo !== undefined && yearFrom > yearTo) {
+          setDiscoverError(L('起始年份不能晚于结束年份。', 'Start year must not be later than end year.')); return;
+        }
         setDiscoverBusy(true); setDiscoverStatus('loading'); setDiscoverError(''); setDiscoverNotice(''); setDiscoverResults([]); setDiscoverSources([]);
         try {
-          const result = await callBridge('library.discover', { query, limit, openAccessOnly: discoverOpenAccess });
+          const result = await callBridge('library.discover', { query, limit, openAccessOnly: discoverOpenAccess, ...(yearFrom !== undefined ? { yearFrom } : {}), ...(yearTo !== undefined ? { yearTo } : {}) });
           setDiscoverResults(Array.isArray(result.results) ? result.results : []);
           setDiscoverSources(Array.isArray(result.sources) ? result.sources : []);
           setDiscoverStatus('ready');
@@ -1717,6 +1729,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-disc-controls' },
           h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: discoverOpenAccess, disabled: discoverBusy, onChange: event => { setDiscoverOpenAccess(event.target.checked); setDiscoverLimit(10); } }), L('仅显示带开放获取 PDF 的结果', 'Open-access PDF results only')),
           h('label', { className: 'rs-discover-option' }, L('排序', 'Sort'), h('select', { className: 'rs-disc-select', value: discoverSort, 'aria-label': L('结果排序', 'Sort results'), onChange: event => setDiscoverSort(event.target.value) }, ...Object.entries(discoverSortLabels).map(([value, label]) => h('option', { key: value, value }, label)))),
+          h('label', { className: 'rs-discover-option' }, L('年份', 'Year'), h('input', { type: 'number', className: 'rs-disc-year', min: 1800, max: 2200, placeholder: L('起', 'from'), 'aria-label': L('起始年份', 'Start year'), value: discoverYearFrom, onChange: event => { setDiscoverYearFrom(event.target.value); setDiscoverLimit(10); } }), '–', h('input', { type: 'number', className: 'rs-disc-year', min: 1800, max: 2200, placeholder: L('止', 'to'), 'aria-label': L('结束年份', 'End year'), value: discoverYearTo, onChange: event => { setDiscoverYearTo(event.target.value); setDiscoverLimit(10); } })),
           discoverSourceOptions.length ? h('label', { className: 'rs-discover-option' }, L('来源', 'Source'), h('select', { className: 'rs-disc-select', value: discoverSourceFilter, 'aria-label': L('按来源筛选', 'Filter by source'), onChange: event => setDiscoverSourceFilter(event.target.value) }, h('option', { value: '' }, L('全部来源', 'All sources')), ...discoverSourceOptions.map(source => h('option', { key: source, value: source }, source)))) : null),
         h('div', { className: 'rs-discover-hint' }, L('聚合 arXiv / OpenAlex / Crossref / Semantic Scholar。点击“下载 PDF 并入库”会保存到默认目录 .research-suite/papers/files/，自动加入文献库、按主题分类并打开阅读。仅下载合法开放获取 PDF，不绕过付费墙。', 'Aggregates arXiv / OpenAlex / Crossref / Semantic Scholar. “Download PDF & add” saves into .research-suite/papers/files/, adds to the library, auto-classifies by topic and opens the reader. Only legal open-access PDFs; no paywall bypass.')),
         discoverError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, `${L('检索失败：', 'Search failed: ')}${discoverError}`) : null,
@@ -1724,7 +1737,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
         discoverStatus === 'ready' && discoverResults.length ? h('div', { className: 'rs-web-status' }, `${L('显示', 'Showing')} ${visibleDiscoverResults.length} / ${discoverResults.length} ${L('条结果', 'results')} · ${L('排序', 'Sort')}：${discoverSortLabels[discoverSort] || discoverSort}`) : null,
         discoverStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
-        discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Try turning off the open-access-only option.')) : null,
+        discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可调整年份范围、来源筛选，或关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Adjust the year range/source filter or turn off the open-access-only option and retry.')) : null,
         discoverStatus === 'ready' && discoverResults.length && !visibleDiscoverResults.length ? h('div', { className: 'rs-web-status' }, L('当前来源筛选没有结果；切换为“全部来源”。', 'No results in this source; switch to “All sources”.')) : null,
         discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null,
         discoverStatus === 'ready' && discoverLimit < 20 && discoverResults.length >= discoverLimit ? h('button', { type: 'button', className: 'rs-btn rs-discover-more', disabled: discoverBusy, onClick: () => { setDiscoverLimit(20); runDiscovery(20); } }, discoverBusy ? L('加载中…', 'Loading…') : L('加载更多（最多 20 条）', 'Load more (up to 20)')) : null);

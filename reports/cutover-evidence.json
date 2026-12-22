@@ -1,7 +1,7 @@
 {
-  "version": "0.50.0",
+  "version": "0.51.0",
   "date": "2026-12-21",
-  "status": "v0.50.0 released; literature discovery adds sort (relevance/year/citations), source filter, result count and load-more up to 20",
+  "status": "v0.51.0 released; discovery adds start/end year range filter with validation and backend-filter verification",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.49.0 (all-entry auto-classification + local PDF import fix; superseded by v0.50.0)",
-  "releaseNotes": "docs/RELEASE-v0.50.0.md",
+  "previousRelease": "v0.50.0 (discovery sorting/source filter/load-more; superseded by v0.51.0)",
+  "releaseNotes": "docs/RELEASE-v0.51.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.51.0 — 2026-12-21
+
+### Added
+
+- Discovery year range: start/end year inputs (1800–2200) forwarded to the
+  literature sources; changing years resets the result limit; invalid or
+  reversed ranges show a clear Chinese/English error before requesting.
+- Year filter regression test confirms `library.discover` passes `yearFrom`/
+  `yearTo` and filters out out-of-range results while healthy source status stays ok.
+
 ## 0.50.0 — 2026-12-21
 
 ### Added

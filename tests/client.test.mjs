@@ -239,4 +239,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /discoverLimit/);
   assert.match(code, /加载更多（最多 20 条）/);
   assert.match(code, /按来源筛选/);
+  assert.match(code, /discoverYearFrom/);
+  assert.match(code, /起始年份/);
+  assert.match(code, /起始年份不能晚于结束年份/);
 });

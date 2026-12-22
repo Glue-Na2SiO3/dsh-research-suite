@@ -43,6 +43,10 @@ test('library.discover returns OA status and a classification preview', async ()
     assert.equal(result.value.results[0].pdfAvailable, true);
     assert.equal(result.value.results[0].classification.primary.id, 'computing-ai');
     assert.equal(result.value.results[0].openAccessUrl, 'https://example.org/discover.pdf');
+    const filtered = await handler('library.discover', { sessionId: 'session-test', query: 'deep learning imaging', sources: ['openalex'], limit: 3, openAccessOnly: true, yearFrom: 2024, yearTo: 2024 }, undefined, OWNER);
+    assert.equal(filtered.ok, true);
+    assert.equal(filtered.value.results.length, 0);
+    assert.equal(filtered.value.sources[0].status, 'ok');
   });
 });
 
