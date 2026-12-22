@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.51.0",
-  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, AI launcher glow, literature discovery with sorting/source filters/load-more and one-click OA PDF download, automatic classification across all imports, abstract/PDF links, direct reading, task board, Idea scoring, toasts and chart workbench.",
+  "version": "0.52.0",
+  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: low-saturation theme, AI launcher glow, literature discovery with sort/source/year filters/load-more/recent search history and one-click OA PDF download, automatic classification across all imports, abstract/PDF links, direct reading, task board, Idea scoring, toasts and chart workbench.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",

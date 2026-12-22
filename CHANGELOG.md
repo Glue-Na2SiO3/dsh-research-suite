@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.52.0 — 2026-12-21
+
+### Added
+
+- Literature discovery search history: successful queries are persisted under
+  `dsh-research-suite:discover-history` (localStorage, up to 6 unique recent
+  queries); clickable history chips re-run the query immediately via
+  `runDiscovery(10, query)` resolving the stale-closure issue with a query override.
+
 ## 0.51.0 — 2026-12-21
 
 ### Added

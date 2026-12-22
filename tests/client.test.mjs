@@ -242,4 +242,8 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /discoverYearFrom/);
   assert.match(code, /起始年份/);
   assert.match(code, /起始年份不能晚于结束年份/);
+  assert.match(code, /DISCOVER_HISTORY_KEY/);
+  assert.match(code, /discoverHistory/);
+  assert.match(code, /最近检索/);
+  assert.match(code, /runDiscovery\(10, query\)/);
 });

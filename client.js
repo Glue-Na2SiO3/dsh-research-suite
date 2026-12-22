@@ -11,6 +11,7 @@ window.__ModuleLoader__.load({
     const FONT_KEY = 'dsh-research-suite:research-font-size';
     const ADVANCED_KEY = 'dsh-research-suite:research-advanced';
     const ACTIVITY_KEY = 'dsh-research-suite:research-activity';
+    const DISCOVER_HISTORY_KEY = 'dsh-research-suite:discover-history';
     const NS = 'researchSuiteUi';
 
     const COPY = {
@@ -471,6 +472,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-year { width:64px; padding:4px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:9px; outline:none; }
       .rs-disc-year:focus { border-color:var(--rs-accent, #6db8ff); }
       .rs-discover-more { width:100%; margin-top:7px; min-height:29px; font-size:10px; }
+      .rs-disc-history { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px; }
+      .rs-disc-history-label { color:var(--rs-muted, #aab4c0); font-size:9px; }
+      .rs-disc-history-item { flex:0 1 auto !important; min-height:24px !important; padding:3px 7px !important; font-size:9px !important; }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
@@ -727,6 +731,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [discoverLimit, setDiscoverLimit] = React.useState(10);
       const [discoverYearFrom, setDiscoverYearFrom] = React.useState('');
       const [discoverYearTo, setDiscoverYearTo] = React.useState('');
+      const [discoverHistory, setDiscoverHistory] = React.useState(() => {
+        try {
+          const parsed = JSON.parse(readStored(DISCOVER_HISTORY_KEY, '[]'));
+          return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string' && item.trim()).slice(0, 6) : [];
+        } catch { return []; }
+      });
       const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
@@ -1098,8 +1108,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setWebStatus('error'); setWebError(error.message || String(error));
         } finally { setWebBusy(false); }
       };
-      const runDiscovery = async (requestedLimit) => {
-        const query = discoverQuery.trim();
+      const runDiscovery = async (requestedLimit, queryOverride) => {
+        const query = String(typeof queryOverride === 'string' ? queryOverride : discoverQuery).trim();
         if (query.length < 2 || discoverBusy) return;
         const limit = typeof requestedLimit === 'number' ? Math.min(20, Math.max(2, requestedLimit)) : discoverLimit;
         const yearFrom = discoverYearFrom.trim() === '' ? undefined : Number(discoverYearFrom);
@@ -1116,6 +1126,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setDiscoverResults(Array.isArray(result.results) ? result.results : []);
           setDiscoverSources(Array.isArray(result.sources) ? result.sources : []);
           setDiscoverStatus('ready');
+          const nextHistory = [query, ...discoverHistory.filter(item => item !== query)].slice(0, 6);
+          setDiscoverHistory(nextHistory); writeStored(DISCOVER_HISTORY_KEY, JSON.stringify(nextHistory));
         } catch (error) {
           setDiscoverStatus('error'); setDiscoverError(error.message || String(error)); showToast(error.message || String(error), 'error');
         } finally { setDiscoverBusy(false); }
@@ -1732,6 +1744,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-discover-option' }, L('年份', 'Year'), h('input', { type: 'number', className: 'rs-disc-year', min: 1800, max: 2200, placeholder: L('起', 'from'), 'aria-label': L('起始年份', 'Start year'), value: discoverYearFrom, onChange: event => { setDiscoverYearFrom(event.target.value); setDiscoverLimit(10); } }), '–', h('input', { type: 'number', className: 'rs-disc-year', min: 1800, max: 2200, placeholder: L('止', 'to'), 'aria-label': L('结束年份', 'End year'), value: discoverYearTo, onChange: event => { setDiscoverYearTo(event.target.value); setDiscoverLimit(10); } })),
           discoverSourceOptions.length ? h('label', { className: 'rs-discover-option' }, L('来源', 'Source'), h('select', { className: 'rs-disc-select', value: discoverSourceFilter, 'aria-label': L('按来源筛选', 'Filter by source'), onChange: event => setDiscoverSourceFilter(event.target.value) }, h('option', { value: '' }, L('全部来源', 'All sources')), ...discoverSourceOptions.map(source => h('option', { key: source, value: source }, source)))) : null),
         h('div', { className: 'rs-discover-hint' }, L('聚合 arXiv / OpenAlex / Crossref / Semantic Scholar。点击“下载 PDF 并入库”会保存到默认目录 .research-suite/papers/files/，自动加入文献库、按主题分类并打开阅读。仅下载合法开放获取 PDF，不绕过付费墙。', 'Aggregates arXiv / OpenAlex / Crossref / Semantic Scholar. “Download PDF & add” saves into .research-suite/papers/files/, adds to the library, auto-classifies by topic and opens the reader. Only legal open-access PDFs; no paywall bypass.')),
+        discoverHistory.length ? h('div', { className: 'rs-disc-history' }, h('span', { className: 'rs-disc-history-label' }, L('最近检索：', 'Recent searches:')), ...discoverHistory.map(query => h('button', { type: 'button', key: query, className: 'rs-web-link rs-disc-history-item', disabled: discoverBusy, 'aria-label': `${L('重新检索', 'Search again')}: ${query}`, onClick: () => { setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, query))) : null,
         discoverError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, `${L('检索失败：', 'Search failed: ')}${discoverError}`) : null,
         discoverNotice ? h('div', { className: 'rs-web-status', role: 'status' }, discoverNotice) : null,
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
