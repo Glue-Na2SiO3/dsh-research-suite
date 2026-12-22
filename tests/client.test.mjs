@@ -252,4 +252,8 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /rs-lib-search-row/);
   assert.match(code, /rs-lib-bridge/);
   assert.match(code, /用当前关键词检索开放获取文献/);
+  assert.match(code, /classifyAllLibraryPapers/);
+  assert.match(code, /library\.classifyAll/);
+  assert.match(code, /批量自动分类未分类文献/);
+  assert.match(code, /rs-lib-classify-all/);
 });

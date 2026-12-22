@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyPaper, autoClassifyPaper } from '../lib/auto-classify.js';
+import { classifyPaper, autoClassifyPaper, autoClassifyAllPapers } from '../lib/auto-classify.js';
 import { addPaper, getPaper, listCollections } from '../lib/paper-library.js';
 import { withTempDir } from './helpers.mjs';
 
@@ -37,5 +37,25 @@ test('autoClassifyPaper creates/attaches a collection and auto tag idempotently'
     assert.equal(collections.filter(item => item.name === '数学与统计').length, 1);
     stored = await getPaper(root, paper.id);
     assert.equal(stored.tags.filter(tag => tag.startsWith('自动分类:')).length, 1);
+  });
+});
+
+test('autoClassifyAllPapers classifies only previously unclassified papers and is repeatable', async () => {
+  await withTempDir(async root => {
+    const first = await addPaper(root, { title: 'Deep learning for vision', authors: ['Ada'] });
+    await addPaper(root, { title: 'Bayesian inference for statistics', authors: ['Ada'] });
+    const preset = await addPaper(root, { title: 'A manual note', authors: ['Ada'], tags: ['自动分类:待归类'] });
+    const run = await autoClassifyAllPapers(root, { onlyUnclassified: true });
+    assert.equal(run.total, 3);
+    assert.equal(run.targets, 2);
+    assert.equal(run.classified, 2);
+    assert.ok(run.results.some(item => item.paperId === first.paper.id && item.categoryId === 'computing-ai'));
+    assert.ok(run.results.some(item => item.categoryId === 'math-stats'));
+    assert.ok(!run.results.some(item => item.paperId === preset.paper.id));
+    const second = await autoClassifyAllPapers(root, { onlyUnclassified: true });
+    assert.equal(second.targets, 0);
+    assert.equal(second.classified, 0);
+    const all = await autoClassifyAllPapers(root, { onlyUnclassified: false });
+    assert.equal(all.classified, 3);
   });
 });

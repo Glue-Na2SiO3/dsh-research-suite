@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { createResearchUiRpcHandler } from '../lib/ui-bridge.js';
-import { getPaper, searchPapers } from '../lib/paper-library.js';
+import { addPaper, getPaper, searchPapers } from '../lib/paper-library.js';
 import { withTempDir } from './helpers.mjs';
 
 const OWNER = { principal: { kind: 'owner' } };
@@ -128,5 +128,22 @@ test('library.download retries an OA PDF after a failed acquire and reuses the s
     assert.equal(search.total, 1);
     const stored = await getPaper(root, acquired.value.paperId);
     assert.ok(stored.attachments.some(item => item.kind === 'pdf'));
+  });
+});
+
+test('library.classifyAll classifies existing unclassified papers in one RPC', async () => {
+  await withTempDir(async root => {
+    await addPaper(root, { title: 'Organic chemistry synthesis', authors: ['Ada'] });
+    await addPaper(root, { title: 'Quantum materials spectroscopy', authors: ['Ada'] });
+    const handler = createResearchUiRpcHandler(makeCtx(root));
+    const result = await handler('library.classifyAll', { sessionId: 'session-test', onlyUnclassified: true }, undefined, OWNER);
+    assert.equal(result.ok, true);
+    assert.equal(result.value.total, 2);
+    assert.equal(result.value.classified, 2);
+    assert.ok(result.value.results.some(item => item.categoryId === 'chemistry'));
+    assert.ok(result.value.results.some(item => item.categoryId === 'physics-materials'));
+    const noop = await handler('library.classifyAll', { sessionId: 'session-test', onlyUnclassified: true }, undefined, OWNER);
+    assert.equal(noop.ok, true);
+    assert.equal(noop.value.targets, 0);
   });
 });

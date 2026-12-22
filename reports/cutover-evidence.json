@@ -1,7 +1,7 @@
 {
-  "version": "0.54.0",
+  "version": "0.55.0",
   "date": "2026-12-21",
-  "status": "v0.54.0 released; local library query can bridge directly into open-literature discovery; CUA UI probe failed (blank shell) and remains documented",
+  "status": "v0.55.0 released; batch auto-classification of existing unclassified library papers via library.classifyAll and library button; CUA UI probe limitation unchanged",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.53.0 (inline PDF retry; superseded by v0.54.0)",
-  "releaseNotes": "docs/RELEASE-v0.54.0.md",
+  "previousRelease": "v0.54.0 (local search → discovery bridge; superseded by v0.55.0)",
+  "releaseNotes": "docs/RELEASE-v0.55.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }

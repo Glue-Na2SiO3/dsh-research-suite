@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.55.0 — 2026-12-21
+
+### Added
+
+- Batch auto-classification of existing library papers:
+  `lib/auto-classify.js` `autoClassifyAllPapers` paginates through the library
+  (including archived), defaults to only papers without an `自动分类:` tag, and
+  returns total/targets/classified/results summary.
+- New RPC `library.classifyAll` and library button “批量自动分类未分类文献”
+  with success/no-op toast and library refresh.
+- Tests: auto-classify all only unclassified + repeatable; RPC classifies
+  chemistry/physics samples and no-op on second call.
+
 ## 0.54.0 — 2026-12-21
 
 ### Added
