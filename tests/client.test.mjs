@@ -246,4 +246,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /discoverHistory/);
   assert.match(code, /最近检索/);
   assert.match(code, /runDiscovery\(10, query\)/);
+  assert.match(code, /discoverRetryPaperId/);
+  assert.match(code, /retryDiscoveryPdf/);
+  assert.match(code, /重试 PDF 下载/);
 });

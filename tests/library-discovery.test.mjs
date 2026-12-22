@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { createResearchUiRpcHandler } from '../lib/ui-bridge.js';
-import { searchPapers } from '../lib/paper-library.js';
+import { getPaper, searchPapers } from '../lib/paper-library.js';
 import { withTempDir } from './helpers.mjs';
 
 const OWNER = { principal: { kind: 'owner' } };
@@ -99,5 +99,34 @@ test('pdf.import works from UI filename-only payload and auto-classifies', async
     assert.equal(result.value.classification.category.id, 'life-medicine');
     assert.ok(result.value.paper.tags.includes('自动分类:生命科学与医学'));
     await access(path.join(root, result.value.pdfPath));
+  });
+});
+
+test('library.download retries an OA PDF after a failed acquire and reuses the stored record', async () => {
+  await withTempDir(async root => {
+    let calls = 0;
+    const fetchImpl = async input => {
+      assert.equal(String(input), 'https://example.org/retry.pdf');
+      calls += 1;
+      if (calls === 1) return new Response('<html>temporary landing page</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+      return new Response(PDF_BYTES, { status: 200, headers: { 'content-type': 'application/pdf' } });
+    };
+    const handler = createResearchUiRpcHandler(makeCtx(root), { config: { fetchImpl } });
+    const acquired = await handler('library.acquire', { sessionId: 'session-test', indexText: false, item: { title: 'Deep learning imaging retry', authors: ['Ada'], year: 2025, openAccessUrl: 'https://example.org/retry.pdf' } }, undefined, OWNER);
+    assert.equal(acquired.ok, true);
+    assert.equal(acquired.value.download, null);
+    assert.ok(acquired.value.downloadError && acquired.value.downloadError.code);
+    assert.ok(acquired.value.paperId);
+    assert.equal(acquired.value.classification.category.id, 'computing-ai');
+    const retried = await handler('library.download', { sessionId: 'session-test', paperId: acquired.value.paperId, indexText: false }, undefined, OWNER);
+    assert.equal(retried.ok, true);
+    assert.ok(retried.value.download.pdfPath);
+    assert.equal(retried.value.download.sha256.length, 64);
+    assert.equal(retried.value.classification.category.id, 'computing-ai');
+    await access(path.join(root, retried.value.download.pdfPath));
+    const search = await searchPapers(root, { query: 'deep learning imaging retry', limit: 5 });
+    assert.equal(search.total, 1);
+    const stored = await getPaper(root, acquired.value.paperId);
+    assert.ok(stored.attachments.some(item => item.kind === 'pdf'));
   });
 });

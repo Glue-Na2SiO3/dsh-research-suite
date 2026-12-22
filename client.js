@@ -475,6 +475,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-history { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px; }
       .rs-disc-history-label { color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-disc-history-item { flex:0 1 auto !important; min-height:24px !important; padding:3px 7px !important; font-size:9px !important; }
+      .rs-disc-retry { margin-top:6px; min-height:29px; padding:5px 9px; font-size:10px; }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
@@ -737,6 +738,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string' && item.trim()).slice(0, 6) : [];
         } catch { return []; }
       });
+      const [discoverRetryPaperId, setDiscoverRetryPaperId] = React.useState('');
       const [figurePanelOpen, setFigurePanelOpen] = React.useState(false);
       const [figures, setFigures] = React.useState([]);
       const [figuresStatus, setFiguresStatus] = React.useState('idle');
@@ -1135,7 +1137,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const acquireDiscoveryResult = async (item) => {
         const key = item.id || item.title;
         if (!key || discoverBusy) return;
-        setDiscoverBusy(true); setDiscoverAcquiringId(key); setDiscoverError(''); setDiscoverNotice('');
+        setDiscoverBusy(true); setDiscoverAcquiringId(key); setDiscoverError(''); setDiscoverNotice(''); setDiscoverRetryPaperId('');
         try {
           const result = await callBridge('library.acquire', { item, acquire: true, indexText: true });
           const dl = result.download; const cls = result.classification;
@@ -1147,10 +1149,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (result.downloadError && result.downloadError.message) message += L(`；下载失败：${result.downloadError.message}`, `; download failed: ${result.downloadError.message}`);
           refreshLibrary();
           if (result.paperId) { selectPaper(result.paperId); setLibExportNotice(message); }
+          if (result.downloadError && result.paperId) setDiscoverRetryPaperId(result.paperId);
           setDiscoverNotice(message); showToast(message, result.downloadError ? 'error' : 'success');
         } catch (error) {
           setDiscoverError(error.message || String(error)); showToast(error.message || String(error), 'error');
         } finally { setDiscoverBusy(false); setDiscoverAcquiringId(''); }
+      };
+      const retryDiscoveryPdf = async () => {
+        if (!discoverRetryPaperId || discoverBusy) return;
+        const paperId = discoverRetryPaperId;
+        setDiscoverBusy(true); setDiscoverError('');
+        try {
+          const result = await callBridge('library.download', { paperId, indexText: true });
+          const dl = result.download; const category = result.classification && result.classification.category;
+          let message = dl.alreadyDownloaded ? L('PDF 已在本地，可继续阅读。', 'PDF is already local; continue reading.') : L(`PDF 重试成功并已保存到默认目录：${dl.pdfPath}`, `PDF retry succeeded and was saved to ${dl.pdfPath}`);
+          if (dl.textIndexed) message += L('；全文索引已生成', '; full-text index ready');
+          if (category && category.name) message += L(`；自动分类：${category.name}`, `; auto category: ${category.name}`);
+          setDiscoverRetryPaperId(''); setDiscoverNotice(message); showToast(message);
+          refreshLibrary(); selectPaper(paperId); setLibExportNotice(message);
+        } catch (error) {
+          setDiscoverError(error.message || String(error)); showToast(error.message || String(error), 'error');
+        } finally { setDiscoverBusy(false); }
       };
       const classifySelectedPaper = () => withBridge(async () => {
         if (!selectedId) return;
@@ -1747,6 +1766,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         discoverHistory.length ? h('div', { className: 'rs-disc-history' }, h('span', { className: 'rs-disc-history-label' }, L('最近检索：', 'Recent searches:')), ...discoverHistory.map(query => h('button', { type: 'button', key: query, className: 'rs-web-link rs-disc-history-item', disabled: discoverBusy, 'aria-label': `${L('重新检索', 'Search again')}: ${query}`, onClick: () => { setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, query))) : null,
         discoverError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, `${L('检索失败：', 'Search failed: ')}${discoverError}`) : null,
         discoverNotice ? h('div', { className: 'rs-web-status', role: 'status' }, discoverNotice) : null,
+        discoverRetryPaperId ? h('button', { type: 'button', className: 'rs-btn rs-disc-retry', disabled: discoverBusy, onClick: retryDiscoveryPdf }, discoverBusy ? L('重试中…', 'Retrying…') : L('重试 PDF 下载', 'Retry PDF download')) : null,
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
         discoverStatus === 'ready' && discoverResults.length ? h('div', { className: 'rs-web-status' }, `${L('显示', 'Showing')} ${visibleDiscoverResults.length} / ${discoverResults.length} ${L('条结果', 'results')} · ${L('排序', 'Sort')}：${discoverSortLabels[discoverSort] || discoverSort}`) : null,
         discoverStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,

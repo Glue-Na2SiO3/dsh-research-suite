@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.53.0 — 2026-12-21
+
+### Added
+
+- Inline discovery PDF retry: when `library.acquire` fails to download a PDF
+  but preserves the metadata record, the discovery panel keeps a
+  `discoverRetryPaperId` and shows a “重试 PDF 下载” button. Retry calls
+  `library.download`, refreshes classification/notice and selects the paper
+  for reading on success.
+- Regression test `failed acquire → library.download retry` with a fetch mock
+  that first returns HTML and then a real PDF; asserts stored attachment and
+  preserved auto-classification.
+
 ## 0.52.0 — 2026-12-21
 
 ### Added

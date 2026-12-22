@@ -1,7 +1,7 @@
 {
-  "version": "0.52.0",
+  "version": "0.53.0",
   "date": "2026-12-21",
-  "status": "v0.52.0 released; literature discovery keeps six locally persisted recent queries as one-click search history",
+  "status": "v0.53.0 released; failed discovery PDF download now offers inline retry and is covered by failed-then-success RPC regression",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.51.0 (discovery year range filter; superseded by v0.52.0)",
-  "releaseNotes": "docs/RELEASE-v0.52.0.md",
+  "previousRelease": "v0.52.0 (recent discovery query history; superseded by v0.53.0)",
+  "releaseNotes": "docs/RELEASE-v0.53.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }
