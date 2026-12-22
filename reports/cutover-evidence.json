@@ -1,7 +1,7 @@
 {
-  "version": "0.53.0",
+  "version": "0.54.0",
   "date": "2026-12-21",
-  "status": "v0.53.0 released; failed discovery PDF download now offers inline retry and is covered by failed-then-success RPC regression",
+  "status": "v0.54.0 released; local library query can bridge directly into open-literature discovery; CUA UI probe failed (blank shell) and remains documented",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.52.0 (recent discovery query history; superseded by v0.53.0)",
-  "releaseNotes": "docs/RELEASE-v0.53.0.md",
+  "previousRelease": "v0.53.0 (inline PDF retry; superseded by v0.54.0)",
+  "releaseNotes": "docs/RELEASE-v0.54.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }

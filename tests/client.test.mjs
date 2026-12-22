@@ -249,4 +249,7 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /discoverRetryPaperId/);
   assert.match(code, /retryDiscoveryPdf/);
   assert.match(code, /重试 PDF 下载/);
+  assert.match(code, /rs-lib-search-row/);
+  assert.match(code, /rs-lib-bridge/);
+  assert.match(code, /用当前关键词检索开放获取文献/);
 });

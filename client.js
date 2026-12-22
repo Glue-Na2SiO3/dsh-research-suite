@@ -427,6 +427,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-pane-kicker { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--rs-muted, #aab4c0); }
       .rs-lib-search { width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:12px; outline:none; }
       .rs-lib-search:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-lib-search-row { display:flex; align-items:center; gap:5px; }
+      .rs-lib-search-row .rs-lib-search { flex:1 1 auto; width:auto; min-width:0; }
+      .rs-lib-bridge { flex:0 0 auto; min-height:34px; padding:6px 8px; font-size:9px; white-space:nowrap; }
       .rs-filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
       .rs-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
       .rs-filter-wide { grid-column:1 / -1; }
@@ -1776,7 +1779,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         discoverStatus === 'ready' && discoverLimit < 20 && discoverResults.length >= discoverLimit ? h('button', { type: 'button', className: 'rs-btn rs-discover-more', disabled: discoverBusy, onClick: () => { setDiscoverLimit(20); runDiscovery(20); } }, discoverBusy ? L('加载中…', 'Loading…') : L('加载更多（最多 20 条）', 'Load more (up to 20)')) : null);
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
-        h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+        h('div', { className: 'rs-lib-search-row' },
+          h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
+          libQuery.trim().length >= 2 ? h('button', { type: 'button', className: 'rs-btn rs-lib-bridge', disabled: discoverBusy, title: L('用当前关键词检索开放获取文献', 'Search open-access literature with the current query'), onClick: () => { const query = libQuery.trim(); setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, discoverBusy ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature')) : null),
         discoverPanel,
         webSearchRow,
         webPanel,

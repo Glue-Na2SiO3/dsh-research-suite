@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.54.0 — 2026-12-21
+
+### Added
+
+- Local library search now bridges into discovery: when the local query has at
+  least two characters, a “检索开放文献” button appears beside the input and
+  immediately re-runs `runDiscovery(10, query)` with that query (resetting source
+  filter/limit and reusing current year/OA settings).
+
+### Verification / limits
+
+- Client static tests assert the bridge row/button/title.
+- CUA UI probe: DSH window was minimized; background `show()` restored it but
+  accessibility tree exposed only window chrome and screenshot remained blank;
+  window was minimized again, no foreground activation. Real visual UI validation
+  is still open and documented.
+
 ## 0.53.0 — 2026-12-21
 
 ### Added
