@@ -640,6 +640,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-backtop:hover { transform:translateY(-2px); border-color:var(--rs-accent, #6db8ff); color:var(--rs-accent, #6db8ff); }
       .rs-backtop:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
       @media (prefers-reduced-motion:reduce) { .rs-backtop, .rs-backtop:hover { transition:none; transform:none; animation:none; } }
+      .rs-batch-progress { position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:70; width:min(360px, calc(100vw - 32px)); padding:8px 12px 9px; border:1px solid var(--rs-borderStrong, rgba(138,163,190,.4)); border-radius:11px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 12px 30px var(--rs-shadow, rgba(0,0,0,.28)); backdrop-filter:blur(12px); animation:rs-toast-in .2s ease both; }
+      .rs-batch-progress-label { margin-bottom:5px; font-size:10px; line-height:1.5; }
+      .rs-batch-progress-track { height:5px; border-radius:999px; overflow:hidden; background:var(--rs-chip, rgba(127,127,127,.14)); }
+      .rs-batch-progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); transition:width .2s ease; }
+      @media (prefers-reduced-motion:reduce) { .rs-batch-progress, .rs-batch-progress-fill { animation:none; transition:none; } }
       .rs-task-donut-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
       .rs-task-donut { width:118px; height:118px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 26px rgba(109,184,255,.12); }
       .rs-task-donut-hole { width:84px; height:84px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--rs-bg, #141a24); border:1px solid var(--rs-border, rgba(127,127,127,.22)); }
@@ -809,6 +814,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [quickNavQuery, setQuickNavQuery] = React.useState('');
       const [quickNavRecent, setQuickNavRecent] = React.useState(() => { try { const raw = readStored(QUICKNAV_RECENT_KEY, ''); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string').slice(0, 6) : []; } catch { return []; } });
       const [showScrollTop, setShowScrollTop] = React.useState(false);
+      const [batchProgress, setBatchProgress] = React.useState(null);
       const [toast, setToast] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
       const [settingsNotice, setSettingsNotice] = React.useState('');
@@ -2452,12 +2458,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const cardIds = knowledgeReviewQueue.map(card => card.id).filter(Boolean);
         if (!cardIds.length) return;
         let done = 0, errors = 0;
+        setBatchProgress({ kind: 'knowledge', label: L('批量复习知识卡', 'Reviewing knowledge cards'), done: 0, total: cardIds.length });
         for (const cardId of cardIds) {
           try { await callBridge('knowledge.markReviewed', { cardId }); done += 1; setKnowledgeReviewQueue(prev => prev.filter(card => card.id !== cardId)); }
           catch { errors += 1; }
           setKnowledgeNotice(L(`正在标记复习… ${done + errors}/${cardIds.length}`, `Marking reviewed… ${done + errors}/${cardIds.length}`));
+          setBatchProgress({ kind: 'knowledge', label: L('批量复习知识卡', 'Reviewing knowledge cards'), done: done + errors, total: cardIds.length });
         }
         await fetchKnowledgeList();
+        setBatchProgress(previous => previous && previous.kind === 'knowledge' ? { ...previous, done: previous.total } : previous);
+        window.setTimeout(() => setBatchProgress(previous => previous && previous.kind === 'knowledge' ? null : previous), 1500);
         setKnowledgeNotice(L(`批量复习完成：已标记 ${done} 张${errors ? `，失败 ${errors} 张` : ''}。`, `Batch review finished: ${done} reviewed${errors ? `, ${errors} failed` : ''}.`));
       });
       const removeKnowledgeCard = (cardId) => runKnowledgeTask(async () => {
@@ -3008,11 +3018,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const targets = evidenceList.filter(item => item.id && !item.verified && item.paperId);
         if (!targets.length) { setRecordNotice(L('当前筛选下没有可核验的未核验证据（需要关联本地论文）。', 'No unverified evidence with a linked local paper matches the current filter.')); return; }
         let verified = 0, unverified = 0, errors = 0;
+        setBatchProgress({ kind: 'evidence', label: L('批量核验证据', 'Verifying evidence'), done: 0, total: targets.length });
         for (const item of targets) {
           try { const result = await callBridge('evidence.verify', { evidenceId: item.id }); const record = (result.records || []).find(entry => entry.id === item.id) || (result.records || [])[0]; if (record && record.verified) verified += 1; else unverified += 1; }
           catch { errors += 1; }
           setRecordNotice(L(`正在核验证据… ${verified + unverified + errors}/${targets.length}`, `Verifying evidence… ${verified + unverified + errors}/${targets.length}`));
+          setBatchProgress({ kind: 'evidence', label: L('批量核验证据', 'Verifying evidence'), done: verified + unverified + errors, total: targets.length });
         }
+        setBatchProgress(previous => previous && previous.kind === 'evidence' ? { ...previous, done: previous.total } : previous);
+        window.setTimeout(() => setBatchProgress(previous => previous && previous.kind === 'evidence' ? null : previous), 1500);
         setRecordNotice(L(`批量核验完成：通过 ${verified}，未通过 ${unverified}，失败 ${errors}（共 ${targets.length} 条）。`, `Batch verification finished: ${verified} verified, ${unverified} unverified, ${errors} failed (${targets.length} total).`)); refreshLibrary();
       });
       const emptyList = libStatus === 'loading'
@@ -4292,6 +4306,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
       return h('div', { className: compactMode ? 'rs-overlay rs-compact' : 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onScroll: event => { const next = event.currentTarget.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); } },
         h('style', null, STYLE, COCKPIT_STYLE),
+        batchProgress ? h('div', { className: 'rs-batch-progress', role: 'progressbar', 'aria-label': batchProgress.label, 'aria-valuemin': 0, 'aria-valuemax': batchProgress.total, 'aria-valuenow': batchProgress.done }, h('div', { className: 'rs-batch-progress-label' }, `${batchProgress.label} · ${batchProgress.done}/${batchProgress.total}`), h('div', { className: 'rs-batch-progress-track' }, h('div', { className: 'rs-batch-progress-fill', style: { width: `${batchProgress.total ? Math.min(100, batchProgress.done / batchProgress.total * 100) : 0}%` } }))) : null,
         h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer, toastView, showScrollTop ? h('button', { type: 'button', className: 'rs-backtop', onClick: () => { if (rootRef.current && rootRef.current.scrollTo) rootRef.current.scrollTo({ top: 0, behavior: 'smooth' }); setShowScrollTop(false); }, 'aria-label': L('回到顶部', 'Back to top'), title: L('回到顶部', 'Back to top') }, '↑') : null));
     }
 
