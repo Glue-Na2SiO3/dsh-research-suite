@@ -547,6 +547,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @keyframes rs-details-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
       @media (prefers-reduced-motion:reduce) { .rs-overlay details.rs-writing-checks > summary::after, .rs-overlay details.rs-writing-checks[open] > *:not(summary) { transition:none; animation:none; } }
       .rs-writing-check.is-error { color:var(--rs-state-error, #ff8eaa); }
+      .rs-overlay .rs-linked-record-btn { display:block; width:100%; padding:4px 6px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:10px; line-height:1.55; text-align:left; cursor:pointer; transition:background .16s ease, border-color .16s ease, color .16s ease; }
+      .rs-overlay .rs-linked-record-btn:hover, .rs-overlay .rs-linked-record-btn:focus-visible { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-border, rgba(127,127,127,.24)); color:var(--rs-accent, #6db8ff); outline:none; }
+      @media (prefers-reduced-motion:reduce) { .rs-overlay .rs-linked-record-btn { transition:none; } }
       .rs-writing-report-content { margin-top:10px; padding:10px; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; line-height:1.65; }
       .rs-record-filter { flex:1 1 180px; min-width:160px; }
       .rs-record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin-top:10px; align-items:start; }
@@ -4050,22 +4053,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind || 'link'}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
       const projectStatusOptions = ['planning', 'active', 'paused', 'completed', 'archived'];
       const linkedProjectGroups = projectEditId ? [
-        { label: L('日志', 'Logs'), items: rawLogList.filter(item => item.projectId === projectEditId) },
-        { label: L('主张', 'Claims'), items: rawClaimList.filter(item => item.projectId === projectEditId) },
-        { label: L('实验', 'Experiments'), items: rawExperimentList.filter(item => item.projectId === projectEditId) },
-        { label: L('协议', 'Protocols'), items: rawProtocolList.filter(item => item.projectId === projectEditId) },
-        { label: L('研究设计', 'Study designs'), items: rawDesignList.filter(item => item.projectId === projectEditId) },
-        { label: L('申报书', 'Proposals'), items: rawProposalList.filter(item => item.projectId === projectEditId) },
-        { label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId) },
-        { label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId) },
+        { key: 'logs', label: L('日志', 'Logs'), items: rawLogList.filter(item => item.projectId === projectEditId) },
+        { key: 'claims', label: L('主张', 'Claims'), items: rawClaimList.filter(item => item.projectId === projectEditId) },
+        { key: 'tasks', label: L('任务', 'Tasks'), items: taskList.filter(item => item.projectId === projectEditId), open: item => { setView('projects'); startEditingTask(item); focusQuickWorkbench(L('任务看板', 'Task board')); } },
+        { key: 'experiments', label: L('实验', 'Experiments'), items: rawExperimentList.filter(item => item.projectId === projectEditId), open: item => { openExperimentEditor(item); setView('data'); focusQuickWorkbench(L('实验记录编辑器', 'Experiment editor')); } },
+        { key: 'protocols', label: L('协议', 'Protocols'), items: rawProtocolList.filter(item => item.projectId === projectEditId), open: item => { openProtocolEditor(item); setView('data'); focusQuickWorkbench(L('协议编辑器', 'Protocol editor')); } },
+        { key: 'designs', label: L('研究设计', 'Study designs'), items: rawDesignList.filter(item => item.projectId === projectEditId), open: item => { openDesignEditor(item.id); setView('data'); focusQuickWorkbench(L('研究设计与预注册', 'Study design & preregistration')); } },
+        { key: 'proposals', label: L('申报书', 'Proposals'), items: rawProposalList.filter(item => item.projectId === projectEditId), open: item => { openProposalDetail(item.id); setView('communication'); focusQuickWorkbench(L('申报书编辑器', 'Proposal editor')); } },
+        { key: 'reproductions', label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId), open: item => { openReproductionEditor(item); setView('data'); focusQuickWorkbench(L('复现实验项目', 'Reproduction projects')); } },
+        { key: 'reports', label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId), open: item => { openReportDetail(item.id); setView('communication'); focusQuickWorkbench(L('报告内容', 'Report content')); } },
       ] : [];
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
         h('div', { className: 'rs-writing-check' }, linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ')),
-        ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => h('div', { className: 'rs-writing-check', key: `project-link-${group.label}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`)))) : null;
+        ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => group.open ? h('button', { type: 'button', className: 'rs-writing-check rs-linked-record-btn', key: `project-link-${group.key}-${item.id}`, onClick: () => group.open(item) }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)} →`) : h('div', { className: 'rs-writing-check', key: `project-link-${group.key}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`)))) : null;
       const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management') },
         h('h2', null, L('科研项目管理', 'Research project management')),
-        h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、实验、协议、研究设计、申报书、复现项目与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, experiments, protocols, study designs, proposals, reproductions and reports.')),
+        h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、任务、实验、协议、研究设计、申报书、复现项目与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, tasks, experiments, protocols, study designs, proposals, reproductions and reports.')),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('项目标题 *', 'Project title *')), h('input', { type: 'text', value: projectForm.title, maxLength: 300, placeholder: L('例如：科研 Agent 校准验证', 'e.g. Research agent calibration study'), onChange: event => setProjectField('title', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Research question')), h('input', { type: 'text', value: projectForm.question, maxLength: 2000, onChange: event => setProjectField('question', event.target.value) })),
