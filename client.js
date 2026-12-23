@@ -983,6 +983,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [similarityBusy, setSimilarityBusy] = React.useState(false);
       const [similarityError, setSimilarityError] = React.useState('');
       const [similarityNotice, setSimilarityNotice] = React.useState('');
+      const [venueSearchQuery, setVenueSearchQuery] = React.useState('');
+      const [venueSearchType, setVenueSearchType] = React.useState('all');
+      const [venueSearchLimit, setVenueSearchLimit] = React.useState('10');
+      const [venueSearchResult, setVenueSearchResult] = React.useState(null);
+      const [venueSearchBusy, setVenueSearchBusy] = React.useState(false);
+      const [venueSearchError, setVenueSearchError] = React.useState('');
+      const [venueSearchNotice, setVenueSearchNotice] = React.useState('');
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -4734,7 +4741,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           similarityResult.disclaimer ? h('div', { className: 'rs-writing-check' }, similarityResult.disclaimer) : null,
           (similarityResult.matches || []).length ? h('div', { className: 'rs-similarity-matches' }, ...similarityResult.matches.map(match => h('div', { key: `sim-match-${match.id || match.label}`, className: 'rs-writing-check' }, `${match.label || match.id} · ${((Number(match.overlap) || 0) * 100).toFixed(1)}% · ${match.matchedShingles ?? 0} ${L('个匹配 shingle', 'matched shingles')}${(match.examples || []).length ? ` · ${L('示例', 'examples')}: ${match.examples.join(' | ')}` : ''}`))) : null,
           (similarityResult.suspiciousPassages || []).length ? h('div', { className: 'rs-similarity-passages' }, ...similarityResult.suspiciousPassages.map((item, index) => h('div', { key: `sim-passage-${index}`, className: 'rs-writing-check' }, `${((Number(item.overlap) || 0) * 100).toFixed(1)}% · ${item.characters ?? 0} ${L('字符', 'chars')} — ${item.passage || ''}`))) : h('div', { className: 'rs-module-hint' }, L('没有达到 25% 重叠阈值的片段。', 'No passages reached the 25% overlap threshold.'))) : null);
-      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, similarityCheckWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
+      const venueSearchWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('期刊与会议检索', 'Venue search') },
+        h('h2', null, L('期刊与会议检索', 'Venue search')),
+        h('p', null, L('通过 OpenAlex 查询期刊、会议或论文仓库的候选发表场所，查看类型、出版商、ISSN、开放获取、作品数、被引数和 h-index。排名、录用率、范围匹配和当前征稿必须到官网核对。', 'Search OpenAlex for candidate journals, conferences or repositories with type, publisher, ISSN, open access, works, citations and h-index. Rankings, acceptance rates, scope fit and current calls must be checked on the official website.')),
+        venueSearchError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, venueSearchError) : null,
+        venueSearchNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, venueSearchNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('场所名称或关键词', 'Venue name or keywords')), h('input', { type: 'text', value: venueSearchQuery, maxLength: 200, onChange: event => setVenueSearchQuery(event.target.value), placeholder: L('例如：Nature Machine Intelligence / ACL', 'e.g. Nature Machine Intelligence / ACL') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('场所类型', 'Venue type')), h('select', { value: venueSearchType, onChange: event => setVenueSearchType(event.target.value) }, ...['all', 'journal', 'conference', 'repository'].map(type => h('option', { key: type, value: type }, type)))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('候选数量（1–20）', 'Candidate count (1–20)')), h('input', { type: 'number', min: 1, max: 20, value: venueSearchLimit, onChange: event => setVenueSearchLimit(event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: venueSearchBusy || venueSearchQuery.trim().length < 2, onClick: runVenueSearchNow }, venueSearchBusy ? L('检索中…', 'Searching…') : L('检索期刊/会议', 'Search venues'))),
+        venueSearchResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('场所检索结果', 'Venue results')}: ${venueSearchResult.query || ''} · ${venueSearchResult.type || ''} · ${venueSearchResult.count ?? 0}`),
+          venueSearchResult.note ? h('div', { className: 'rs-writing-check' }, venueSearchResult.note) : null,
+          (venueSearchResult.results || []).length ? h('div', { className: 'rs-venue-results' }, ...venueSearchResult.results.map(venue => h('div', { key: `venue-${venue.id}`, className: 'rs-writing-check' },
+            h('span', null, `${venue.name || ''} · ${venue.type || ''}${venue.publisher ? ` · ${venue.publisher}` : ''}${venue.issnL ? ` · ISSN ${venue.issnL}` : ''}${venue.worksCount !== undefined ? ` · ${L('作品', 'works')} ${venue.worksCount}` : ''}${venue.citedByCount !== undefined ? ` · ${L('被引', 'citations')} ${venue.citedByCount}` : ''}${venue.hIndex !== undefined ? ` · h-index ${venue.hIndex}` : ''}${venue.isOpenAccess ? ' · OA' : ''}${venue.countryCode ? ` · ${venue.countryCode}` : ''}`),
+            venue.homepageUrl ? h('a', { className: 'rs-chip-link', href: venue.homepageUrl, target: '_blank', rel: 'noreferrer noopener' }, L('官网 ↗', 'Website ↗')) : (venue.id ? h('a', { className: 'rs-chip-link', href: String(venue.id).replace('https://openalex.org/', 'https://openalex.org/'), target: '_blank', rel: 'noreferrer noopener' }, 'OpenAlex ↗') : null)))) : h('div', { className: 'rs-module-hint' }, L('没有返回候选场所。', 'No candidate venues were returned.'))) : null);
+      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, similarityCheckWorkbench, venueSearchWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
@@ -5132,6 +5155,19 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setSimilarityNotice(message); showToast(message);
         } catch (error) { setSimilarityError(error.message || String(error)); }
         finally { setSimilarityBusy(false); }
+      };
+      const runVenueSearchNow = async () => {
+        if (venueSearchBusy) return;
+        const query = venueSearchQuery.trim();
+        if (query.length < 2) { setVenueSearchError(L('期刊/会议检索词至少需要 2 个字符。', 'Enter a venue query of at least 2 characters.')); return; }
+        setVenueSearchBusy(true); setVenueSearchError(''); setVenueSearchNotice('');
+        try {
+          const result = await callBridge('venue.search', { query, type: venueSearchType, limit: Math.min(20, Math.max(1, Math.round(Number(venueSearchLimit) || 10))) });
+          setVenueSearchResult(result);
+          const message = L(`期刊/会议检索完成：返回 ${result.count ?? 0} 个候选场所。`, `Venue search finished: ${result.count ?? 0} candidate venues returned.`);
+          setVenueSearchNotice(message); showToast(message);
+        } catch (error) { setVenueSearchError(error.message || String(error)); }
+        finally { setVenueSearchBusy(false); }
       };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
