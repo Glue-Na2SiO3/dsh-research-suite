@@ -864,6 +864,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewerForm, setReviewerForm] = React.useState({ reviewer: '', comment: '', response: '' });
       const [reviewerEditingId, setReviewerEditingId] = React.useState('');
       const [reviewerReply, setReviewerReply] = React.useState('');
+      const [submissionChecklistForm, setSubmissionChecklistForm] = React.useState({ label: '', owner: '', notes: '' });
       const [proposalDetail, setProposalDetail] = React.useState(null);
       const [proposalMeta, setProposalMeta] = React.useState({ title: '', funder: '', deadline: '', status: 'draft', summary: '', projectId: '' });
       const [proposalSectionId, setProposalSectionId] = React.useState('');
@@ -2291,6 +2292,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('writing.submissionChecklistSet', { submissionId: submissionDetail.id, itemId: item.id, status: item.status === 'done' ? 'todo' : 'done' });
         setSubmissionDetail(result.submission); refreshLibrary();
       });
+      const setSubmissionChecklistField = (key, value) => setSubmissionChecklistForm(prev => ({ ...prev, [key]: value }));
+      const addSubmissionChecklistItem = () => runWritingAuxTask(async () => {
+        if (!submissionDetail) return;
+        const label = submissionChecklistForm.label.trim(); if (!label) { setWritingAuxError(L('清单项标签不能为空。', 'Checklist label is required.')); return; }
+        const result = await callBridge('writing.submissionChecklistSet', { submissionId: submissionDetail.id, label, status: 'todo', owner: submissionChecklistForm.owner.trim(), notes: submissionChecklistForm.notes.trim() });
+        setSubmissionDetail(result.submission); setSubmissionChecklistForm({ label: '', owner: '', notes: '' });
+        setWritingAuxNotice(L('已添加投稿清单项。', 'Submission checklist item added.')); refreshLibrary();
+      });
       const setReviewerField = (key, value) => setReviewerForm(prev => ({ ...prev, [key]: value }));
       const saveReviewerComment = () => runWritingAuxTask(async () => {
         if (!submissionDetail) return;
@@ -3317,6 +3326,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-checks' },
             h('div', { className: 'rs-writing-check' }, `${L('清单完成度', 'Checklist completion')}: ${submissionDetail.checklistSummary?.completionPercent ?? 0}% · ${submissionDetail.checklistSummary?.done ?? 0}/${submissionDetail.checklistSummary?.applicable ?? 0}`),
             ...(submissionDetail.checklist || []).map(item => h('label', { className: 'rs-discover-option', key: item.id }, h('input', { type: 'checkbox', checked: item.status === 'done', disabled: writingAuxBusy, onChange: () => toggleChecklistItem(item) }), `[${item.status}] ${item.label}`))),
+          h('details', { className: 'rs-writing-checks' },
+            h('summary', null, L('添加自定义清单项', 'Add custom checklist item')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('清单项标签 *', 'Checklist label *')), h('input', { type: 'text', value: submissionChecklistForm.label, maxLength: 500, onChange: event => setSubmissionChecklistField('label', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('负责人（可选）', 'Owner (optional)')), h('input', { type: 'text', value: submissionChecklistForm.owner, maxLength: 300, onChange: event => setSubmissionChecklistField('owner', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', value: submissionChecklistForm.notes, maxLength: 5000, onChange: event => setSubmissionChecklistField('notes', event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !submissionChecklistForm.label.trim(), onClick: addSubmissionChecklistItem }, L('添加清单项', 'Add checklist item')))),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('审稿意见与回复', 'Reviewer comments & responses')),
             ...((submissionDetail.reviewerComments || []).length ? submissionDetail.reviewerComments.map(comment => h('div', { className: 'rs-writing-check', key: comment.id },
