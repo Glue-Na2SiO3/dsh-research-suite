@@ -883,7 +883,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetDictionary, setDatasetDictionary] = React.useState([]);
       const [datasetColumnForm, setDatasetColumnForm] = React.useState({ name: '', type: '', description: '', unit: '' });
       const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
-      const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '' });
+      const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', designId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '', parameters: '', notes: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
       const [designDetailId, setDesignDetailId] = React.useState('');
       const [designHasRegistration, setDesignHasRegistration] = React.useState(false);
@@ -907,7 +907,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [statsError, setStatsError] = React.useState('');
       const [statsNotice, setStatsNotice] = React.useState('');
       const [protocolEditId, setProtocolEditId] = React.useState('');
-      const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '' });
+      const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '', designId: '', parameters: '', notes: '' });
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
       const [experimentEditId, setExperimentEditId] = React.useState('');
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
@@ -2316,14 +2316,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.datasetExport', { datasetId: datasetEditId, formats });
         setDataFormNotice(L(`数据集已导出：${(result.files || []).map(file => file.path).join(', ')}（字典 ${result.dictionaryCount ?? 0} 列，provenance ${result.provenanceCount ?? 0} 条）`, `Dataset exported: ${(result.files || []).map(file => file.path).join(', ')} (dictionary ${result.dictionaryCount ?? 0} columns, provenance ${result.provenanceCount ?? 0} events)`)); refreshLibrary();
       });
+      const parseProtocolParameters = (text) => {
+        const raw = String(text || '').trim(); if (!raw) return {};
+        let parsed; try { parsed = JSON.parse(raw); } catch { throw new Error(L('协议参数必须是合法 JSON 对象，例如 {"temperature":"25C"}。', 'Protocol parameters must be a valid JSON object, e.g. {"temperature":"25C"}.')); }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(L('协议参数必须是 JSON 对象。', 'Protocol parameters must be a JSON object.'));
+        return parsed;
+      };
       const createProtocolFromForm = () => runDataFormTask(async () => {
         const title = protocolForm.title.trim(); if (!title) { setDataFormError(L('协议标题不能为空。', 'Protocol title is required.')); return; }
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         const result = await callBridge('data.protocolCreate', {
-          title, projectId: protocolForm.projectId || undefined, status: protocolForm.status, objective: protocolForm.objective.trim(),
-          hypothesis: protocolForm.hypothesis.trim(), steps: splitLines(protocolForm.steps), materials: splitLines(protocolForm.materials),
+          title, projectId: protocolForm.projectId || undefined, designId: protocolForm.designId || undefined, status: protocolForm.status, objective: protocolForm.objective.trim(),
+          hypothesis: protocolForm.hypothesis.trim(), steps: splitLines(protocolForm.steps), materials: splitLines(protocolForm.materials), parameters: parseProtocolParameters(protocolForm.parameters), notes: protocolForm.notes.trim(),
         });
-        setProtocolForm(prev => ({ ...prev, title: '', objective: '', hypothesis: '', steps: '', materials: '' }));
+        setProtocolForm(prev => ({ ...prev, title: '', objective: '', hypothesis: '', steps: '', materials: '', parameters: '', notes: '' }));
         setDataFormNotice(L(`已创建协议：${result.protocol.title}`, `Protocol created: ${result.protocol.title}`)); refreshLibrary();
       });
       const createDesignFromForm = () => runDataFormTask(async () => {
@@ -2532,7 +2538,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const openProtocolEditor = (protocol) => {
         setProtocolEditId(protocol.id || '');
-        setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n') });
+        setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
         setDeviationForm({ description: '', reason: '', impact: '', action: '', recordedBy: '' }); setDataFormError(''); setDataFormNotice('');
       };
       const setProtocolEditField = (key, value) => setProtocolEdit(prev => ({ ...prev, [key]: value }));
@@ -2541,9 +2547,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!protocolEditId) return;
         const title = protocolEdit.title.trim(); if (!title) { setDataFormError(L('协议标题不能为空。', 'Protocol title is required.')); return; }
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-        const result = await callBridge('data.protocolUpdate', { protocolId: protocolEditId, patch: { title, status: protocolEdit.status, objective: protocolEdit.objective.trim(), hypothesis: protocolEdit.hypothesis.trim(), materials: splitLines(protocolEdit.materials), steps: splitLines(protocolEdit.steps) } });
+        const result = await callBridge('data.protocolUpdate', { protocolId: protocolEditId, patch: { title, status: protocolEdit.status, objective: protocolEdit.objective.trim(), hypothesis: protocolEdit.hypothesis.trim(), materials: splitLines(protocolEdit.materials), steps: splitLines(protocolEdit.steps), designId: protocolEdit.designId, parameters: parseProtocolParameters(protocolEdit.parameters), notes: protocolEdit.notes.trim() } });
         const protocol = result.protocol;
-        setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n') });
+        setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
         setDataFormNotice(L(`协议已保存，新版本 v${protocol.version ?? '?'}。`, `Protocol saved as version v${protocol.version ?? '?'}.`)); refreshLibrary();
       });
       const addProtocolDeviationNow = () => runDataFormTask(async () => {
@@ -3165,6 +3171,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('假设', 'Hypothesis')), h('textarea', { rows: 2, value: protocolForm.hypothesis, maxLength: 20000, onChange: event => setProtocolField('hypothesis', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('材料（每行一条）', 'Materials (one per line)')), h('textarea', { rows: 3, value: protocolForm.materials, maxLength: 20000, onChange: event => setProtocolField('materials', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('步骤（每行一条）', 'Steps (one per line)')), h('textarea', { rows: 4, value: protocolForm.steps, maxLength: 20000, onChange: event => setProtocolField('steps', event.target.value) }))),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('关联研究设计', 'Linked study design')), h('select', { value: protocolForm.designId, onChange: event => setProtocolField('designId', event.target.value) }, h('option', { value: '' }, L('不关联', 'None')), ...designList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('参数 JSON（可选）', 'Parameters JSON (optional)')), h('textarea', { rows: 2, value: protocolForm.parameters, maxLength: 10000, placeholder: '{"temperature":"25C"}', onChange: event => setProtocolField('parameters', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 2, value: protocolForm.notes, maxLength: 20000, onChange: event => setProtocolField('notes', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !protocolForm.title.trim(), onClick: createProtocolFromForm }, L('创建协议', 'Create protocol')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('rct') }, L('RCT 模板', 'RCT template')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('lab') }, L('湿实验模板', 'Lab template')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('data') }, L('数据分析模板', 'Data analysis template')))),
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('新建研究设计', 'New study design')),
@@ -3276,6 +3286,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('假设', 'Hypothesis')), h('textarea', { rows: 3, value: protocolEdit.hypothesis, maxLength: 20000, onChange: event => setProtocolEditField('hypothesis', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('材料（每行一条）', 'Materials (one per line)')), h('textarea', { rows: 4, value: protocolEdit.materials, maxLength: 20000, onChange: event => setProtocolEditField('materials', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('步骤（每行一条）', 'Steps (one per line)')), h('textarea', { rows: 6, value: protocolEdit.steps, maxLength: 20000, onChange: event => setProtocolEditField('steps', event.target.value) }))),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联研究设计', 'Linked study design')), h('select', { value: protocolEdit.designId, onChange: event => setProtocolEditField('designId', event.target.value) }, h('option', { value: '' }, L('不关联', 'None')), ...designList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('参数 JSON（可选）', 'Parameters JSON (optional)')), h('textarea', { rows: 3, value: protocolEdit.parameters, maxLength: 10000, placeholder: '{"temperature":"25C"}', onChange: event => setProtocolEditField('parameters', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 3, value: protocolEdit.notes, maxLength: 20000, onChange: event => setProtocolEditField('notes', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' },
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveProtocolEdit }, L('保存协议新版本', 'Save new protocol version')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('markdown') }, L('导出 Markdown', 'Export Markdown')),
