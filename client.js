@@ -899,6 +899,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [chartShowStd, setChartShowStd] = React.useState(false);
       const [chartBins, setChartBins] = React.useState('');
       const [chartTitle, setChartTitle] = React.useState('');
+      const [chartWidth, setChartWidth] = React.useState('9');
+      const [chartHeight, setChartHeight] = React.useState('5.5');
+      const [chartDpi, setChartDpi] = React.useState('180');
       const [chartTheme, setChartTheme] = React.useState('colorblind');
       const [taskTitle, setTaskTitle] = React.useState('');
       const [taskQuery, setTaskQuery] = React.useState('');
@@ -1578,7 +1581,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!chartMeta || !chartPath.trim() || chartBusy) return;
         setChartBusy(true); setChartError(''); setChartNotice('');
         try {
-          const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme };
+          const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme, width: Number(chartWidth), height: Number(chartHeight), dpi: Number(chartDpi) };
           if (chartType === 'bar' || chartType === 'line') Object.assign(payload, { xColumn: chartX, valueColumns: chartValueColumns, aggregate: chartAggregate, showStd: chartShowStd });
           else if (chartType === 'scatter') Object.assign(payload, { xColumn: chartX, yColumn: chartY, ...(chartGroup ? { groupColumn: chartGroup } : {}) });
           else if (chartType === 'hist') Object.assign(payload, { valueColumn: chartValue, ...(chartBins ? { bins: Number(chartBins) } : {}) });
@@ -2748,7 +2751,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-chart-field' }, h('span', null, L('图型', 'Chart type')), h('select', { value: chartType, onChange: event => setChartType(event.target.value) }, ...[['bar', 'bar'], ['line', 'line'], ['scatter', 'scatter'], ['box', 'box'], ['hist', 'hist'], ['heatmap', 'heatmap'], ['roc', 'ROC'], ['pr', 'PR'], ['confusion', 'confusion']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             ...chartControls,
             h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
-            h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') }))),
+            h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') })),
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('宽度（英寸）', 'Width (in)')), h('input', { type: 'number', min: 3, max: 20, step: '0.1', value: chartWidth, onChange: event => setChartWidth(event.target.value) })),
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('高度（英寸）', 'Height (in)')), h('input', { type: 'number', min: 2.5, max: 16, step: '0.1', value: chartHeight, onChange: event => setChartHeight(event.target.value) })),
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('DPI（72–600）', 'DPI (72–600)')), h('input', { type: 'number', min: 72, max: 600, step: 1, value: chartDpi, onChange: event => setChartDpi(event.target.value) }))),
           h('div', { className: 'rs-chart-actions' }, h('span', { className: 'rs-pane-kicker' }, L('预设', 'Presets')), ...[['bar', L('柱状', 'Bar')], ['box', L('箱线', 'Box')], ['hist', L('直方图', 'Hist')], ['scatter', L('散点', 'Scatter')], ['line', L('折线', 'Line')]].map(item => h('button', { type: 'button', key: item[0], className: 'rs-btn', disabled: chartBusy, onClick: () => applyChartPreset(item[0]) }, item[1])), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: generateWorkbenchChart, disabled: chartBusy }, chartBusy ? L('生成中…', 'Generating…') : L('生成图表并加入图库', 'Generate chart & add to gallery')))) : null,
         chartError ? h('div', { className: 'rs-chart-status rs-web-error', role: 'alert' }, chartError) : null,
         chartNotice ? h('div', { className: 'rs-chart-status rs-chart-success', role: 'status' }, chartNotice) : null) : null;
