@@ -855,6 +855,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewMatrixForm, setReviewMatrixForm] = React.useState({ rowId: '', paperId: '', title: '', columnsText: '', notes: '' });
       const [reviewBiasForm, setReviewBiasForm] = React.useState({ biasId: '', paperId: '', title: '', tool: '', domainsText: '', overall: '', notes: '' });
       const [reviewExportFiles, setReviewExportFiles] = React.useState([]);
+      const [bibEntries, setBibEntries] = React.useState([]);
+      const [bibStatus, setBibStatus] = React.useState('idle');
+      const [bibError, setBibError] = React.useState('');
+      const [bibNotice, setBibNotice] = React.useState('');
+      const [bibBusy, setBibBusy] = React.useState(false);
+      const [bibImportText, setBibImportText] = React.useState('');
+      const [bibImportFormat, setBibImportFormat] = React.useState('auto');
+      const [bibOverwrite, setBibOverwrite] = React.useState(false);
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1251,6 +1259,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           } catch (error) {
             if (!alive) return;
             setReviewStatus('error'); setReviewError(error.message || String(error));
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'library') return;
+        let alive = true;
+        setBibStatus('loading'); setBibError('');
+        (async () => {
+          try {
+            const entries = await callBridge('bibliography.list');
+            if (!alive) return;
+            setBibEntries(Array.isArray(entries) ? entries : []); setBibStatus('ready');
+          } catch (error) {
+            if (!alive) return;
+            setBibStatus('error'); setBibError(error.message || String(error));
           }
         })();
         return () => { alive = false; };
@@ -1675,6 +1699,66 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
       };
+      const refreshBibliography = async () => {
+        setBibError('');
+        try { const entries = await callBridge('bibliography.list'); setBibEntries(Array.isArray(entries) ? entries : []); setBibStatus('ready'); }
+        catch (error) { setBibStatus('error'); setBibError(error.message || String(error)); }
+      };
+      const addSelectedPaperToBibliography = async () => {
+        if (!selectedPaper || bibBusy) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.addPaper', { paper: selectedPaper });
+          const message = L(`已加入书目库：${result.key}`, `Added to bibliography: ${result.key}`);
+          setBibNotice(message); showToast(message); await refreshBibliography();
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
+      const importBibliographyNow = async () => {
+        if (bibBusy || !bibImportText.trim()) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.import', { content: bibImportText, format: bibImportFormat === 'auto' ? undefined : bibImportFormat, overwrite: bibOverwrite });
+          setBibImportText('');
+          const message = L(`书目导入完成：新增 ${result.added}，更新 ${result.updated}，跳过 ${result.skipped}，共 ${result.total} 条。`, `Bibliography imported: ${result.added} added, ${result.updated} updated, ${result.skipped} skipped, ${result.total} total.`);
+          setBibNotice(message); showToast(message); await refreshBibliography();
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
+      const removeBibliographyEntry = async (key) => {
+        if (!key || bibBusy) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.remove', { key });
+          const message = result.removed ? L(`已移除书目条目：${key}`, `Bibliography entry removed: ${key}`) : L('未找到该书目条目。', 'Bibliography entry was not found.');
+          setBibNotice(message); showToast(message); await refreshBibliography();
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
+      const dedupeBibliographyNow = async () => {
+        if (bibBusy) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.dedupe');
+          const message = L(`书目去重完成：移除 ${result.removed} 条重复，保留 ${result.total} 条。`, `Bibliography deduplicated: ${result.removed} duplicates removed, ${result.total} entries kept.`);
+          setBibNotice(message); showToast(message); await refreshBibliography();
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
+      const exportBibliographyNow = async (format) => {
+        if (bibBusy) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.export', { format });
+          const stamp = new Date().toISOString().slice(0, 10);
+          const extension = format === 'bibtex' ? 'bib' : format === 'csljson' ? 'csl.json' : 'json';
+          const filename = `research-bibliography-${stamp}.${extension}`;
+          triggerDownload(filename, result.content || '', format === 'bibtex' ? 'text/plain;charset=utf-8' : 'application/json');
+          const message = L(`书目已导出（${format}，${result.count} 条）：${filename}`, `Bibliography exported (${format}, ${result.count} entries): ${filename}`);
+          setBibNotice(message); showToast(message);
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
         const message = L(`文献库已导出（${result.count} 篇，${format}）：${result.path}`, `Library exported (${result.count} papers, ${format}): ${result.path}`);
@@ -2070,7 +2154,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const quickNavItems = [
         { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
-        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库与系统综述', 'Search, library, reader, figure gallery and systematic reviews'), view: 'library', keywords: 'library paper reader review systematic prisma screening 文献 阅读 系统综述 筛选' },
+        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库、系统综述与书目', 'Search, library, reader, figure gallery, systematic reviews and bibliography'), view: 'library', keywords: 'library paper reader review systematic prisma screening bibliography bibtex csl 文献 阅读 系统综述 筛选 书目' },
         { id: 'data', label: L('数据与实验', 'Data & experiments'), hint: L('数据集、统计、协议、实验、复现与设计', 'Datasets, statistics, protocols, experiments, reproduction and design'), view: 'data', keywords: 'data experiment stats protocol reproduction design 数据 实验 统计 协议 复现 设计' },
         { id: 'writing', label: L('写作与投稿', 'Writing & submission'), hint: L('手稿、投稿、申报书与报告', 'Manuscripts, submissions, proposals and reports'), view: 'writing', keywords: 'writing manuscript submission proposal report 写作 手稿 投稿 申报 报告' },
         { id: 'projects', label: L('项目与证据', 'Projects & evidence'), hint: L('项目、日志、主张、知识卡与任务板', 'Projects, logs, claims, knowledge cards and task board'), view: 'projects', keywords: 'project claim log knowledge task 项目 主张 日志 知识 任务' },
@@ -3502,6 +3586,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: readerFormat === 'pdf-interactive' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showInteractivePdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length), title: L('页面上拖选文字并保存高亮/评论；不修改原版 PDF', 'Drag-select text on the page and save highlights/comments; the original PDF is not modified') }, L('PDF 划词', 'Select in PDF')),
           h('button', { type: 'button', className: 'rs-btn', onClick: showHighlightedPdf, disabled: bridgeBusy || !(selectedPaper.annotations || []).some(item => typeof item.quote === 'string' && item.quote.trim()), title: L('从已保存批注的引文生成带高亮的派生 PDF，原件不变', 'Generate a derived PDF with visible highlights from saved annotation quotes; the original stays untouched') }, L('带高亮 PDF', 'Highlighted PDF')),
           h('button', { type: 'button', className: 'rs-btn', onClick: createKnowledgeCardFromPaper, disabled: knowledgeBusy, title: L('把当前论文的标题、摘要、期刊/年份、标签与关联论文 ID 写入知识卡', 'Create a knowledge card from the current paper title, abstract, venue/year, tags and paper id') }, L('保存为知识卡', 'Save as knowledge card')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: addSelectedPaperToBibliography, disabled: bibBusy || bridgeBusy, title: L('把当前论文转成 BibTeX 条目加入本地书目库', 'Convert the current paper into a BibTeX entry in the local bibliography') }, L('加入书目库', 'Add to bibliography')),
           readerFormat === 'text' ? h('span', { className: 'rs-reader-font', role: 'group', 'aria-label': L('正文字号', 'Text size') }, h('span', null, L('字号', 'Text size')), h('button', { type: 'button', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'), h('b', null, String(readerFontSize)), h('button', { type: 'button', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
@@ -3712,7 +3797,30 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           reviewExportFiles.length ? h('div', { className: 'rs-review-export-list' }, ...reviewExportFiles.map(file => h('div', { key: `review-export-${file.path}`, className: 'rs-writing-check' },
             h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench);
+      const bibliographyWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地书目库', 'Local bibliography') },
+        h('h2', null, L('本地书目库', 'Local bibliography')),
+        h('p', null, L('管理可导出的本地书目：从当前阅读论文添加条目、导入 BibTeX 或 JSON、去重、移除，并导出 BibTeX、JSON 或 CSL JSON。', 'Manage exportable local bibliography entries: add the current paper, import BibTeX or JSON, deduplicate, remove and export BibTeX, JSON or CSL JSON.')),
+        bibStatus === 'loading' ? h('div', { className: 'rs-module-hint' }, L('正在读取书目库…', 'Loading bibliography…')) : null,
+        bibError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, bibError) : null,
+        bibNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, bibNotice) : null,
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy, onClick: refreshBibliography }, L('刷新书目', 'Refresh bibliography')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !selectedPaper, onClick: addSelectedPaperToBibliography }, selectedPaper ? L('将当前论文加入书目', 'Add current paper') : L('先选择一篇论文', 'Select a paper first')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: dedupeBibliographyNow }, L('去重书目', 'Deduplicate bibliography')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('bibtex') }, 'BibTeX'),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('json') }, 'JSON'),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('csljson') }, 'CSL JSON')),
+        h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('书目条目', 'Bibliography entries')}: ${bibEntries.length}`),
+          bibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...bibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check' },
+            h('span', null, `${entry.key} · ${entry.type || 'misc'} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('导入 BibTeX 或 JSON', 'Import BibTeX or JSON')), h('textarea', { rows: 5, value: bibImportText, onChange: event => setBibImportText(event.target.value), placeholder: '@article{...}\n或 JSON 数组' })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('导入格式', 'Import format')), h('select', { value: bibImportFormat, onChange: event => setBibImportFormat(event.target.value) }, h('option', { value: 'auto' }, L('自动识别', 'Auto-detect')), h('option', { value: 'bibtex' }, 'BibTeX'), h('option', { value: 'json' }, 'JSON'))),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: bibOverwrite, onChange: event => setBibOverwrite(event.target.checked) }), L('覆盖已有条目', 'Overwrite existing entries'))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bibBusy || !bibImportText.trim(), onClick: importBibliographyNow }, L('导入书目', 'Import bibliography'))));
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
