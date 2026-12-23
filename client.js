@@ -816,6 +816,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [writingAuxBusy, setWritingAuxBusy] = React.useState(false);
       const [writingAuxError, setWritingAuxError] = React.useState('');
       const [writingAuxNotice, setWritingAuxNotice] = React.useState('');
+      const [submissionDetail, setSubmissionDetail] = React.useState(null);
+      const [reviewerForm, setReviewerForm] = React.useState({ reviewer: '', comment: '', response: '' });
+      const [reviewerEditingId, setReviewerEditingId] = React.useState('');
+      const [reviewerReply, setReviewerReply] = React.useState('');
       const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
       const [chartSources, setChartSources] = React.useState([]);
       const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
@@ -1950,6 +1954,41 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setSubmissionForm(prev => ({ ...prev, title: '', venue: '', deadline: '', notes: '' }));
         setWritingAuxNotice(L(`已创建投稿记录：${result.submission.title}（清单 ${result.submission.checklist?.length || 0} 项）`, `Submission created: ${result.submission.title} (${result.submission.checklist?.length || 0} checklist items)`)); refreshLibrary();
       });
+      const openSubmissionDetail = (submissionId) => runWritingAuxTask(async () => {
+        const result = await callBridge('writing.submissionGet', { submissionId });
+        setSubmissionDetail(result); setReviewerEditingId(''); setReviewerReply(''); setReviewerForm({ reviewer: '', comment: '', response: '' });
+      });
+      const updateSubmissionStatus = (status) => runWritingAuxTask(async () => {
+        if (!submissionDetail) return;
+        const result = await callBridge('writing.submissionUpdate', { submissionId: submissionDetail.id, patch: { status } });
+        setSubmissionDetail(result.submission); setWritingAuxNotice(L(`投稿状态已更新：${status}`, `Submission status updated: ${status}`)); refreshLibrary();
+      });
+      const toggleChecklistItem = (item) => runWritingAuxTask(async () => {
+        if (!submissionDetail) return;
+        const result = await callBridge('writing.submissionChecklistSet', { submissionId: submissionDetail.id, itemId: item.id, status: item.status === 'done' ? 'todo' : 'done' });
+        setSubmissionDetail(result.submission); refreshLibrary();
+      });
+      const setReviewerField = (key, value) => setReviewerForm(prev => ({ ...prev, [key]: value }));
+      const saveReviewerComment = () => runWritingAuxTask(async () => {
+        if (!submissionDetail) return;
+        if (reviewerEditingId) {
+          const result = await callBridge('writing.submissionReviewerUpdate', { submissionId: submissionDetail.id, commentId: reviewerEditingId, patch: { response: reviewerReply, status: reviewerReply.trim() ? 'responded' : 'open' } });
+          setSubmissionDetail(result.submission); setReviewerEditingId(''); setReviewerReply('');
+          setWritingAuxNotice(L('审稿回复已更新。', 'Reviewer response updated.')); refreshLibrary(); return;
+        }
+        const comment = reviewerForm.comment.trim(); if (!comment) { setWritingAuxError(L('审稿意见不能为空。', 'Reviewer comment is required.')); return; }
+        const result = await callBridge('writing.submissionReviewerAdd', { submissionId: submissionDetail.id, reviewer: reviewerForm.reviewer.trim(), comment, response: reviewerForm.response.trim(), round: 1 });
+        setSubmissionDetail(result.submission); setReviewerForm({ reviewer: '', comment: '', response: '' });
+        setWritingAuxNotice(L('审稿意见已保存。', 'Reviewer comment saved.')); refreshLibrary();
+      });
+      const startReviewerEdit = (comment) => {
+        setReviewerEditingId(comment.id); setReviewerReply(comment.response || ''); setWritingAuxError(''); setWritingAuxNotice('');
+      };
+      const buildSubmissionPackageNow = () => runWritingAuxTask(async () => {
+        if (!submissionDetail) return;
+        const result = await callBridge('writing.submissionPackage', { submissionId: submissionDetail.id });
+        setWritingAuxNotice(L(`投稿包已生成：${result.archive}`, `Submission package built: ${result.archive}`)); refreshLibrary();
+      });
       const createProposalFromForm = () => runWritingAuxTask(async () => {
         const title = proposalForm.title.trim(); if (!title) { setWritingAuxError(L('申报书标题不能为空。', 'Proposal title is required.')); return; }
         const result = await callBridge('writing.proposalCreate', { title, type: proposalForm.type, status: proposalForm.status, funder: proposalForm.funder.trim(), deadline: proposalForm.deadline.trim(), summary: proposalForm.summary.trim() });
@@ -2385,7 +2424,39 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: submissionForm.deadline, onChange: event => setSubmissionField('deadline', event.target.value) })),
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 3, value: submissionForm.notes, maxLength: 30000, placeholder: L('投稿要求、待办、编辑沟通…', 'Submission requirements, TODOs, editor correspondence…'), onChange: event => setSubmissionField('notes', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !submissionForm.title.trim(), onClick: createSubmissionFromForm }, L('创建投稿记录', 'Create submission'))));
-      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench);
+      const submissionDetailWorkbench = submissionList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('投稿清单与审稿回复', 'Submission checklist & reviewer replies') },
+        h('h2', null, L('投稿清单与审稿回复', 'Submission checklist & reviewer replies')),
+        h('p', null, L('选择投稿记录后更新状态、勾选报告清单、记录审稿意见与逐条回复，并可一键构建投稿包（需要该投稿关联最新手稿导出）。', 'Choose a submission to update status, tick reporting checklist items, record reviewer comments/replies and build a submission package (requires a linked manuscript export).')),
+        h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${item.status || 'preparing'}`))),
+        submissionDetail ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-actions' },
+            h('strong', null, submissionDetail.title),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('投稿状态', 'Submission status')), h('select', { value: submissionDetail.status || 'preparing', disabled: writingAuxBusy, onChange: event => updateSubmissionStatus(event.target.value) }, ...submissionStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+            h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: buildSubmissionPackageNow }, L('构建投稿包', 'Build submission package'))),
+          h('div', { className: 'rs-writing-checks' },
+            h('div', { className: 'rs-writing-check' }, `${L('清单完成度', 'Checklist completion')}: ${submissionDetail.checklistSummary?.completionPercent ?? 0}% · ${submissionDetail.checklistSummary?.done ?? 0}/${submissionDetail.checklistSummary?.applicable ?? 0}`),
+            ...(submissionDetail.checklist || []).map(item => h('label', { className: 'rs-discover-option', key: item.id }, h('input', { type: 'checkbox', checked: item.status === 'done', disabled: writingAuxBusy, onChange: () => toggleChecklistItem(item) }), `[${item.status}] ${item.label}`))),
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('审稿意见与回复', 'Reviewer comments & responses')),
+            ...((submissionDetail.reviewerComments || []).length ? submissionDetail.reviewerComments.map(comment => h('div', { className: 'rs-writing-check', key: comment.id },
+              h('div', null, `${comment.reviewer || L('未署名审稿人', 'Anonymous reviewer')} · ${L('第', 'round')} ${comment.round} · ${comment.status}`),
+              h('div', null, `“${clip(comment.comment, 360)}”`),
+              comment.response ? h('div', null, `↳ ${clip(comment.response, 240)}`) : null,
+              h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => startReviewerEdit(comment) }, L('编辑回复', 'Edit response'))))) : [h('div', { className: 'rs-writing-check', key: 'no-reviewer-comments' }, L('还没有审稿意见。', 'No reviewer comments yet.'))])),
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, reviewerEditingId ? L('编辑审稿回复', 'Edit reviewer response') : L('新增审稿意见', 'Add reviewer comment')),
+            reviewerEditingId ? h(React.Fragment, null,
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('回复内容 *', 'Response *')), h('textarea', { rows: 4, value: reviewerReply, maxLength: 20000, onChange: event => setReviewerReply(event.target.value) })),
+              h('div', { className: 'rs-writing-actions' },
+                h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: saveReviewerComment }, L('保存回复', 'Save response')),
+                h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => { setReviewerEditingId(''); setReviewerReply(''); } }, L('取消', 'Cancel'))))
+              : h(React.Fragment, null,
+                h('div', { className: 'rs-writing-form-grid' },
+                  h('label', { className: 'rs-writing-field' }, h('span', null, L('审稿人（可选）', 'Reviewer (optional)')), h('input', { type: 'text', value: reviewerForm.reviewer, maxLength: 200, onChange: event => setReviewerField('reviewer', event.target.value) })),
+                  h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('审稿意见 *', 'Reviewer comment *')), h('textarea', { rows: 3, value: reviewerForm.comment, maxLength: 20000, onChange: event => setReviewerField('comment', event.target.value) })),
+                  h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('回复（可选）', 'Response (optional)')), h('textarea', { rows: 3, value: reviewerForm.response, maxLength: 20000, onChange: event => setReviewerField('response', event.target.value) }))),
+                h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !reviewerForm.comment.trim(), onClick: saveReviewerComment }, L('保存审稿意见', 'Save reviewer comment')))))) : h('p', { className: 'rs-module-hint' }, L('点击上方投稿记录查看清单与审稿回复。', 'Choose a submission above to inspect its checklist and reviewer replies.'))) : null;
+      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench);
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
