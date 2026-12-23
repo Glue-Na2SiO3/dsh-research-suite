@@ -2545,7 +2545,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const buildSubmissionPackageNow = () => runWritingAuxTask(async () => {
         if (!submissionDetail) return;
         const result = await callBridge('writing.submissionPackage', { submissionId: submissionDetail.id });
+        setSubmissionDetail(prev => prev ? { ...prev, packages: [...(prev.packages || []), { id: result.id, archive: result.archive, bytes: result.bytes, entries: result.entries, createdAt: result.createdAt }] } : prev);
         setWritingAuxNotice(L(`投稿包已生成：${result.archive}`, `Submission package built: ${result.archive}`)); refreshLibrary();
+      });
+      const downloadSubmissionPackage = (pkg) => runWritingAuxTask(async () => {
+        if (!submissionDetail || !pkg?.archive) return;
+        const result = await callBridge('writing.submissionPackageFile', { submissionId: submissionDetail.id, path: pkg.archive });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(pkg.archive).split('/').pop() || 'submission-package.zip';
+        triggerDownload(filename, bytes, result.mime || 'application/zip');
+        setWritingAuxNotice(L(`已下载投稿包：${filename}`, `Submission package downloaded: ${filename}`));
       });
       const createProposalFromForm = () => runWritingAuxTask(async () => {
         const title = proposalForm.title.trim(); if (!title) { setWritingAuxError(L('申报书标题不能为空。', 'Proposal title is required.')); return; }
@@ -3642,6 +3652,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('strong', null, submissionDetail.title),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('投稿状态', 'Submission status')), h('select', { value: submissionDetail.status || 'preparing', disabled: writingAuxBusy, onChange: event => updateSubmissionStatus(event.target.value) }, ...submissionStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
             h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: buildSubmissionPackageNow }, L('构建投稿包', 'Build submission package'))),
+          (submissionDetail.packages || []).length ? h('details', { className: 'rs-writing-checks' },
+            h('summary', null, `${L('投稿包历史', 'Submission package history')} (${submissionDetail.packages.length})`),
+            ...[...submissionDetail.packages].reverse().map(pkg => h('div', { className: 'rs-writing-check', key: pkg.id }, h('div', null, `${shortDate(pkg.createdAt)} · ${pkg.entries ?? 0} ${L('项', 'entries')} · ${pkg.bytes ?? 0} bytes`), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => downloadSubmissionPackage(pkg) }, L('下载 ZIP', 'Download ZIP')))))) : null,
           h('div', { className: 'rs-writing-checks' },
             h('div', { className: 'rs-writing-check' }, `${L('清单完成度', 'Checklist completion')}: ${submissionDetail.checklistSummary?.completionPercent ?? 0}% · ${submissionDetail.checklistSummary?.done ?? 0}/${submissionDetail.checklistSummary?.applicable ?? 0}`),
             ...(submissionDetail.checklist || []).map(item => h('label', { className: 'rs-discover-option', key: item.id }, h('input', { type: 'checkbox', checked: item.status === 'done', disabled: writingAuxBusy, onChange: () => toggleChecklistItem(item) }), `[${item.status}] ${item.label}`))),
