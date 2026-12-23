@@ -680,6 +680,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-card { margin-top:8px; padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 6px 18px rgba(0,0,0,.08); }
       .rs-task-card-title { font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-task-card-meta, .rs-task-card-notes { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
+      .rs-task-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+      .rs-task-due, .rs-task-priority { display:inline-flex; align-items:center; padding:1px 6px; border-radius:999px; font-size:9px; line-height:1.5; }
+      .rs-task-due { background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); }
+      .rs-task-due-overdue { background:rgba(227,114,114,.16); color:#ff9a9a; font-weight:600; }
+      .rs-task-due-today { background:rgba(240,179,94,.17); color:#f0b35e; font-weight:600; }
+      .rs-task-due-soon { background:rgba(109,184,255,.13); color:var(--rs-accent, #6db8ff); }
+      .rs-task-priority { background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); text-transform:lowercase; }
+      .rs-task-priority-high, .rs-task-priority-urgent, .rs-task-priority-critical { background:rgba(227,114,114,.15); color:#ff9a9a; font-weight:600; }
+      .rs-task-priority-low { background:transparent; opacity:.78; }
       .rs-task-card-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
       .rs-task-move { padding:4px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:9px; cursor:pointer; }
       .rs-task-move:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
@@ -3542,6 +3551,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); addWorkspaceTask(); return; }
         if (event.key === 'Enter' && event.target && event.target.tagName === 'INPUT') { event.preventDefault(); addWorkspaceTask(); }
       };
+      const localTodayKey = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const taskDueBadge = (task) => {
+        const dueText = String(task.due || '').trim(); const match = dueText.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!match || (task.status || 'todo') === 'done') return null;
+        const due = match[1];
+        if (due < localTodayKey) { const days = Math.max(1, Math.round((new Date(`${localTodayKey}T00:00:00`) - new Date(`${due}T00:00:00`)) / 86400000)); return { tone: 'overdue', label: `${L('逾期', 'Overdue')} ${days}${L('天', 'd')}` }; }
+        if (due === localTodayKey) return { tone: 'today', label: L('今日到期', 'Due today') };
+        const diff = Math.round((new Date(`${due}T00:00:00`) - new Date(`${localTodayKey}T00:00:00`)) / 86400000);
+        if (diff >= 0 && diff <= 3) return { tone: 'soon', label: `${L('即将到期', 'Due soon')} ${diff}${L('天', 'd')}` };
+        return null;
+      };
       const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
         h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('div', { className: 'rs-task-board-tools' }, h('input', { type: 'search', className: 'rs-task-search', value: taskQuery, placeholder: L('筛选任务…', 'Filter tasks…'), 'aria-label': L('筛选任务', 'Filter tasks'), onChange: event => setTaskQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setTaskQuery(''); } }), taskQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除任务筛选', 'Clear task filter'), onClick: () => setTaskQuery('') }, '×') : null, h('span', { className: 'rs-task-board-summary', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${taskQuery.trim() ? `${visibleTaskList.length} / ${taskList.length} ${L('项匹配', 'matched')} · ` : ''}${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('csv'), disabled: !taskList.length }, taskQuery.trim() ? L('导出全部 CSV', 'Export all CSV') : L('导出任务 CSV', 'Export tasks CSV')), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('markdown'), disabled: !taskList.length }, taskQuery.trim() ? L('导出全部 MD', 'Export all MD') : L('导出任务 MD', 'Export tasks MD')))),
         h('div', { className: 'rs-task-composer', onKeyDown: onTaskComposerKeyDown }, h('div', { className: 'rs-task-composer-grid' },
@@ -3561,7 +3581,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('div', { className: 'rs-task-col-tools' }, h('span', { className: 'rs-task-col-count' }, String(items.length)), status.id !== 'done' && items.length ? h('button', { type: 'button', className: 'rs-task-bulk', disabled: taskBusy, 'aria-label': taskQuery.trim() ? `${L('完成当前筛选结果', 'Complete filtered tasks')}: ${status.label}` : `${L('完成本列全部任务', 'Complete all in column')}: ${status.label}`, onClick: () => bulkWorkspaceTaskStatus(items.map(item => item.id), 'done') }, taskQuery.trim() ? L('完成可见', 'Complete shown') : L('完成本列', 'Complete all')) : null)),
             ...(items.length ? items.map(task => h('article', { className: 'rs-task-card', key: task.id },
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
-              h('div', { className: 'rs-task-card-meta' }, `${task.owner || L('未指派', 'Unassigned')}${task.due ? ` · ${task.due}` : ''} · ${task.priority || 'normal'}`),
+              h('div', { className: 'rs-task-card-meta' }, h('span', null, task.owner || L('未指派', 'Unassigned')), task.due ? (() => { const badge = taskDueBadge(task); return h('span', { className: `rs-task-due${badge ? ` rs-task-due-${badge.tone}` : ''}` }, badge ? badge.label : task.due); })() : null, h('span', { className: `rs-task-priority rs-task-priority-${String(task.priority || 'normal').toLowerCase()}` }, task.priority || 'normal')),
               task.notes ? h('div', { className: 'rs-task-card-notes' }, clip(task.notes, 180)) : null,
               h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, taskQuery.trim() ? L('没有匹配任务', 'No matching tasks') : L('暂无任务', 'No tasks'))]));
         })));
@@ -3820,6 +3840,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const suggestionSource = records || {};
       const suggestionItems = [];
       const addSuggestion = (key, count, label, detail, view, accent) => { if (count > 0) suggestionItems.push({ key, count, label, detail, view, accent }); };
+      const overdueTaskItems = (suggestionSource.tasks || []).filter(task => (task.status || 'todo') !== 'done' && /^\d{4}-\d{2}-\d{2}/.test(String(task.due || '')) && String(task.due).slice(0, 10) < localTodayKey);
+      addSuggestion('overdue', overdueTaskItems.length, L('处理逾期任务', 'Handle overdue tasks'), overdueTaskItems[0]?.title || L('查看逾期任务并重新安排', 'Review overdue tasks and reschedule'), 'projects', '#e37272');
       addSuggestion('tasks', (suggestionSource.tasks || []).filter(task => (task.status || 'todo') !== 'done').length, L('处理待办任务', 'Work on open tasks'), openTasksPreview[0]?.title || L('查看任务看板中的下一步', 'Review the next step on the task board'), 'projects', '#6db8ff');
       addSuggestion('evidence', (suggestionSource.evidence || []).filter(item => !item.verified).length, L('核验证据原文', 'Verify evidence quotes'), L('把引句与本地全文逐条核对', 'Check quotes against the local full text'), 'integrity', '#f0b35e');
       addSuggestion('experiments', (suggestionSource.experiments || []).filter(item => (item.status || 'planned') === 'planned').length, L('推进计划中实验', 'Advance planned experiments'), L('填写设计、结果与结论，让实验继续向前', 'Fill in design, results and conclusion to keep experiments moving'), 'data', '#7fd3c2');
