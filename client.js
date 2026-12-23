@@ -816,6 +816,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [projectEditId, setProjectEditId] = React.useState('');
       const [projectEdit, setProjectEdit] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
+      const [datasetEditId, setDatasetEditId] = React.useState('');
+      const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
+      const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
       const [designDetailId, setDesignDetailId] = React.useState('');
@@ -2122,6 +2125,32 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDatasetForm(prev => ({ ...prev, title: '', path: '', description: '' }));
         setDataFormNotice(L(`已登记数据集：${result.dataset.title}${datasetForm.profile ? '（含自动列画像）' : ''}`, `Dataset registered: ${result.dataset.title}${datasetForm.profile ? ' (with column profile)' : ''}`)); refreshLibrary();
       });
+      const setDatasetEditField = (key, value) => setDatasetEdit(prev => ({ ...prev, [key]: value }));
+      const setDatasetProvenanceField = (key, value) => setDatasetProvenanceForm(prev => ({ ...prev, [key]: value }));
+      const loadDatasetIntoEdit = (dataset) => {
+        setDatasetEditId(dataset.id || '');
+        setDatasetEdit({ title: dataset.title || '', description: dataset.description || '', source: dataset.source || '', sourceUrl: dataset.sourceUrl || '', license: dataset.license || '', accession: dataset.accession || '', version: dataset.version || '', owner: dataset.owner || '', notes: dataset.notes || '' });
+        setDatasetProvenanceForm({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
+        setDataFormError(''); setDataFormNotice('');
+      };
+      const openDatasetEditor = (dataset) => runDataFormTask(async () => {
+        const full = await callBridge('data.datasetGet', { datasetId: dataset.id });
+        loadDatasetIntoEdit(full);
+      });
+      const saveDatasetEdit = () => runDataFormTask(async () => {
+        if (!datasetEditId) return;
+        const title = datasetEdit.title.trim(); if (!title) { setDataFormError(L('数据集标题不能为空。', 'Dataset title is required.')); return; }
+        const result = await callBridge('data.datasetUpdate', { datasetId: datasetEditId, patch: { title, description: datasetEdit.description.trim(), source: datasetEdit.source.trim(), sourceUrl: datasetEdit.sourceUrl.trim(), license: datasetEdit.license.trim(), accession: datasetEdit.accession.trim(), version: datasetEdit.version.trim(), owner: datasetEdit.owner.trim(), notes: datasetEdit.notes.trim() } });
+        loadDatasetIntoEdit(result.dataset); setDataFormNotice(L('数据集元数据已保存。', 'Dataset metadata saved.')); refreshLibrary();
+      });
+      const addDatasetProvenanceNow = () => runDataFormTask(async () => {
+        if (!datasetEditId) return;
+        const description = datasetProvenanceForm.description.trim(); if (!description) { setDataFormError(L('provenance 描述不能为空。', 'Provenance description is required.')); return; }
+        const artifacts = datasetProvenanceForm.artifacts.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const result = await callBridge('data.datasetProvenanceAdd', { datasetId: datasetEditId, stage: datasetProvenanceForm.stage, description, by: datasetProvenanceForm.by.trim(), command: datasetProvenanceForm.command.trim(), artifacts, notes: datasetProvenanceForm.notes.trim() });
+        setDatasetProvenanceForm(prev => ({ ...prev, description: '', command: '', artifacts: '', notes: '' }));
+        setDataFormNotice(L(`已记录 provenance 事件（共 ${result.dataset?.provenance?.length ?? 0} 条）。`, `Provenance event recorded (${result.dataset?.provenance?.length ?? 0} total).`)); refreshLibrary();
+      });
       const createProtocolFromForm = () => runDataFormTask(async () => {
         const title = protocolForm.title.trim(); if (!title) { setDataFormError(L('协议标题不能为空。', 'Protocol title is required.')); return; }
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -2913,6 +2942,33 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验假设', 'Hypothesis')), h('textarea', { rows: 2, value: experimentForm.hypothesis, maxLength: 10000, onChange: event => setExperimentField('hypothesis', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验设计', 'Design')), h('textarea', { rows: 3, value: experimentForm.design, maxLength: 20000, onChange: event => setExperimentField('design', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !experimentForm.title.trim(), onClick: addExperimentFromForm }, L('保存实验', 'Save experiment'))))));
+      const datasetStageOptions = ['collected', 'cleaned', 'transformed', 'validated', 'analyzed', 'exported', 'other'];
+      const datasetEditorWorkbench = datasetList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据集管理', 'Dataset management') },
+        h('h2', null, L('数据集管理', 'Dataset management')),
+        h('p', null, L('选择数据集后编辑元数据（来源、许可、版本、负责人、摘要），或记录 collected/cleaned/transformed/validated/analyzed/exported 等 provenance 事件。', 'Choose a dataset to edit metadata (source, license, version, owner, description) or record provenance events across collected/cleaned/transformed/validated/analyzed/exported stages.')),
+        h('div', { className: 'rs-writing-section-list' }, ...datasetList.map(dataset => h('button', { type: 'button', key: dataset.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openDatasetEditor(dataset) }, dataset.title || dataset.path || L('未命名数据集', 'Untitled dataset')))),
+        datasetEditId ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集标题 *', 'Dataset title *')), h('input', { type: 'text', value: datasetEdit.title, maxLength: 500, onChange: event => setDatasetEditField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('来源', 'Source')), h('input', { type: 'text', value: datasetEdit.source, maxLength: 500, onChange: event => setDatasetEditField('source', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('来源 URL', 'Source URL')), h('input', { type: 'text', value: datasetEdit.sourceUrl, maxLength: 2000, onChange: event => setDatasetEditField('sourceUrl', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('许可', 'License')), h('input', { type: 'text', value: datasetEdit.license, maxLength: 500, onChange: event => setDatasetEditField('license', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('登录号/Accesion', 'Accession')), h('input', { type: 'text', value: datasetEdit.accession, maxLength: 500, onChange: event => setDatasetEditField('accession', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('版本', 'Version')), h('input', { type: 'text', value: datasetEdit.version, maxLength: 200, onChange: event => setDatasetEditField('version', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', value: datasetEdit.owner, maxLength: 500, onChange: event => setDatasetEditField('owner', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('描述', 'Description')), h('textarea', { rows: 2, value: datasetEdit.description, maxLength: 20000, onChange: event => setDatasetEditField('description', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: datasetEdit.notes, maxLength: 20000, onChange: event => setDatasetEditField('notes', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDatasetEdit }, L('保存数据集元数据', 'Save dataset metadata'))),
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('新增 provenance 事件', 'Add provenance event')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('阶段', 'Stage')), h('select', { value: datasetProvenanceForm.stage, onChange: event => setDatasetProvenanceField('stage', event.target.value) }, ...datasetStageOptions.map(stage => h('option', { key: stage, value: stage }, stage)))),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('记录人（可选）', 'By (optional)')), h('input', { type: 'text', value: datasetProvenanceForm.by, maxLength: 500, onChange: event => setDatasetProvenanceField('by', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('事件描述 *', 'Description *')), h('textarea', { rows: 2, value: datasetProvenanceForm.description, maxLength: 5000, onChange: event => setDatasetProvenanceField('description', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('命令/处理脚本（可选）', 'Command/script (optional)')), h('input', { type: 'text', value: datasetProvenanceForm.command, maxLength: 4000, onChange: event => setDatasetProvenanceField('command', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('产生文件/工件（每行一个，可选）', 'Artifacts (one per line, optional)')), h('textarea', { rows: 2, value: datasetProvenanceForm.artifacts, maxLength: 20000, onChange: event => setDatasetProvenanceField('artifacts', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 2, value: datasetProvenanceForm.notes, maxLength: 10000, onChange: event => setDatasetProvenanceField('notes', event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !datasetProvenanceForm.description.trim(), onClick: addDatasetProvenanceNow }, L('记录 provenance', 'Record provenance'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方数据集开始编辑或记录 provenance。', 'Choose a dataset above to edit or record provenance.'))) : null;
       const statsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('统计分析工作台', 'Statistical analysis workbench') },
         h('h2', null, L('统计分析工作台', 'Statistical analysis workbench')),
         h('p', null, L('对本地数据结构进行组间比较、相关分析或功效/样本量计算；结果来自本地 Python 统计脚本，请结合研究设计解释。', 'Run group comparison, correlation or power/sample-size analysis on local data; results come from the local Python statistics script and must be interpreted with the study design.')),
@@ -3077,7 +3133,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
         h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
-        null, h(React.Fragment, null, dataQuickWorkbench, protocolExperimentWorkbench, statsWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
+        null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
