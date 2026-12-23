@@ -1,0 +1,62 @@
+{
+  "label": "round23-3000-rerun",
+  "version": "0.57.0",
+  "startedAt": "2026-12-23T16:11:29.534Z",
+  "completedAt": "2026-12-23T16:42:38.497Z",
+  "durationMs": 1868956,
+  "rounds": 3000,
+  "probes": 21253,
+  "throws": 0,
+  "slow": 4,
+  "critical": 0,
+  "coldInspectMs": 24520,
+  "expectedRejections": 890,
+  "taskMutations": 300,
+  "byProbe": {
+    "app.status": 3000,
+    "library": 4039,
+    "workspace.overview": 3300,
+    "workspace.records": 3900,
+    "notes.export": 2369,
+    "paper": 2087,
+    "scholar.links": 600,
+    "chart.sources": 428,
+    "workspace.taskAdd": 420,
+    "workspace.taskUpdate": 375,
+    "workspace.ideaAdd": 300,
+    "workspace.ideaScore": 300,
+    "chart.inspect": 120,
+    "no.such.endpoint": 15
+  },
+  "errorCodes": {
+    "NOT_FOUND": 695,
+    "INVALID_INPUT": 135,
+    "PATH_ESCAPE": 60
+  },
+  "issues": [
+    {
+      "round": 29,
+      "probe": "workspace.overview",
+      "kind": "SLOW",
+      "detail": "2002ms"
+    },
+    {
+      "round": 80,
+      "probe": "workspace.overview",
+      "kind": "SLOW",
+      "detail": "2198ms"
+    },
+    {
+      "round": 973,
+      "probe": "workspace.records",
+      "kind": "SLOW",
+      "detail": "2520ms"
+    },
+    {
+      "round": 1040,
+      "probe": "workspace.taskAdd",
+      "kind": "SLOW",
+      "detail": "2340ms"
+    }
+  ]
+}

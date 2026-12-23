@@ -181,7 +181,7 @@ try {
   const report = {
     label, version: JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')).version,
     startedAt, completedAt: new Date().toISOString(), durationMs: stats.durationMs, rounds: stats.rounds, probes: stats.probes,
-    throws: stats.throws, slow: stats.slow, coldInspectMs: stats.coldInspectMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations,
+    throws: stats.throws, slow: stats.slow, critical: stats.critical, coldInspectMs: stats.coldInspectMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations,
     byProbe: stats.byProbe, errorCodes: stats.errorCodes, issues,
   };
   const outDir = path.join(ROOT, 'reports'); await mkdir(outDir, { recursive: true });
