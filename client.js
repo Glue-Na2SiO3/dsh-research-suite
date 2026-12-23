@@ -871,6 +871,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [citationLandscape, setCitationLandscape] = React.useState(null);
       const [citationLandscapeBusy, setCitationLandscapeBusy] = React.useState(false);
       const [citationLandscapeError, setCitationLandscapeError] = React.useState('');
+      const [searchQueryForm, setSearchQueryForm] = React.useState({ name: '', rawQuery: '', all: '', any: '', none: '', title: '', author: '', yearFrom: '', yearTo: '', language: '', openAccessOnly: false, sources: [], limit: '10' });
+      const [savedQueryList, setSavedQueryList] = React.useState([]);
+      const [savedQueryStatus, setSavedQueryStatus] = React.useState('idle');
+      const [queryBusy, setQueryBusy] = React.useState(false);
+      const [savedQueryError, setSavedQueryError] = React.useState('');
+      const [savedQueryNotice, setSavedQueryNotice] = React.useState('');
+      const [queryPreview, setQueryPreview] = React.useState(null);
+      const [queryResult, setQueryResult] = React.useState(null);
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1283,6 +1291,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           } catch (error) {
             if (!alive) return;
             setBibStatus('error'); setBibError(error.message || String(error));
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'library') return;
+        let alive = true;
+        setSavedQueryStatus('loading');
+        (async () => {
+          try {
+            const response = await callBridge('query.list', { limit: 100 });
+            if (!alive) return;
+            setSavedQueryList(Array.isArray(response.queries) ? response.queries : []); setSavedQueryStatus('ready');
+          } catch (error) {
+            if (!alive) return;
+            setSavedQueryStatus('error'); setSavedQueryError(error.message || String(error));
           }
         })();
         return () => { alive = false; };
@@ -1795,6 +1819,67 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setCitationLandscape(result); showToast(L('领域脉络分析完成。', 'Research landscape completed.'));
         } catch (error) { setCitationLandscapeError(error.message || String(error)); }
         finally { setCitationLandscapeBusy(false); }
+      };
+      const setSearchQueryField = (key, value) => setSearchQueryForm(previous => ({ ...previous, [key]: value }));
+      const searchQueryPayloadFromForm = (includeName = false) => {
+        const splitLines = text => String(text || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        return {
+          all: splitLines(searchQueryForm.all), any: splitLines(searchQueryForm.any), none: splitLines(searchQueryForm.none), title: splitLines(searchQueryForm.title), author: splitLines(searchQueryForm.author),
+          ...(String(searchQueryForm.yearFrom || '').trim() ? { yearFrom: Number(searchQueryForm.yearFrom) } : {}),
+          ...(String(searchQueryForm.yearTo || '').trim() ? { yearTo: Number(searchQueryForm.yearTo) } : {}),
+          openAccessOnly: Boolean(searchQueryForm.openAccessOnly), ...(searchQueryForm.language ? { language: searchQueryForm.language } : {}),
+          ...(searchQueryForm.sources.length ? { sources: searchQueryForm.sources } : {}),
+          ...(searchQueryForm.rawQuery.trim() ? { query: searchQueryForm.rawQuery.trim() } : {}),
+          ...(includeName ? { name: searchQueryForm.name.trim() } : {}),
+        };
+      };
+      const refreshSavedQueries = async () => {
+        try { const response = await callBridge('query.list', { limit: 100 }); setSavedQueryList(Array.isArray(response.queries) ? response.queries : []); setSavedQueryStatus('ready'); }
+        catch (error) { setSavedQueryStatus('error'); setSavedQueryError(error.message || String(error)); }
+      };
+      const previewSearchQueryNow = async () => {
+        if (queryBusy) return;
+        setQueryBusy(true); setSavedQueryError(''); setSavedQueryNotice('');
+        try { const result = await callBridge('query.build', searchQueryPayloadFromForm()); setQueryPreview(result); }
+        catch (error) { setSavedQueryError(error.message || String(error)); }
+        finally { setQueryBusy(false); }
+      };
+      const saveSearchQueryNow = async () => {
+        if (queryBusy) return;
+        if (!searchQueryForm.name.trim()) { setSavedQueryError(L('请填写检索式名称。', 'Enter a saved query name.')); return; }
+        setQueryBusy(true); setSavedQueryError(''); setSavedQueryNotice('');
+        try {
+          const result = await callBridge('query.save', searchQueryPayloadFromForm(true));
+          setQueryPreview({ query: result.query.query, plan: result.query.plan });
+          const message = result.created ? L(`检索式已保存：${result.query.name}`, `Search query saved: ${result.query.name}`) : L(`已更新同名检索式：${result.query.name}`, `Saved query updated: ${result.query.name}`);
+          setSavedQueryNotice(message); showToast(message); await refreshSavedQueries();
+        } catch (error) { setSavedQueryError(error.message || String(error)); }
+        finally { setQueryBusy(false); }
+      };
+      const loadSavedQueryIntoForm = (record) => {
+        const plan = record.plan || {};
+        setSearchQueryForm({ name: record.name || '', rawQuery: plan.rawQuery || '', all: (plan.all || []).join('\n'), any: (plan.any || []).join('\n'), none: (plan.none || []).join('\n'), title: (plan.title || []).join('\n'), author: (plan.author || []).join('\n'), yearFrom: plan.yearFrom ?? '', yearTo: plan.yearTo ?? '', language: plan.language || '', openAccessOnly: Boolean(plan.openAccessOnly), sources: Array.isArray(plan.sources) ? plan.sources : [], limit: searchQueryForm.limit });
+        setQueryPreview({ query: record.query || '', plan }); setSavedQueryError(''); setSavedQueryNotice(L('已加载已保存检索式，可修改后预览、保存或运行。', 'Saved query loaded; edit, preview, save or run it.'));
+      };
+      const runSearchQueryNow = async (queryId = '') => {
+        if (queryBusy) return;
+        const limit = Math.min(100, Math.max(1, Math.round(Number(searchQueryForm.limit) || 10)));
+        if (!queryId && !searchQueryForm.rawQuery.trim() && !searchQueryForm.all.trim() && !searchQueryForm.any.trim() && !searchQueryForm.none.trim()) { setSavedQueryError(L('请填写至少一个检索词，或加载已保存检索式。', 'Enter at least one search term or load a saved query.')); return; }
+        setQueryBusy(true); setSavedQueryError(''); setSavedQueryNotice('');
+        try {
+          const payload = queryId ? { queryId, limit } : { ...searchQueryPayloadFromForm(), limit };
+          const result = await callBridge('query.run', payload); setQueryResult(result);
+          const message = L(`检索式运行完成：返回 ${result.count} 条候选（过滤前 ${result.returnedBeforePostFilters ?? result.count} 条）。`, `Search query finished: ${result.count} candidate(s) (${result.returnedBeforePostFilters ?? result.count} before post-filters).`);
+          setSavedQueryNotice(message); showToast(message); await refreshSavedQueries();
+        } catch (error) { setSavedQueryError(error.message || String(error)); }
+        finally { setQueryBusy(false); }
+      };
+      const removeSavedQueryNow = async (queryId) => {
+        if (!queryId || queryBusy) return;
+        setQueryBusy(true); setSavedQueryError(''); setSavedQueryNotice('');
+        try { await callBridge('query.remove', { queryId }); setSavedQueryNotice(L('已移除保存的检索式。', 'Saved query removed.')); await refreshSavedQueries(); }
+        catch (error) { setSavedQueryError(error.message || String(error)); }
+        finally { setQueryBusy(false); }
       };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
@@ -3897,7 +3982,51 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           citationLandscape.caveat ? h('div', { className: 'rs-writing-check' }, citationLandscape.caveat) : null,
           citationLandscape.markdownFile ? h('div', { className: 'rs-writing-check' }, `${L('Markdown 文件', 'Markdown file')}: ${citationLandscape.markdownFile}`) : null,
           citationLandscape.jsonFile ? h('div', { className: 'rs-writing-check' }, `${L('JSON 文件', 'JSON file')}: ${citationLandscape.jsonFile}`) : null) : null);
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench, citationNetworkWorkbench);
+      const savedQueryResultLinks = queryResult && (queryResult.results || []).length ? h('div', { className: 'rs-writing-actions' }, ...(queryResult.results || []).map((paper, index) => {
+        const doi = paper.doi ? String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '') : '';
+        return h('a', { key: `query-result-${index}-${doi || paper.title}`, className: 'rs-chip-link', href: paper.url || (doi ? `https://doi.org/${doi}` : undefined), target: '_blank', rel: 'noreferrer noopener' }, `${paper.title || ''}${paper.year ? ` (${paper.year})` : ''}${paper.venue ? ` · ${paper.venue}` : ''}${paper.citations !== null && paper.citations !== undefined ? ` · cited ${paper.citations}` : ''}`);
+      })) : null;
+      const savedSearchWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('检索式工作台', 'Saved search workbench') },
+        h('h2', null, L('检索式工作台', 'Saved search workbench')),
+        h('p', null, L('构建可复用的文献检索式：all/any/none 布尔词、标题/作者过滤、年份、语言、开放获取和来源；可预览、保存、加载、运行并删除。保存的每次运行会记录时间与结果数量。', 'Build reusable literature queries with all/any/none terms, title/author filters, year, language, open access and sources; preview, save, load, run and remove them. Each run of a saved query records time and result count.')),
+        savedQueryError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, savedQueryError) : null,
+        savedQueryNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, savedQueryNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('检索式名称', 'Saved query name')), h('input', { type: 'text', value: searchQueryForm.name, maxLength: 200, onChange: event => setSearchQueryField('name', event.target.value), placeholder: L('例如：graph neural networks 综述', 'e.g. graph neural networks review') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('候选结果上限（1–100）', 'Candidate limit (1–100)')), h('input', { type: 'number', min: 1, max: 100, value: searchQueryForm.limit, onChange: event => setSearchQueryField('limit', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('原始检索式（可选，填写后保存为原始式）', 'Raw query (optional; if filled, saved as a raw query)')), h('textarea', { rows: 2, value: searchQueryForm.rawQuery, maxLength: 500, onChange: event => setSearchQueryField('rawQuery', event.target.value), placeholder: 'e.g. (graph neural network) AND drug discovery' })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('all（每行一个关键词，全部匹配）', 'all (one per line, AND)')), h('textarea', { rows: 2, value: searchQueryForm.all, onChange: event => setSearchQueryField('all', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('any（每行一个关键词，任一匹配）', 'any (one per line, OR)')), h('textarea', { rows: 2, value: searchQueryForm.any, onChange: event => setSearchQueryField('any', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('none（每行一个关键词，排除）', 'none (one per line, NOT)')), h('textarea', { rows: 2, value: searchQueryForm.none, onChange: event => setSearchQueryField('none', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('标题过滤（每行一个）', 'Title filter (one per line)')), h('textarea', { rows: 2, value: searchQueryForm.title, onChange: event => setSearchQueryField('title', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('作者过滤（每行一个）', 'Author filter (one per line)')), h('textarea', { rows: 2, value: searchQueryForm.author, onChange: event => setSearchQueryField('author', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('起始年份', 'Year from')), h('input', { type: 'number', value: searchQueryForm.yearFrom, onChange: event => setSearchQueryField('yearFrom', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('结束年份', 'Year to')), h('input', { type: 'number', value: searchQueryForm.yearTo, onChange: event => setSearchQueryField('yearTo', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('语言后过滤', 'Language post-filter')), h('select', { value: searchQueryForm.language, onChange: event => setSearchQueryField('language', event.target.value) }, h('option', { value: '' }, L('不限', 'Any')), h('option', { value: 'en' }, 'en'), h('option', { value: 'zh' }, 'zh'))),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: searchQueryForm.openAccessOnly, onChange: event => setSearchQueryField('openAccessOnly', event.target.checked) }), L('仅开放获取', 'Open access only')),
+          h('div', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('检索来源（不勾选使用默认来源）', 'Sources (none checked uses defaults)')), h('div', { className: 'rs-writing-actions' }, ...['arxiv', 'openalex', 'crossref', 'semanticscholar', 'pubmed', 'europepmc', 'dblp'].map(source => h('label', { key: `query-source-${source}`, className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: searchQueryForm.sources.includes(source), onChange: event => setSearchQueryField('sources', event.target.checked ? [...searchQueryForm.sources, source] : searchQueryForm.sources.filter(value => value !== source)) }), source))))),
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn', disabled: queryBusy, onClick: previewSearchQueryNow }, L('预览检索式', 'Preview query')),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: queryBusy || !searchQueryForm.name.trim(), onClick: saveSearchQueryNow }, L('保存检索式', 'Save query')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: queryBusy, onClick: () => runSearchQueryNow('') }, queryBusy ? L('运行中…', 'Running…') : L('运行当前检索式', 'Run current query'))),
+        queryPreview ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('检索式预览', 'Query preview')),
+          h('pre', { className: 'rs-writing-report-content' }, queryPreview.query || ''),
+          queryPreview.note ? h('div', { className: 'rs-writing-check' }, queryPreview.note) : null) : null,
+        h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('已保存检索式', 'Saved queries')}: ${savedQueryList.length}`),
+          savedQueryList.length ? h('div', { className: 'rs-saved-query-list' }, ...savedQueryList.map(record => h('div', { key: `saved-query-${record.id}`, className: 'rs-writing-check' },
+            h('span', null, `${record.name} · ${record.query} · ${L('上次运行', 'Last run')} ${record.lastRunAt ? String(record.lastRunAt).slice(0, 10) : '—'} · ${L('结果', 'results')} ${record.lastResultCount ?? '—'}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => loadSavedQueryIntoForm(record) }, L('加载', 'Load')),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => runSearchQueryNow(record.id) }, L('运行', 'Run')),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => removeSavedQueryNow(record.id) }, L('删除', 'Remove'))))) : (savedQueryStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有已保存检索式。填写名称和检索条件后保存。', 'No saved queries yet. Enter a name and query terms then save.')) : null)),
+        queryResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('候选结果', 'Candidate results')}: ${queryResult.name || queryResult.query} · ${L('返回', 'returned')} ${queryResult.count ?? 0}${queryResult.returnedBeforePostFilters !== undefined ? ` (${L('过滤前', 'before post-filters')} ${queryResult.returnedBeforePostFilters})` : ''}`),
+          h('div', { className: 'rs-writing-check' }, `${L('检索式', 'Query')}: ${queryResult.query || ''}`),
+          h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(queryResult.sources || []).map(source => `${source.name}:${source.status}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
+          queryResult.note ? h('div', { className: 'rs-writing-check' }, queryResult.note) : null,
+          savedQueryResultLinks || h('div', { className: 'rs-module-hint' }, L('当前检索式没有返回候选结果。', 'No candidate results were returned for this query.'))) : null);
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench, citationNetworkWorkbench, savedSearchWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
