@@ -587,6 +587,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-dashboard-suggestion:hover .rs-dashboard-suggestion-go { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
       @media (max-width:720px) { .rs-dashboard-suggestions { grid-template-columns:1fr; } }
       @media (prefers-reduced-motion:reduce) { .rs-dashboard-suggestion, .rs-dashboard-suggestion-go { transition:none; } .rs-dashboard-suggestion:hover { transform:none; } }
+      .rs-backtop { position:fixed; right:26px; bottom:82px; z-index:55; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; border:1px solid var(--rs-borderStrong, rgba(138,163,190,.4)); background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); font-size:18px; line-height:1; cursor:pointer; box-shadow:0 12px 30px var(--rs-shadow, rgba(0,0,0,.28)); backdrop-filter:blur(10px); transition:transform .18s ease, border-color .18s ease, color .18s ease; animation:rs-toast-in .2s ease both; }
+      .rs-backtop:hover { transform:translateY(-2px); border-color:var(--rs-accent, #6db8ff); color:var(--rs-accent, #6db8ff); }
+      .rs-backtop:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
+      @media (prefers-reduced-motion:reduce) { .rs-backtop, .rs-backtop:hover { transition:none; transform:none; animation:none; } }
       .rs-task-donut-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
       .rs-task-donut { width:118px; height:118px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 26px rgba(109,184,255,.12); }
       .rs-task-donut-hole { width:84px; height:84px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--rs-bg, #141a24); border:1px solid var(--rs-border, rgba(127,127,127,.22)); }
@@ -743,6 +747,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const [customAccent, setCustomAccent] = React.useState(() => readStored(ACCENT_KEY, '') || '');
       const [paletteOpen, setPaletteOpen] = React.useState(false);
+      const [showScrollTop, setShowScrollTop] = React.useState(false);
       const [toast, setToast] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
       const [settingsNotice, setSettingsNotice] = React.useState('');
@@ -1026,6 +1031,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
+        setShowScrollTop(false);
       }, [mode, view]);
       React.useEffect(() => {
         if (!toast) return;
@@ -3799,9 +3805,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views'), onKeyDown: onViewTabKeyDown },
         ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
       const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
-      return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection },
+      return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onScroll: event => { const next = event.currentTarget.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); } },
         h('style', null, STYLE, COCKPIT_STYLE),
-        h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer, toastView));
+        h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer, toastView, showScrollTop ? h('button', { type: 'button', className: 'rs-backtop', onClick: () => { if (rootRef.current && rootRef.current.scrollTo) rootRef.current.scrollTo({ top: 0, behavior: 'smooth' }); setShowScrollTop(false); }, 'aria-label': L('回到顶部', 'Back to top'), title: L('回到顶部', 'Back to top') }, '↑') : null));
     }
 
     return {
