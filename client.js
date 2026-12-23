@@ -748,6 +748,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
       const [libExportNotice, setLibExportNotice] = React.useState('');
+      const [snapshotPreview, setSnapshotPreview] = React.useState(null);
+      const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
       const [recordText, setRecordText] = React.useState('');
       const [webPanelOpen, setWebPanelOpen] = React.useState(false);
@@ -2831,6 +2833,19 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           triggerDownload(`research-records-${view}-${stamp}.json`, JSON.stringify({ view, filter: recordFilterQuery, exportedAt: new Date().toISOString(), count: rows.length, records: rows }, null, 2) + '\n', 'application/json;charset=utf-8');
         }
       };
+      const previewWorkspaceSnapshotFile = async (event) => {
+        const file = event.target.files && event.target.files[0]; event.target.value = '';
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) { setSnapshotPreview(null); setSnapshotError(L('快照文件超过 10 MB，无法预览。', 'Snapshot exceeds 10 MB.')); return; }
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || typeof parsed !== 'object' || !parsed.records || typeof parsed.records !== 'object') throw new Error(L('不是有效的科研工作区快照（缺少 records）。', 'Not a valid research workspace snapshot (missing records).'));
+          const keys = ['papers', 'datasets', 'figures', 'protocols', 'reproductions', 'designs', 'experiments', 'manuscripts', 'proposals', 'submissions', 'reports', 'projects', 'logs', 'claims', 'evidence', 'tasks', 'ideas'];
+          const counts = Object.fromEntries(keys.map(key => [key, Array.isArray(parsed.records[key]) ? parsed.records[key].length : 0]));
+          setSnapshotPreview({ name: file.name, exportedAt: parsed.exportedAt || '', format: parsed.format || '', total: Object.values(counts).reduce((sum, value) => sum + value, 0), counts });
+          setSnapshotError('');
+        } catch (error) { setSnapshotPreview(null); setSnapshotError(error.message || String(error)); }
+      };
       const exportWorkspaceSnapshot = () => {
         if (!records) { showToast(L('工作区记录尚未加载，请稍后重试。', 'Workspace records are not loaded yet.'), 'error'); return; }
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -3558,7 +3573,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const ringBackground = taskTotal ? `conic-gradient(${ringParts.join(', ')})` : 'conic-gradient(rgba(127,127,127,.22) 0 100%)';
       const dashboardView = h('section', { className: 'rs-dashboard', 'aria-label': L('科研仪表盘', 'Research dashboard') },
         h('div', { className: 'rs-dashboard-card rs-dashboard-bars' },
-        h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('科研资产总览', 'Research assets')), h('p', null, L('来自当前工作区的真实计数 · 实时更新', 'Live counts from this workspace'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading' || !records, onClick: exportWorkspaceSnapshot }, L('导出全工作区快照', 'Export workspace snapshot')), h('span', { className: 'rs-dashboard-total' }, `${assetTotal} ${L('项', 'items')}`))),
+        h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('科研资产总览', 'Research assets')), h('p', null, L('来自当前工作区的真实计数 · 实时更新', 'Live counts from this workspace'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading' || !records, onClick: exportWorkspaceSnapshot }, L('导出全工作区快照', 'Export workspace snapshot')), h('label', { className: 'rs-btn rs-file-btn' }, L('预览快照', 'Preview snapshot'), h('input', { type: 'file', className: 'rs-file-input', accept: '.json,application/json', onChange: previewWorkspaceSnapshotFile })), h('span', { className: 'rs-dashboard-total' }, `${assetTotal} ${L('项', 'items')}`))),
           h('div', { className: 'rs-asset-bars', role: 'img', 'aria-label': L('科研资产条形图', 'Research assets bar chart') }, ...assetValues.map((item, index) => h('div', { className: 'rs-asset-row', key: item[0] },
             h('span', { className: 'rs-asset-label' }, item[0]),
             h('div', { className: 'rs-asset-track' }, h('div', { className: 'rs-asset-fill', style: { width: `${item[1] ? Math.max(4, item[1] / assetMax * 100) : 0}%`, background: assetPalette[index % assetPalette.length] } })),
@@ -3573,7 +3588,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ['home', L('总览', 'Overview')], ['library', L('文献与阅读', 'Literature & reading')], ['data', L('数据与实验', 'Data & experiments')], ['writing', L('写作与投稿', 'Writing & submission')],
         ['projects', L('项目与证据', 'Projects & evidence')], ['communication', L('汇报与申报', 'Talks & proposals')], ['integrity', L('科研规范', 'Integrity')],
       ];
-      const homeView = h(React.Fragment, null, hero, dashboardView, layout);
+      const snapshotPreviewPanel = snapshotPreview ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('快照预览', 'Snapshot preview') },
+        h('h2', null, `${L('快照预览', 'Snapshot preview')}：${snapshotPreview.name}`),
+        h('p', null, `${L('导出时间', 'Exported')}: ${snapshotPreview.exportedAt || '—'} · ${L('格式', 'Format')}: ${snapshotPreview.format || '—'} · ${L('记录总数', 'Total records')}: ${snapshotPreview.total}。${L('仅预览，不会修改当前工作区。', 'Preview only; the current workspace is not modified.')}`),
+        h('div', { className: 'rs-writing-checks' },
+          ...Object.entries(snapshotPreview.counts).filter(([, count]) => count > 0).map(([key, count]) => h('div', { className: 'rs-writing-check', key: `snapshot-count-${key}` }, `${key}: ${count}`)),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => setSnapshotPreview(null) }, L('清除预览', 'Clear preview'))))) : snapshotError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, snapshotError) : null;
+      const homeView = h(React.Fragment, null, hero, dashboardView, snapshotPreviewPanel, layout);
       const contentView = view === 'home' ? homeView : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
       const focusViewTab = (index) => {
         const next = ((index % viewTabs.length) + viewTabs.length) % viewTabs.length;
