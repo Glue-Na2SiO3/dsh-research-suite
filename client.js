@@ -851,6 +851,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewDetailId, setReviewDetailId] = React.useState('');
       const [reviewDetail, setReviewDetail] = React.useState(null);
       const [reviewForm, setReviewForm] = React.useState({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
+      const [reviewScreenForm, setReviewScreenForm] = React.useState({ recordId: '', title: '', paperId: '', authorsText: '', year: '', venue: '', doi: '', source: '', stage: 'title_abstract', decision: 'pending', reason: '', tagsText: '', notes: '', duplicate: false });
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1494,9 +1495,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         sourcesText: (review.sources || []).map(source => `${source.name || ''} | ${source.records ?? 0}${source.note ? ` | ${source.note}` : ''}`).join('\n'),
         status: review.status || 'active',
       });
+      const blankReviewScreenForm = () => ({ recordId: '', title: '', paperId: '', authorsText: '', year: '', venue: '', doi: '', source: '', stage: 'title_abstract', decision: 'pending', reason: '', tagsText: '', notes: '', duplicate: false });
+      const reviewScreenFormFromRecord = (record) => ({ recordId: record.id || '', title: record.title || '', paperId: record.paperId || '', authorsText: (record.authors || []).join(', '), year: record.year ?? '', venue: record.venue || '', doi: record.doi || '', source: record.source || '', stage: record.stage || 'title_abstract', decision: record.decision || 'pending', reason: record.reason || '', tagsText: (record.tags || []).join(', '), notes: record.notes || '', duplicate: Boolean(record.duplicate) });
+      const setReviewScreenField = (key, value) => setReviewScreenForm(previous => ({ ...previous, [key]: value }));
       const newReviewForm = () => {
         setReviewDetailId(''); setReviewDetail(null);
         setReviewForm({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
+        setReviewScreenForm(blankReviewScreenForm());
         setReviewError(''); setReviewNotice('');
       };
       const openReviewEditor = async (reviewId) => {
@@ -1505,6 +1510,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           const detail = await callBridge('review.get', { reviewId });
           setReviewDetail(detail); setReviewDetailId(detail.id || reviewId); setReviewForm(reviewFormFromDetail(detail));
+          setReviewScreenForm(blankReviewScreenForm());
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
       };
@@ -1534,6 +1540,50 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setReviewDetail(saved); setReviewDetailId(saved.id); setReviewForm(reviewFormFromDetail(saved));
           await refreshReviewList();
           const message = editing ? L('系统综述已更新。', 'Systematic review updated.') : L('系统综述已创建。', 'Systematic review created.');
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const saveReviewScreeningNow = async () => {
+        if (!reviewDetailId || reviewBusy) return;
+        const title = reviewScreenForm.title.trim();
+        if (!title) { setReviewError(L('筛选记录需要标题（或关联论文的标题）。', 'A screening record needs a title (or a linked paper title).')); return; }
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const splitList = text => String(text || '').split(/[,，]/).map(value => value.trim()).filter(Boolean);
+          const yearValue = String(reviewScreenForm.year || '').trim();
+          const record = {
+            ...(reviewScreenForm.recordId ? { recordId: reviewScreenForm.recordId } : {}), title,
+            ...(reviewScreenForm.paperId.trim() ? { paperId: reviewScreenForm.paperId.trim() } : {}),
+            ...(reviewScreenForm.authorsText.trim() ? { authors: splitList(reviewScreenForm.authorsText) } : {}),
+            ...(yearValue !== '' && Number.isFinite(Number(yearValue)) ? { year: Math.round(Number(yearValue)) } : {}),
+            venue: reviewScreenForm.venue.trim(), doi: reviewScreenForm.doi.trim(), source: reviewScreenForm.source.trim(),
+            stage: reviewScreenForm.stage, decision: reviewScreenForm.decision, reason: reviewScreenForm.reason.trim(), notes: reviewScreenForm.notes.trim(), duplicate: Boolean(reviewScreenForm.duplicate),
+            ...(reviewScreenForm.tagsText.trim() ? { tags: splitList(reviewScreenForm.tagsText) } : {}),
+          };
+          const result = await callBridge('review.screen', { reviewId: reviewDetailId, record });
+          setReviewDetail(result.review); await refreshReviewList();
+          const message = reviewScreenForm.recordId ? L('筛选记录已更新。', 'Screening record updated.') : L('筛选记录已保存。', 'Screening record saved.');
+          setReviewScreenForm(blankReviewScreenForm()); setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const editReviewScreening = (record) => {
+        setReviewScreenForm(reviewScreenFormFromRecord(record));
+        setReviewError(''); setReviewNotice(L('正在编辑筛选记录；修改阶段、决策或原因后保存。', 'Editing a screening record; change stage, decision or reason and save.'));
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelector !== 'function') return;
+          const form = root.querySelector('.rs-review-screen-form'); if (form && typeof form.scrollIntoView === 'function') form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      };
+      const removeReviewScreening = async (recordId) => {
+        if (!reviewDetailId || reviewBusy || !recordId) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const result = await callBridge('review.screenRemove', { reviewId: reviewDetailId, recordId });
+          setReviewDetail(result.review); await refreshReviewList();
+          if (reviewScreenForm.recordId === recordId) setReviewScreenForm(blankReviewScreenForm());
+          const message = L('筛选记录已移除。', 'Screening record removed.');
           setReviewNotice(message); showToast(message);
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
@@ -3513,7 +3563,30 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('strong', null, L('PRISMA 本地计数', 'PRISMA local counts')),
           h('div', { className: 'rs-writing-actions' }, ...reviewPrismaRows.map(([label, value]) => h('span', { key: `review-prisma-${label}`, className: 'rs-task-due' }, `${label}: ${value ?? 0}`))),
           reviewDetail.prisma?.caveat ? h('div', { className: 'rs-writing-check' }, reviewDetail.prisma.caveat) : null,
-          h('div', { className: 'rs-writing-check' }, `${L('筛选记录', 'Screening records')}: ${reviewDetail.screeningCount ?? 0} · ${L('证据矩阵', 'Evidence matrix')}: ${reviewDetail.matrixCount ?? 0} · ${L('偏倚评估', 'Risk of bias')}: ${reviewDetail.biasCount ?? 0}`)) : h('div', { className: 'rs-module-hint' }, L('选择已有综述或填写表单创建新综述。', 'Select an existing review or fill the form to create a new one.')));
+          h('div', { className: 'rs-writing-check' }, `${L('筛选记录', 'Screening records')}: ${reviewDetail.screeningCount ?? 0} · ${L('证据矩阵', 'Evidence matrix')}: ${reviewDetail.matrixCount ?? 0} · ${L('偏倚评估', 'Risk of bias')}: ${reviewDetail.biasCount ?? 0}`)) : h('div', { className: 'rs-module-hint' }, L('选择已有综述或填写表单创建新综述。', 'Select an existing review or fill the form to create a new one.')),
+        reviewDetail ? h('div', { className: 'rs-writing-checks rs-review-screen-form' },
+          h('strong', null, L('标题摘要 / 全文筛选', 'Title-abstract / full-text screening')),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('筛选记录标题 *', 'Record title *')), h('input', { type: 'text', value: reviewScreenForm.title, maxLength: 1000, onChange: event => setReviewScreenField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联论文 ID（可选）', 'Linked paper ID (optional)')), h('input', { type: 'text', value: reviewScreenForm.paperId, maxLength: 500, onChange: event => setReviewScreenField('paperId', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('阶段', 'Stage')), h('select', { value: reviewScreenForm.stage, onChange: event => setReviewScreenField('stage', event.target.value) }, h('option', { value: 'title_abstract' }, L('标题摘要', 'Title/abstract')), h('option', { value: 'full_text' }, L('全文', 'Full text')))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('决策', 'Decision')), h('select', { value: reviewScreenForm.decision, onChange: event => setReviewScreenField('decision', event.target.value) }, ...['pending', 'include', 'exclude', 'maybe'].map(value => h('option', { key: value, value }, value)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('作者（逗号分隔）', 'Authors (comma-separated)')), h('input', { type: 'text', value: reviewScreenForm.authorsText, onChange: event => setReviewScreenField('authorsText', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('年份', 'Year')), h('input', { type: 'number', value: reviewScreenForm.year, onChange: event => setReviewScreenField('year', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('期刊/会议', 'Venue')), h('input', { type: 'text', value: reviewScreenForm.venue, onChange: event => setReviewScreenField('venue', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('DOI', 'DOI')), h('input', { type: 'text', value: reviewScreenForm.doi, onChange: event => setReviewScreenField('doi', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('数据库来源', 'Source')), h('input', { type: 'text', value: reviewScreenForm.source, onChange: event => setReviewScreenField('source', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('标签（逗号分隔）', 'Tags (comma-separated)')), h('input', { type: 'text', value: reviewScreenForm.tagsText, onChange: event => setReviewScreenField('tagsText', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('排除原因 / 筛选备注', 'Exclusion reason / screening notes')), h('textarea', { rows: 2, value: reviewScreenForm.reason, maxLength: 2000, onChange: event => setReviewScreenField('reason', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('详细笔记', 'Notes')), h('textarea', { rows: 2, value: reviewScreenForm.notes, maxLength: 10000, onChange: event => setReviewScreenField('notes', event.target.value) })),
+            h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: reviewScreenForm.duplicate, onChange: event => setReviewScreenField('duplicate', event.target.checked) }), L('标记为重复记录', 'Mark as duplicate'))),
+          h('div', { className: 'rs-writing-actions' },
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy || !reviewScreenForm.title.trim(), onClick: saveReviewScreeningNow }, reviewScreenForm.recordId ? L('保存筛选修改', 'Save screening changes') : L('保存筛选记录', 'Save screening record')),
+            reviewScreenForm.recordId ? h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => { setReviewScreenForm(blankReviewScreenForm()); setReviewError(''); setReviewNotice(''); } }, L('取消筛选编辑', 'Cancel screening edit')) : null),
+          reviewDetail.screeningCount ? h('div', { className: 'rs-review-screening-list' }, ...reviewDetail.screening.map(record => h('div', { key: `review-screening-${record.id}`, className: 'rs-writing-check' },
+            h('span', null, `${record.title} · ${record.stage === 'title_abstract' ? L('标题摘要', 'Title/abstract') : L('全文', 'Full text')} · ${record.decision}${record.duplicate ? ` · ${L('重复', 'duplicate')}` : ''}${record.year ? ` · ${record.year}` : ''}${record.reason ? ` · ${record.reason}` : ''}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewScreening(record) }, L('编辑筛选', 'Edit screening')),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => removeReviewScreening(record.id) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('还没有筛选记录。从上方添加标题摘要或全文筛选记录。', 'No screening records yet. Add a title/abstract or full-text record above.'))) : null);
       const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
