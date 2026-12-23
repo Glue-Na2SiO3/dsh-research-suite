@@ -2234,9 +2234,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const prepareReportFromProject = () => {
         if (!projectEditId) return;
-        setReportForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('周报', 'Weekly report')}` }));
+        const projectLogs = (records?.logs || []).filter(log => log.projectId === projectEditId).slice(0, 3).map(log => log.title || String(log.content || '').slice(0, 120)).filter(Boolean);
+        setReportForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('周报', 'Weekly report')}`, highlights: previous.highlights.trim() ? previous.highlights : projectLogs.join('\n') }));
         setView('communication');
-        setWritingAuxNotice(L('已从当前项目预填报告表单，请补充本周亮点、下一步和备注。', 'Report form prefilled from this project; add highlights, next steps and notes.'));
+        setWritingAuxNotice(projectLogs.length ? L(`已从当前项目预填报告表单，并带入最近 ${projectLogs.length} 条项目日志作为亮点草稿；请继续补充下一步和备注。`, `Report form prefilled from this project with ${projectLogs.length} recent project logs as highlight drafts; add next steps and notes.`) : L('已从当前项目预填报告表单，请补充本周亮点、下一步和备注。', 'Report form prefilled from this project; add highlights, next steps and notes.'));
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
           const targetLabel = L('报告快速生成', 'Quick report generation');
