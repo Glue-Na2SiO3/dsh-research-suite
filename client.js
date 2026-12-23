@@ -832,9 +832,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
       const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
       const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned' });
-      const [reproductionForm, setReproductionForm] = React.useState({ title: '', paperId: '', projectId: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '' });
+      const [reproductionForm, setReproductionForm] = React.useState({ title: '', paperId: '', projectId: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' });
       const [reproductionEditId, setReproductionEditId] = React.useState('');
-      const [reproductionEdit, setReproductionEdit] = React.useState({ title: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '' });
+      const [reproductionEdit, setReproductionEdit] = React.useState({ title: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' });
       const [reproductionRunForm, setReproductionRunForm] = React.useState({ command: '', args: '', timeoutMs: '300000', label: '', note: '', metrics: '' });
       const [reproductionCompareForm, setReproductionCompareForm] = React.useState({ tolerancePct: '1', runId: '' });
       const [reproductionRuns, setReproductionRuns] = React.useState([]);
@@ -2197,6 +2197,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDatasetProvenanceForm(prev => ({ ...prev, description: '', command: '', artifacts: '', notes: '' }));
         setDataFormNotice(L(`已记录 provenance 事件（共 ${result.dataset?.provenance?.length ?? 0} 条）。`, `Provenance event recorded (${result.dataset?.provenance?.length ?? 0} total).`)); refreshLibrary();
       });
+      const exportDatasetNow = (formats) => runDataFormTask(async () => {
+        if (!datasetEditId) return;
+        const result = await callBridge('data.datasetExport', { datasetId: datasetEditId, formats });
+        setDataFormNotice(L(`数据集已导出：${(result.files || []).map(file => file.path).join(', ')}（字典 ${result.dictionaryCount ?? 0} 列，provenance ${result.provenanceCount ?? 0} 条）`, `Dataset exported: ${(result.files || []).map(file => file.path).join(', ')} (dictionary ${result.dictionaryCount ?? 0} columns, provenance ${result.provenanceCount ?? 0} events)`)); refreshLibrary();
+      });
       const createProtocolFromForm = () => runDataFormTask(async () => {
         const title = protocolForm.title.trim(); if (!title) { setDataFormError(L('协议标题不能为空。', 'Protocol title is required.')); return; }
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -2453,9 +2458,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(L('指标 JSON 必须是非空对象。', 'Metrics JSON must be an object.'));
         return parsed;
       };
+      const parseSeedsText = (text) => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => /^-?\d+(\.\d+)?$/.test(line) ? Number(line) : line);
       const loadReproductionIntoEdit = (project) => {
         setReproductionEditId(project.id || '');
-        setReproductionEdit({ title: project.title || '', status: project.status || 'planning', codeUrl: project.codeUrl || '', dataUrl: project.dataUrl || '', notes: project.notes || '', reportedMetrics: project.reportedMetrics && Object.keys(project.reportedMetrics).length ? JSON.stringify(project.reportedMetrics, null, 2) : '' });
+        setReproductionEdit({ title: project.title || '', status: project.status || 'planning', codeUrl: project.codeUrl || '', dataUrl: project.dataUrl || '', notes: project.notes || '', reportedMetrics: project.reportedMetrics && Object.keys(project.reportedMetrics).length ? JSON.stringify(project.reportedMetrics, null, 2) : '', environment: project.environment && Object.keys(project.environment).length ? JSON.stringify(project.environment, null, 2) : '', seeds: (project.seeds || []).join('\n') });
         setReproductionRuns(project.runs || []); setReproductionComparisons(project.comparisons || []);
         setReproductionPackage(null);
         setDataFormError(''); setDataFormNotice('');
@@ -2463,8 +2469,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const createReproductionFromForm = () => runDataFormTask(async () => {
         const title = reproductionForm.title.trim(); if (!title) { setDataFormError(L('复现项目标题不能为空。', 'Reproduction title is required.')); return; }
         const paper = paperList.find(item => item.id === reproductionForm.paperId);
-        const result = await callBridge('data.reproductionAdd', { title, paperId: reproductionForm.paperId || undefined, paperTitle: paper?.title || '', paperUrl: paper?.url || '', projectId: reproductionForm.projectId || undefined, status: reproductionForm.status, codeUrl: reproductionForm.codeUrl.trim(), dataUrl: reproductionForm.dataUrl.trim(), notes: reproductionForm.notes.trim(), reportedMetrics: parseMetricsJson(reproductionForm.reportedMetrics) });
-        setReproductionForm(prev => ({ ...prev, title: '', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '' }));
+        const result = await callBridge('data.reproductionAdd', { title, paperId: reproductionForm.paperId || undefined, paperTitle: paper?.title || '', paperUrl: paper?.url || '', projectId: reproductionForm.projectId || undefined, status: reproductionForm.status, codeUrl: reproductionForm.codeUrl.trim(), dataUrl: reproductionForm.dataUrl.trim(), notes: reproductionForm.notes.trim(), reportedMetrics: parseMetricsJson(reproductionForm.reportedMetrics), environment: reproductionForm.environment.trim() ? parseMetricsJson(reproductionForm.environment) : undefined, seeds: parseSeedsText(reproductionForm.seeds) });
+        setReproductionForm(prev => ({ ...prev, title: '', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' }));
         setDataFormNotice(L(`已创建复现项目：${result.reproduction?.title || title}（${result.dir || ''}）`, `Reproduction project created: ${result.reproduction?.title || title} (${result.dir || ''})`)); refreshLibrary();
       });
       const openReproductionEditor = (item) => runDataFormTask(async () => {
@@ -2474,7 +2480,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const saveReproductionEdit = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const title = reproductionEdit.title.trim(); if (!title) { setDataFormError(L('复现项目标题不能为空。', 'Reproduction title is required.')); return; }
-        const result = await callBridge('data.reproductionUpdate', { reproId: reproductionEditId, patch: { title, status: reproductionEdit.status, codeUrl: reproductionEdit.codeUrl.trim(), dataUrl: reproductionEdit.dataUrl.trim(), notes: reproductionEdit.notes.trim(), reportedMetrics: parseMetricsJson(reproductionEdit.reportedMetrics) } });
+        const result = await callBridge('data.reproductionUpdate', { reproId: reproductionEditId, patch: { title, status: reproductionEdit.status, codeUrl: reproductionEdit.codeUrl.trim(), dataUrl: reproductionEdit.dataUrl.trim(), notes: reproductionEdit.notes.trim(), reportedMetrics: parseMetricsJson(reproductionEdit.reportedMetrics), environment: parseMetricsJson(reproductionEdit.environment), seeds: parseSeedsText(reproductionEdit.seeds) } });
         const project = result.reproduction || {};
         loadReproductionIntoEdit(project);
         setDataFormNotice(L('复现项目已更新。', 'Reproduction project updated.')); refreshLibrary();
@@ -3070,7 +3076,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', value: datasetEdit.owner, maxLength: 500, onChange: event => setDatasetEditField('owner', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('描述', 'Description')), h('textarea', { rows: 2, value: datasetEdit.description, maxLength: 20000, onChange: event => setDatasetEditField('description', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: datasetEdit.notes, maxLength: 20000, onChange: event => setDatasetEditField('notes', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDatasetEdit }, L('保存数据集元数据', 'Save dataset metadata'))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDatasetEdit }, L('保存数据集元数据', 'Save dataset metadata')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['markdown']) }, L('导出数据字典 MD', 'Export dictionary MD')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['json']) }, L('导出数据集 JSON', 'Export dataset JSON'))),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('新增 provenance 事件', 'Add provenance event')),
             h('div', { className: 'rs-writing-form-grid' },
@@ -3170,7 +3176,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('代码仓库 URL', 'Code repository URL')), h('input', { type: 'text', value: reproductionForm.codeUrl, maxLength: 2000, placeholder: 'https://github.com/...', onChange: event => setReproductionField('codeUrl', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('数据/模型 URL', 'Data/model URL')), h('input', { type: 'text', value: reproductionForm.dataUrl, maxLength: 2000, placeholder: 'https://zenodo.org/...', onChange: event => setReproductionField('dataUrl', event.target.value) })),
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: reproductionForm.notes, maxLength: 20000, onChange: event => setReproductionField('notes', event.target.value) })),
-          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('论文报告指标 JSON（可选，用于比较）', 'Reported metrics JSON (optional, for comparison)')), h('textarea', { rows: 2, value: reproductionForm.reportedMetrics, maxLength: 10000, placeholder: '{"accuracy":0.91,"f1":0.88}', onChange: event => setReproductionField('reportedMetrics', event.target.value) }))),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('论文报告指标 JSON（可选，用于比较）', 'Reported metrics JSON (optional, for comparison)')), h('textarea', { rows: 2, value: reproductionForm.reportedMetrics, maxLength: 10000, placeholder: '{"accuracy":0.91,"f1":0.88}', onChange: event => setReproductionField('reportedMetrics', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('环境信息 JSON（可选）', 'Environment JSON (optional)')), h('textarea', { rows: 2, value: reproductionForm.environment, maxLength: 10000, placeholder: '{"python":"3.12","gpu":"RTX 4090"}', onChange: event => setReproductionField('environment', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('随机种子（每行一个）', 'Seeds (one per line)')), h('textarea', { rows: 2, value: reproductionForm.seeds, maxLength: 5000, placeholder: '42\n2025', onChange: event => setReproductionField('seeds', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !reproductionForm.title.trim(), onClick: createReproductionFromForm }, L('创建复现项目', 'Create reproduction project'))),
         reproductionList.length ? h('div', { className: 'rs-writing-section-list' }, ...reproductionList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openReproductionEditor(item) }, `${item.title} · ${item.status || 'planning'}`))) : null,
         reproductionEditId ? h(React.Fragment, null,
@@ -3180,7 +3188,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('代码 URL', 'Code URL')), h('input', { type: 'text', value: reproductionEdit.codeUrl, maxLength: 2000, onChange: event => setReproductionEditField('codeUrl', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('数据 URL', 'Data URL')), h('input', { type: 'text', value: reproductionEdit.dataUrl, maxLength: 2000, onChange: event => setReproductionEditField('dataUrl', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 3, value: reproductionEdit.notes, maxLength: 20000, onChange: event => setReproductionEditField('notes', event.target.value) })),
-            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('论文报告指标 JSON（比较基线）', 'Reported metrics JSON (comparison baseline)')), h('textarea', { rows: 3, value: reproductionEdit.reportedMetrics, maxLength: 10000, placeholder: '{"accuracy":0.91,"f1":0.88}', onChange: event => setReproductionEditField('reportedMetrics', event.target.value) }))),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('论文报告指标 JSON（比较基线）', 'Reported metrics JSON (comparison baseline)')), h('textarea', { rows: 3, value: reproductionEdit.reportedMetrics, maxLength: 10000, placeholder: '{"accuracy":0.91,"f1":0.88}', onChange: event => setReproductionEditField('reportedMetrics', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('环境信息 JSON', 'Environment JSON')), h('textarea', { rows: 3, value: reproductionEdit.environment, maxLength: 10000, placeholder: '{"python":"3.12","gpu":"RTX 4090"}', onChange: event => setReproductionEditField('environment', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('随机种子（每行一个）', 'Seeds (one per line)')), h('textarea', { rows: 2, value: reproductionEdit.seeds, maxLength: 5000, placeholder: '42\n2025', onChange: event => setReproductionEditField('seeds', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveReproductionEdit }, L('保存复现项目', 'Save reproduction project')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: packageReproductionNow }, L('打包复现 ZIP', 'Package reproduction ZIP'))),
           h('details', { className: 'rs-writing-checks' },
             h('summary', null, L('运行本地复现命令（谨慎）', 'Run local reproduction command (careful)')),
