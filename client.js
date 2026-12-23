@@ -990,6 +990,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [venueSearchBusy, setVenueSearchBusy] = React.useState(false);
       const [venueSearchError, setVenueSearchError] = React.useState('');
       const [venueSearchNotice, setVenueSearchNotice] = React.useState('');
+      const [sourceReaderTarget, setSourceReaderTarget] = React.useState('');
+      const [sourceReaderMode, setSourceReaderMode] = React.useState('auto');
+      const [sourceReaderStart, setSourceReaderStart] = React.useState('0');
+      const [sourceReaderMaxChars, setSourceReaderMaxChars] = React.useState('12000');
+      const [sourceReaderResult, setSourceReaderResult] = React.useState(null);
+      const [sourceReaderBusy, setSourceReaderBusy] = React.useState(false);
+      const [sourceReaderError, setSourceReaderError] = React.useState('');
+      const [sourceReaderNotice, setSourceReaderNotice] = React.useState('');
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -2345,7 +2353,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const quickNavItems = [
         { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
-        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库、系统综述、书目与引文网络', 'Search, library, reader, figure gallery, systematic reviews, bibliography and citation network'), view: 'library', keywords: 'library paper reader review systematic prisma screening bibliography bibtex csl citation network openalex landscape 文献 阅读 系统综述 筛选 书目 引文 脉络' },
+        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库、系统综述、书目、引文网络与外部来源阅读', 'Search, library, reader, figure gallery, systematic reviews, bibliography, citation network and external source reader'), view: 'library', keywords: 'library paper reader review systematic prisma screening bibliography bibtex csl citation network openalex landscape source doi arxiv url document 文献 阅读 系统综述 筛选 书目 引文 脉络 来源 文档' },
         { id: 'data', label: L('数据与实验', 'Data & experiments'), hint: L('数据集、统计、协议、实验、复现与设计', 'Datasets, statistics, protocols, experiments, reproduction and design'), view: 'data', keywords: 'data experiment stats protocol reproduction design 数据 实验 统计 协议 复现 设计' },
         { id: 'writing', label: L('写作与投稿', 'Writing & submission'), hint: L('手稿、投稿、申报书与报告', 'Manuscripts, submissions, proposals and reports'), view: 'writing', keywords: 'writing manuscript submission proposal report 写作 手稿 投稿 申报 报告' },
         { id: 'projects', label: L('项目与证据', 'Projects & evidence'), hint: L('项目、日志、主张、知识卡与任务板', 'Projects, logs, claims, knowledge cards and task board'), view: 'projects', keywords: 'project claim log knowledge task 项目 主张 日志 知识 任务' },
@@ -4095,7 +4103,31 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(queryResult.sources || []).map(source => `${source.name}:${source.status}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
           queryResult.note ? h('div', { className: 'rs-writing-check' }, queryResult.note) : null,
           savedQueryResultLinks || h('div', { className: 'rs-module-hint' }, L('当前检索式没有返回候选结果。', 'No candidate results were returned for this query.'))) : null);
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench, citationNetworkWorkbench, savedSearchWorkbench);
+      const sourceReaderWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('外部来源与文档阅读器', 'External source & document reader') },
+        h('h2', null, L('外部来源与文档阅读器', 'External source & document reader')),
+        h('p', null, L('按 DOI、arXiv ID、公共 URL 或工作区本地文档路径读取摘要或全文窗口；展示标题、作者、年份、页面/字符窗口、标题结构、摘要、提示和续读偏移。公网 URL 会经过安全校验，只允许公共 HTTP(S) 地址。', 'Read an abstract or full-text window from a DOI, arXiv ID, public URL or workspace document path; shows title, authors, year, page/char window, headings, abstract, notes and continuation offsets. Public URLs are safety-checked and must be public HTTP(S) addresses.')),
+        sourceReaderError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, sourceReaderError) : null,
+        sourceReaderNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, sourceReaderNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('来源目标：DOI / arXiv / URL / 本地文档路径', 'Source target: DOI / arXiv / URL / local document path')), h('input', { type: 'text', value: sourceReaderTarget, maxLength: 2000, onChange: event => setSourceReaderTarget(event.target.value), placeholder: L('例如：10.xxxx/xxxxx、arXiv:2301.xxxxx、https://… 或 docs/paper.pdf', 'e.g. 10.xxxx/xxxxx, arXiv:2301.xxxxx, https://… or docs/paper.pdf') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('读取模式', 'Read mode')), h('select', { value: sourceReaderMode, onChange: event => setSourceReaderMode(event.target.value) }, h('option', { value: 'auto' }, L('自动读取全文', 'Auto full text')), h('option', { value: 'abstract' }, L('仅摘要/预览', 'Abstract/preview only')))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('起始字符偏移', 'Start character offset')), h('input', { type: 'number', min: 0, value: sourceReaderStart, onChange: event => setSourceReaderStart(event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('窗口最大字符（500–50000）', 'Window max chars (500–50000)')), h('input', { type: 'number', min: 500, max: 50000, value: sourceReaderMaxChars, onChange: event => setSourceReaderMaxChars(event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: sourceReaderBusy || !sourceReaderTarget.trim(), onClick: () => runSourceReaderNow() }, sourceReaderBusy ? L('读取中…', 'Reading…') : L('读取来源', 'Read source'))),
+        sourceReaderResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${sourceReaderResult.kind || ''} · ${sourceReaderResult.title || sourceReaderResult.target || sourceReaderTarget}`),
+          h('div', { className: 'rs-writing-check' }, `${[sourceReaderResult.authors?.join?.(', '), sourceReaderResult.year, sourceReaderResult.venue].filter(Boolean).join(' · ') || ''}${sourceReaderResult.pageCount ? `${sourceReaderResult.authors?.length || sourceReaderResult.year || sourceReaderResult.venue ? ' · ' : ''}${L('页数', 'pages')} ${sourceReaderResult.pageCount}` : ''}${sourceReaderResult.totalChars !== undefined ? ` · ${L('总字符', 'total chars')} ${sourceReaderResult.totalChars}` : ''}${sourceReaderResult.sourceFormat ? ` · ${sourceReaderResult.sourceFormat}` : ''}${sourceReaderResult.fulltextAvailable !== undefined ? ` · ${L('全文可用', 'full text')} ${sourceReaderResult.fulltextAvailable ? '✓' : '—'}` : ''}`),
+          sourceReaderResult.url ? h('div', { className: 'rs-writing-check' }, h('a', { className: 'rs-chip-link', href: sourceReaderResult.url, target: '_blank', rel: 'noreferrer noopener' }, `${L('来源链接', 'Source link')} ↗`)) : null,
+          sourceReaderResult.doi ? h('div', { className: 'rs-writing-check' }, `DOI: ${sourceReaderResult.doi}`) : null,
+          sourceReaderResult.note ? h('div', { className: 'rs-writing-check' }, sourceReaderResult.note) : null,
+          sourceReaderResult.abstract ? h('div', { className: 'rs-writing-check' }, `${L('摘要', 'Abstract')}: ${sourceReaderResult.abstract}`) : null,
+          (sourceReaderResult.headings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('标题结构', 'Headings')}: ${sourceReaderResult.headings.slice(0, 20).join(' · ')}`) : null,
+          h('div', { className: 'rs-writing-check' }, `${L('窗口', 'Window')} ${sourceReaderResult.start ?? 0}–${sourceReaderResult.end ?? ''} / ${sourceReaderResult.totalChars ?? '—'}${sourceReaderResult.isTruncated ? ` · ${L('下一页偏移', 'next offset')} ${sourceReaderResult.nextStart ?? sourceReaderResult.end ?? ''}` : ` · ${L('已读到末尾', 'end of text')}`}`),
+          h('div', { className: 'rs-writing-actions' },
+            sourceReaderResult.isTruncated && sourceReaderResult.nextStart !== undefined ? h('button', { type: 'button', className: 'rs-btn', disabled: sourceReaderBusy, onClick: () => runSourceReaderNow(sourceReaderResult.nextStart) }, L('继续阅读 →', 'Continue →')) : null,
+            (sourceReaderResult.start ?? 0) > 0 ? h('button', { type: 'button', className: 'rs-btn', disabled: sourceReaderBusy, onClick: () => runSourceReaderNow(0) }, L('从头开始', 'Start over')) : null),
+          h('pre', { className: 'rs-writing-report-content' }, sourceReaderResult.text || L('（没有返回文本）', '(no text returned)'))) : null);
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench, citationNetworkWorkbench, savedSearchWorkbench, sourceReaderWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -5168,6 +5200,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setVenueSearchNotice(message); showToast(message);
         } catch (error) { setVenueSearchError(error.message || String(error)); }
         finally { setVenueSearchBusy(false); }
+      };
+      const runSourceReaderNow = async (startOverride) => {
+        if (sourceReaderBusy) return;
+        const target = sourceReaderTarget.trim();
+        if (!target) { setSourceReaderError(L('请输入 DOI、arXiv ID、公共 URL 或本地文档路径。', 'Enter a DOI, arXiv ID, public URL or local document path.')); return; }
+        const start = typeof startOverride === 'number' ? Math.max(0, Math.round(startOverride)) : Math.max(0, Math.round(Number(sourceReaderStart) || 0));
+        const maxChars = Math.min(50000, Math.max(500, Math.round(Number(sourceReaderMaxChars) || 12000)));
+        setSourceReaderBusy(true); setSourceReaderError(''); setSourceReaderNotice('');
+        try {
+          const result = await callBridge('reading.source', { target, mode: sourceReaderMode, start, maxChars, summary: true });
+          setSourceReaderResult(result); setSourceReaderStart(String(result.start ?? start));
+          const message = L(`来源已读取：${result.kind || ''}${result.title ? ` · ${result.title}` : ''} · 窗口 ${result.start ?? start}–${result.end ?? ''} / ${result.totalChars ?? '—'}${result.isTruncated ? '（可继续阅读）' : ''}`, `Source read: ${result.kind || ''}${result.title ? ` · ${result.title}` : ''} · window ${result.start ?? start}–${result.end ?? ''} / ${result.totalChars ?? '—'}${result.isTruncated ? ' (more available)' : ''}`);
+          setSourceReaderNotice(message); showToast(message);
+        } catch (error) { setSourceReaderError(error.message || String(error)); }
+        finally { setSourceReaderBusy(false); }
       };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
