@@ -2517,6 +2517,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReproductionPackage(result);
         setDataFormNotice(L(`复现包已生成：${result.zipFile}（${result.entries} 项，${result.bytes} bytes，省略 ${(result.omitted || []).length} 项）`, `Reproduction package built: ${result.zipFile} (${result.entries} entries, ${result.bytes} bytes, ${(result.omitted || []).length} omitted)`)); refreshLibrary();
       });
+      const downloadReproductionPackage = () => runDataFormTask(async () => {
+        if (!reproductionPackage?.zipFile) return;
+        const result = await callBridge('data.reproPackageFile', { path: reproductionPackage.zipFile });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(reproductionPackage.zipFile).split('/').pop() || 'reproduction.zip';
+        triggerDownload(filename, bytes, result.mime || 'application/zip');
+        setDataFormNotice(L(`已下载复现包：${filename}`, `Reproduction package downloaded: ${filename}`));
+      });
       const exportExperiments = (format) => {
         if (!experimentList.length) { showToast(L('当前筛选下没有可导出的实验。', 'No experiments match the current filter.'), 'error'); return; }
         const stamp = new Date().toISOString().slice(0, 10);
@@ -3174,6 +3183,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           reproductionPackage ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('复现包', 'Reproduction package')),
             h('div', { className: 'rs-writing-check' }, `${reproductionPackage.zipFile || ''} · ${reproductionPackage.entries ?? 0} ${L('项', 'files')} · ${reproductionPackage.bytes ?? 0} bytes · ${L('省略', 'omitted')} ${(reproductionPackage.omitted || []).length}`),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !reproductionPackage.zipFile, onClick: downloadReproductionPackage }, L('下载复现 ZIP', 'Download reproduction ZIP'))),
             ...(reproductionPackage.omitted || []).slice(0, 20).map((item, index) => h('div', { className: 'rs-writing-check', key: `repro-omitted-${index}` }, `${item.path || ''} · ${item.reason || ''}`))) : null) : null);
       const designEditorWorkbench = designList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration') },
         h('h2', null, L('研究设计与预注册', 'Study design & preregistration')),
