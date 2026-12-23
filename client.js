@@ -3586,11 +3586,29 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('指标（每行一个）', 'Metrics (one per line)')), h('textarea', { rows: 2, value: experimentForm.metrics, maxLength: 10000, onChange: event => setExperimentField('metrics', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !experimentForm.title.trim(), onClick: addExperimentFromForm }, L('保存实验', 'Save experiment'))))));
       const datasetStageOptions = ['collected', 'cleaned', 'transformed', 'validated', 'analyzed', 'exported', 'other'];
+      const datasetQualityChecks = [
+        { label: L('标题', 'Title'), ok: Boolean(datasetEdit.title.trim()) },
+        { label: L('描述', 'Description'), ok: Boolean(datasetEdit.description.trim()) },
+        { label: L('来源', 'Source'), ok: Boolean(datasetEdit.source.trim()) },
+        { label: L('来源 URL', 'Source URL'), ok: Boolean(datasetEdit.sourceUrl.trim()) },
+        { label: L('许可', 'License'), ok: Boolean(datasetEdit.license.trim()) },
+        { label: L('负责人', 'Owner'), ok: Boolean(datasetEdit.owner.trim()) },
+        { label: L('版本', 'Version'), ok: Boolean(datasetEdit.version.trim()) },
+        { label: L('数据字典', 'Data dictionary'), ok: datasetDictionary.length > 0 },
+        { label: L('Provenance', 'Provenance'), ok: datasetProvenanceEvents.length > 0 },
+      ];
+      const datasetQualityDone = datasetQualityChecks.filter(check => check.ok).length;
+      const datasetQualityPercent = Math.round(datasetQualityDone / datasetQualityChecks.length * 100);
+      const datasetQualityMissing = datasetQualityChecks.filter(check => !check.ok).map(check => check.label);
       const datasetEditorWorkbench = datasetList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据集管理', 'Dataset management') },
         h('h2', null, L('数据集管理', 'Dataset management')),
         h('p', null, L('选择数据集后编辑元数据（来源、许可、版本、负责人、摘要），或记录 collected/cleaned/transformed/validated/analyzed/exported 等 provenance 事件。', 'Choose a dataset to edit metadata (source, license, version, owner, description) or record provenance events across collected/cleaned/transformed/validated/analyzed/exported stages.')),
         h('div', { className: 'rs-writing-section-list' }, ...datasetList.map(dataset => h('button', { type: 'button', key: dataset.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openDatasetEditor(dataset) }, dataset.title || dataset.path || L('未命名数据集', 'Untitled dataset')))),
         datasetEditId ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, `${L('元数据完整度', 'Metadata completeness')}: ${datasetQualityPercent}% · ${datasetQualityDone}/${datasetQualityChecks.length}`),
+            h('div', { className: 'rs-writing-actions' }, ...datasetQualityChecks.map(check => h('span', { key: `dataset-quality-${check.label}`, className: `rs-task-due${check.ok ? '' : ' rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
+            datasetQualityMissing.length ? h('div', { className: 'rs-writing-check' }, `${L('待补充', 'To complete')}: ${datasetQualityMissing.join('、')}`) : h('div', { className: 'rs-writing-check' }, L('核心元数据已齐全。', 'Core metadata is complete.'))),
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集标题 *', 'Dataset title *')), h('input', { type: 'text', value: datasetEdit.title, maxLength: 500, onChange: event => setDatasetEditField('title', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('来源', 'Source')), h('input', { type: 'text', value: datasetEdit.source, maxLength: 500, onChange: event => setDatasetEditField('source', event.target.value) })),
