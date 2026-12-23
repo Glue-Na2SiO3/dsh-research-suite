@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.57.0 — 2026-12-23
+
+### Added
+
+- Projects & evidence page now has direct quick-entry forms for the three
+  research memory primitives:
+  - project log: title, kind (note/decision/experiment/reading/meeting/idea/
+    todo/result/error), linked project, content
+  - claim/hypothesis: text, status (hypothesis/supported/contested/refuted),
+    confidence 1–5, linked project
+  - evidence record: optional linked local paper, source, quote, relation
+    (supports/contradicts/neutral/unclear), strength (low/moderate/high),
+    limitations and optional local-text verification
+- New owner-only RPCs: `workspace.logAdd`, `workspace.claimAdd`, `evidence.add`;
+  entries persist in the current session workspace, save success/error feedback
+  and refresh records.
+- New `tests/project-records-ui.test.mjs` exercises log/claim/evidence creation,
+  project linkage and `workspace.records` refresh; client static assertions.
+
+### Notes
+
+- Dataset/protocol/experiment/submission/report pages are still read-only in
+  most areas; next rounds will continue converting the highest-value forms.
+
 ## 0.56.0 — 2026-12-23
 
 ### Added

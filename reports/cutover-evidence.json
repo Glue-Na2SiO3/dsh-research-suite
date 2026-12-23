@@ -1,7 +1,7 @@
 {
-  "version": "0.56.0",
+  "version": "0.57.0",
   "date": "2026-12-21",
-  "status": "v0.56.0 released; in-app manuscript workbench: create/open/update metadata, section save/delete, preflight and Markdown/DOCX export via writing.* RPC; whole-workflow UI gap addressed",
+  "status": "v0.57.0 released; project log, claim and evidence quick-entry RPCs and forms in the projects/evidence page; manuscript workbench remains",
   "zoteroFullyRemoved": true,
   "checks": {
     "packageJsonZoteroDependency": false,
@@ -80,7 +80,7 @@
     "cockpitNotesExport": "Markdown export verified; test data restored afterwards"
   },
   "featureRoadmap": "docs/FEATURES.md",
-  "previousRelease": "v0.55.0 (batch classification of existing library papers; superseded by v0.56.0)",
-  "releaseNotes": "docs/RELEASE-v0.56.0.md",
+  "previousRelease": "v0.56.0 (in-app manuscript workbench; superseded by v0.57.0)",
+  "releaseNotes": "docs/RELEASE-v0.57.0.md",
   "nextSteps": ["Firefox/WebKit compatibility verification", "DSH authenticated browser test harness", "long-task progress wiring to backend stages", "manual real-browser check of literature discovery and classification"]
 }

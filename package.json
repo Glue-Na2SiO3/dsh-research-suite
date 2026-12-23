@@ -1,7 +1,7 @@
 {
   "name": "dsh-research-suite",
-  "version": "0.56.0",
-  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: literature discovery/download/classification, in-app manuscript editor with section editing, metadata, preflight and Markdown/DOCX export, datasets/figures/protocols/repro/evidence dashboards, task board, Idea scoring and chart workbench.",
+  "version": "0.57.0",
+  "description": "Researcher-first self-contained research workspace for DeepSeek Harness: literature discovery/download/classification, manuscript editing/preflight/export, project log/claim/evidence quick-entry, datasets/figures/protocols/repro dashboards, task board, Idea scoring and chart workbench.",
   "type": "module",
   "main": "index.js",
   "license": "MIT",

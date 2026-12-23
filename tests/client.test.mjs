@@ -262,4 +262,11 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /保存手稿元数据/);
   assert.match(code, /预检引用与占位符/);
   assert.match(code, /章节编辑器/);
+  assert.match(code, /workspace\.logAdd/);
+  assert.match(code, /workspace\.claimAdd/);
+  assert.match(code, /evidence\.add/);
+  assert.match(code, /recordQuickWorkbench/);
+  assert.match(code, /新增项目日志/);
+  assert.match(code, /新增主张与假设/);
+  assert.match(code, /新增证据台账/);
 });
