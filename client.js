@@ -1967,6 +1967,29 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '' }));
         setRecordNotice(L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
+      const addManuscriptTemplateSections = (template) => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const titles = template === 'chinese'
+          ? ['摘要', '引言', '方法', '结果', '讨论', '结论', '参考文献']
+          : ['Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion'];
+        const existing = new Set((manuscriptDraft?.sections || []).map(section => section.title.toLowerCase()));
+        let latest = manuscriptDraft;
+        let added = 0;
+        for (const title of titles) {
+          if (existing.has(title.toLowerCase())) continue;
+          const result = await callBridge('writing.sectionSave', { manuscriptId, title, content: '' });
+          latest = result.manuscript; existing.add(title.toLowerCase()); added += 1;
+        }
+        if (latest) {
+          setManuscriptDraft(latest);
+          if (!manuscriptSectionId) {
+            const first = (latest.sections || [])[0];
+            if (first) { setManuscriptSectionId(first.id); setManuscriptSectionTitle(first.title); setManuscriptSectionContent(first.content || ''); }
+          }
+        }
+        setManuscriptNotice(added ? L(`已添加 ${added} 个模板章节。`, `Added ${added} template sections.`) : L('模板章节已经存在。', 'Template sections already exist.'));
+        refreshLibrary();
+      });
       const runKnowledgeTask = async (operation) => {
         if (knowledgeBusy) return;
         setKnowledgeBusy(true); setKnowledgeError(''); setKnowledgeNotice('');
@@ -2588,7 +2611,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('span', { className: 'rs-skeleton rs-skeleton-title' }), h('span', { className: 'rs-skeleton rs-skeleton-line' }), h('span', { className: 'rs-skeleton rs-skeleton-line rs-skeleton-short' }))) : [];
       const areaPage = (title, subtitle, stats, modules, actions = null, extra = null) => h('section', { className: 'rs-area-page' },
         h('div', { className: 'rs-area-page-head' }, h('div', null, h('h1', null, title), h('p', { className: 'rs-area-page-lead' }, subtitle), h('div', { className: 'rs-area-stats' }, ...stats.map(item => h('span', { className: 'rs-area-stat', key: item[0] }, h('b', null, String(item[1] ?? '—')), item[0])))),
-          h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), h('input', { type: 'search', className: 'rs-task-input rs-record-filter', value: recordFilterQuery, placeholder: L('筛选当前页记录（标题、问题、状态…）', 'Filter records on this page (title, question, status…)'), 'aria-label': L('筛选当前页记录', 'Filter records on this page'), onChange: event => setRecordFilterQuery(event.target.value) }), recordFilterQuery ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setRecordFilterQuery('') }, L('清空筛选', 'Clear filter')) : null, actions)),
+          h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), h('input', { type: 'search', className: 'rs-task-input rs-record-filter', value: recordFilterQuery, placeholder: L('筛选当前页记录（标题、问题、状态…）', 'Filter records on this page (title, question, status…)'), 'aria-label': L('筛选当前页记录', 'Filter records on this page'), onChange: event => setRecordFilterQuery(event.target.value) }), recordFilterQuery ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setRecordFilterQuery('') }, L('清空筛选', 'Clear filter')) : null, h('button', { type: 'button', className: 'rs-btn', disabled: areaLoading, onClick: () => exportActiveRecords('csv') }, L('导出本页 CSV', 'Export page CSV')), h('button', { type: 'button', className: 'rs-btn', disabled: areaLoading, onClick: () => exportActiveRecords('json') }, 'JSON'), actions)),
         recordsNotice, h('div', { className: 'rs-module-grid' }, ...(areaLoading ? skeletonCards : modules)), extra);
       const recordFilterText = recordFilterQuery.trim().toLowerCase();
       const recordMatches = (...parts) => !recordFilterText || parts.flat(3).filter(Boolean).join(' ').toLowerCase().includes(recordFilterText);
@@ -2610,6 +2633,34 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, item.content));
       const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status));
       const evidenceList = rawEvidenceList.filter(item => recordMatches(item.source, item.quote, item.relation, item.strength, item.limitations, item.locator, item.notes));
+      const exportActiveRecords = (format) => {
+        const rows = [];
+        const push = (type, items) => rows.push(...(items || []).map(item => ({
+          type, id: item.id || '', title: item.title || item.text || item.quote || item.source || '',
+          status: item.status || item.kind || item.relation || item.type || '', updatedAt: item.updatedAt || item.createdAt || '',
+          extra: item.path || item.venue || item.funder || item.designType || item.paperTitle || '',
+        })));
+        if (view === 'data') {
+          push('dataset', datasetList); push('figure', figureList); push('protocol', protocolList); push('reproduction', reproList); push('design', designList); push('experiment', experimentList);
+        } else if (view === 'writing') {
+          push('manuscript', manuscriptList); push('proposal', proposalList); push('submission', submissionList); push('report', reportList);
+        } else if (view === 'projects') {
+          push('project', projectList); push('log', logList); push('claim', claimList); push('evidence', evidenceList); push('task', taskList); push('idea', ideaList);
+          if (Array.isArray(knowledgeCards)) push('knowledge', knowledgeCards);
+        } else if (view === 'communication') {
+          push('proposal', proposalList); push('report', reportList); push('manuscript', manuscriptList);
+        } else if (view === 'integrity') {
+          push('evidence', evidenceList); push('paper', paperList);
+        }
+        const stamp = new Date().toISOString().slice(0, 10);
+        if (format === 'csv') {
+          const cell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+          const keys = ['type', 'id', 'title', 'status', 'updatedAt', 'extra'];
+          triggerDownload(`research-records-${view}-${stamp}.csv`, '\uFEFF' + [keys.join(','), ...rows.map(row => keys.map(key => cell(row[key])).join(','))].join('\n') + '\n', 'text/csv;charset=utf-8');
+        } else {
+          triggerDownload(`research-records-${view}-${stamp}.json`, JSON.stringify({ view, filter: recordFilterQuery, exportedAt: new Date().toISOString(), count: rows.length, records: rows }, null, 2) + '\n', 'application/json;charset=utf-8');
+        }
+      };
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
@@ -2846,7 +2897,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             ...((manuscriptPreflight.checks || []).length ? manuscriptPreflight.checks.slice(0, 30).map((check, index) => h('div', { className: `rs-writing-check${check.severity === 'error' ? ' is-error' : ''}`, key: `ms-check-${index}` }, `${check.severity === 'error' ? '✖' : '⚠'} ${check.message}`)) : [h('div', { className: 'rs-writing-check', key: 'ms-check-empty' }, L('未发现可报告的问题。', 'No reportable issues.'))])) : null,
           h('div', { className: 'rs-writing-editor-grid' },
             h('div', null,
-              h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section'))),
+              h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('imrad') }, L('IMRaD 模板', 'IMRaD template')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('chinese') }, L('中文结构模板', 'Chinese structure template'))),
               h('div', { className: 'rs-writing-form-grid' },
                 h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('章节标题 *', 'Section title *')), h('input', { type: 'text', value: manuscriptSectionTitle, maxLength: 300, placeholder: L('引言、方法、结果、讨论…', 'Introduction, Methods, Results, Discussion…'), onChange: event => setManuscriptSectionTitle(event.target.value) })),
                 h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('章节内容（支持 Markdown、{{cite:key}} 引用）', 'Section content (Markdown, {{cite:key}} citations)')), h('textarea', { className: 'rs-writing-content', rows: 16, value: manuscriptSectionContent, maxLength: 300000, onChange: event => setManuscriptSectionContent(event.target.value), placeholder: L('在这里撰写正文…', 'Write the section here…') }))),
