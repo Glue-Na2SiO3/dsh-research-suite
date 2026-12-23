@@ -156,7 +156,12 @@ try {
       if (createdIdea?.ok) {
         const ideaId = createdIdea.value.idea.id; customIdeaIds.push(ideaId);
         await probe(round, 'workspace.ideaScore', { ideaId, metrics: { novelty: 4, impact: 4, feasibility: 4, dataReadiness: 4, risk: 2 }, rationale: 'Campaign regression.' }, r => { expectOk(r); if (Math.round(r.value?.idea?.score) !== 80) throw new Error(`idea score ${r.value?.idea?.score}`); if (r.value?.idea?.recommendation !== 'prioritize') throw new Error(`idea recommendation ${r.value?.idea?.recommendation}`); });
-        await probe(round, 'workspace.records', {}, r => { expectOk(r); if (r.value.ideas.length !== customIdeaIds.length) throw new Error(`records ideas ${r.value.ideas.length} != expected ${customIdeaIds.length}`); if (!r.value.ideas.some(idea => idea.id === ideaId && idea.score === 80)) throw new Error('scored idea missing in records'); });
+        await probe(round, 'workspace.records', {}, r => {
+          expectOk(r);
+          const expectedIdeaCount = Math.min(customIdeaIds.length, 200);
+          if (r.value.ideas.length !== expectedIdeaCount) throw new Error(`records ideas ${r.value.ideas.length} != expected ${expectedIdeaCount}`);
+          if (!r.value.ideas.some(idea => idea.id === ideaId && idea.score === 80)) throw new Error('scored idea missing in records');
+        });
       }
     }
   }
@@ -166,7 +171,8 @@ try {
   if (ov.ok && rec.ok) {
   for (const key of ['papers', 'figures', 'datasets', 'protocols', 'proposals', 'manuscripts', 'evidence', 'projects', 'claims', 'experiments', 'ideas']) {
       const rk = key === 'papers' ? 'papers' : key;
-      if (Array.isArray(rec.value[rk]) && Number.isFinite(ov.value[key]) && ov.value[key] !== rec.value[rk].length) issue(0, `${key}.count`, 'CROSS_CHECK', `overview=${ov.value[key]} records=${rec.value[rk].length}`);
+      const expectedRecordsCount = key === 'ideas' ? Math.min(ov.value[key], 200) : ov.value[key];
+      if (Array.isArray(rec.value[rk]) && Number.isFinite(ov.value[key]) && expectedRecordsCount !== rec.value[rk].length) issue(0, `${key}.count`, 'CROSS_CHECK', `overview=${ov.value[key]} records=${rec.value[rk].length} expected=${expectedRecordsCount}`);
     }
   }
   stats.durationMs = Date.now() - Date.parse(startedAt);

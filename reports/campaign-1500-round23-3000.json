@@ -1,0 +1,643 @@
+{
+  "label": "round23-3000",
+  "version": "0.57.0",
+  "startedAt": "2026-12-23T15:58:52.115Z",
+  "completedAt": "2026-12-23T16:09:33.237Z",
+  "durationMs": 641027,
+  "rounds": 3000,
+  "probes": 21253,
+  "throws": 0,
+  "slow": 0,
+  "coldInspectMs": 14130,
+  "expectedRejections": 890,
+  "taskMutations": 300,
+  "byProbe": {
+    "app.status": 3000,
+    "library": 4039,
+    "workspace.overview": 3300,
+    "workspace.records": 3900,
+    "notes.export": 2369,
+    "paper": 2087,
+    "scholar.links": 600,
+    "chart.sources": 428,
+    "workspace.taskAdd": 420,
+    "workspace.taskUpdate": 375,
+    "workspace.ideaAdd": 300,
+    "workspace.ideaScore": 300,
+    "chart.inspect": 120,
+    "no.such.endpoint": 15
+  },
+  "errorCodes": {
+    "NOT_FOUND": 695,
+    "INVALID_INPUT": 135,
+    "PATH_ESCAPE": 60
+  },
+  "issues": [
+    {
+      "round": 2010,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 201"
+    },
+    {
+      "round": 2020,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 202"
+    },
+    {
+      "round": 2030,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 203"
+    },
+    {
+      "round": 2040,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 204"
+    },
+    {
+      "round": 2050,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 205"
+    },
+    {
+      "round": 2060,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 206"
+    },
+    {
+      "round": 2070,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 207"
+    },
+    {
+      "round": 2080,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 208"
+    },
+    {
+      "round": 2090,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 209"
+    },
+    {
+      "round": 2100,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 210"
+    },
+    {
+      "round": 2110,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 211"
+    },
+    {
+      "round": 2120,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 212"
+    },
+    {
+      "round": 2130,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 213"
+    },
+    {
+      "round": 2140,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 214"
+    },
+    {
+      "round": 2150,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 215"
+    },
+    {
+      "round": 2160,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 216"
+    },
+    {
+      "round": 2170,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 217"
+    },
+    {
+      "round": 2180,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 218"
+    },
+    {
+      "round": 2190,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 219"
+    },
+    {
+      "round": 2200,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 220"
+    },
+    {
+      "round": 2210,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 221"
+    },
+    {
+      "round": 2220,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 222"
+    },
+    {
+      "round": 2230,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 223"
+    },
+    {
+      "round": 2240,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 224"
+    },
+    {
+      "round": 2250,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 225"
+    },
+    {
+      "round": 2260,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 226"
+    },
+    {
+      "round": 2270,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 227"
+    },
+    {
+      "round": 2280,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 228"
+    },
+    {
+      "round": 2290,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 229"
+    },
+    {
+      "round": 2300,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 230"
+    },
+    {
+      "round": 2310,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 231"
+    },
+    {
+      "round": 2320,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 232"
+    },
+    {
+      "round": 2330,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 233"
+    },
+    {
+      "round": 2340,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 234"
+    },
+    {
+      "round": 2350,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 235"
+    },
+    {
+      "round": 2360,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 236"
+    },
+    {
+      "round": 2370,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 237"
+    },
+    {
+      "round": 2380,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 238"
+    },
+    {
+      "round": 2390,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 239"
+    },
+    {
+      "round": 2400,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 240"
+    },
+    {
+      "round": 2410,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 241"
+    },
+    {
+      "round": 2420,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 242"
+    },
+    {
+      "round": 2430,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 243"
+    },
+    {
+      "round": 2440,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 244"
+    },
+    {
+      "round": 2450,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 245"
+    },
+    {
+      "round": 2460,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 246"
+    },
+    {
+      "round": 2470,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 247"
+    },
+    {
+      "round": 2480,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 248"
+    },
+    {
+      "round": 2490,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 249"
+    },
+    {
+      "round": 2500,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 250"
+    },
+    {
+      "round": 2510,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 251"
+    },
+    {
+      "round": 2520,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 252"
+    },
+    {
+      "round": 2530,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 253"
+    },
+    {
+      "round": 2540,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 254"
+    },
+    {
+      "round": 2550,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 255"
+    },
+    {
+      "round": 2560,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 256"
+    },
+    {
+      "round": 2570,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 257"
+    },
+    {
+      "round": 2580,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 258"
+    },
+    {
+      "round": 2590,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 259"
+    },
+    {
+      "round": 2600,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 260"
+    },
+    {
+      "round": 2610,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 261"
+    },
+    {
+      "round": 2620,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 262"
+    },
+    {
+      "round": 2630,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 263"
+    },
+    {
+      "round": 2640,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 264"
+    },
+    {
+      "round": 2650,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 265"
+    },
+    {
+      "round": 2660,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 266"
+    },
+    {
+      "round": 2670,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 267"
+    },
+    {
+      "round": 2680,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 268"
+    },
+    {
+      "round": 2690,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 269"
+    },
+    {
+      "round": 2700,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 270"
+    },
+    {
+      "round": 2710,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 271"
+    },
+    {
+      "round": 2720,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 272"
+    },
+    {
+      "round": 2730,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 273"
+    },
+    {
+      "round": 2740,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 274"
+    },
+    {
+      "round": 2750,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 275"
+    },
+    {
+      "round": 2760,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 276"
+    },
+    {
+      "round": 2770,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 277"
+    },
+    {
+      "round": 2780,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 278"
+    },
+    {
+      "round": 2790,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 279"
+    },
+    {
+      "round": 2800,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 280"
+    },
+    {
+      "round": 2810,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 281"
+    },
+    {
+      "round": 2820,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 282"
+    },
+    {
+      "round": 2830,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 283"
+    },
+    {
+      "round": 2840,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 284"
+    },
+    {
+      "round": 2850,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 285"
+    },
+    {
+      "round": 2860,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 286"
+    },
+    {
+      "round": 2870,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 287"
+    },
+    {
+      "round": 2880,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 288"
+    },
+    {
+      "round": 2890,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 289"
+    },
+    {
+      "round": 2900,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 290"
+    },
+    {
+      "round": 2910,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 291"
+    },
+    {
+      "round": 2920,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 292"
+    },
+    {
+      "round": 2930,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 293"
+    },
+    {
+      "round": 2940,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 294"
+    },
+    {
+      "round": 2950,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 295"
+    },
+    {
+      "round": 2960,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 296"
+    },
+    {
+      "round": 2970,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 297"
+    },
+    {
+      "round": 2980,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 298"
+    },
+    {
+      "round": 2990,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 299"
+    },
+    {
+      "round": 3000,
+      "probe": "workspace.records",
+      "kind": "INVARIANT",
+      "detail": "records ideas 200 != expected 300"
+    },
+    {
+      "round": 0,
+      "probe": "ideas.count",
+      "kind": "CROSS_CHECK",
+      "detail": "overview=300 records=200"
+    }
+  ]
+}
