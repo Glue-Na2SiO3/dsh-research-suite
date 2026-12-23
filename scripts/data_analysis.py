@@ -783,6 +783,86 @@ def action_plot(req):
     return {"written": written, "width": width, "height": height, "dpi": dpi, "theme": req.get("theme", "colorblind")}
 
 
+def action_clean(req):
+    import pandas as pd
+
+    df = read_table(req["path"])
+    input_rows, input_columns = int(df.shape[0]), int(df.shape[1])
+    operations = {}
+
+    columns = req.get("selectColumns")
+    if columns is not None:
+        if not isinstance(columns, list) or not columns:
+            raise ValueError("selectColumns must be a non-empty list of column names.")
+        columns = [str(item) for item in columns]
+        missing = [item for item in columns if item not in df.columns]
+        if missing:
+            raise ValueError("Unknown selected columns: " + ", ".join(missing))
+        df = df[columns].copy()
+        operations["selectedColumns"] = len(columns)
+
+    required = req.get("requireColumns") or []
+    if not isinstance(required, list):
+        raise ValueError("requireColumns must be a list of column names.")
+    if required:
+        required = [str(item) for item in required]
+        missing = [item for item in required if item not in df.columns]
+        if missing:
+            raise ValueError("Unknown required columns: " + ", ".join(missing))
+        before = int(len(df))
+        df = df.dropna(subset=required)
+        operations["droppedMissingRows"] = before - int(len(df))
+
+    fill = str(req.get("fillNumeric") or "")
+    if fill:
+        if fill not in {"mean", "median", "zero"}:
+            raise ValueError("fillNumeric must be empty, mean, median or zero.")
+        numeric = [column for column in df.columns if pd.api.types.is_numeric_dtype(df[column]) and not pd.api.types.is_bool_dtype(df[column])]
+        for column in numeric:
+            if fill == "zero":
+                df[column] = df[column].fillna(0)
+            else:
+                value = df[column].mean() if fill == "mean" else df[column].median()
+                if pd.notna(value):
+                    df[column] = df[column].fillna(value)
+        operations["filledNumericColumns"] = len(numeric)
+
+    if bool(req.get("trimText")):
+        text_columns = [column for column in df.columns if not pd.api.types.is_numeric_dtype(df[column]) and not pd.api.types.is_bool_dtype(df[column])]
+        for column in text_columns:
+            df[column] = df[column].map(lambda value: value.strip() if isinstance(value, str) else value)
+        operations["trimmedTextColumns"] = len(text_columns)
+
+    if bool(req.get("dropDuplicates")):
+        before = int(len(df))
+        df = df.drop_duplicates()
+        operations["droppedDuplicateRows"] = before - int(len(df))
+
+    if bool(req.get("dropAllEmptyRows")):
+        before = int(len(df))
+        df = df.dropna(how="all")
+        operations["droppedEmptyRows"] = before - int(len(df))
+
+    if bool(req.get("dropEmptyColumns")):
+        before = int(len(df.columns))
+        df = df.dropna(axis=1, how="all")
+        operations["droppedEmptyColumns"] = before - int(len(df.columns))
+
+    output = req.get("output")
+    if not isinstance(output, str) or not output:
+        raise ValueError("output must be a non-empty CSV path.")
+    df.to_csv(output, index=False)
+    preview = json.loads(df.head(min(5, int(len(df)))).to_json(orient="records"))
+    return {
+        "inputRows": input_rows,
+        "inputColumns": input_columns,
+        "outputRows": int(df.shape[0]),
+        "outputColumns": int(df.shape[1]),
+        "operations": operations,
+        "preview": preview,
+    }
+
+
 def dispatch(req):
     action = req.get("action")
     if action == "profile":
@@ -799,6 +879,8 @@ def dispatch(req):
         return action_power(req)
     if action == "plot":
         return action_plot(req)
+    if action == "clean":
+        return action_clean(req)
     raise ValueError(f"Unknown action: {action}")
 
 

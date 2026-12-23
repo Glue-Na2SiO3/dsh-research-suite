@@ -1031,6 +1031,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [profileBusy, setProfileBusy] = React.useState(false);
       const [profileError, setProfileError] = React.useState('');
       const [profileNotice, setProfileNotice] = React.useState('');
+      const [cleanForm, setCleanForm] = React.useState({ path: '', selectColumnsText: '', requireColumnsText: '', fillNumeric: '', dropDuplicates: true, dropAllEmptyRows: false, dropEmptyColumns: false, trimText: false });
+      const [cleanBusy, setCleanBusy] = React.useState(false);
+      const [cleanResult, setCleanResult] = React.useState(null);
+      const [cleanError, setCleanError] = React.useState('');
+      const [cleanNotice, setCleanNotice] = React.useState('');
       const [statsResult, setStatsResult] = React.useState(null);
       const [statsBusy, setStatsBusy] = React.useState(false);
       const [statsError, setStatsError] = React.useState('');
@@ -3588,6 +3593,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setProfileError(error.message || String(error)); }
         finally { setProfileBusy(false); }
       };
+      const setCleanField = (key, value) => setCleanForm(previous => ({ ...previous, [key]: value }));
+      const runCleanNow = async () => {
+        if (cleanBusy) return;
+        const pathValue = cleanForm.path.trim();
+        if (!pathValue) { setCleanError(L('请填写待清洗的数据文件路径。', 'Enter a data file path to clean.')); return; }
+        const columnList = text => String(text || '').split(/[,，\n]/).map(value => value.trim()).filter(Boolean);
+        const selectColumns = columnList(cleanForm.selectColumnsText); const requireColumns = columnList(cleanForm.requireColumnsText);
+        setCleanBusy(true); setCleanError(''); setCleanNotice('');
+        try {
+          const result = await callBridge('data.clean', { path: pathValue, ...(selectColumns.length ? { selectColumns } : {}), ...(requireColumns.length ? { requireColumns } : {}), fillNumeric: cleanForm.fillNumeric || '', dropDuplicates: cleanForm.dropDuplicates, dropAllEmptyRows: cleanForm.dropAllEmptyRows, dropEmptyColumns: cleanForm.dropEmptyColumns, trimText: cleanForm.trimText });
+          setCleanResult(result);
+          const message = L(`数据清洗完成：${result.inputRows}×${result.inputColumns} → ${result.outputRows}×${result.outputColumns}，已保存到 ${result.outputPath}`, `Data cleaning finished: ${result.inputRows}×${result.inputColumns} → ${result.outputRows}×${result.outputColumns}, saved to ${result.outputPath}`);
+          setCleanNotice(message); showToast(message);
+        } catch (error) { setCleanError(error.message || String(error)); }
+        finally { setCleanBusy(false); }
+      };
       const packageReproductionNow = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
@@ -4651,12 +4672,39 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${column.dtype || ''} · ${column.kind || ''} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
           })) : null,
           (profileResult.preview || []).length ? h('div', { className: 'rs-writing-check' }, L('预览', 'Preview'), h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(profileResult.preview, null, 2))) : null) : h('div', { className: 'rs-module-hint' }, L('还没有数据画像。输入路径后运行。', 'No data profile yet. Enter a path and run.')));
+      const dataCleanWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据清洗与派生数据集', 'Data cleaning & derived datasets') },
+        h('h2', null, L('数据清洗与派生数据集', 'Data cleaning & derived datasets')),
+        h('p', null, L('对本地数据生成新的派生 CSV，不覆盖原始文件：可去重、删除全空行/列、按必填列删除缺失行、数值列均值/中位数/0填充、修剪文本首尾空白和选择列。结果保存在 .research-suite/data/cleaned。', 'Create a new derived CSV without modifying the source: deduplicate, drop all-empty rows/columns, drop rows missing required columns, fill numeric missing with mean/median/zero, trim text and select columns. Outputs are written under .research-suite/data/cleaned.')),
+        cleanError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, cleanError) : null,
+        cleanNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, cleanNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('待清洗数据路径', 'Data path to clean')), h('input', { type: 'text', value: cleanForm.path, maxLength: 2000, onChange: event => setCleanField('path', event.target.value), placeholder: 'data/raw.csv' })),
+          datasetList.length ? h('label', { className: 'rs-writing-field' }, h('span', null, L('从已登记数据集填入路径', 'Fill path from registered dataset')), h('select', { value: (datasetList.find(item => item.path === cleanForm.path) || {}).id || '', onChange: event => { const dataset = datasetList.find(item => item.id === event.target.value); if (dataset) setCleanField('path', dataset.path || ''); } }, h('option', { value: '' }, L('选择一个数据集…', 'Choose a dataset…')), ...datasetList.filter(item => item.path).map(item => h('option', { key: item.id || item.path, value: item.id || '' }, `${item.title || item.id} · ${item.path}`)))) : null,
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('保留列（可选，逗号分隔）', 'Select columns (optional, comma-separated)')), h('input', { type: 'text', value: cleanForm.selectColumnsText, onChange: event => setCleanField('selectColumnsText', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('必填列（可选，缺失即删行）', 'Required columns (drop rows if missing)')), h('input', { type: 'text', value: cleanForm.requireColumnsText, onChange: event => setCleanField('requireColumnsText', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('数值缺失处理', 'Numeric missing fill')), h('select', { value: cleanForm.fillNumeric, onChange: event => setCleanField('fillNumeric', event.target.value) }, h('option', { value: '' }, L('不填充', 'No fill')), h('option', { value: 'mean' }, L('均值填充', 'Mean')), h('option', { value: 'median' }, L('中位数填充', 'Median')), h('option', { value: 'zero' }, L('填充 0', 'Fill zero')))),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: cleanForm.dropDuplicates, onChange: event => setCleanField('dropDuplicates', event.target.checked) }), L('删除重复行', 'Drop duplicates')),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: cleanForm.dropAllEmptyRows, onChange: event => setCleanField('dropAllEmptyRows', event.target.checked) }), L('删除全空行', 'Drop all-empty rows')),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: cleanForm.dropEmptyColumns, onChange: event => setCleanField('dropEmptyColumns', event.target.checked) }), L('删除全空列', 'Drop all-empty columns')),
+          h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: cleanForm.trimText, onChange: event => setCleanField('trimText', event.target.checked) }), L('修剪文本首尾空白', 'Trim text whitespace'))),
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: cleanBusy || !cleanForm.path.trim(), onClick: runCleanNow }, cleanBusy ? L('清洗中…', 'Cleaning…') : L('运行数据清洗', 'Run data cleaning')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: cleanBusy || !profilePath.trim(), onClick: () => setCleanField('path', profilePath) }, L('使用画像路径', 'Use profile path')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: cleanBusy || !statsForm.path.trim(), onClick: () => setCleanField('path', statsForm.path) }, L('使用统计路径', 'Use stats path'))),
+        cleanResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('清洗结果', 'Cleaning result')),
+          h('div', { className: 'rs-writing-check' }, `${cleanResult.inputRows ?? '—'}×${cleanResult.inputColumns ?? '—'} → ${cleanResult.outputRows ?? '—'}×${cleanResult.outputColumns ?? '—'} · ${L('输出', 'Output')}: ${cleanResult.outputPath || ''}`),
+          h('div', { className: 'rs-writing-check' }, `${L('操作统计', 'Operations')}: ${Object.entries(cleanResult.operations || {}).map(([key, value]) => `${key}=${value}`).join(' · ') || '—'}`),
+          (cleanResult.preview || []).length ? h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(cleanResult.preview, null, 2)) : null,
+          h('div', { className: 'rs-writing-actions' },
+            cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setProfilePath(cleanResult.outputPath) }, L('将结果填入画像路径', 'Use result for profile')) : null,
+            cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setStatsField('path', cleanResult.outputPath) }, L('将结果填入统计路径', 'Use result for stats')) : null)) : null);
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
         h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
-        null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, dataProfileWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
+        null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, dataProfileWorkbench, dataCleanWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
