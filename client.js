@@ -2122,6 +2122,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setManuscriptDraft(result.manuscript); setManuscriptSnapshotLabel(''); setManuscriptSnapshotNote('');
         setManuscriptNotice(L(`已保存版本快照：${result.version?.label || ''}`, `Saved version snapshot: ${result.version?.label || ''}`)); refreshLibrary();
       });
+      const prepareSubmissionFromManuscript = () => {
+        if (!manuscriptDraft) return;
+        setSubmissionForm(prev => ({ ...prev, title: manuscriptDraft.title || prev.title, manuscriptId: manuscriptDraft.id || prev.manuscriptId, venue: manuscriptDraft.venue || prev.venue }));
+        setWritingAuxNotice(L('已从当前手稿预填投稿表单，请检查期刊、指南和截止日期。', 'Submission form prefilled from this manuscript; check venue, guideline and deadline.'));
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
+          const targetLabel = L('投稿记录快速创建', 'Quick submission entry');
+          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
+        }, 140);
+      };
       const downloadManuscriptSnapshot = (version) => runManuscriptTask(async () => {
         if (!manuscriptId || !version?.id) return;
         const result = await callBridge('writing.snapshotRead', { manuscriptId, versionId: version.id });
@@ -2551,6 +2561,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const protocol = result.protocol;
         setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
         setDataFormNotice(L(`协议已保存，新版本 v${protocol.version ?? '?'}。`, `Protocol saved as version v${protocol.version ?? '?'}.`)); refreshLibrary();
+      });
+      const createExperimentFromProtocol = () => runDataFormTask(async () => {
+        if (!protocolEditId) return;
+        const steps = protocolEdit.steps.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const design = [protocolEdit.objective.trim(), steps.length ? `${L('协议步骤', 'Protocol steps')}:\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}` : ''].filter(Boolean).join('\n\n');
+        const projectId = (protocolList.find(item => item.id === protocolEditId) || {}).projectId;
+        const result = await callBridge('data.experimentAdd', { title: `${protocolEdit.title} · ${L('实验', 'Experiment')}`, projectId: projectId || undefined, hypothesis: protocolEdit.hypothesis.trim(), design, status: 'planned', variables: [], metrics: [] });
+        openExperimentEditor(result);
+        setDataFormNotice(L(`已基于协议创建实验：${result.title}`, `Created experiment from protocol: ${result.title}`)); refreshLibrary();
       });
       const addProtocolDeviationNow = () => runDataFormTask(async () => {
         if (!protocolEditId) return;
@@ -3293,7 +3312,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-actions' },
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveProtocolEdit }, L('保存协议新版本', 'Save new protocol version')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('markdown') }, L('导出 Markdown', 'Export Markdown')),
-            h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('json') }, L('导出 JSON', 'Export JSON'))),
+            h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('json') }, L('导出 JSON', 'Export JSON')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: createExperimentFromProtocol }, L('基于协议创建实验', 'Create experiment from protocol'))),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('新增偏离记录', 'Record a deviation')),
             h('div', { className: 'rs-writing-form-grid' },
@@ -3447,7 +3467,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptMetadata }, L('保存手稿元数据', 'Save metadata')),
             h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: checkManuscript }, L('预检引用与占位符', 'Preflight citations & placeholders')),
             h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => exportCurrentManuscript('markdown') }, L('导出 Markdown', 'Export Markdown')),
-            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => exportCurrentManuscript('docx') }, L('导出 DOCX', 'Export DOCX'))),
+            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => exportCurrentManuscript('docx') }, L('导出 DOCX', 'Export DOCX')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy || !manuscriptId, onClick: prepareSubmissionFromManuscript }, L('基于手稿创建投稿', 'Create submission from manuscript'))),
           manuscriptPreflight ? h('div', { className: 'rs-writing-checks', role: 'status' },
             h('div', { className: 'rs-writing-check' }, `${L('预检', 'Preflight')}: ${manuscriptPreflight.ready ? L('通过', 'passed') : L('未通过', 'failed')} · ${manuscriptPreflight.issueCount} ${L('条', 'issues')} · ${manuscriptPreflight.counts?.words ?? 0} ${L('词', 'words')}`),
             ...((manuscriptPreflight.checks || []).length ? manuscriptPreflight.checks.slice(0, 30).map((check, index) => h('div', { className: `rs-writing-check${check.severity === 'error' ? ' is-error' : ''}`, key: `ms-check-${index}` }, `${check.severity === 'error' ? '✖' : '⚠'} ${check.message}`)) : [h('div', { className: 'rs-writing-check', key: 'ms-check-empty' }, L('未发现可报告的问题。', 'No reportable issues.'))])) : null,
