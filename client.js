@@ -2807,6 +2807,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (editingEvidenceId === evidenceId) setEditingEvidenceId('');
         setRecordNotice(L('证据记录已删除。', 'Evidence record deleted.')); refreshLibrary();
       });
+      const verifyUnverifiedEvidence = () => runRecordTask(async () => {
+        const targets = evidenceList.filter(item => item.id && !item.verified && item.paperId);
+        if (!targets.length) { setRecordNotice(L('当前筛选下没有可核验的未核验证据（需要关联本地论文）。', 'No unverified evidence with a linked local paper matches the current filter.')); return; }
+        let verified = 0, unverified = 0, errors = 0;
+        for (const item of targets) {
+          try { const result = await callBridge('evidence.verify', { evidenceId: item.id }); const record = (result.records || []).find(entry => entry.id === item.id) || (result.records || [])[0]; if (record && record.verified) verified += 1; else unverified += 1; }
+          catch { errors += 1; }
+          setRecordNotice(L(`正在核验证据… ${verified + unverified + errors}/${targets.length}`, `Verifying evidence… ${verified + unverified + errors}/${targets.length}`));
+        }
+        setRecordNotice(L(`批量核验完成：通过 ${verified}，未通过 ${unverified}，失败 ${errors}（共 ${targets.length} 条）。`, `Batch verification finished: ${verified} verified, ${unverified} unverified, ${errors} failed (${targets.length} total).`)); refreshLibrary();
+      });
       const emptyList = libStatus === 'loading'
         ? L('正在读取本地文献库…', 'Loading the local library…')
         : hasActiveLibraryFilter
@@ -3937,7 +3948,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const communicationView = areaPage(L('汇报与申报', 'Talks & proposals'), L('周报、组会、幻灯片、答辩提纲与申报书草稿都在这里；从本地项目、实验和手稿生成，再人工核对。', 'Weekly reports, group meeting, slides, defense outlines and proposal drafts — generated from local records, then checked by a human.'),
         [[L('申报书', 'Proposals'), proposalList.length], [L('报告/提纲', 'Reports/outlines'), reportList.length], [L('手稿', 'Manuscripts'), manuscriptList.length]],
         [communicationProposalModule, reportModule, manuscriptModule], null, communicationWorkbenchBundle);
-      const evidenceExportActions = h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('证据审计导出', 'Evidence audit export')), ...['markdown', 'json', 'csv'].map(format => h('button', { type: 'button', key: `evidence-export-${format}`, className: 'rs-btn', disabled: bridgeBusy || !evidenceList.length, onClick: () => exportEvidenceLedger(format) }, format === 'markdown' ? 'Markdown' : format.toUpperCase())));
+      const evidenceExportActions = h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('证据审计导出', 'Evidence audit export')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !evidenceList.some(item => !item.verified && item.paperId), onClick: verifyUnverifiedEvidence }, L('批量核验未核验证据', 'Verify unverified evidence')), ...['markdown', 'json', 'csv'].map(format => h('button', { type: 'button', key: `evidence-export-${format}`, className: 'rs-btn', disabled: bridgeBusy || !evidenceList.length, onClick: () => exportEvidenceLedger(format) }, format === 'markdown' ? 'Markdown' : format.toUpperCase())));
       const integrityView = areaPage(L('科研规范', 'Research integrity'), L('证据要能回到原文：这里显示每条证据的引句、来源、支持/矛盾关系、强度、本地核验与 AI 蒸馏标记及限制。', 'Evidence must lead back to the source: inspect each record’s quote, source, relation, strength, local verification, AI-distilled flag and limitations.'),
         [[L('证据', 'Evidence'), evidenceList.length], [L('本地核验', 'Locally verified'), evidenceList.filter(item => item.verified).length], [L('AI 蒸馏', 'AI-distilled'), evidenceList.filter(item => item.aiDistilled).length]],
         [evidenceModule, paperLinksModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean), evidenceExportActions);
