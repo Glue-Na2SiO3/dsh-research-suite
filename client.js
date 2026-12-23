@@ -953,6 +953,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewerReply, setReviewerReply] = React.useState('');
       const [submissionChecklistForm, setSubmissionChecklistForm] = React.useState({ label: '', owner: '', notes: '' });
       const [proposalDetail, setProposalDetail] = React.useState(null);
+      const [proposalExportFiles, setProposalExportFiles] = React.useState([]);
       const [proposalMeta, setProposalMeta] = React.useState({ title: '', funder: '', deadline: '', status: 'draft', summary: '', projectId: '' });
       const [proposalSectionId, setProposalSectionId] = React.useState('');
       const [proposalSectionTitle, setProposalSectionTitle] = React.useState('');
@@ -2593,6 +2594,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const loadProposalIntoDraft = (proposal) => {
         if (!proposal) return;
         setProposalDetail(proposal);
+        setProposalExportFiles([]);
         setProposalMeta({ title: proposal.title || '', funder: proposal.funder || '', deadline: proposal.deadline || '', status: proposal.status || 'draft', summary: proposal.summary || '', projectId: proposal.projectId || '' });
         const first = (proposal.sections || [])[0];
         setProposalSectionId(first ? first.id : ''); setProposalSectionTitle(first ? first.title : ''); setProposalSectionContent(first ? first.content : '');
@@ -2638,7 +2640,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportProposalFromEditor = (format) => runWritingAuxTask(async () => {
         if (!proposalDetail) return;
         const result = await callBridge('writing.proposalExport', { proposalId: proposalDetail.id, format });
+        setProposalExportFiles(previous => [{ format: result.format, path: result.path, bytes: result.bytes }, ...previous.filter(file => file.path !== result.path)].slice(0, 6));
         setWritingAuxNotice(L(`已导出申报书：${result.path}`, `Proposal exported: ${result.path}`)); refreshLibrary();
+      });
+      const downloadProposalExportFile = (file) => runWritingAuxTask(async () => {
+        if (!proposalDetail || !file?.path) return;
+        const result = await callBridge('writing.proposalExportFile', { proposalId: proposalDetail.id, path: file.path });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(file.path).split('/').pop() || `proposal.${file.format === 'docx' ? 'docx' : 'md'}`;
+        triggerDownload(filename, bytes, result.mime || 'application/octet-stream');
+        setWritingAuxNotice(L(`已下载申报书导出文件：${filename}`, `Proposal export downloaded: ${filename}`));
       });
       const reportTemplates = {
         weekly: { title: '', highlights: '本周完成的关键阅读/实验/写作\n需要导师或合作者决定的问题', nextSteps: '完成下周主实验\n整理阶段性结果并更新手稿', notes: '请根据本周真实记录修改模板内容。' },
@@ -4003,6 +4015,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: checkProposal }, L('预检申报书', 'Preflight proposal')),
             h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => exportProposalFromEditor('markdown') }, L('导出 Markdown', 'Export Markdown')),
             h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => exportProposalFromEditor('docx') }, L('导出 DOCX', 'Export DOCX'))),
+          proposalExportFiles.length ? h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('最近导出文件', 'Recent export files')), ...proposalExportFiles.map((file, index) => h('span', { key: `proposal-export-file-${index}`, className: 'rs-writing-check' }, `${String(file.path || '').split('/').pop()} `, h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => downloadProposalExportFile(file) }, L('下载', 'Download'))))) : null,
           proposalPreflight ? h('div', { className: 'rs-writing-checks' },
             h('div', { className: 'rs-writing-check' }, `${L('预检', 'Preflight')}: ${proposalPreflight.ready ? L('通过', 'passed') : L('有错误', 'errors')} · ${proposalPreflight.issueCount} ${L('条', 'issues')} · ${proposalPreflight.wordCount ?? 0} ${L('词', 'words')}`),
             ...((proposalPreflight.checks || []).length ? proposalPreflight.checks.slice(0, 30).map((check, index) => h('div', { className: `rs-writing-check${check.severity === 'error' ? ' is-error' : ''}`, key: `prop-check-${index}` }, `${check.severity === 'error' ? '✖' : '⚠'} ${check.message}`)) : [h('div', { className: 'rs-writing-check', key: 'prop-check-empty' }, L('预检未发现问题。', 'No preflight issues.'))])) : null,
