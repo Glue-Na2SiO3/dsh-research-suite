@@ -5020,6 +5020,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { key: 'proposals', label: L('申报书', 'Proposals'), items: rawProposalList.filter(item => item.projectId === projectEditId), open: item => { openProposalDetail(item.id); setView('communication'); focusQuickWorkbench(L('申报书编辑器', 'Proposal editor')); } },
         { key: 'reproductions', label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId), open: item => { openReproductionEditor(item); setView('data'); focusQuickWorkbench(L('复现实验项目', 'Reproduction projects')); } },
         { key: 'reports', label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId), open: item => { openReportDetail(item.id); setView('communication'); focusQuickWorkbench(L('报告内容', 'Report content')); } },
+        { key: 'decisions', label: L('决策', 'Decisions'), items: labDecisions.filter(item => item.projectId === projectEditId), open: item => { setView('projects'); focusQuickWorkbench(L('科研决策与失败教训', 'Research decisions & failure lessons')); } },
+        { key: 'failures', label: L('失败教训', 'Failure lessons'), items: labFailures.filter(item => item.projectId === projectEditId), open: item => { setView('projects'); focusQuickWorkbench(L('科研决策与失败教训', 'Research decisions & failure lessons')); } },
+        { key: 'contributions', label: L('贡献矩阵', 'Contribution matrices'), items: contributionList.filter(item => item.projectId === projectEditId), open: item => { setView('projects'); focusQuickWorkbench(L('CRediT 贡献矩阵', 'CRediT contribution matrix')); } },
       ] : [];
       const linkedProjectTotal = linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0);
       const projectQualityChecks = [
@@ -5273,6 +5276,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (group.key === 'proposals') return `${item.status || 'draft'} · ${base}${item.funder ? ` · ${item.funder}` : ''}${item.summary ? ` — ${clip(String(item.summary), 300)}` : ''}`;
           if (group.key === 'reproductions') return `${item.status || 'planning'} · ${base}${item.codeUrl ? ` · ${item.codeUrl}` : ''}`;
           if (group.key === 'reports') return `${item.kind || 'report'} · ${base}${item.periodLabel ? ` · ${item.periodLabel}` : ''}`;
+          if (group.key === 'decisions') return `${item.date || ''}${item.decidedBy ? ` · ${item.decidedBy}` : ''} · ${base}${item.rationale ? ` — ${clip(String(item.rationale).replace(/\s+/g, ' '), 500)}` : ''}`;
+          if (group.key === 'failures') return `${base}${item.tags?.length ? ` · ${item.tags.join(', ')}` : ''}${item.lesson ? ` — ${clip(String(item.lesson).replace(/\s+/g, ' '), 500)}` : ''}`;
+          if (group.key === 'contributions') return `${base} · ${(item.contributors || []).map(person => `${person.name} [${(person.roles || []).join(', ')}]`).join('; ')}`;
           return base;
         };
         for (const group of linkedProjectGroups) {
