@@ -4181,8 +4181,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { key: 'reports', label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId), open: item => { openReportDetail(item.id); setView('communication'); focusQuickWorkbench(L('报告内容', 'Report content')); } },
       ] : [];
       const linkedProjectTotal = linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0);
+      const projectQualityChecks = [
+        { label: L('项目标题', 'Project title'), ok: Boolean(projectEdit.title.trim()) },
+        { label: L('研究问题', 'Research question'), ok: Boolean(projectEdit.question.trim()) },
+        { label: L('项目描述', 'Description'), ok: Boolean(projectEdit.description.trim()) },
+        { label: L('学科领域', 'Field'), ok: Boolean(projectEdit.field.trim()) },
+        { label: L('目标期刊/会议', 'Target venue'), ok: Boolean(projectEdit.targetVenue.trim()) },
+        { label: L('截止日期', 'Deadline'), ok: Boolean(projectEdit.deadline) },
+        { label: L('关联记录', 'Linked records'), ok: linkedProjectTotal > 0 },
+        { label: L('任务计划', 'Task plan'), ok: ((linkedProjectGroups.find(group => group.key === 'tasks') || {}).items || []).length > 0 },
+      ];
+      const projectQualityDone = projectQualityChecks.filter(check => check.ok).length;
+      const projectQualityPercent = Math.round(projectQualityDone / projectQualityChecks.length * 100);
+      const projectQualityMissing = projectQualityChecks.filter(check => !check.ok).map(check => check.label);
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
+        h('div', { className: 'rs-writing-check' }, `${L('项目完整度', 'Project completeness')}: ${projectQualityPercent}% · ${projectQualityDone}/${projectQualityChecks.length}`),
+        h('div', { className: 'rs-writing-actions' }, ...projectQualityChecks.map(check => h('span', { key: `project-quality-${check.label}`, className: `rs-task-due${check.ok ? '' : ' rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
+        projectQualityMissing.length ? h('div', { className: 'rs-writing-check' }, `${L('待补齐', 'To complete')}: ${projectQualityMissing.join('、')}`) : h('div', { className: 'rs-writing-check' }, L('项目核心信息与计划已齐全。', 'Core project information and planning are complete.')),
         h('div', { className: 'rs-writing-check' }, linkedProjectTotal ? linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ') : L('还没有关联记录。可以从当前项目直接创建并预填：', 'No linked records yet. Create and prefill directly from this project:')),
         projectBundleInfo && projectBundleInfo.projectId === projectEditId ? h('div', { className: 'rs-writing-check' }, `${L('最近导出', 'Last export')}: ${projectBundleInfo.filename} · ${projectBundleInfo.format === 'markdown' ? 'Markdown' : 'JSON'} · ${projectBundleInfo.total} ${L('条关联记录', 'linked records')} · ${shortDate(projectBundleInfo.exportedAt)}${projectBundleInfo.summary ? ` · ${projectBundleInfo.summary}` : ''}`) : null,
         ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => group.open ? h('button', { type: 'button', className: 'rs-writing-check rs-linked-record-btn', key: `project-link-${group.key}-${item.id}`, onClick: () => group.open(item) }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)} →`) : h('div', { className: 'rs-writing-check', key: `project-link-${group.key}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`))),
@@ -4406,6 +4422,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       addSuggestion('overdue', overdueTaskItems.length, L('处理逾期任务', 'Handle overdue tasks'), overdueTaskItems[0]?.title || L('查看逾期任务并重新安排', 'Review overdue tasks and reschedule'), 'projects', '#e37272');
       const urgentProjectItems = (suggestionSource.projects || []).filter(item => ['overdue', 'today', 'soon'].includes(projectDeadlineBadge(item)?.tone));
       addSuggestion('project-deadlines', urgentProjectItems.length, L('关注项目截止日期', 'Watch project deadlines'), urgentProjectItems[0] ? `${urgentProjectItems[0].title || ''} · ${projectDeadlineBadge(urgentProjectItems[0])?.label || ''}` : L('查看临近截止的项目', 'Review projects approaching their deadline'), 'projects', '#f0b35e');
+      const incompleteProjectItems = (suggestionSource.projects || []).filter(project => {
+        const coreFilled = [project.title, project.question, project.description, project.field, project.targetVenue, project.deadline].filter(value => String(value || '').trim() !== '').length;
+        const hasLinkedRecord = ['logs', 'claims', 'tasks', 'experiments', 'protocols', 'designs', 'proposals', 'reproductions', 'reports'].some(key => (suggestionSource[key] || []).some(item => item.projectId === project.id));
+        return coreFilled < 6 || !hasLinkedRecord;
+      });
+      addSuggestion('project-completeness', incompleteProjectItems.length, L('补全项目信息', 'Complete project information'), incompleteProjectItems[0] ? incompleteProjectItems[0].title || L('查看待完善项目', 'Review incomplete projects') : L('查看待完善项目', 'Review incomplete projects'), 'projects', '#8bc7ff');
       const urgentProposalItems = (suggestionSource.proposals || []).filter(item => ['overdue', 'today', 'soon'].includes(projectDeadlineBadge(item)?.tone));
       addSuggestion('proposal-deadlines', urgentProposalItems.length, L('关注申报截止日期', 'Watch proposal deadlines'), urgentProposalItems[0] ? `${urgentProposalItems[0].title || ''} · ${projectDeadlineBadge(urgentProposalItems[0])?.label || ''}` : L('查看临近截止的申报书', 'Review proposals approaching their deadline'), 'communication', '#f58ca8');
       const urgentSubmissionItems = (suggestionSource.submissions || []).filter(item => ['overdue', 'today', 'soon'].includes(projectDeadlineBadge(item)?.tone));
