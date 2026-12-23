@@ -1753,7 +1753,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       };
       const exportCockpitConfig = () => {
-        triggerDownload(`research-suite-config-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), themeId, customAccent, readerFontSize, advancedMode, notes: notes.slice(0, 80) }, null, 2), 'application/json');
+        triggerDownload(`research-suite-config-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent: quickNavRecent.slice(0, 6), notes: notes.slice(0, 80) }, null, 2), 'application/json');
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-export', detail: 'research-suite-config.json' }, ...previous].slice(0, 80));
         setSettingsNotice(L('配置已导出。', 'Configuration exported.'));
       };
@@ -1768,7 +1768,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (parsed.themeId === 'auto' || THEMES.some(theme => theme.id === parsed.themeId)) setThemeId(parsed.themeId);
           if (typeof parsed.customAccent === 'string') { if (!parsed.customAccent || /^#[0-9a-f]{6}$/i.test(parsed.customAccent)) setCustomAccent(parsed.customAccent); }
           if (Number.isFinite(parsed.readerFontSize)) setReaderFontSize(Math.min(22, Math.max(12, Math.round(parsed.readerFontSize))));
-          if (typeof parsed.advancedMode === 'boolean') setAdvancedMode(parsed.advancedMode);
+        if (typeof parsed.advancedMode === 'boolean') setAdvancedMode(parsed.advancedMode);
+        if (typeof parsed.compactMode === 'boolean') setCompactMode(parsed.compactMode);
+        if (Array.isArray(parsed.quickNavRecent)) setQuickNavRecent(parsed.quickNavRecent.filter(id => typeof id === 'string' && quickNavItems.some(item => item.id === id)).slice(0, 6));
           if (Array.isArray(parsed.notes)) setNotes(parsed.notes.filter(note => note && typeof note.quote === 'string').slice(0, 80).map(note => ({ id: String(note.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`), quote: note.quote.slice(0, 2000), comment: typeof note.comment === 'string' ? note.comment.slice(0, 800) : '', color: /^#[0-9a-f]{6}$/i.test(note.color) ? note.color : NOTE_COLORS[0].hex, createdAt: Number(note.createdAt) || Date.now() })));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-import', detail: 'config restored' }, ...previous].slice(0, 80));
           setSettingsNotice(L('配置已导入。', 'Configuration imported.'));
@@ -1802,7 +1804,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         settingsNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, settingsNotice) : null,
         h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, h('span', null, L('最近界面历史', 'Recent UI history')), h('span', { className: 'rs-ann-count' }, String(activityLog.length))),
           activityLog.length ? h('div', { className: 'rs-settings-history' }, ...activityLog.slice(0, 12).map((item, index) => h('div', { className: 'rs-settings-history-row', key: index }, h('span', { className: 'rs-settings-history-time' }, String(item.at || '').replace('T', ' ').slice(5, 16)), h('span', { className: 'rs-settings-history-detail' }, `${item.kind || 'event'} · ${item.kind === 'view' ? (activityViewLabel[item.detail] || item.detail) : (item.detail || '')}`)))) : h('div', { className: 'rs-module-hint' }, L('还没有界面历史。切换工作区或更新任务后会记录在这里。', 'No UI history yet. Switch views or update a task to record it here.'))),
-        advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
+        advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const quickNavItems = [
         { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
         { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器与图表图库', 'Search, library, reader and figure gallery'), view: 'library', keywords: 'library paper reader 文献 阅读' },
