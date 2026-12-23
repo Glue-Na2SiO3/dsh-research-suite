@@ -805,7 +805,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [manuscriptPreflight, setManuscriptPreflight] = React.useState(null);
       const [logForm, setLogForm] = React.useState({ title: '', kind: 'note', content: '', projectId: '' });
       const [claimForm, setClaimForm] = React.useState({ text: '', status: 'hypothesis', confidence: 3, projectId: '' });
-      const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true });
+      const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '' });
       const [recordBusy, setRecordBusy] = React.useState(false);
       const [recordError, setRecordError] = React.useState('');
       const [recordNotice, setRecordNotice] = React.useState('');
@@ -840,7 +840,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [experimentEditId, setExperimentEditId] = React.useState('');
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '' });
       const [submissionForm, setSubmissionForm] = React.useState({ title: '', venue: '', manuscriptId: '', guideline: 'GENERIC', status: 'preparing', deadline: '', notes: '' });
-      const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '' });
+      const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
       const [reportDetail, setReportDetail] = React.useState(null);
       const [writingAuxBusy, setWritingAuxBusy] = React.useState(false);
@@ -851,7 +851,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewerEditingId, setReviewerEditingId] = React.useState('');
       const [reviewerReply, setReviewerReply] = React.useState('');
       const [proposalDetail, setProposalDetail] = React.useState(null);
-      const [proposalMeta, setProposalMeta] = React.useState({ title: '', funder: '', deadline: '', status: 'draft', summary: '' });
+      const [proposalMeta, setProposalMeta] = React.useState({ title: '', funder: '', deadline: '', status: 'draft', summary: '', projectId: '' });
       const [proposalSectionId, setProposalSectionId] = React.useState('');
       const [proposalSectionTitle, setProposalSectionTitle] = React.useState('');
       const [proposalSectionContent, setProposalSectionContent] = React.useState('');
@@ -1987,7 +1987,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const quote = evidenceForm.quote.trim(); const source = evidenceForm.source.trim();
         if (!quote) { setRecordError(L('证据引句不能为空。', 'Evidence quote is required.')); return; }
         if (!source && !evidenceForm.paperId) { setRecordError(L('请填写来源或关联本地论文。', 'Provide a source or link a local paper.')); return; }
-        const result = await callBridge('evidence.add', { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true });
+        const result = await callBridge('evidence.add', { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true, claimId: evidenceForm.claimId || undefined, projectId: evidenceForm.projectId || undefined });
         setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '' }));
         setRecordNotice(L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
@@ -2194,7 +2194,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const createProposalFromForm = () => runWritingAuxTask(async () => {
         const title = proposalForm.title.trim(); if (!title) { setWritingAuxError(L('申报书标题不能为空。', 'Proposal title is required.')); return; }
-        const result = await callBridge('writing.proposalCreate', { title, type: proposalForm.type, status: proposalForm.status, funder: proposalForm.funder.trim(), deadline: proposalForm.deadline.trim(), summary: proposalForm.summary.trim() });
+        const result = await callBridge('writing.proposalCreate', { title, type: proposalForm.type, status: proposalForm.status, funder: proposalForm.funder.trim(), deadline: proposalForm.deadline.trim(), summary: proposalForm.summary.trim(), projectId: proposalForm.projectId || undefined });
         setProposalForm(prev => ({ ...prev, title: '', funder: '', deadline: '', summary: '' }));
         setWritingAuxNotice(L(`已创建申报书：${result.proposal.title}（默认章节 ${result.proposal.sections?.length || 0} 节）`, `Proposal created: ${result.proposal.title} (${result.proposal.sections?.length || 0} default sections)`)); refreshLibrary();
       });
@@ -2205,7 +2205,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const loadProposalIntoDraft = (proposal) => {
         if (!proposal) return;
         setProposalDetail(proposal);
-        setProposalMeta({ title: proposal.title || '', funder: proposal.funder || '', deadline: proposal.deadline || '', status: proposal.status || 'draft', summary: proposal.summary || '' });
+        setProposalMeta({ title: proposal.title || '', funder: proposal.funder || '', deadline: proposal.deadline || '', status: proposal.status || 'draft', summary: proposal.summary || '', projectId: proposal.projectId || '' });
         const first = (proposal.sections || [])[0];
         setProposalSectionId(first ? first.id : ''); setProposalSectionTitle(first ? first.title : ''); setProposalSectionContent(first ? first.content : '');
         setProposalPreflight(null);
@@ -2218,8 +2218,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const saveProposalMeta = () => runWritingAuxTask(async () => {
         if (!proposalDetail) return;
         const title = proposalMeta.title.trim(); if (!title) { setWritingAuxError(L('申报书标题不能为空。', 'Proposal title is required.')); return; }
-        const result = await callBridge('writing.proposalUpdate', { proposalId: proposalDetail.id, patch: { title, funder: proposalMeta.funder.trim(), deadline: proposalMeta.deadline.trim(), status: proposalMeta.status, summary: proposalMeta.summary } });
-        setProposalDetail(result.proposal); setProposalMeta({ title: result.proposal.title || '', funder: result.proposal.funder || '', deadline: result.proposal.deadline || '', status: result.proposal.status || 'draft', summary: result.proposal.summary || '' });
+        const result = await callBridge('writing.proposalUpdate', { proposalId: proposalDetail.id, patch: { title, funder: proposalMeta.funder.trim(), deadline: proposalMeta.deadline.trim(), status: proposalMeta.status, summary: proposalMeta.summary, projectId: proposalMeta.projectId || '' } });
+        setProposalDetail(result.proposal); setProposalMeta({ title: result.proposal.title || '', funder: result.proposal.funder || '', deadline: result.proposal.deadline || '', status: result.proposal.status || 'draft', summary: result.proposal.summary || '', projectId: result.proposal.projectId || '' });
         setProposalPreflight(null); setWritingAuxNotice(L('申报书元数据已保存。', 'Proposal metadata saved.')); refreshLibrary();
       });
       const editProposalSection = (section) => { setProposalSectionId(section.id || ''); setProposalSectionTitle(section.title || ''); setProposalSectionContent(section.content || ''); setWritingAuxError(''); setWritingAuxNotice(''); };
@@ -3311,6 +3311,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('p', null, L('摘录原文引句、关联本地论文；可勾选本地全文核验并记录支持/矛盾与限制。', 'Quote the source, link a local paper, optionally verify against local text and mark support/contradiction/limitations.')),
             h('div', { className: 'rs-writing-form-grid' },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('关联本地论文（可选）', 'Linked local paper (optional)')), h('select', { value: evidenceForm.paperId, onChange: event => setEvidenceField('paperId', event.target.value) }, h('option', { value: '' }, L('不关联本地论文', 'No linked local paper')), ...paperList.map(paper => h('option', { key: paper.id, value: paper.id }, paper.title)))),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（可选）', 'Linked project (optional)')), projectPicker(evidenceForm.projectId, value => setEvidenceField('projectId', value))),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('关联主张/假设（可选）', 'Linked claim/hypothesis (optional)')), h('select', { value: evidenceForm.claimId, onChange: event => setEvidenceField('claimId', event.target.value) }, h('option', { value: '' }, L('不关联主张', 'No linked claim')), ...claimList.map(claim => h('option', { key: claim.id, value: claim.id }, clip(claim.text || claim.statement || claim.claim || claim.title || claim.id, 160))))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('来源（未选论文时必填）', 'Source (required without paper)')), h('input', { type: 'text', value: evidenceForm.source, maxLength: 2000, placeholder: L('论文/数据集/访谈来源', 'Paper, dataset or interview source'), onChange: event => setEvidenceField('source', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('原文引句 *', 'Quote *')), h('textarea', { rows: 4, value: evidenceForm.quote, maxLength: 10000, placeholder: L('粘贴可追溯的原文片段…', 'Paste a traceable quote…'), onChange: event => setEvidenceField('quote', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('关系', 'Relation')), h('select', { value: evidenceForm.relation, onChange: event => setEvidenceField('relation', event.target.value) }, ...evidenceRelationOptions.map(relation => h('option', { key: relation, value: relation }, relation)))),
@@ -3335,6 +3337,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: proposalForm.status, onChange: event => setProposalField('status', event.target.value) }, ...proposalStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('资助方（可选）', 'Funder (optional)')), h('input', { type: 'text', value: proposalForm.funder, maxLength: 500, onChange: event => setProposalField('funder', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: proposalForm.deadline, onChange: event => setProposalField('deadline', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('关联科研项目（可选）', 'Linked research project (optional)')), projectPicker(proposalForm.projectId, value => setProposalField('projectId', value))),
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('摘要（可选）', 'Summary (optional)')), h('textarea', { rows: 3, value: proposalForm.summary, maxLength: 20000, onChange: event => setProposalField('summary', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !proposalForm.title.trim(), onClick: createProposalFromForm }, L('创建申报书', 'Create proposal'))));
       const proposalEditorWorkbench = proposalList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('申报书编辑器', 'Proposal editor') },
@@ -3345,6 +3348,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('申报书标题 *', 'Proposal title *')), h('input', { type: 'text', value: proposalMeta.title, maxLength: 500, onChange: event => setProposalMetaField('title', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('资助方', 'Funder')), h('input', { type: 'text', value: proposalMeta.funder, maxLength: 500, onChange: event => setProposalMetaField('funder', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联科研项目', 'Linked research project')), projectPicker(proposalMeta.projectId, value => setProposalMetaField('projectId', value))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: proposalMeta.deadline, onChange: event => setProposalMetaField('deadline', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: proposalMeta.status, onChange: event => setProposalMetaField('status', event.target.value) }, ...proposalStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('摘要', 'Summary')), h('textarea', { rows: 3, value: proposalMeta.summary, maxLength: 50000, onChange: event => setProposalMetaField('summary', event.target.value) }))),
