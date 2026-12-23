@@ -3614,6 +3614,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setCleanError(error.message || String(error)); }
         finally { setCleanBusy(false); }
       };
+      const prefillDatasetFromCleanResult = () => {
+        if (!cleanResult?.outputPath) return;
+        const filename = String(cleanResult.outputPath).split('/').pop() || 'cleaned.csv';
+        const title = filename.replace(/\.csv$/i, '').replace(/[-_]+/g, ' ').slice(0, 200) || L('清洗后的数据集', 'Cleaned dataset');
+        setDatasetForm(previous => ({ title: previous.title.trim() ? previous.title : title, path: cleanResult.outputPath, description: previous.description.trim() ? previous.description : `${L('由数据清洗生成的派生数据集', 'Derived dataset from data cleaning')}: ${cleanResult.outputPath}`, profile: true }));
+        setDataFormError(''); setDataFormNotice(L('已把清洗输出预填到数据集登记表单，请填写/核对元数据后点击“登记数据集”。', 'Cleaned output prefilled into the dataset registration form; review metadata then click “Register dataset”.'));
+        window.setTimeout(() => focusQuickWorkbench(L('数据与实验快速录入', 'Quick data & experiment entry')), 100);
+      };
       const packageReproductionNow = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
@@ -4703,7 +4711,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           (cleanResult.preview || []).length ? h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(cleanResult.preview, null, 2)) : null,
           h('div', { className: 'rs-writing-actions' },
             cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setProfilePath(cleanResult.outputPath) }, L('将结果填入画像路径', 'Use result for profile')) : null,
-            cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setStatsField('path', cleanResult.outputPath) }, L('将结果填入统计路径', 'Use result for stats')) : null)) : null);
+            cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setStatsField('path', cleanResult.outputPath) }, L('将结果填入统计路径', 'Use result for stats')) : null,
+            cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: prefillDatasetFromCleanResult }, L('将结果填入数据集登记', 'Use result in dataset registration')) : null)) : null);
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
