@@ -808,6 +808,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [manuscriptError, setManuscriptError] = React.useState('');
       const [manuscriptNotice, setManuscriptNotice] = React.useState('');
       const [manuscriptPreflight, setManuscriptPreflight] = React.useState(null);
+      const [manuscriptSnapshotLabel, setManuscriptSnapshotLabel] = React.useState('');
+      const [manuscriptSnapshotNote, setManuscriptSnapshotNote] = React.useState('');
       const [logForm, setLogForm] = React.useState({ title: '', kind: 'note', content: '', projectId: '' });
       const [claimForm, setClaimForm] = React.useState({ text: '', status: 'hypothesis', confidence: 3, projectId: '' });
       const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '' });
@@ -1998,6 +2000,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('writing.preflight', { manuscriptId });
         setManuscriptPreflight(result);
         setManuscriptNotice(result.ready ? L(`预检通过，共 ${result.issueCount} 条提示。`, `Preflight passed with ${result.issueCount} notes.`) : L(`预检未通过：${result.errorCount} 个错误，${result.warningCount} 个警告。`, `Preflight failed: ${result.errorCount} errors, ${result.warningCount} warnings.`));
+      });
+      const saveManuscriptSnapshot = () => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const result = await callBridge('writing.snapshot', { manuscriptId, label: manuscriptSnapshotLabel.trim(), note: manuscriptSnapshotNote.trim() });
+        setManuscriptDraft(result.manuscript); setManuscriptSnapshotLabel(''); setManuscriptSnapshotNote('');
+        setManuscriptNotice(L(`已保存版本快照：${result.version?.label || ''}`, `Saved version snapshot: ${result.version?.label || ''}`)); refreshLibrary();
       });
       const exportCurrentManuscript = (format) => runManuscriptTask(async () => {
         if (!manuscriptId) return;
@@ -3207,6 +3215,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           manuscriptPreflight ? h('div', { className: 'rs-writing-checks', role: 'status' },
             h('div', { className: 'rs-writing-check' }, `${L('预检', 'Preflight')}: ${manuscriptPreflight.ready ? L('通过', 'passed') : L('未通过', 'failed')} · ${manuscriptPreflight.issueCount} ${L('条', 'issues')} · ${manuscriptPreflight.counts?.words ?? 0} ${L('词', 'words')}`),
             ...((manuscriptPreflight.checks || []).length ? manuscriptPreflight.checks.slice(0, 30).map((check, index) => h('div', { className: `rs-writing-check${check.severity === 'error' ? ' is-error' : ''}`, key: `ms-check-${index}` }, `${check.severity === 'error' ? '✖' : '⚠'} ${check.message}`)) : [h('div', { className: 'rs-writing-check', key: 'ms-check-empty' }, L('未发现可报告的问题。', 'No reportable issues.'))])) : null,
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('版本快照', 'Version snapshots')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('快照标签（可选）', 'Snapshot label (optional)')), h('input', { type: 'text', value: manuscriptSnapshotLabel, maxLength: 200, placeholder: 'v1', onChange: event => setManuscriptSnapshotLabel(event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('快照备注（可选）', 'Snapshot note (optional)')), h('input', { type: 'text', value: manuscriptSnapshotNote, maxLength: 4000, placeholder: L('本次修改摘要…', 'Summary of this revision…'), onChange: event => setManuscriptSnapshotNote(event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptSnapshot }, L('保存版本快照', 'Save snapshot'))),
+            ...((manuscriptDraft.versions || []).slice(-5).reverse().map(version => h('div', { className: 'rs-writing-check', key: `ms-version-${version.id}` }, `${version.label || ''} · ${version.sectionCount ?? 0} ${L('节', 'sections')} · ${version.wordCount ?? 0} ${L('词', 'words')} · ${shortDate(version.createdAt)}${version.note ? ` · ${version.note}` : ''}`)))),
           h('div', { className: 'rs-writing-editor-grid' },
             h('div', null,
               h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('imrad') }, L('IMRaD 模板', 'IMRaD template')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('chinese') }, L('中文结构模板', 'Chinese structure template'))),
