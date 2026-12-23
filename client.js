@@ -918,6 +918,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [chartTrendline, setChartTrendline] = React.useState(false);
       const [chartXLabel, setChartXLabel] = React.useState('');
       const [chartYLabel, setChartYLabel] = React.useState('');
+      const [chartFormats, setChartFormats] = React.useState(['png']);
       const [chartTheme, setChartTheme] = React.useState('colorblind');
       const [taskTitle, setTaskTitle] = React.useState('');
       const [taskQuery, setTaskQuery] = React.useState('');
@@ -1597,7 +1598,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!chartMeta || !chartPath.trim() || chartBusy) return;
         setChartBusy(true); setChartError(''); setChartNotice('');
         try {
-          const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme, width: Number(chartWidth), height: Number(chartHeight), dpi: Number(chartDpi), xLabel: chartXLabel.trim(), yLabel: chartYLabel.trim() };
+          if (!chartFormats.length) throw new Error(L('至少选择一种图表输出格式（PNG 或 SVG）。', 'Choose at least one chart output format (PNG or SVG).'));
+          const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme, width: Number(chartWidth), height: Number(chartHeight), dpi: Number(chartDpi), xLabel: chartXLabel.trim(), yLabel: chartYLabel.trim(), formats: chartFormats };
           if (chartType === 'bar' || chartType === 'line') Object.assign(payload, { xColumn: chartX, valueColumns: chartValueColumns, aggregate: chartAggregate, showStd: chartShowStd });
           else if (chartType === 'scatter') Object.assign(payload, { xColumn: chartX, yColumn: chartY, ...(chartGroup ? { groupColumn: chartGroup } : {}), trendline: chartTrendline });
           else if (chartType === 'hist') Object.assign(payload, { valueColumn: chartValue, ...(chartBins ? { bins: Number(chartBins) } : {}) });
@@ -2862,6 +2864,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             ...chartControls,
             h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartTrendline, onChange: event => setChartTrendline(event.target.checked) }), L('散点图显示线性趋势线', 'Linear trendline for scatter plot')),
+            h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartFormats.includes('png'), onChange: () => setChartFormats(prev => prev.includes('png') ? prev.filter(item => item !== 'png') : [...prev, 'png']) }), 'PNG'),
+            h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartFormats.includes('svg'), onChange: () => setChartFormats(prev => prev.includes('svg') ? prev.filter(item => item !== 'svg') : [...prev, 'svg']) }), 'SVG'),
             h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') })),
             h('label', { className: 'rs-chart-field' }, h('span', null, L('X 轴标签（可选）', 'X-axis label (optional)')), h('input', { type: 'text', value: chartXLabel, onChange: event => setChartXLabel(event.target.value), placeholder: L('例如：训练轮数', 'e.g. Training epochs') })),
             h('label', { className: 'rs-chart-field' }, h('span', null, L('Y 轴标签（可选）', 'Y-axis label (optional)')), h('input', { type: 'text', value: chartYLabel, onChange: event => setChartYLabel(event.target.value), placeholder: L('例如：准确率', 'e.g. Accuracy') })),
