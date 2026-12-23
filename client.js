@@ -597,6 +597,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-chart-path { flex:2 1 280px; min-width:170px; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; }
       .rs-chart-status { margin-top:8px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
       .rs-chart-success { color:var(--rs-accent, #6db8ff); }
+      .rs-chart-source-context { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:7px; }
+      .rs-chart-source-badge { padding:2px 7px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:9px; line-height:1.5; }
+      .rs-chart-source-badge.is-custom { color:var(--rs-muted, #aab4c0); }
+      .rs-chart-source-hint { color:var(--rs-muted, #aab4c0); font-size:9.5px; line-height:1.5; }
       .rs-chart-builder { margin-top:10px; }
       .rs-chart-meta { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
       .rs-chart-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:8px; margin-top:8px; }
@@ -3307,6 +3311,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setChartType(type); setChartTheme('colorblind'); setChartError('');
         setChartNotice(L('已应用图表预设；可继续调整变量后生成。', 'Chart preset applied; adjust variables and generate.'));
       };
+      const activeChartSource = chartSources.find(item => item.path === chartPath);
       const chartPanel = chartPanelOpen ? h('section', { className: 'rs-chart-panel', 'aria-label': L('图表工作台', 'Chart workbench') },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
@@ -3318,6 +3323,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('input', { className: 'rs-chart-path', type: 'text', value: chartPath, placeholder: L('或输入工作区数据路径，如 data/demo.csv', 'Or enter a workspace data path, e.g. data/demo.csv'), 'aria-label': L('数据文件路径', 'Data file path'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } }),
           h('button', { type: 'button', className: 'rs-btn', onClick: inspectChartDataset, disabled: chartBusy || !chartPath.trim() }, chartBusy && chartMetaStatus === 'loading' ? L('读取中…', 'Inspecting…') : L('读取列', 'Inspect columns'))),
         chartSourceStatus === 'loading' ? h('div', { className: 'rs-chart-status' }, L('正在读取已登记数据集…', 'Loading registered datasets…')) : null,
+        h('div', { className: 'rs-chart-source-context' },
+          activeChartSource ? h('span', { className: 'rs-chart-source-badge' }, `${L('已登记数据集', 'Registered dataset')} · ${activeChartSource.title || activeChartSource.id}`) : (chartPath.trim() ? h('span', { className: 'rs-chart-source-badge is-custom' }, L('手动工作区路径', 'Manual workspace path')) : null),
+          chartPath.trim() ? h('span', { className: 'rs-chart-source-hint' }, chartMeta ? L('列画像已就绪；切换路径后请重新读取列。', 'Column profile ready; inspect again after changing the path.') : L('选择数据源后点击“读取列”获取列画像。', 'After choosing a data source, click “Inspect columns” to load the column profile.')) : null),
         chartMeta ? h('div', { className: 'rs-chart-builder' },
           h('div', { className: 'rs-chart-meta' }, `${L('行数', 'Rows')}: ${chartMeta.rows} · ${L('列数', 'Columns')}: ${chartMeta.columns.length} · ${chartPath}`, chartSources.some(item => item.path === chartPath) ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { const dataset = chartSources.find(item => item.path === chartPath); if (dataset) { setView('data'); openDatasetEditor(dataset); } } }, L('管理数据集', 'Manage dataset')) : null),
           h('div', { className: 'rs-chart-grid' },
