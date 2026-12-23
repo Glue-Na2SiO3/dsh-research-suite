@@ -836,6 +836,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reproductionCompareForm, setReproductionCompareForm] = React.useState({ tolerancePct: '1', runId: '' });
       const [reproductionRuns, setReproductionRuns] = React.useState([]);
       const [reproductionComparisons, setReproductionComparisons] = React.useState([]);
+      const [reproductionPackage, setReproductionPackage] = React.useState(null);
       const [dataFormBusy, setDataFormBusy] = React.useState(false);
       const [dataFormError, setDataFormError] = React.useState('');
       const [dataFormNotice, setDataFormNotice] = React.useState('');
@@ -2438,6 +2439,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReproductionEditId(project.id || '');
         setReproductionEdit({ title: project.title || '', status: project.status || 'planning', codeUrl: project.codeUrl || '', dataUrl: project.dataUrl || '', notes: project.notes || '', reportedMetrics: project.reportedMetrics && Object.keys(project.reportedMetrics).length ? JSON.stringify(project.reportedMetrics, null, 2) : '' });
         setReproductionRuns(project.runs || []); setReproductionComparisons(project.comparisons || []);
+        setReproductionPackage(null);
         setDataFormError(''); setDataFormNotice('');
       };
       const createReproductionFromForm = () => runDataFormTask(async () => {
@@ -2512,6 +2514,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const packageReproductionNow = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
+        setReproductionPackage(result);
         setDataFormNotice(L(`复现包已生成：${result.zipFile}（${result.entries} 项，${result.bytes} bytes，省略 ${(result.omitted || []).length} 项）`, `Reproduction package built: ${result.zipFile} (${result.entries} entries, ${result.bytes} bytes, ${(result.omitted || []).length} omitted)`)); refreshLibrary();
       });
       const exportExperiments = (format) => {
@@ -3167,7 +3170,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: compareReproductionNow }, L('比较指标', 'Compare metrics')))),
           reproductionComparisons.length ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('本会话比较结果', 'Comparisons in this session')),
-            ...reproductionComparisons.slice(-10).map(comparison => h('div', { className: 'rs-writing-check', key: comparison.id }, `${comparison.verdict || 'done'} · matched ${comparison.matched ?? 0} · comparable ${comparison.comparable ?? 0} · tolerance ${comparison.tolerancePct ?? 0}%`))) : null) : null);
+            ...reproductionComparisons.slice(-10).map(comparison => h('div', { className: 'rs-writing-check', key: comparison.id }, `${comparison.verdict || 'done'} · matched ${comparison.matched ?? 0} · comparable ${comparison.comparable ?? 0} · tolerance ${comparison.tolerancePct ?? 0}%`))) : null,
+          reproductionPackage ? h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('复现包', 'Reproduction package')),
+            h('div', { className: 'rs-writing-check' }, `${reproductionPackage.zipFile || ''} · ${reproductionPackage.entries ?? 0} ${L('项', 'files')} · ${reproductionPackage.bytes ?? 0} bytes · ${L('省略', 'omitted')} ${(reproductionPackage.omitted || []).length}`),
+            ...(reproductionPackage.omitted || []).slice(0, 20).map((item, index) => h('div', { className: 'rs-writing-check', key: `repro-omitted-${index}` }, `${item.path || ''} · ${item.reason || ''}`))) : null) : null);
       const designEditorWorkbench = designList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration') },
         h('h2', null, L('研究设计与预注册', 'Study design & preregistration')),
         h('p', null, L('选择研究设计后编辑问题、结局、分析计划、样本量、随机化/盲法、纳排标准与伦理字段，并生成本地预注册快照。', 'Edit questions, outcomes, analysis plan, sample size, randomization/blinding, criteria and ethics; create a local preregistration snapshot.')),
@@ -3642,7 +3649,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('h2', null, `${L('快照预览', 'Snapshot preview')}：${snapshotPreview.name}`),
         h('p', null, `${L('导出时间', 'Exported')}: ${snapshotPreview.exportedAt || '—'} · ${L('格式', 'Format')}: ${snapshotPreview.format || '—'} · ${L('记录总数', 'Total records')}: ${snapshotPreview.total}。${L('仅预览，不会修改当前工作区。', 'Preview only; the current workspace is not modified.')}`),
         h('div', { className: 'rs-writing-checks' },
-          ...Object.entries(snapshotPreview.counts).filter(([, count]) => count > 0).map(([key, count]) => h('div', { className: 'rs-writing-check', key: `snapshot-count-${key}` }, `${key}: ${count}`)),
+          ...Object.entries(snapshotPreview.counts).filter(([, count]) => count > 0).map(([key, count]) => { const currentCount = Array.isArray(records?.[key]) ? records[key].length : 0; const delta = count - currentCount; return h('div', { className: 'rs-writing-check', key: `snapshot-count-${key}` }, `${key}: ${count} ${L('快照', 'snapshot')} / ${currentCount} ${L('当前', 'current')}${delta ? ` (${delta > 0 ? '+' : ''}${delta})` : ''}`); }),
+          h('div', { className: 'rs-writing-check' }, L('仅比较数量，不会修改当前工作区。', 'Counts are compared only; the current workspace is not modified.')),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => setSnapshotPreview(null) }, L('清除预览', 'Clear preview'))))) : snapshotError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, snapshotError) : null;
       const homeView = h(React.Fragment, null, hero, dashboardView, snapshotPreviewPanel, layout);
       const contentView = view === 'home' ? homeView : view === 'library' ? libraryView : view === 'data' ? dataView : view === 'writing' ? writingView : view === 'projects' ? projectsView : view === 'communication' ? communicationView : integrityView;
