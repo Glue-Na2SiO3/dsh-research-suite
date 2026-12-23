@@ -2738,7 +2738,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', onClick: inspectChartDataset, disabled: chartBusy || !chartPath.trim() }, chartBusy && chartMetaStatus === 'loading' ? L('读取中…', 'Inspecting…') : L('读取列', 'Inspect columns'))),
         chartSourceStatus === 'loading' ? h('div', { className: 'rs-chart-status' }, L('正在读取已登记数据集…', 'Loading registered datasets…')) : null,
         chartMeta ? h('div', { className: 'rs-chart-builder' },
-          h('div', { className: 'rs-chart-meta' }, `${L('行数', 'Rows')}: ${chartMeta.rows} · ${L('列数', 'Columns')}: ${chartMeta.columns.length} · ${chartPath}`),
+          h('div', { className: 'rs-chart-meta' }, `${L('行数', 'Rows')}: ${chartMeta.rows} · ${L('列数', 'Columns')}: ${chartMeta.columns.length} · ${chartPath}`, chartSources.some(item => item.path === chartPath) ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { const dataset = chartSources.find(item => item.path === chartPath); if (dataset) { setView('data'); openDatasetEditor(dataset); } } }, L('管理数据集', 'Manage dataset')) : null),
           h('div', { className: 'rs-chart-grid' },
             h('label', { className: 'rs-chart-field' }, h('span', null, L('图型', 'Chart type')), h('select', { value: chartType, onChange: event => setChartType(event.target.value) }, ...[['bar', 'bar'], ['line', 'line'], ['scatter', 'scatter'], ['box', 'box'], ['hist', 'hist'], ['heatmap', 'heatmap'], ['roc', 'ROC'], ['pr', 'PR'], ['confusion', 'confusion']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             ...chartControls,
