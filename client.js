@@ -852,6 +852,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewDetail, setReviewDetail] = React.useState(null);
       const [reviewForm, setReviewForm] = React.useState({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
       const [reviewScreenForm, setReviewScreenForm] = React.useState({ recordId: '', title: '', paperId: '', authorsText: '', year: '', venue: '', doi: '', source: '', stage: 'title_abstract', decision: 'pending', reason: '', tagsText: '', notes: '', duplicate: false });
+      const [reviewMatrixForm, setReviewMatrixForm] = React.useState({ rowId: '', paperId: '', title: '', columnsText: '', notes: '' });
+      const [reviewBiasForm, setReviewBiasForm] = React.useState({ biasId: '', paperId: '', title: '', tool: '', domainsText: '', overall: '', notes: '' });
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1498,10 +1500,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const blankReviewScreenForm = () => ({ recordId: '', title: '', paperId: '', authorsText: '', year: '', venue: '', doi: '', source: '', stage: 'title_abstract', decision: 'pending', reason: '', tagsText: '', notes: '', duplicate: false });
       const reviewScreenFormFromRecord = (record) => ({ recordId: record.id || '', title: record.title || '', paperId: record.paperId || '', authorsText: (record.authors || []).join(', '), year: record.year ?? '', venue: record.venue || '', doi: record.doi || '', source: record.source || '', stage: record.stage || 'title_abstract', decision: record.decision || 'pending', reason: record.reason || '', tagsText: (record.tags || []).join(', '), notes: record.notes || '', duplicate: Boolean(record.duplicate) });
       const setReviewScreenField = (key, value) => setReviewScreenForm(previous => ({ ...previous, [key]: value }));
+      const blankReviewMatrixForm = () => ({ rowId: '', paperId: '', title: '', columnsText: '', notes: '' });
+      const blankReviewBiasForm = () => ({ biasId: '', paperId: '', title: '', tool: '', domainsText: '', overall: '', notes: '' });
+      const reviewMatrixFormFromRow = (row) => ({ rowId: row.id || '', paperId: row.paperId || '', title: row.title || '', columnsText: Object.entries(row.columns || {}).map(([key, value]) => `${key} | ${Array.isArray(value) ? value.join('; ') : value ?? ''}`).join('\n'), notes: row.notes || '' });
+      const reviewBiasFormFromRow = (row) => ({ biasId: row.id || '', paperId: row.paperId || '', title: row.title || '', tool: row.tool || '', domainsText: Object.entries(row.domains || {}).map(([name, domain]) => `${name} | ${domain?.judgement || 'unclear'} | ${domain?.rationale || ''}`).join('\n'), overall: row.overall || '', notes: row.notes || '' });
+      const setReviewMatrixField = (key, value) => setReviewMatrixForm(previous => ({ ...previous, [key]: value }));
+      const setReviewBiasField = (key, value) => setReviewBiasForm(previous => ({ ...previous, [key]: value }));
       const newReviewForm = () => {
         setReviewDetailId(''); setReviewDetail(null);
         setReviewForm({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
         setReviewScreenForm(blankReviewScreenForm());
+        setReviewMatrixForm(blankReviewMatrixForm()); setReviewBiasForm(blankReviewBiasForm());
         setReviewError(''); setReviewNotice('');
       };
       const openReviewEditor = async (reviewId) => {
@@ -1511,6 +1520,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const detail = await callBridge('review.get', { reviewId });
           setReviewDetail(detail); setReviewDetailId(detail.id || reviewId); setReviewForm(reviewFormFromDetail(detail));
           setReviewScreenForm(blankReviewScreenForm());
+          setReviewMatrixForm(blankReviewMatrixForm()); setReviewBiasForm(blankReviewBiasForm());
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
       };
@@ -1587,6 +1597,49 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setReviewNotice(message); showToast(message);
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
+      };
+      const saveReviewMatrixNow = async () => {
+        if (!reviewDetailId || reviewBusy) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const columns = {};
+          for (const line of String(reviewMatrixForm.columnsText || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean)) {
+            const index = line.indexOf('|'); if (index < 1) throw new Error(L('矩阵列格式应为：列名 | 值。', 'Matrix column format must be: column | value.'));
+            columns[line.slice(0, index).trim()] = line.slice(index + 1).trim();
+          }
+          const row = { ...(reviewMatrixForm.rowId ? { rowId: reviewMatrixForm.rowId } : {}), paperId: reviewMatrixForm.paperId.trim(), title: reviewMatrixForm.title.trim(), columns, notes: reviewMatrixForm.notes.trim() };
+          const result = await callBridge('review.matrixUpsert', { reviewId: reviewDetailId, row });
+          setReviewDetail(result.review); await refreshReviewList(); setReviewMatrixForm(blankReviewMatrixForm());
+          const message = reviewMatrixForm.rowId ? L('证据矩阵行已更新。', 'Evidence matrix row updated.') : L('证据矩阵行已保存。', 'Evidence matrix row saved.');
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const editReviewMatrixRow = (row) => {
+        setReviewMatrixForm(reviewMatrixFormFromRow(row)); setReviewError(''); setReviewNotice(L('正在编辑证据矩阵行，修改列后保存。', 'Editing an evidence matrix row; change columns and save.'));
+        window.setTimeout(() => { const root = rootRef.current; const target = root && typeof root.querySelector === 'function' ? root.querySelector('.rs-review-matrix-form') : null; if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      };
+      const saveReviewBiasNow = async () => {
+        if (!reviewDetailId || reviewBusy) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const domains = {};
+          for (const line of String(reviewBiasForm.domainsText || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean)) {
+            const parts = line.split('|').map(value => value.trim());
+            if (parts.length < 2 || !parts[0]) throw new Error(L('偏倚域格式应为：域名称 | low/some_concerns/high/unclear | 理由。', 'Risk-of-bias domain format must be: domain | low/some_concerns/high/unclear | rationale.'));
+            domains[parts[0]] = { judgement: parts[1], rationale: parts.slice(2).join(' | ') };
+          }
+          const assessment = { ...(reviewBiasForm.biasId ? { biasId: reviewBiasForm.biasId } : {}), paperId: reviewBiasForm.paperId.trim(), title: reviewBiasForm.title.trim(), tool: reviewBiasForm.tool.trim(), domains, overall: reviewBiasForm.overall.trim(), notes: reviewBiasForm.notes.trim() };
+          const result = await callBridge('review.biasUpsert', { reviewId: reviewDetailId, assessment });
+          setReviewDetail(result.review); await refreshReviewList(); setReviewBiasForm(blankReviewBiasForm());
+          const message = reviewBiasForm.biasId ? L('偏倚风险评估已更新。', 'Risk-of-bias assessment updated.') : L('偏倚风险评估已保存。', 'Risk-of-bias assessment saved.');
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const editReviewBiasRow = (row) => {
+        setReviewBiasForm(reviewBiasFormFromRow(row)); setReviewError(''); setReviewNotice(L('正在编辑偏倚风险评估，修改后保存。', 'Editing a risk-of-bias assessment; save changes below.'));
+        window.setTimeout(() => { const root = rootRef.current; const target = root && typeof root.querySelector === 'function' ? root.querySelector('.rs-review-bias-form') : null; if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
       };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
@@ -3586,7 +3639,35 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           reviewDetail.screeningCount ? h('div', { className: 'rs-review-screening-list' }, ...reviewDetail.screening.map(record => h('div', { key: `review-screening-${record.id}`, className: 'rs-writing-check' },
             h('span', null, `${record.title} · ${record.stage === 'title_abstract' ? L('标题摘要', 'Title/abstract') : L('全文', 'Full text')} · ${record.decision}${record.duplicate ? ` · ${L('重复', 'duplicate')}` : ''}${record.year ? ` · ${record.year}` : ''}${record.reason ? ` · ${record.reason}` : ''}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewScreening(record) }, L('编辑筛选', 'Edit screening')),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => removeReviewScreening(record.id) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('还没有筛选记录。从上方添加标题摘要或全文筛选记录。', 'No screening records yet. Add a title/abstract or full-text record above.'))) : null);
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => removeReviewScreening(record.id) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('还没有筛选记录。从上方添加标题摘要或全文筛选记录。', 'No screening records yet. Add a title/abstract or full-text record above.'))) : null,
+        reviewDetail ? h('div', { className: 'rs-writing-checks rs-review-matrix-form' },
+          h('strong', null, L('证据矩阵', 'Evidence matrix')),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('标题', 'Title')), h('input', { type: 'text', value: reviewMatrixForm.title, maxLength: 1000, onChange: event => setReviewMatrixField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联论文 ID（可选）', 'Linked paper ID (optional)')), h('input', { type: 'text', value: reviewMatrixForm.paperId, maxLength: 500, onChange: event => setReviewMatrixField('paperId', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('矩阵列（每行：列名 | 值）', 'Matrix columns (one per line: column | value)')), h('textarea', { rows: 3, value: reviewMatrixForm.columnsText, onChange: event => setReviewMatrixField('columnsText', event.target.value), placeholder: '样本量 | 120\n随访月数 | 12' })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('矩阵备注', 'Matrix notes')), h('textarea', { rows: 2, value: reviewMatrixForm.notes, onChange: event => setReviewMatrixField('notes', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' },
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy || (!reviewMatrixForm.title.trim() && !reviewMatrixForm.paperId.trim()), onClick: saveReviewMatrixNow }, reviewMatrixForm.rowId ? L('保存矩阵行修改', 'Save matrix row changes') : L('保存矩阵行', 'Save matrix row')),
+            reviewMatrixForm.rowId ? h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => { setReviewMatrixForm(blankReviewMatrixForm()); setReviewError(''); setReviewNotice(''); } }, L('取消矩阵编辑', 'Cancel matrix edit')) : null),
+          reviewDetail.matrixCount ? h('div', { className: 'rs-review-matrix-list' }, ...reviewDetail.matrix.map(row => h('div', { key: `review-matrix-${row.id}`, className: 'rs-writing-check' },
+            h('span', null, `${row.title}${row.year ? ` · ${row.year}` : ''} · ${Object.entries(row.columns || {}).map(([key, value]) => `${key}=${Array.isArray(value) ? value.join('; ') : value ?? ''}`).join(' · ') || L('无矩阵列', 'No columns')}${row.notes ? ` · ${row.notes}` : ''}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewMatrixRow(row) }, L('编辑矩阵行', 'Edit matrix row'))))) : h('div', { className: 'rs-module-hint' }, L('还没有证据矩阵行。填写标题和矩阵列后保存。', 'No evidence matrix rows yet. Add a title and matrix columns above.'))) : null,
+        reviewDetail ? h('div', { className: 'rs-writing-checks rs-review-bias-form' },
+          h('strong', null, L('偏倚风险评估', 'Risk-of-bias assessment')),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('标题', 'Title')), h('input', { type: 'text', value: reviewBiasForm.title, maxLength: 1000, onChange: event => setReviewBiasField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联论文 ID（可选）', 'Linked paper ID (optional)')), h('input', { type: 'text', value: reviewBiasForm.paperId, maxLength: 500, onChange: event => setReviewBiasField('paperId', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('评估工具', 'Assessment tool')), h('input', { type: 'text', value: reviewBiasForm.tool, maxLength: 200, placeholder: L('例如：RoB 2 / ROBINS-I', 'e.g. RoB 2 / ROBINS-I'), onChange: event => setReviewBiasField('tool', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('总体判定', 'Overall judgement')), h('input', { type: 'text', value: reviewBiasForm.overall, maxLength: 100, placeholder: 'low / some_concerns / high / unclear', onChange: event => setReviewBiasField('overall', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('偏倚域（每行：域名称 | 判定 | 理由）', 'Domains (one per line: domain | judgement | rationale)')), h('textarea', { rows: 3, value: reviewBiasForm.domainsText, onChange: event => setReviewBiasField('domainsText', event.target.value), placeholder: '随机化 | low | 方法充分\n结局评估 | some_concerns | 评估者未设盲' })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('偏倚评估备注', 'Risk-of-bias notes')), h('textarea', { rows: 2, value: reviewBiasForm.notes, onChange: event => setReviewBiasField('notes', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' },
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy || (!reviewBiasForm.title.trim() && !reviewBiasForm.paperId.trim()), onClick: saveReviewBiasNow }, reviewBiasForm.biasId ? L('保存偏倚修改', 'Save bias changes') : L('保存偏倚评估', 'Save bias assessment')),
+            reviewBiasForm.biasId ? h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => { setReviewBiasForm(blankReviewBiasForm()); setReviewError(''); setReviewNotice(''); } }, L('取消偏倚编辑', 'Cancel bias edit')) : null),
+          reviewDetail.biasCount ? h('div', { className: 'rs-review-bias-list' }, ...reviewDetail.bias.map(row => h('div', { key: `review-bias-${row.id}`, className: 'rs-writing-check' },
+            h('span', null, `${row.title} · ${row.tool || L('未选工具', 'No tool')} · ${L('总体', 'Overall')} ${row.overall || '—'} · ${Object.entries(row.domains || {}).map(([name, domain]) => `${name}=${domain?.judgement || 'unclear'}`).join(', ') || L('无偏倚域', 'No domains')}${row.notes ? ` · ${row.notes}` : ''}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewBiasRow(row) }, L('编辑偏倚评估', 'Edit bias assessment'))))) : h('div', { className: 'rs-module-hint' }, L('还没有偏倚评估。填写标题和偏倚域后保存。', 'No risk-of-bias assessments yet. Add a title and bias domains above.'))) : null);
       const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
