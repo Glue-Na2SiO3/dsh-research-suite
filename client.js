@@ -964,6 +964,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [labCollabNotice, setLabCollabNotice] = React.useState('');
       const [decisionForm, setDecisionForm] = React.useState({ projectId: '', title: '', rationale: '', alternativesText: '', impact: '', decidedBy: '', date: '' });
       const [failureForm, setFailureForm] = React.useState({ projectId: '', title: '', whatTried: '', symptom: '', cause: '', resolution: '', lesson: '', tagsText: '' });
+      const [handoffTitle, setHandoffTitle] = React.useState('');
+      const [handoffResult, setHandoffResult] = React.useState(null);
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -4932,6 +4934,31 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setLabCollabError(error.message || String(error)); }
         finally { setLabCollabBusy(false); }
       };
+      const generateHandoffNow = async () => {
+        if (labCollabBusy) return;
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.handoff', { ...(projectEditId ? { projectId: projectEditId } : {}), ...(handoffTitle.trim() ? { title: handoffTitle.trim() } : {}) });
+          setHandoffResult(result);
+          const message = L(`科研交接文档已生成：${result.tasks ?? 0} 个任务、${result.decisions ?? 0} 条决策、${result.failures ?? 0} 条失败教训、${result.logs ?? 0} 条日志。`, `Research handoff generated: ${result.tasks ?? 0} tasks, ${result.decisions ?? 0} decisions, ${result.failures ?? 0} failure lessons, ${result.logs ?? 0} logs.`);
+          setLabCollabNotice(message); showToast(message);
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
+      const downloadHandoffNow = async () => {
+        if (!handoffResult?.handoffFile || labCollabBusy) return;
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.exportFile', { path: handoffResult.handoffFile });
+          const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          const filename = String(handoffResult.handoffFile).split('/').pop() || 'handoff.md';
+          triggerDownload(filename, bytes, result.mime || 'text/markdown;charset=utf-8');
+          const message = L(`已下载交接文档：${filename}`, `Handoff document downloaded: ${filename}`);
+          setLabCollabNotice(message); showToast(message);
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
         const stamp = new Date().toISOString().slice(0, 10);
@@ -5062,9 +5089,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('经验教训', 'Lesson')), h('textarea', { rows: 2, value: failureForm.lesson, maxLength: 10000, onChange: event => setFailureField('lesson', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: labCollabBusy || !failureForm.title.trim(), onClick: saveFailureNow }, L('保存失败教训', 'Save failure lesson'))),
           labFailures.length ? h('div', { className: 'rs-lab-failures-list' }, ...labFailures.map(item => h('div', { key: `lab-failure-${item.id}`, className: 'rs-writing-check' }, `${item.title}${item.tags?.length ? ` · ${item.tags.join(', ')}` : ''}${item.whatTried ? ` — ${L('尝试', 'tried')}: ${clip(item.whatTried, 200)}` : ''}${item.symptom ? ` · ${L('症状', 'symptom')}: ${clip(item.symptom, 150)}` : ''}${item.cause ? ` · ${L('原因', 'cause')}: ${clip(item.cause, 150)}` : ''}${item.resolution ? ` · ${L('解决', 'resolution')}: ${clip(item.resolution, 150)}` : ''}${item.lesson ? ` · ${L('教训', 'lesson')}: ${clip(item.lesson, 200)}` : ''}`))) : h('div', { className: 'rs-module-hint' }, L('当前范围没有失败教训记录。', 'No failure lesson records in this scope.'))));
+      const researchHandoffWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研交接文档', 'Research handoff document') },
+        h('h2', null, L('科研交接文档', 'Research handoff document')),
+        h('p', null, L('按当前项目（未选项目时为全工作区）生成 Markdown 交接文档，汇总项目背景、未完成/完成/阻塞任务、决策、失败教训与最近日志，并提醒接手前核对未记录的上下文。', 'Generate a Markdown handoff for the current project (or whole workspace when none selected) with project context, open/completed/blocked tasks, decisions, failure lessons and recent logs; verify context that was never recorded before continuing.')),
+        h('div', { className: 'rs-writing-check' }, `${L('生成范围', 'Scope')}: ${projectEditId ? (projectEdit.title || projectEditId) : L('全部项目', 'All projects')}`),
+        h('div', { className: 'rs-writing-form-grid' }, h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('交接文档标题（可选）', 'Handoff title (optional)')), h('input', { type: 'text', value: handoffTitle, maxLength: 500, onChange: event => setHandoffTitle(event.target.value), placeholder: L('例如：项目交接与下一步', 'e.g. Project handoff and next steps') }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: labCollabBusy, onClick: generateHandoffNow }, labCollabBusy ? L('生成中…', 'Generating…') : (projectEditId ? L('生成当前项目交接', 'Generate project handoff') : L('生成全工作区交接', 'Generate workspace handoff')))),
+        handoffResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('交接文档已生成', 'Handoff generated')),
+          h('div', { className: 'rs-writing-check' }, `${L('任务', 'Tasks')}: ${handoffResult.tasks ?? 0} · ${L('未完成', 'open')}: ${handoffResult.openTasks ?? 0} · ${L('决策', 'decisions')}: ${handoffResult.decisions ?? 0} · ${L('失败教训', 'failure lessons')}: ${handoffResult.failures ?? 0} · ${L('日志', 'logs')}: ${handoffResult.logs ?? 0}`),
+          handoffResult.handoffFile ? h('div', { className: 'rs-writing-check' }, `${L('文件', 'File')}: ${handoffResult.handoffFile}`) : null,
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: labCollabBusy || !handoffResult.handoffFile, onClick: downloadHandoffNow }, L('下载交接文档', 'Download handoff')))) : h('div', { className: 'rs-module-hint' }, L('尚未生成交接文档。可选择项目后生成。', 'No handoff generated yet. Select a scope and generate one.')));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench));
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench, researchHandoffWorkbench));
       const communicationProposalModule = proposalModule;
       const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content')))), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
