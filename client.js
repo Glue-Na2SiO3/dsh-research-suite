@@ -831,7 +831,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [designDetailId, setDesignDetailId] = React.useState('');
       const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
       const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
-      const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned' });
+      const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned', variables: '', metrics: '' });
       const [reproductionForm, setReproductionForm] = React.useState({ title: '', paperId: '', projectId: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' });
       const [reproductionEditId, setReproductionEditId] = React.useState('');
       const [reproductionEdit, setReproductionEdit] = React.useState({ title: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' });
@@ -852,7 +852,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '' });
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
       const [experimentEditId, setExperimentEditId] = React.useState('');
-      const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '' });
+      const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
       const [submissionForm, setSubmissionForm] = React.useState({ title: '', venue: '', manuscriptId: '', guideline: 'GENERIC', status: 'preparing', deadline: '', notes: '' });
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
@@ -2268,8 +2268,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.experimentAdd', {
           title, projectId: experimentForm.projectId || undefined, hypothesis: experimentForm.hypothesis.trim(),
           design: experimentForm.design.trim(), status: experimentForm.status,
+          variables: experimentForm.variables.split(/\r?\n/).map(line => line.trim()).filter(Boolean), metrics: experimentForm.metrics.split(/\r?\n/).map(line => line.trim()).filter(Boolean),
         });
-        setExperimentForm(prev => ({ ...prev, title: '', hypothesis: '', design: '' }));
+        setExperimentForm(prev => ({ ...prev, title: '', hypothesis: '', design: '', variables: '', metrics: '' }));
         setDataFormNotice(L(`已记录实验：${result.title}`, `Experiment recorded: ${result.title}`)); refreshLibrary();
       });
       const runWritingAuxTask = async (operation) => {
@@ -2439,15 +2440,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const openExperimentEditor = (experiment) => {
         setExperimentEditId(experiment.id || '');
-        setExperimentEdit({ title: experiment.title || '', status: experiment.status || 'planned', hypothesis: experiment.hypothesis || '', design: experiment.design || '', results: experiment.results || '', conclusion: experiment.conclusion || '' });
+        setExperimentEdit({ title: experiment.title || '', status: experiment.status || 'planned', hypothesis: experiment.hypothesis || '', design: experiment.design || '', results: experiment.results || '', conclusion: experiment.conclusion || '', variables: (experiment.variables || []).join('\n'), metrics: (experiment.metrics || []).join('\n') });
         setDataFormError(''); setDataFormNotice('');
       };
       const setExperimentEditField = (key, value) => setExperimentEdit(prev => ({ ...prev, [key]: value }));
       const saveExperimentEdit = () => runDataFormTask(async () => {
         if (!experimentEditId) return;
         const title = experimentEdit.title.trim(); if (!title) { setDataFormError(L('实验标题不能为空。', 'Experiment title is required.')); return; }
-        const result = await callBridge('data.experimentUpdate', { experimentId: experimentEditId, patch: { title, status: experimentEdit.status, hypothesis: experimentEdit.hypothesis.trim(), design: experimentEdit.design.trim(), results: experimentEdit.results.trim(), conclusion: experimentEdit.conclusion.trim() } });
-        setExperimentEdit({ title: result.title || '', status: result.status || 'planned', hypothesis: result.hypothesis || '', design: result.design || '', results: result.results || '', conclusion: result.conclusion || '' });
+        const result = await callBridge('data.experimentUpdate', { experimentId: experimentEditId, patch: { title, status: experimentEdit.status, hypothesis: experimentEdit.hypothesis.trim(), design: experimentEdit.design.trim(), results: experimentEdit.results.trim(), conclusion: experimentEdit.conclusion.trim(), variables: experimentEdit.variables.split(/\r?\n/).map(line => line.trim()).filter(Boolean), metrics: experimentEdit.metrics.split(/\r?\n/).map(line => line.trim()).filter(Boolean) } });
+        setExperimentEdit({ title: result.title || '', status: result.status || 'planned', hypothesis: result.hypothesis || '', design: result.design || '', results: result.results || '', conclusion: result.conclusion || '', variables: (result.variables || []).join('\n'), metrics: (result.metrics || []).join('\n') });
         setDataFormNotice(L('实验记录已更新。', 'Experiment record updated.')); refreshLibrary();
       });
       const setReproductionField = (key, value) => setReproductionForm(prev => ({ ...prev, [key]: value }));
@@ -3063,6 +3064,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: experimentForm.status, onChange: event => setExperimentField('status', event.target.value) }, ...experimentStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验假设', 'Hypothesis')), h('textarea', { rows: 2, value: experimentForm.hypothesis, maxLength: 10000, onChange: event => setExperimentField('hypothesis', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验设计', 'Design')), h('textarea', { rows: 3, value: experimentForm.design, maxLength: 20000, onChange: event => setExperimentField('design', event.target.value) }))),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('变量（每行一个）', 'Variables (one per line)')), h('textarea', { rows: 2, value: experimentForm.variables, maxLength: 10000, onChange: event => setExperimentField('variables', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('指标（每行一个）', 'Metrics (one per line)')), h('textarea', { rows: 2, value: experimentForm.metrics, maxLength: 10000, onChange: event => setExperimentField('metrics', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !experimentForm.title.trim(), onClick: addExperimentFromForm }, L('保存实验', 'Save experiment'))))));
       const datasetStageOptions = ['collected', 'cleaned', 'transformed', 'validated', 'analyzed', 'exported', 'other'];
       const datasetEditorWorkbench = datasetList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据集管理', 'Dataset management') },
@@ -3167,6 +3171,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('实验设计', 'Design')), h('textarea', { rows: 3, value: experimentEdit.design, maxLength: 20000, onChange: event => setExperimentEditField('design', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结果', 'Results')), h('textarea', { rows: 4, value: experimentEdit.results, maxLength: 20000, onChange: event => setExperimentEditField('results', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结论', 'Conclusion')), h('textarea', { rows: 3, value: experimentEdit.conclusion, maxLength: 10000, onChange: event => setExperimentEditField('conclusion', event.target.value) }))),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('变量（每行一个）', 'Variables (one per line)')), h('textarea', { rows: 2, value: experimentEdit.variables, maxLength: 10000, onChange: event => setExperimentEditField('variables', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('指标（每行一个）', 'Metrics (one per line)')), h('textarea', { rows: 2, value: experimentEdit.metrics, maxLength: 10000, onChange: event => setExperimentEditField('metrics', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveExperimentEdit }, L('保存实验进展', 'Save experiment update')))) : h('div', { className: 'rs-module-hint' }, L('选择上方实验记录开始编辑。', 'Choose an experiment above to start editing.'))) : null;
       const reproductionStatusOptions = ['planning', 'in_progress', 'completed', 'failed', 'abandoned'];
       const reproductionWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('复现实验项目', 'Reproduction projects') },
