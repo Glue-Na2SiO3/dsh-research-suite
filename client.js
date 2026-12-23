@@ -1715,13 +1715,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setChartMeta(null); setChartMetaStatus('error'); setChartError(error.message || String(error)); }
         finally { setChartBusy(false); }
       };
-      const openDatasetInChart = (dataset) => {
-        const targetPath = dataset && dataset.path ? String(dataset.path) : '';
+      const openPathInChart = (dataPath) => {
+        const targetPath = String(dataPath || '').trim();
         if (!targetPath) return;
         setView('data'); setChartPath(targetPath); setChartMeta(null); setChartMetaStatus(''); setChartError(''); setChartNotice(''); setChartPanelOpen(true);
         if (!chartPanelOpen) openChartWorkbench();
         window.setTimeout(() => inspectChartDataset(targetPath), 180);
       };
+      const openDatasetInChart = (dataset) => openPathInChart(dataset && dataset.path ? dataset.path : '');
       const generateWorkbenchChart = async () => {
         if (!chartMeta || !chartPath.trim() || chartBusy) return;
         setChartBusy(true); setChartError(''); setChartNotice('');
@@ -3005,13 +3006,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const pathValue = statsForm.path.trim(); const valueColumn = statsForm.valueColumn.trim(); const groupColumn = statsForm.groupColumn.trim();
         if (!pathValue || !valueColumn || !groupColumn) throw new Error(L('组间比较需要数据路径、数值列和分组列。', 'Group comparison requires path, value column and group column.'));
         const result = await callBridge('data.compare', { path: pathValue, valueColumn, groupColumn, test: statsForm.test });
-        setStatsResult({ kind: 'compare', result }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.'));
+        setStatsResult({ kind: 'compare', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.'));
       });
       const runCorrelateAnalysis = () => runStatsTask(async () => {
         const pathValue = statsForm.path.trim(); const xColumn = statsForm.xColumn.trim(); const yColumn = statsForm.yColumn.trim();
         if (!pathValue || !xColumn || !yColumn) throw new Error(L('相关分析需要数据路径、X 列和 Y 列。', 'Correlation requires path, X column and Y column.'));
         const result = await callBridge('data.correlate', { path: pathValue, xColumn, yColumn, method: statsForm.method });
-        setStatsResult({ kind: 'correlate', result }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.'));
+        setStatsResult({ kind: 'correlate', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.'));
       });
       const runPowerCalc = () => runStatsTask(async () => {
         const design = statsForm.powerDesign;
@@ -3021,20 +3022,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (design === 'one_way_anova') payload.kGroups = statsNumber(statsForm.kGroups);
         if (statsForm.nPerGroup.trim() !== '') payload.nPerGroup = statsNumber(statsForm.nPerGroup);
         const result = await callBridge('data.power', payload);
-        setStatsResult({ kind: 'power', result }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
+        setStatsResult({ kind: 'power', result, form: { ...statsForm } }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
       });
       const saveStatsResultToProjectLog = () => runRecordTask(async () => {
         if (!statsResult) return;
         const kindLabel = { compare: L('组间比较', 'Group comparison'), correlate: L('相关分析', 'Correlation'), power: L('功效/样本量', 'Power / sample size') }[statsResult.kind] || statsResult.kind;
+        const form = statsResult.form || statsForm;
         const details = statsResult.kind === 'compare'
-          ? [['path', statsForm.path.trim()], ['valueColumn', statsForm.valueColumn.trim()], ['groupColumn', statsForm.groupColumn.trim()], ['test', statsForm.test]]
+          ? [['path', statsResult.path || form.path.trim()], ['valueColumn', form.valueColumn.trim()], ['groupColumn', form.groupColumn.trim()], ['test', form.test]]
           : statsResult.kind === 'correlate'
-            ? [['path', statsForm.path.trim()], ['xColumn', statsForm.xColumn.trim()], ['yColumn', statsForm.yColumn.trim()], ['method', statsForm.method]]
-            : [['design', statsForm.powerDesign], ['alpha', statsForm.alpha], ['desiredPower', statsForm.desiredPower], ['effectSize', statsForm.effectSize], ['p1', statsForm.p1], ['p2', statsForm.p2], ['nPerGroup', statsForm.nPerGroup], ['kGroups', statsForm.kGroups]];
+            ? [['path', statsResult.path || form.path.trim()], ['xColumn', form.xColumn.trim()], ['yColumn', form.yColumn.trim()], ['method', form.method]]
+            : [['design', form.powerDesign], ['alpha', form.alpha], ['desiredPower', form.desiredPower], ['effectSize', form.effectSize], ['p1', form.p1], ['p2', form.p2], ['nPerGroup', form.nPerGroup], ['kGroups', form.kGroups]];
         const resultJson = JSON.stringify(statsResult.result, null, 2);
         const content = [`统计类型: ${kindLabel}`, ...details.filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '').map(([key, value]) => `${key}: ${value}`), '', '结果 JSON:', resultJson.length > 45000 ? `${resultJson.slice(0, 45000)}\n…` : resultJson].join('\n');
-        await callBridge('workspace.logAdd', { title: `统计结果 · ${kindLabel} · ${new Date().toISOString().slice(0, 10)}`, kind: 'result', content, tags: ['statistics', statsResult.kind], ...(statsForm.projectId ? { projectId: statsForm.projectId } : {}) });
-        const message = L(`已将统计结果写入项目日志${statsForm.projectId ? '并关联当前项目' : ''}。`, `Statistical result saved to a project log${statsForm.projectId ? ' linked to the selected project' : ''}.`);
+        await callBridge('workspace.logAdd', { title: `统计结果 · ${kindLabel} · ${new Date().toISOString().slice(0, 10)}`, kind: 'result', content, tags: ['statistics', statsResult.kind], ...(form.projectId ? { projectId: form.projectId } : {}) });
+        const message = L(`已将统计结果写入项目日志${form.projectId ? '并关联当前项目' : ''}。`, `Statistical result saved to a project log${form.projectId ? ' linked to the selected project' : ''}.`);
         setStatsNotice(message); showToast(message); refreshLibrary();
       });
       const packageReproductionNow = () => runDataFormTask(async () => {
@@ -3700,6 +3702,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-actions' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（写入日志用）', 'Project for log')), dataProjectPicker(statsForm.projectId, value => setStatsField('projectId', value))),
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveStatsResultToProjectLog }, L('写入项目日志', 'Save to project log')),
+            statsResult.kind !== 'power' && (statsResult.path || statsForm.path.trim()) ? h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || chartBusy, onClick: () => openPathInChart(statsResult.path || statsForm.path.trim()) }, L('在图表工作台查看', 'Open in chart workbench')) : null,
             h('button', { type: 'button', className: 'rs-btn', onClick: () => { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); triggerDownload(`research-stats-${statsResult.kind}-${stamp}.json`, JSON.stringify(statsResult, null, 2) + '\n', 'application/json'); } }, L('导出统计结果 JSON', 'Export stats JSON')))) : null);
       const protocolEditorWorkbench = protocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor') },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
