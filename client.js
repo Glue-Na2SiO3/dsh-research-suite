@@ -956,6 +956,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [projectEditId, setProjectEditId] = React.useState('');
       const [projectEdit, setProjectEdit] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
       const [projectBundleInfo, setProjectBundleInfo] = React.useState(null);
+      const [labDecisions, setLabDecisions] = React.useState([]);
+      const [labFailures, setLabFailures] = React.useState([]);
+      const [labCollabStatus, setLabCollabStatus] = React.useState('idle');
+      const [labCollabBusy, setLabCollabBusy] = React.useState(false);
+      const [labCollabError, setLabCollabError] = React.useState('');
+      const [labCollabNotice, setLabCollabNotice] = React.useState('');
+      const [decisionForm, setDecisionForm] = React.useState({ projectId: '', title: '', rationale: '', alternativesText: '', impact: '', decidedBy: '', date: '' });
+      const [failureForm, setFailureForm] = React.useState({ projectId: '', title: '', whatTried: '', symptom: '', cause: '', resolution: '', lesson: '', tagsText: '' });
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -1311,6 +1319,25 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         })();
         return () => { alive = false; };
       }, [mode, view, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'projects') return;
+        let alive = true;
+        setLabCollabStatus('loading');
+        (async () => {
+          try {
+            const scope = projectEditId ? { projectId: projectEditId } : {};
+            const [decisionsResponse, failuresResponse] = await Promise.all([callBridge('lab.decisions', scope), callBridge('lab.failures', scope)]);
+            if (!alive) return;
+            setLabDecisions(Array.isArray(decisionsResponse.decisions) ? decisionsResponse.decisions : []);
+            setLabFailures(Array.isArray(failuresResponse.failures) ? failuresResponse.failures : []);
+            setLabCollabStatus('ready');
+          } catch (error) {
+            if (!alive) return;
+            setLabCollabStatus('error'); setLabCollabError(error.message || String(error));
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, projectEditId, libRefresh]);
       React.useEffect(() => {
         if (!mode || view !== 'library' || !selectedId || readerFormat !== 'pdf-interactive') return;
         let alive = true;
@@ -4869,6 +4896,42 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setRecordNotice(L(`已导出项目资料包：${total} 条关联记录。`, `Project bundle exported: ${total} linked records.`));
         showToast(L('已导出项目资料包 JSON。', 'Project bundle JSON exported.'));
       };
+      const setDecisionField = (key, value) => setDecisionForm(previous => ({ ...previous, [key]: value }));
+      const setFailureField = (key, value) => setFailureForm(previous => ({ ...previous, [key]: value }));
+      const refreshLabCollaboration = async () => {
+        try {
+          const scope = projectEditId ? { projectId: projectEditId } : {};
+          const [decisionsResponse, failuresResponse] = await Promise.all([callBridge('lab.decisions', scope), callBridge('lab.failures', scope)]);
+          setLabDecisions(Array.isArray(decisionsResponse.decisions) ? decisionsResponse.decisions : []);
+          setLabFailures(Array.isArray(failuresResponse.failures) ? failuresResponse.failures : []); setLabCollabStatus('ready');
+        } catch (error) { setLabCollabStatus('error'); setLabCollabError(error.message || String(error)); }
+      };
+      const saveDecisionNow = async () => {
+        if (labCollabBusy) return;
+        const title = decisionForm.title.trim(); const rationale = decisionForm.rationale.trim();
+        if (!title || !rationale) { setLabCollabError(L('决策标题和理由不能为空。', 'Decision title and rationale are required.')); return; }
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.decisionAdd', { ...(decisionForm.projectId || projectEditId ? { projectId: decisionForm.projectId || projectEditId } : {}), title, rationale, alternatives: decisionForm.alternativesText.split(/\r?\n/).map(value => value.trim()).filter(Boolean), impact: decisionForm.impact.trim(), decidedBy: decisionForm.decidedBy.trim(), ...(decisionForm.date ? { date: decisionForm.date } : {}) });
+          setDecisionForm(previous => ({ ...previous, title: '', rationale: '', alternativesText: '', impact: '', decidedBy: '', date: '' }));
+          const message = L(`已记录科研决策：${result.decision?.title || title}`, `Research decision saved: ${result.decision?.title || title}`);
+          setLabCollabNotice(message); showToast(message); await refreshLabCollaboration();
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
+      const saveFailureNow = async () => {
+        if (labCollabBusy) return;
+        const title = failureForm.title.trim();
+        if (!title) { setLabCollabError(L('失败教训标题不能为空。', 'Failure lesson title is required.')); return; }
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.failureAdd', { ...(failureForm.projectId || projectEditId ? { projectId: failureForm.projectId || projectEditId } : {}), title, whatTried: failureForm.whatTried.trim(), symptom: failureForm.symptom.trim(), cause: failureForm.cause.trim(), resolution: failureForm.resolution.trim(), lesson: failureForm.lesson.trim(), tags: failureForm.tagsText.split(/[,，]/).map(value => value.trim()).filter(Boolean) });
+          setFailureForm(previous => ({ ...previous, title: '', whatTried: '', symptom: '', cause: '', resolution: '', lesson: '', tagsText: '' }));
+          const message = L(`已记录失败教训：${result.failure?.title || title}`, `Failure lesson saved: ${result.failure?.title || title}`);
+          setLabCollabNotice(message); showToast(message); await refreshLabCollaboration();
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
         const stamp = new Date().toISOString().slice(0, 10);
@@ -4967,9 +5030,41 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.aiDistilled, onChange: event => setEvidenceField('aiDistilled', event.target.checked) }), L('这是 AI 蒸馏/转述引句（保存前请核对原文）', 'This is an AI-distilled/paraphrased quote (check the source before saving)')),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.verify, onChange: event => setEvidenceField('verify', event.target.checked) }), L('保存后与本地论文全文核验（需有全文索引）', 'Verify against local paper full text on save (needs full-text index)')),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, editingEvidenceId ? L('保存证据修改', 'Save evidence changes') : L('保存证据', 'Save evidence')), editingEvidenceId ? h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: () => { setEditingEvidenceId(''); setEvidenceForm({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }); setRecordError(''); setRecordNotice(''); } }, L('取消编辑', 'Cancel edit')) : null)));
+      const labCollaborationWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研决策与失败教训', 'Research decisions & failure lessons') },
+        h('h2', null, L('科研决策与失败教训', 'Research decisions & failure lessons')),
+        h('p', null, L('记录科研过程中的关键决策与失败教训：保留备选方案、影响、症状、原因、解决方式和经验教训，供交接、复盘与再分析使用。', 'Record key research decisions and failure lessons: alternatives, impact, symptoms, causes, resolution and lessons for handoffs, retrospectives and re-analysis.')),
+        labCollabStatus === 'loading' ? h('div', { className: 'rs-module-hint' }, L('正在读取科研决策与失败教训…', 'Loading research decisions and failure lessons…')) : null,
+        labCollabError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, labCollabError) : null,
+        labCollabNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, labCollabNotice) : null,
+        h('div', { className: 'rs-writing-check' }, `${L('当前范围', 'Current scope')}: ${projectEditId ? (projectEdit.title || projectEditId) : L('全部项目', 'All projects')} · ${L('决策', 'Decisions')} ${labDecisions.length} · ${L('失败教训', 'Failure lessons')} ${labFailures.length}`),
+        h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('科研决策记录', 'Research decision records')),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（默认当前项目）', 'Linked project (defaults to current)')), projectPicker(decisionForm.projectId || projectEditId || '', value => setDecisionField('projectId', value))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('决策标题 *', 'Decision title *')), h('input', { type: 'text', value: decisionForm.title, maxLength: 500, onChange: event => setDecisionField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('决策日期', 'Decision date')), h('input', { type: 'date', value: decisionForm.date, onChange: event => setDecisionField('date', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('决策人/角色', 'Decided by')), h('input', { type: 'text', value: decisionForm.decidedBy, maxLength: 500, onChange: event => setDecisionField('decidedBy', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('决策理由 *', 'Rationale *')), h('textarea', { rows: 2, value: decisionForm.rationale, maxLength: 20000, onChange: event => setDecisionField('rationale', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('备选方案（每行一个）', 'Alternatives (one per line)')), h('textarea', { rows: 2, value: decisionForm.alternativesText, onChange: event => setDecisionField('alternativesText', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('决策影响', 'Impact')), h('textarea', { rows: 2, value: decisionForm.impact, maxLength: 10000, onChange: event => setDecisionField('impact', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: labCollabBusy || !decisionForm.title.trim() || !decisionForm.rationale.trim(), onClick: saveDecisionNow }, L('保存科研决策', 'Save research decision'))),
+          labDecisions.length ? h('div', { className: 'rs-lab-decisions-list' }, ...labDecisions.map(item => h('div', { key: `lab-decision-${item.id}`, className: 'rs-writing-check' }, `${item.title} · ${item.date || ''}${item.decidedBy ? ` · ${item.decidedBy}` : ''}${item.rationale ? ` — ${clip(item.rationale, 300)}` : ''}${item.alternatives?.length ? ` · ${L('备选', 'alternatives')}: ${item.alternatives.join('; ')}` : ''}${item.impact ? ` · ${L('影响', 'impact')}: ${clip(item.impact, 200)}` : ''}`))) : h('div', { className: 'rs-module-hint' }, L('当前范围没有决策记录。', 'No decision records in this scope.'))),
+        h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('失败教训记录', 'Failure lesson records')),
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（默认当前项目）', 'Linked project (defaults to current)')), projectPicker(failureForm.projectId || projectEditId || '', value => setFailureField('projectId', value))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('失败教训标题 *', 'Failure lesson title *')), h('input', { type: 'text', value: failureForm.title, maxLength: 500, onChange: event => setFailureField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('标签（逗号分隔）', 'Tags (comma-separated)')), h('input', { type: 'text', value: failureForm.tagsText, onChange: event => setFailureField('tagsText', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('尝试了什么', 'What was tried')), h('textarea', { rows: 2, value: failureForm.whatTried, maxLength: 20000, onChange: event => setFailureField('whatTried', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('症状/现象', 'Symptom')), h('textarea', { rows: 2, value: failureForm.symptom, maxLength: 10000, onChange: event => setFailureField('symptom', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('原因', 'Cause')), h('textarea', { rows: 2, value: failureForm.cause, maxLength: 10000, onChange: event => setFailureField('cause', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('解决方式', 'Resolution')), h('textarea', { rows: 2, value: failureForm.resolution, maxLength: 10000, onChange: event => setFailureField('resolution', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('经验教训', 'Lesson')), h('textarea', { rows: 2, value: failureForm.lesson, maxLength: 10000, onChange: event => setFailureField('lesson', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: labCollabBusy || !failureForm.title.trim(), onClick: saveFailureNow }, L('保存失败教训', 'Save failure lesson'))),
+          labFailures.length ? h('div', { className: 'rs-lab-failures-list' }, ...labFailures.map(item => h('div', { key: `lab-failure-${item.id}`, className: 'rs-writing-check' }, `${item.title}${item.tags?.length ? ` · ${item.tags.join(', ')}` : ''}${item.whatTried ? ` — ${L('尝试', 'tried')}: ${clip(item.whatTried, 200)}` : ''}${item.symptom ? ` · ${L('症状', 'symptom')}: ${clip(item.symptom, 150)}` : ''}${item.cause ? ` · ${L('原因', 'cause')}: ${clip(item.cause, 150)}` : ''}${item.resolution ? ` · ${L('解决', 'resolution')}: ${clip(item.resolution, 150)}` : ''}${item.lesson ? ` · ${L('教训', 'lesson')}: ${clip(item.lesson, 200)}` : ''}`))) : h('div', { className: 'rs-module-hint' }, L('当前范围没有失败教训记录。', 'No failure lesson records in this scope.'))));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project'])));
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench));
       const communicationProposalModule = proposalModule;
       const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content')))), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
