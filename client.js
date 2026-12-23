@@ -432,6 +432,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-lib-bridge { flex:0 0 auto; min-height:34px; padding:6px 8px; font-size:9px; white-space:nowrap; }
       .rs-lib-actions { display:flex; justify-content:flex-end; margin-top:5px; }
       .rs-lib-classify-all { min-height:26px; padding:4px 7px; font-size:9px; }
+      .rs-lib-export { margin-top:6px; }
+      .rs-lib-export summary { cursor:pointer; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-lib-export .rs-writing-actions { margin-top:5px; }
+      .rs-lib-export .rs-btn { min-height:25px; padding:4px 7px; font-size:9px; }
       .rs-filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
       .rs-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
       .rs-filter-wide { grid-column:1 / -1; }
@@ -814,6 +818,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
       const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
       const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned' });
+      const [reproductionForm, setReproductionForm] = React.useState({ title: '', paperId: '', projectId: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '' });
+      const [reproductionEditId, setReproductionEditId] = React.useState('');
+      const [reproductionEdit, setReproductionEdit] = React.useState({ title: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '' });
       const [dataFormBusy, setDataFormBusy] = React.useState(false);
       const [dataFormError, setDataFormError] = React.useState('');
       const [dataFormNotice, setDataFormNotice] = React.useState('');
@@ -1291,6 +1298,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ? L(`已为 ${result.classified} 篇未分类文献自动分类。`, `Auto-classified ${result.classified} unclassified papers.`)
           : L('没有需要分类的未分类文献。', 'No unclassified papers need classification.');
         setLibExportNotice(message); showToast(message); refreshLibrary();
+      });
+      const libraryFilterPayload = () => ({ query: libQuery.trim() || undefined, tag: libTagFilter || undefined, collection: libCollectionFilter || undefined, status: libStatusFilter || undefined, favorite: libFavoriteFilter ? true : undefined });
+      const exportLibraryNow = (format) => withBridge(async () => {
+        const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
+        const message = L(`文献库已导出（${result.count} 篇，${format}）：${result.path}`, `Library exported (${result.count} papers, ${format}): ${result.path}`);
+        setLibExportNotice(message); showToast(message);
+      });
+      const exportReadingMatrixNow = (format) => withBridge(async () => {
+        const result = await callBridge('library.readingMatrix', { format, ...libraryFilterPayload() });
+        const message = L(`阅读矩阵已导出（${format}）：${result.path || result.file || ''}`, `Reading matrix exported (${format}): ${result.path || result.file || ''}`);
+        setLibExportNotice(message); showToast(message);
       });
       const importWebResult = async (item) => {
         if (!item || webBusy) return;
@@ -2230,6 +2248,28 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setExperimentEdit({ title: result.title || '', status: result.status || 'planned', hypothesis: result.hypothesis || '', design: result.design || '', results: result.results || '', conclusion: result.conclusion || '' });
         setDataFormNotice(L('实验记录已更新。', 'Experiment record updated.')); refreshLibrary();
       });
+      const setReproductionField = (key, value) => setReproductionForm(prev => ({ ...prev, [key]: value }));
+      const setReproductionEditField = (key, value) => setReproductionEdit(prev => ({ ...prev, [key]: value }));
+      const createReproductionFromForm = () => runDataFormTask(async () => {
+        const title = reproductionForm.title.trim(); if (!title) { setDataFormError(L('复现项目标题不能为空。', 'Reproduction title is required.')); return; }
+        const paper = paperList.find(item => item.id === reproductionForm.paperId);
+        const result = await callBridge('data.reproductionAdd', { title, paperId: reproductionForm.paperId || undefined, paperTitle: paper?.title || '', paperUrl: paper?.url || '', projectId: reproductionForm.projectId || undefined, status: reproductionForm.status, codeUrl: reproductionForm.codeUrl.trim(), dataUrl: reproductionForm.dataUrl.trim(), notes: reproductionForm.notes.trim() });
+        setReproductionForm(prev => ({ ...prev, title: '', codeUrl: '', dataUrl: '', notes: '' }));
+        setDataFormNotice(L(`已创建复现项目：${result.reproduction?.title || title}（${result.dir || ''}）`, `Reproduction project created: ${result.reproduction?.title || title} (${result.dir || ''})`)); refreshLibrary();
+      });
+      const openReproductionEditor = (item) => {
+        setReproductionEditId(item.id || '');
+        setReproductionEdit({ title: item.title || '', status: item.status || 'planning', codeUrl: item.codeUrl || '', dataUrl: item.dataUrl || '', notes: item.notes || '' });
+        setDataFormError(''); setDataFormNotice('');
+      };
+      const saveReproductionEdit = () => runDataFormTask(async () => {
+        if (!reproductionEditId) return;
+        const title = reproductionEdit.title.trim(); if (!title) { setDataFormError(L('复现项目标题不能为空。', 'Reproduction title is required.')); return; }
+        const result = await callBridge('data.reproductionUpdate', { reproId: reproductionEditId, patch: { title, status: reproductionEdit.status, codeUrl: reproductionEdit.codeUrl.trim(), dataUrl: reproductionEdit.dataUrl.trim(), notes: reproductionEdit.notes.trim() } });
+        const project = result.reproduction || {};
+        setReproductionEdit({ title: project.title || '', status: project.status || 'planning', codeUrl: project.codeUrl || '', dataUrl: project.dataUrl || '', notes: project.notes || '' });
+        setDataFormNotice(L('复现项目已更新。', 'Reproduction project updated.')); refreshLibrary();
+      });
       const verifyDatasetRecord = (datasetId) => runDataFormTask(async () => {
         const result = await callBridge('data.datasetVerify', { datasetId });
         const message = result.verified === true
@@ -2298,12 +2338,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         discoverStatus === 'ready' && discoverResults.length && !visibleDiscoverResults.length ? h('div', { className: 'rs-web-status' }, L('当前来源筛选没有结果；切换为“全部来源”。', 'No results in this source; switch to “All sources”.')) : null,
         discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null,
         discoverStatus === 'ready' && discoverLimit < 20 && discoverResults.length >= discoverLimit ? h('button', { type: 'button', className: 'rs-btn rs-discover-more', disabled: discoverBusy, onClick: () => { setDiscoverLimit(20); runDiscovery(20); } }, discoverBusy ? L('加载中…', 'Loading…') : L('加载更多（最多 20 条）', 'Load more (up to 20)')) : null);
+      const libraryExportRow = h('details', { className: 'rs-lib-export' },
+        h('summary', null, L('导出当前筛选（文献库 / 阅读矩阵）', 'Export current filters (library / reading matrix)')),
+        h('div', { className: 'rs-writing-actions' },
+          h('span', { className: 'rs-pane-kicker' }, L('文献库格式', 'Library formats')),
+          ...['bibtex', 'ris', 'csljson', 'json', 'markdown'].map(format => h('button', { type: 'button', key: format, className: 'rs-btn', disabled: bridgeBusy, onClick: () => exportLibraryNow(format) }, format === 'csljson' ? 'CSL JSON' : format === 'markdown' ? 'Markdown' : format.toUpperCase()))),
+        h('div', { className: 'rs-writing-actions' },
+          h('span', { className: 'rs-pane-kicker' }, L('阅读矩阵', 'Reading matrix')),
+          ...['markdown', 'csv', 'json'].map(format => h('button', { type: 'button', key: `matrix-${format}`, className: 'rs-btn', disabled: bridgeBusy, onClick: () => exportReadingMatrixNow(format) }, format === 'markdown' ? 'Markdown' : format.toUpperCase()))));
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('div', { className: 'rs-lib-search-row' },
           h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
           libQuery.trim().length >= 2 ? h('button', { type: 'button', className: 'rs-btn rs-lib-bridge', disabled: discoverBusy, title: L('用当前关键词检索开放获取文献', 'Search open-access literature with the current query'), onClick: () => { const query = libQuery.trim(); setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, discoverBusy ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature')) : null),
         libStats && libStats.total ? h('div', { className: 'rs-lib-actions' }, h('button', { type: 'button', className: 'rs-btn rs-lib-classify-all', disabled: bridgeBusy, onClick: classifyAllLibraryPapers }, L('批量自动分类未分类文献', 'Auto-classify unclassified'))) : null,
+        libraryExportRow,
         discoverPanel,
         webSearchRow,
         webPanel,
@@ -2623,6 +2672,28 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结果', 'Results')), h('textarea', { rows: 4, value: experimentEdit.results, maxLength: 20000, onChange: event => setExperimentEditField('results', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结论', 'Conclusion')), h('textarea', { rows: 3, value: experimentEdit.conclusion, maxLength: 10000, onChange: event => setExperimentEditField('conclusion', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveExperimentEdit }, L('保存实验进展', 'Save experiment update')))) : h('div', { className: 'rs-module-hint' }, L('选择上方实验记录开始编辑。', 'Choose an experiment above to start editing.'))) : null;
+      const reproductionStatusOptions = ['planning', 'in_progress', 'completed', 'failed', 'abandoned'];
+      const reproductionWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('复现实验项目', 'Reproduction projects') },
+        h('h2', null, L('复现实验项目', 'Reproduction projects')),
+        h('p', null, L('从本地论文或自由标题建立复现项目并向导脚手架（src/data/config/runs/artifacts）；可记录代码/数据链接与状态，后续由工具执行运行/比较。', 'Create a reproduction project scaffold (src/data/config/runs/artifacts) from a local paper or free title; record code/data links and status. Runs/comparisons remain tool-driven for now.')),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('复现项目标题 *', 'Reproduction title *')), h('input', { type: 'text', value: reproductionForm.title, maxLength: 500, placeholder: L('例如：复现校准方法主图', 'e.g. Reproduce the calibration main figure'), onChange: event => setReproductionField('title', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('关联本地论文（可选）', 'Linked local paper (optional)')), h('select', { value: reproductionForm.paperId, onChange: event => setReproductionField('paperId', event.target.value) }, h('option', { value: '' }, L('不关联论文', 'No linked paper')), ...paperList.map(paper => h('option', { key: paper.id, value: paper.id }, paper.title)))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目', 'Linked project')), dataProjectPicker(reproductionForm.projectId, value => setReproductionField('projectId', value))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: reproductionForm.status, onChange: event => setReproductionField('status', event.target.value) }, ...reproductionStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('代码仓库 URL', 'Code repository URL')), h('input', { type: 'text', value: reproductionForm.codeUrl, maxLength: 2000, placeholder: 'https://github.com/...', onChange: event => setReproductionField('codeUrl', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('数据/模型 URL', 'Data/model URL')), h('input', { type: 'text', value: reproductionForm.dataUrl, maxLength: 2000, placeholder: 'https://zenodo.org/...', onChange: event => setReproductionField('dataUrl', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: reproductionForm.notes, maxLength: 20000, onChange: event => setReproductionField('notes', event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !reproductionForm.title.trim(), onClick: createReproductionFromForm }, L('创建复现项目', 'Create reproduction project'))),
+        reproductionList.length ? h('div', { className: 'rs-writing-section-list' }, ...reproductionList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openReproductionEditor(item) }, `${item.title} · ${item.status || 'planning'}`))) : null,
+        reproductionEditId ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('标题 *', 'Title *')), h('input', { type: 'text', value: reproductionEdit.title, maxLength: 500, onChange: event => setReproductionEditField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: reproductionEdit.status, onChange: event => setReproductionEditField('status', event.target.value) }, ...reproductionStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('代码 URL', 'Code URL')), h('input', { type: 'text', value: reproductionEdit.codeUrl, maxLength: 2000, onChange: event => setReproductionEditField('codeUrl', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('数据 URL', 'Data URL')), h('input', { type: 'text', value: reproductionEdit.dataUrl, maxLength: 2000, onChange: event => setReproductionEditField('dataUrl', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 3, value: reproductionEdit.notes, maxLength: 20000, onChange: event => setReproductionEditField('notes', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveReproductionEdit }, L('保存复现项目', 'Save reproduction project')))) : null);
       const designEditorWorkbench = designList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration') },
         h('h2', null, L('研究设计与预注册', 'Study design & preregistration')),
         h('p', null, L('选择研究设计后编辑问题、结局、分析计划、样本量、随机化/盲法、纳排标准与伦理字段，并生成本地预注册快照。', 'Edit questions, outcomes, analysis plan, sample size, randomization/blinding, criteria and ethics; create a local preregistration snapshot.')),
@@ -2658,7 +2729,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('注册号（可选）', 'Identifier (optional)')), h('input', { type: 'text', value: designRegistration.identifier, maxLength: 500, onChange: event => setDesignRegistrationField('identifier', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('注册 URL（可选）', 'Registration URL (optional)')), h('input', { type: 'text', value: designRegistration.url, maxLength: 2000, onChange: event => setDesignRegistrationField('url', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: preregisterDesignNow }, L('生成本地预注册快照', 'Create local preregistration snapshot'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方设计开始编辑。', 'Choose a design above to start editing.'))) : null;
-      const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench, designEditorWorkbench);
+      const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench, reproductionWorkbench, designEditorWorkbench);
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
