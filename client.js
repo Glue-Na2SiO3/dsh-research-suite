@@ -910,6 +910,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [manuscriptSnapshotNote, setManuscriptSnapshotNote] = React.useState('');
       const [logForm, setLogForm] = React.useState({ title: '', kind: 'note', content: '', projectId: '' });
       const [claimForm, setClaimForm] = React.useState({ text: '', status: 'hypothesis', confidence: 3, projectId: '' });
+      const [editingClaimId, setEditingClaimId] = React.useState('');
       const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' });
       const [editingEvidenceId, setEditingEvidenceId] = React.useState('');
       const [recordBusy, setRecordBusy] = React.useState(false);
@@ -2412,10 +2413,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const addProjectClaim = () => runRecordTask(async () => {
         const text = claimForm.text.trim(); if (text.length < 4) { setRecordError(L('主张至少需要 4 个字符。', 'Claim needs at least 4 characters.')); return; }
-        const result = await callBridge('workspace.claimAdd', { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, ...(claimForm.projectId ? { projectId: claimForm.projectId } : {}) });
+        const wasEditing = Boolean(editingClaimId);
+        const result = editingClaimId
+          ? await callBridge('workspace.claimUpdate', { claimId: editingClaimId, patch: { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, projectId: claimForm.projectId || null } })
+          : await callBridge('workspace.claimAdd', { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, ...(claimForm.projectId ? { projectId: claimForm.projectId } : {}) });
+        setEditingClaimId('');
         setClaimForm(prev => ({ ...prev, text: '' }));
-        setRecordNotice(L(`已保存主张：${clip(result.text || text, 120)}`, `Claim saved: ${clip(result.text || text, 120)}`)); refreshLibrary();
+        setRecordNotice(wasEditing ? L(`主张已更新：${clip(result.text || text, 120)}`, `Claim updated: ${clip(result.text || text, 120)}`) : L(`已保存主张：${clip(result.text || text, 120)}`, `Claim saved: ${clip(result.text || text, 120)}`)); refreshLibrary();
       });
+      const editClaimRecord = (item) => {
+        if (!item || !item.id) return;
+        setEditingClaimId(item.id);
+        setClaimForm({ text: item.text || item.statement || item.claim || item.title || '', status: item.status || 'hypothesis', confidence: item.confidence !== undefined ? item.confidence : 3, projectId: item.projectId || '' });
+        setRecordError(''); setRecordNotice(L('正在编辑主张/假设，修改后保存。', 'Editing claim/hypothesis; save changes below.'));
+        window.setTimeout(() => focusQuickWorkbench(L('科研记录快速录入', 'Quick research records')), 120);
+      };
       const addEvidenceRecord = () => runRecordTask(async () => {
         const quote = evidenceForm.quote.trim(); const source = evidenceForm.source.trim();
         if (!quote) { setRecordError(L('证据引句不能为空。', 'Evidence quote is required.')); return; }
@@ -4015,7 +4027,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}${projectDeadlineBadge(item) ? ` · ${projectDeadlineBadge(item).label}` : ''}`, item.question ? clip(item.question, 240) : clip(item.description, 200)), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
       const logModule = moduleCard('logs', L('项目日志', 'Project logs'), logList.length, entityList(logList, (item, index) => entity(`log-${item.id || index}`, item.title || item.kind, `${item.kind || 'note'} · ${shortDate(item.createdAt || item.at)}`, clip(item.content, 220)), L('还没有日志。在对话里用 research_log add 记录阅读、决策、实验与失败。', 'No logs yet. Use research_log add in the conversation.')));
-      const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), claimList.length, entityList(claimList, (item, index) => { const text = item.text || item.statement || item.claim || item.title || ''; const meta = `${item.status || ''}${item.confidence !== undefined ? ` · ${item.confidence}/5` : ''}`; return entity(`claim-${item.id || index}`, text, meta, null); }, L('还没有主张。在对话里用 research_claim add 保存假设/支持/争议/反驳状态。', 'No claims yet. Use research_claim add in the conversation.')));
+      const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), claimList.length, entityList(claimList, (item, index) => { const text = item.text || item.statement || item.claim || item.title || ''; const meta = `${item.status || ''}${item.confidence !== undefined ? ` · ${item.confidence}/5` : ''}`; return entity(`claim-${item.id || index}`, text, meta, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => editClaimRecord(item) }, L('编辑主张', 'Edit claim')))); }, L('还没有主张。在对话里用 research_claim add 保存假设/支持/争议/反驳状态。', 'No claims yet. Use research_claim add in the conversation.')));
       const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), evidenceList.length, entityList(evidenceList, renderEvidence, L('还没有证据。可以截取原文引句，用 research_evidence add（verify=true）记录来源、定位、支持/矛盾与限制。', 'No evidence records yet. Add a source quote with research_evidence add and verify=true.')));
       const taskModule = moduleCard('tasks', L('协作任务', 'Lab tasks'), taskList.length, entityList(taskList, (item, index) => entity(`task-${item.id || index}`, item.title, `${item.status || 'todo'} · ${item.owner || L('未指派', 'unassigned')} · ${item.due || L('无截止日', 'no due')} · ${item.priority || 'normal'}`, item.notes ? clip(item.notes, 200) : null), L('还没有任务。在对话里用 research_lab task_add 记录负责人、截止日与状态。', 'No tasks yet. Use research_lab task_add in the conversation.')));
       const taskStatusOptions = [
@@ -4294,14 +4306,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('详细内容（可选）', 'Details (optional)')), h('textarea', { rows: 4, value: logForm.content, maxLength: 50000, placeholder: L('背景、依据、下一步…', 'Context, rationale, next step…'), onChange: event => setLogField('content', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !logForm.title.trim(), onClick: addProjectLog }, L('保存日志', 'Save log')))),
           h('article', { className: 'rs-record-card' },
-            h('h3', null, L('新增主张与假设', 'New claim or hypothesis')),
+            h('h3', null, editingClaimId ? L('编辑主张与假设', 'Edit claim or hypothesis') : L('新增主张与假设', 'New claim or hypothesis')),
             h('p', null, L('把可检验的陈述写下来，标注支持/争议/反驳与置信度。', 'Write a testable statement with supported/contested/refuted status and confidence.')),
             h('div', { className: 'rs-writing-form-grid' },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('主张内容 *', 'Claim text *')), h('textarea', { rows: 4, value: claimForm.text, maxLength: 5000, placeholder: L('例如：增加校准样本会降低预测偏差。', 'e.g. More calibration samples reduce prediction bias.'), onChange: event => setClaimField('text', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: claimForm.status, onChange: event => setClaimField('status', event.target.value) }, ...claimStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('置信度 1–5', 'Confidence 1–5')), h('select', { value: String(claimForm.confidence), onChange: event => setClaimField('confidence', Number(event.target.value)) }, ...[1, 2, 3, 4, 5].map(level => h('option', { key: level, value: String(level) }, String(level))))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目', 'Linked project')), projectPicker(claimForm.projectId, value => setClaimField('projectId', value))))),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || claimForm.text.trim().length < 4, onClick: addProjectClaim }, L('保存主张', 'Save claim')))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || claimForm.text.trim().length < 4, onClick: addProjectClaim }, editingClaimId ? L('保存主张修改', 'Save claim changes') : L('保存主张', 'Save claim')), editingClaimId ? h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: () => { setEditingClaimId(''); setClaimForm({ text: '', status: 'hypothesis', confidence: 3, projectId: '' }); setRecordError(''); setRecordNotice(''); } }, L('取消编辑', 'Cancel edit')) : null)),
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('新增证据台账', 'New evidence record')),
             h('p', null, L('摘录原文引句、关联本地论文；可勾选本地全文核验并记录支持/矛盾与限制。', 'Quote the source, link a local paper, optionally verify against local text and mark support/contradiction/limitations.')),
