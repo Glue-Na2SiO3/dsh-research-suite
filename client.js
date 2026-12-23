@@ -1012,6 +1012,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskPriority, setTaskPriority] = React.useState('normal');
       const [taskStatus, setTaskStatus] = React.useState('todo');
       const [taskNotes, setTaskNotes] = React.useState('');
+      const [taskProjectId, setTaskProjectId] = React.useState('');
       const [taskBusy, setTaskBusy] = React.useState(false);
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
@@ -1564,9 +1565,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
         try {
           const editing = Boolean(editingTaskId);
-          if (editing) await callBridge('workspace.taskUpdate', { taskId: editingTaskId, patch: { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() } });
-          else await callBridge('workspace.taskAdd', { title: taskTitle.trim(), owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
-          setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo');
+        if (editing) await callBridge('workspace.taskUpdate', { taskId: editingTaskId, patch: { title: taskTitle.trim(), projectId: taskProjectId, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() } });
+        else await callBridge('workspace.taskAdd', { title: taskTitle.trim(), projectId: taskProjectId || undefined, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
+        setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskProjectId('');
           setEditingTaskId('');
           setTaskNotice(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
           showToast(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
@@ -1577,7 +1578,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const startEditingTask = (task) => {
         setEditingTaskId(task.id);
-        setTaskTitle(task.title || ''); setTaskOwner(task.owner || ''); setTaskDue(task.due || ''); setTaskPriority(task.priority || 'normal'); setTaskStatus(task.status || 'todo'); setTaskNotes(task.notes || '');
+        setTaskTitle(task.title || ''); setTaskOwner(task.owner || ''); setTaskProjectId(task.projectId || ''); setTaskDue(task.due || ''); setTaskPriority(task.priority || 'normal'); setTaskStatus(task.status || 'todo'); setTaskNotes(task.notes || '');
         setTaskError(''); setTaskNotice(L('正在编辑任务，修改后点击“保存修改”。', 'Editing task — change fields then click Save changes.'));
         setTimeout(() => {
           const composer = rootRef.current && rootRef.current.querySelector('.rs-task-composer');
@@ -1588,7 +1589,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         }, 0);
       };
       const cancelEditingTask = () => {
-        setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');
+        setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskProjectId(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');
       };
       const setWorkspaceTaskStatus = async (taskId, status) => {
         if (!taskId || taskBusy) return;
@@ -2239,9 +2240,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const prepareReportFromProject = () => {
         if (!projectEditId) return;
         const projectLogs = (records?.logs || []).filter(log => log.projectId === projectEditId).slice(0, 3).map(log => log.title || String(log.content || '').slice(0, 120)).filter(Boolean);
-        setReportForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('周报', 'Weekly report')}`, highlights: previous.highlights.trim() ? previous.highlights : projectLogs.join('\n') }));
+        const projectTasks = (records?.tasks || []).filter(task => task.projectId === projectEditId && (task.status || 'todo') !== 'done').slice(0, 5).map(task => task.title || String(task.notes || '').slice(0, 120)).filter(Boolean);
+        setReportForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('周报', 'Weekly report')}`, highlights: previous.highlights.trim() ? previous.highlights : projectLogs.join('\n'), nextSteps: previous.nextSteps.trim() ? previous.nextSteps : projectTasks.join('\n') }));
         setView('communication');
-        setWritingAuxNotice(projectLogs.length ? L(`已从当前项目预填报告表单，并带入最近 ${projectLogs.length} 条项目日志作为亮点草稿；请继续补充下一步和备注。`, `Report form prefilled from this project with ${projectLogs.length} recent project logs as highlight drafts; add next steps and notes.`) : L('已从当前项目预填报告表单，请补充本周亮点、下一步和备注。', 'Report form prefilled from this project; add highlights, next steps and notes.'));
+        setWritingAuxNotice(projectLogs.length || projectTasks.length ? L(`已从当前项目预填报告表单：${projectLogs.length} 条最近项目日志作为亮点草稿，${projectTasks.length} 条未完成任务作为下一步草稿；请核对并补充备注。`, `Report form prefilled from this project: ${projectLogs.length} recent project logs as highlight drafts and ${projectTasks.length} open tasks as next-step drafts; review and add notes.`) : L('已从当前项目预填报告表单，请补充本周亮点、下一步和备注。', 'Report form prefilled from this project; add highlights, next steps and notes.'));
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
           const targetLabel = L('报告快速生成', 'Quick report generation');
@@ -3891,6 +3893,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-task-composer', onKeyDown: onTaskComposerKeyDown }, h('div', { className: 'rs-task-composer-grid' },
           h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, maxLength: 300, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
+          h('label', { className: 'rs-task-field' }, h('span', null, L('关联项目（可选）', 'Linked project (optional)')), h('select', { className: 'rs-task-input', value: taskProjectId, onChange: event => setTaskProjectId(event.target.value), 'aria-label': L('任务关联项目', 'Task project') }, h('option', { value: '' }, L('不关联', 'None')), ...projectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
           h('label', { className: 'rs-task-field' }, h('span', null, L('截止日', 'Due')), h('input', { type: 'date', className: 'rs-task-input', value: taskDue, onChange: event => setTaskDue(event.target.value), 'aria-label': L('任务截止日', 'Task due date') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('优先级', 'Priority')), h('select', { className: 'rs-task-input', value: taskPriority, onChange: event => setTaskPriority(event.target.value), 'aria-label': L('任务优先级', 'Task priority') }, ...taskPriorityOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
           h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: taskStatus, onChange: event => setTaskStatus(event.target.value), 'aria-label': L('新任务状态', 'New task status') }, ...taskStatusOptions.map(item => h('option', { key: item.id, value: item.id }, item.label)))),
