@@ -2509,6 +2509,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.power', payload);
         setStatsResult({ kind: 'power', result }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
       });
+      const packageReproductionNow = () => runDataFormTask(async () => {
+        if (!reproductionEditId) return;
+        const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
+        setDataFormNotice(L(`复现包已生成：${result.zipFile}（${result.entries} 项，${result.bytes} bytes，省略 ${(result.omitted || []).length} 项）`, `Reproduction package built: ${result.zipFile} (${result.entries} entries, ${result.bytes} bytes, ${(result.omitted || []).length} omitted)`)); refreshLibrary();
+      });
+      const exportExperiments = (format) => {
+        if (!experimentList.length) { showToast(L('当前筛选下没有可导出的实验。', 'No experiments match the current filter.'), 'error'); return; }
+        const stamp = new Date().toISOString().slice(0, 10);
+        if (format === 'json') {
+          triggerDownload(`research-experiments-${stamp}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), count: experimentList.length, experiments: experimentList }, null, 2) + '\n', 'application/json');
+        } else {
+          const keys = ['title', 'status', 'projectId', 'hypothesis', 'design', 'results', 'conclusion', 'updatedAt'];
+          const cell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+          triggerDownload(`research-experiments-${stamp}.csv`, '\uFEFF' + [keys.join(','), ...experimentList.map(item => keys.map(key => cell(item[key])).join(','))].join('\n') + '\n', 'text/csv;charset=utf-8');
+        }
+        showToast(L(`已导出 ${experimentList.length} 条实验（${format.toUpperCase()}）。`, `Exported ${experimentList.length} experiments (${format.toUpperCase()}).`));
+      };
       const verifyDatasetRecord = (datasetId) => runDataFormTask(async () => {
         const result = await callBridge('data.datasetVerify', { datasetId });
         const message = result.verified === true
@@ -3092,6 +3109,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !deviationForm.description.trim(), onClick: addProtocolDeviationNow }, L('记录偏离', 'Record deviation'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方协议开始编辑。', 'Choose a protocol above to start editing.'))) : null;
       const experimentEditorWorkbench = experimentList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('实验记录编辑器', 'Experiment editor') },
         h('h2', null, L('实验记录推进', 'Update experiment records')),
+        h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('导出当前筛选实验', 'Export filtered experiments')), h('button', { type: 'button', className: 'rs-btn', disabled: !experimentList.length, onClick: () => exportExperiments('csv') }, 'CSV'), h('button', { type: 'button', className: 'rs-btn', disabled: !experimentList.length, onClick: () => exportExperiments('json') }, 'JSON')),
         h('p', null, L('选择实验后推进状态、补充假设/设计/结果与结论；用于把实验从 planned 推到 running/completed/failed。', 'Choose an experiment to advance status and record hypothesis, design, results and conclusion.')),
         h('div', { className: 'rs-writing-section-list' }, ...experimentList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openExperimentEditor(item) }, `${item.title} · ${item.status || 'planned'}`))),
         experimentEditId ? h(React.Fragment, null,
@@ -3126,7 +3144,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('数据 URL', 'Data URL')), h('input', { type: 'text', value: reproductionEdit.dataUrl, maxLength: 2000, onChange: event => setReproductionEditField('dataUrl', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 3, value: reproductionEdit.notes, maxLength: 20000, onChange: event => setReproductionEditField('notes', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('论文报告指标 JSON（比较基线）', 'Reported metrics JSON (comparison baseline)')), h('textarea', { rows: 3, value: reproductionEdit.reportedMetrics, maxLength: 10000, placeholder: '{"accuracy":0.91,"f1":0.88}', onChange: event => setReproductionEditField('reportedMetrics', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveReproductionEdit }, L('保存复现项目', 'Save reproduction project'))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveReproductionEdit }, L('保存复现项目', 'Save reproduction project')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: packageReproductionNow }, L('打包复现 ZIP', 'Package reproduction ZIP'))),
           h('details', { className: 'rs-writing-checks' },
             h('summary', null, L('运行本地复现命令（谨慎）', 'Run local reproduction command (careful)')),
             h('p', null, L('命令会在当前复现项目目录内本地执行；仅运行你信任的命令。超时默认 300000ms，范围 100–1800000ms。', 'The command runs locally in the reproduction directory; only run commands you trust. Timeout 100–1800000ms, default 300000ms.')),
