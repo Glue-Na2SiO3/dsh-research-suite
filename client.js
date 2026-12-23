@@ -966,6 +966,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [failureForm, setFailureForm] = React.useState({ projectId: '', title: '', whatTried: '', symptom: '', cause: '', resolution: '', lesson: '', tagsText: '' });
       const [handoffTitle, setHandoffTitle] = React.useState('');
       const [handoffResult, setHandoffResult] = React.useState(null);
+      const [contributionList, setContributionList] = React.useState([]);
+      const [contributionStatus, setContributionStatus] = React.useState('idle');
+      const [contributionForm, setContributionForm] = React.useState({ projectId: '', manuscriptId: '', title: '', contributorsText: '' });
+      const [contributionExportResult, setContributionExportResult] = React.useState(null);
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -1336,6 +1340,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           } catch (error) {
             if (!alive) return;
             setLabCollabStatus('error'); setLabCollabError(error.message || String(error));
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, projectEditId, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'projects') return;
+        let alive = true;
+        setContributionStatus('loading');
+        (async () => {
+          try {
+            const response = await callBridge('lab.contributions', projectEditId ? { projectId: projectEditId } : {});
+            if (!alive) return;
+            setContributionList(Array.isArray(response.contributions) ? response.contributions : []); setContributionStatus('ready');
+          } catch (error) {
+            if (!alive) return;
+            setContributionStatus('error'); setLabCollabError(error.message || String(error));
           }
         })();
         return () => { alive = false; };
@@ -4959,6 +4979,60 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setLabCollabError(error.message || String(error)); }
         finally { setLabCollabBusy(false); }
       };
+      const creditRoleHints = 'conceptualization, data_curation, formal_analysis, funding_acquisition, investigation, methodology, project_administration, resources, software, supervision, validation, visualization, writing_original_draft, writing_review_editing';
+      const setContributionField = (key, value) => setContributionForm(previous => ({ ...previous, [key]: value }));
+      const refreshContributions = async () => {
+        try { const response = await callBridge('lab.contributions', projectEditId ? { projectId: projectEditId } : {}); setContributionList(Array.isArray(response.contributions) ? response.contributions : []); setContributionStatus('ready'); }
+        catch (error) { setContributionStatus('error'); setLabCollabError(error.message || String(error)); }
+      };
+      const loadContributionIntoForm = (record) => {
+        setContributionForm({ projectId: record.projectId || '', manuscriptId: record.manuscriptId || '', title: record.title || '', contributorsText: (record.contributors || []).map(person => [person.name || '', (person.roles || []).join(', '), person.affiliation || '', person.notes || ''].join(' | ')).join('\n') });
+        setContributionExportResult(null); setLabCollabError(''); setLabCollabNotice(L('已加载贡献矩阵，可修改后保存或导出。', 'Contribution matrix loaded; edit, save or export it.'));
+      };
+      const saveContributionsNow = async () => {
+        if (labCollabBusy) return;
+        const projectId = contributionForm.projectId || projectEditId || ''; const manuscriptId = contributionForm.manuscriptId || '';
+        if (!projectId && !manuscriptId) { setLabCollabError(L('请选择关联项目或手稿。', 'Choose a linked project or manuscript.')); return; }
+        const lines = contributionForm.contributorsText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length) { setLabCollabError(L('请至少填写一位贡献者，每行：姓名 | 角色（逗号分隔） | 单位 | 备注。', 'Enter at least one contributor as: name | roles (comma-separated) | affiliation | notes.')); return; }
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const contributors = lines.map((line, index) => {
+            const parts = line.split('|').map(value => value.trim());
+            if (!parts[0]) throw new Error(L(`第 ${index + 1} 行缺少贡献者姓名。`, `Contributor line ${index + 1} is missing a name.`));
+            return { name: parts[0], roles: (parts[1] || '').split(/[,，]/).map(role => role.trim().toLowerCase().replace(/[-\s]+/g, '_')).filter(Boolean), ...(parts[2] ? { affiliation: parts[2] } : {}), ...(parts.slice(3).join(' | ').trim() ? { notes: parts.slice(3).join(' | ').trim() } : {}) };
+          });
+          const result = await callBridge('lab.contributionsSave', { ...(projectId ? { projectId } : {}), ...(manuscriptId ? { manuscriptId } : {}), title: contributionForm.title.trim(), contributors });
+          const message = L(`贡献矩阵已保存：${result.contribution?.title || contributionForm.title || ''}（${contributors.length} 位贡献者）。`, `Contribution matrix saved: ${result.contribution?.title || contributionForm.title || ''} (${contributors.length} contributors).`);
+          setContributionForm(previous => ({ ...previous, title: '', contributorsText: '' })); setLabCollabNotice(message); showToast(message); await refreshContributions();
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
+      const exportContributionsNow = async (record) => {
+        if (!record || labCollabBusy) return;
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.contributionsExport', { ...(record.projectId ? { projectId: record.projectId } : {}), ...(record.manuscriptId ? { manuscriptId: record.manuscriptId } : {}) });
+          setContributionExportResult({ ...result, recordTitle: record.title || '' });
+          const message = L(`贡献声明已导出：${(result.files || []).length} 个文件。`, `Contribution statement exported: ${(result.files || []).length} file(s).`);
+          setLabCollabNotice(message); showToast(message);
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
+      const downloadContributionExportFile = async (file) => {
+        if (!file || labCollabBusy) return;
+        setLabCollabBusy(true); setLabCollabError(''); setLabCollabNotice('');
+        try {
+          const result = await callBridge('lab.exportFile', { path: file.path });
+          const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          const filename = String(file.path || 'contribution-export').split('/').pop();
+          triggerDownload(filename, bytes, result.mime || 'text/markdown;charset=utf-8');
+          const message = L(`已下载贡献导出文件：${filename}`, `Contribution export downloaded: ${filename}`);
+          setLabCollabNotice(message); showToast(message);
+        } catch (error) { setLabCollabError(error.message || String(error)); }
+        finally { setLabCollabBusy(false); }
+      };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
         const stamp = new Date().toISOString().slice(0, 10);
@@ -5100,9 +5174,33 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-check' }, `${L('任务', 'Tasks')}: ${handoffResult.tasks ?? 0} · ${L('未完成', 'open')}: ${handoffResult.openTasks ?? 0} · ${L('决策', 'decisions')}: ${handoffResult.decisions ?? 0} · ${L('失败教训', 'failure lessons')}: ${handoffResult.failures ?? 0} · ${L('日志', 'logs')}: ${handoffResult.logs ?? 0}`),
           handoffResult.handoffFile ? h('div', { className: 'rs-writing-check' }, `${L('文件', 'File')}: ${handoffResult.handoffFile}`) : null,
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: labCollabBusy || !handoffResult.handoffFile, onClick: downloadHandoffNow }, L('下载交接文档', 'Download handoff')))) : h('div', { className: 'rs-module-hint' }, L('尚未生成交接文档。可选择项目后生成。', 'No handoff generated yet. Select a scope and generate one.')));
+      const contributionsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('CRediT 贡献矩阵', 'CRediT contribution matrix') },
+        h('h2', null, L('CRediT 贡献矩阵', 'CRediT contribution matrix')),
+        h('p', null, L('按项目或手稿维护作者贡献角色（CRediT），每位贡献者一行：姓名 | 角色（逗号分隔） | 单位 | 备注。可保存、加载已有矩阵并导出作者贡献声明。', 'Maintain author contribution roles (CRediT) by project or manuscript. One contributor per line: name | roles (comma-separated) | affiliation | notes. Save, load existing matrices and export author contribution statements.')),
+        contributionStatus === 'loading' ? h('div', { className: 'rs-module-hint' }, L('正在读取贡献矩阵…', 'Loading contribution matrices…')) : null,
+        labCollabError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, labCollabError) : null,
+        labCollabNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, labCollabNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('矩阵标题（可选）', 'Matrix title (optional)')), h('input', { type: 'text', value: contributionForm.title, maxLength: 700, onChange: event => setContributionField('title', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（可选）', 'Linked project (optional)')), projectPicker(contributionForm.projectId || projectEditId || '', value => setContributionField('projectId', value))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('关联手稿（可选）', 'Linked manuscript (optional)')), h('select', { value: contributionForm.manuscriptId, onChange: event => setContributionField('manuscriptId', event.target.value) }, h('option', { value: '' }, L('不关联手稿', 'No manuscript')), ...rawManuscriptList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('贡献者（每行：姓名 | 角色 | 单位 | 备注）', 'Contributors (one per line: name | roles | affiliation | notes)')), h('textarea', { rows: 5, value: contributionForm.contributorsText, onChange: event => setContributionField('contributorsText', event.target.value), placeholder: '张三 | conceptualization, writing_original_draft | 某大学 | 主要设计\n李四 | formal_analysis, data_curation | 某研究所' })),
+          h('div', { className: 'rs-module-hint rs-writing-field-wide' }, `${L('可用 CRediT 角色', 'Available CRediT roles')}: ${creditRoleHints}`)),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: labCollabBusy || !contributionForm.contributorsText.trim(), onClick: saveContributionsNow }, L('保存贡献矩阵', 'Save contribution matrix'))),
+        h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('当前范围贡献矩阵', 'Contribution matrices in scope')}: ${contributionList.length}`),
+          contributionList.length ? h('div', { className: 'rs-contribution-list' }, ...contributionList.map(record => h('div', { key: `contribution-${record.id}`, className: 'rs-writing-check' },
+            h('span', null, `${record.title || L('未命名贡献矩阵', 'Untitled contribution matrix')} · ${record.projectId ? `${L('项目', 'project')}: ${record.projectId}` : ''}${record.projectId && record.manuscriptId ? ' · ' : ''}${record.manuscriptId ? `${L('手稿', 'manuscript')}: ${record.manuscriptId}` : ''} · ${(record.contributors || []).map(person => `${person.name} [${(person.roles || []).join(', ')}]`).join('; ')}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: labCollabBusy, onClick: () => loadContributionIntoForm(record) }, L('加载', 'Load')),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: labCollabBusy, onClick: () => exportContributionsNow(record) }, L('导出贡献声明', 'Export statement'))))) : (contributionStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('当前范围还没有贡献矩阵。填写贡献者后保存。', 'No contribution matrices in this scope yet. Add contributors and save.')) : null)),
+        contributionExportResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('贡献声明已导出', 'Contribution statement exported')}${contributionExportResult.recordTitle ? `: ${contributionExportResult.recordTitle}` : ''}`),
+          (contributionExportResult.files || []).map(file => h('div', { key: `contribution-export-${file.path}`, className: 'rs-writing-check' },
+            h('span', null, `${file.path}${file.format ? ` · ${file.format}` : ''}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: labCollabBusy, onClick: () => downloadContributionExportFile(file) }, L('下载', 'Download'))))) : null);
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench, researchHandoffWorkbench));
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench, researchHandoffWorkbench, contributionsWorkbench));
       const communicationProposalModule = proposalModule;
       const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content')))), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
