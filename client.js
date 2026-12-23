@@ -829,6 +829,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [dataFormBusy, setDataFormBusy] = React.useState(false);
       const [dataFormError, setDataFormError] = React.useState('');
       const [dataFormNotice, setDataFormNotice] = React.useState('');
+      const [statsForm, setStatsForm] = React.useState({ path: '', valueColumn: '', groupColumn: '', test: 'auto', xColumn: '', yColumn: '', method: 'auto', powerDesign: 'two_sample_t', effectSize: '0.5', p1: '0.3', p2: '0.4', nPerGroup: '', kGroups: '3', alpha: '0.05', desiredPower: '0.8' });
+      const [statsResult, setStatsResult] = React.useState(null);
+      const [statsBusy, setStatsBusy] = React.useState(false);
+      const [statsError, setStatsError] = React.useState('');
+      const [statsNotice, setStatsNotice] = React.useState('');
       const [protocolEditId, setProtocolEditId] = React.useState('');
       const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '' });
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
@@ -2347,6 +2352,38 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReproductionComparisons(prev => [...prev, result.comparison]);
         setDataFormNotice(L(`复现比较完成：${result.comparison?.verdict || '已完成'}（匹配 ${result.comparison?.matched ?? 0}，可比 ${result.comparison?.comparable ?? 0}）。`, `Reproduction comparison finished: ${result.comparison?.verdict || 'done'} (matched ${result.comparison?.matched ?? 0}, comparable ${result.comparison?.comparable ?? 0}).`)); refreshLibrary();
       });
+      const runStatsTask = async (operation) => {
+        if (statsBusy) return;
+        setStatsBusy(true); setStatsError(''); setStatsNotice('');
+        try { await operation(); } catch (error) { setStatsError(error.message || String(error)); } finally { setStatsBusy(false); }
+      };
+      const setStatsField = (key, value) => setStatsForm(prev => ({ ...prev, [key]: value }));
+      const statsNumber = (value) => {
+        if (value === '' || value === null || value === undefined) return undefined;
+        const number = Number(value); return Number.isFinite(number) ? number : undefined;
+      };
+      const runCompareAnalysis = () => runStatsTask(async () => {
+        const pathValue = statsForm.path.trim(); const valueColumn = statsForm.valueColumn.trim(); const groupColumn = statsForm.groupColumn.trim();
+        if (!pathValue || !valueColumn || !groupColumn) throw new Error(L('组间比较需要数据路径、数值列和分组列。', 'Group comparison requires path, value column and group column.'));
+        const result = await callBridge('data.compare', { path: pathValue, valueColumn, groupColumn, test: statsForm.test });
+        setStatsResult({ kind: 'compare', result }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.'));
+      });
+      const runCorrelateAnalysis = () => runStatsTask(async () => {
+        const pathValue = statsForm.path.trim(); const xColumn = statsForm.xColumn.trim(); const yColumn = statsForm.yColumn.trim();
+        if (!pathValue || !xColumn || !yColumn) throw new Error(L('相关分析需要数据路径、X 列和 Y 列。', 'Correlation requires path, X column and Y column.'));
+        const result = await callBridge('data.correlate', { path: pathValue, xColumn, yColumn, method: statsForm.method });
+        setStatsResult({ kind: 'correlate', result }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.'));
+      });
+      const runPowerCalc = () => runStatsTask(async () => {
+        const design = statsForm.powerDesign;
+        const payload = { design, alpha: statsNumber(statsForm.alpha), desiredPower: statsNumber(statsForm.desiredPower) };
+        if (design === 'two_sample_t' || design === 'one_way_anova' || design === 'correlation') payload.effectSize = statsNumber(statsForm.effectSize);
+        if (design === 'two_proportions') { payload.p1 = statsNumber(statsForm.p1); payload.p2 = statsNumber(statsForm.p2); }
+        if (design === 'one_way_anova') payload.kGroups = statsNumber(statsForm.kGroups);
+        if (statsForm.nPerGroup.trim() !== '') payload.nPerGroup = statsNumber(statsForm.nPerGroup);
+        const result = await callBridge('data.power', payload);
+        setStatsResult({ kind: 'power', result }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
+      });
       const verifyDatasetRecord = (datasetId) => runDataFormTask(async () => {
         const result = await callBridge('data.datasetVerify', { datasetId });
         const message = result.verified === true
@@ -2804,6 +2841,43 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验假设', 'Hypothesis')), h('textarea', { rows: 2, value: experimentForm.hypothesis, maxLength: 10000, onChange: event => setExperimentField('hypothesis', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('实验设计', 'Design')), h('textarea', { rows: 3, value: experimentForm.design, maxLength: 20000, onChange: event => setExperimentField('design', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !experimentForm.title.trim(), onClick: addExperimentFromForm }, L('保存实验', 'Save experiment'))))));
+      const statsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('统计分析工作台', 'Statistical analysis workbench') },
+        h('h2', null, L('统计分析工作台', 'Statistical analysis workbench')),
+        h('p', null, L('对本地数据结构进行组间比较、相关分析或功效/样本量计算；结果来自本地 Python 统计脚本，请结合研究设计解释。', 'Run group comparison, correlation or power/sample-size analysis on local data; results come from the local Python statistics script and must be interpreted with the study design.')),
+        statsError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, statsError) : null,
+        statsNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, statsNotice) : null,
+        h('div', { className: 'rs-record-grid' },
+          h('article', { className: 'rs-record-card' },
+            h('h3', null, L('组间比较', 'Group comparison')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('数据路径 *', 'Data path *')), h('input', { type: 'text', value: statsForm.path, maxLength: 2000, placeholder: 'data/scores.csv', onChange: event => setStatsField('path', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('数值列 *', 'Value column *')), h('input', { type: 'text', value: statsForm.valueColumn, maxLength: 300, placeholder: 'score', onChange: event => setStatsField('valueColumn', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('分组列 *', 'Group column *')), h('input', { type: 'text', value: statsForm.groupColumn, maxLength: 300, placeholder: 'group', onChange: event => setStatsField('groupColumn', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('检验方法', 'Test')), h('select', { value: statsForm.test, onChange: event => setStatsField('test', event.target.value) }, ...['auto', 'welch', 'student', 'mannwhitney', 'anova', 'kruskal'].map(test => h('option', { key: test, value: test }, test))))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runCompareAnalysis }, L('运行组间比较', 'Run comparison')))),
+          h('article', { className: 'rs-record-card' },
+            h('h3', null, L('相关与线性拟合', 'Correlation & linear fit')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('数据路径 *', 'Data path *')), h('input', { type: 'text', value: statsForm.path, maxLength: 2000, placeholder: 'data/scores.csv', onChange: event => setStatsField('path', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('X 列 *', 'X column *')), h('input', { type: 'text', value: statsForm.xColumn, maxLength: 300, onChange: event => setStatsField('xColumn', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('Y 列 *', 'Y column *')), h('input', { type: 'text', value: statsForm.yColumn, maxLength: 300, onChange: event => setStatsField('yColumn', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('方法', 'Method')), h('select', { value: statsForm.method, onChange: event => setStatsField('method', event.target.value) }, ...['auto', 'pearson', 'spearman', 'kendall'].map(method => h('option', { key: method, value: method }, method))))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runCorrelateAnalysis }, L('运行相关分析', 'Run correlation')))),
+          h('article', { className: 'rs-record-card' },
+            h('h3', null, L('功效与样本量', 'Power & sample size')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('设计/检验', 'Design/test')), h('select', { value: statsForm.powerDesign, onChange: event => setStatsField('powerDesign', event.target.value) }, ...['two_sample_t', 'one_way_anova', 'two_proportions', 'correlation'].map(design => h('option', { key: design, value: design }, design)))),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('效应量（t/ANOVA/correlation）', 'Effect size (t/ANOVA/correlation)')), h('input', { type: 'number', step: 'any', value: statsForm.effectSize, onChange: event => setStatsField('effectSize', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('p1（两组比例）', 'p1 (proportions)')), h('input', { type: 'number', step: 'any', value: statsForm.p1, onChange: event => setStatsField('p1', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('p2（两组比例）', 'p2 (proportions)')), h('input', { type: 'number', step: 'any', value: statsForm.p2, onChange: event => setStatsField('p2', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('组数 k（ANOVA）', 'k groups (ANOVA)')), h('input', { type: 'number', value: statsForm.kGroups, onChange: event => setStatsField('kGroups', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('每组 n（可选）', 'n per group (optional)')), h('input', { type: 'number', value: statsForm.nPerGroup, onChange: event => setStatsField('nPerGroup', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('alpha', 'Alpha')), h('input', { type: 'number', step: 'any', value: statsForm.alpha, onChange: event => setStatsField('alpha', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('目标 power', 'Desired power')), h('input', { type: 'number', step: 'any', value: statsForm.desiredPower, onChange: event => setStatsField('desiredPower', event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runPowerCalc }, L('计算功效/样本量', 'Calculate power / n'))))),
+        statsResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsResult.kind}`),
+          h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2))) : null);
       const protocolEditorWorkbench = protocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor') },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
         h('p', null, L('选择协议后修改状态、目标、假设、材料与步骤；保存会生成新版本。可记录偏离并导出 Markdown/JSON。', 'Choose a protocol to edit status, objective, hypothesis, materials and steps; each save creates a new version. Record deviations and export Markdown/JSON.')),
@@ -2930,7 +3004,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
         h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
-        null, h(React.Fragment, null, dataQuickWorkbench, protocolExperimentWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
+        null, h(React.Fragment, null, dataQuickWorkbench, protocolExperimentWorkbench, statsWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
