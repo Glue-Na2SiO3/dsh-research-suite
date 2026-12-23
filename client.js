@@ -1039,6 +1039,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => {
         if (!mode) return;
         const onKeyDown = (event) => {
+        if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setPaletteOpen(false); setSettingsOpen(false); return; }
         if (event.key === 'Escape') {
           if (quickNavOpen) setQuickNavOpen(false);
           else if (paletteOpen) setPaletteOpen(false);
@@ -1807,7 +1808,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setQuickNavOpen(open => !open); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump')),
+          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump')),
           h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
