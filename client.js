@@ -959,6 +959,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
       const [experimentEditId, setExperimentEditId] = React.useState('');
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
+      const [experimentEditProjectId, setExperimentEditProjectId] = React.useState('');
       const [submissionForm, setSubmissionForm] = React.useState({ title: '', venue: '', manuscriptId: '', guideline: 'GENERIC', status: 'preparing', deadline: '', notes: '' });
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
@@ -2941,6 +2942,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const openExperimentEditor = (experiment) => {
         setExperimentEditId(experiment.id || '');
+        setExperimentEditProjectId(experiment.projectId || '');
         setExperimentEdit({ title: experiment.title || '', status: experiment.status || 'planned', hypothesis: experiment.hypothesis || '', design: experiment.design || '', results: experiment.results || '', conclusion: experiment.conclusion || '', variables: (experiment.variables || []).join('\n'), metrics: (experiment.metrics || []).join('\n') });
         setDataFormError(''); setDataFormNotice('');
       };
@@ -2951,6 +2953,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.experimentUpdate', { experimentId: experimentEditId, patch: { title, status: experimentEdit.status, hypothesis: experimentEdit.hypothesis.trim(), design: experimentEdit.design.trim(), results: experimentEdit.results.trim(), conclusion: experimentEdit.conclusion.trim(), variables: experimentEdit.variables.split(/\r?\n/).map(line => line.trim()).filter(Boolean), metrics: experimentEdit.metrics.split(/\r?\n/).map(line => line.trim()).filter(Boolean) } });
         setExperimentEdit({ title: result.title || '', status: result.status || 'planned', hypothesis: result.hypothesis || '', design: result.design || '', results: result.results || '', conclusion: result.conclusion || '', variables: (result.variables || []).join('\n'), metrics: (result.metrics || []).join('\n') });
         setDataFormNotice(L('实验记录已更新。', 'Experiment record updated.')); refreshLibrary();
+      });
+      const saveExperimentConclusionAsClaim = () => runDataFormTask(async () => {
+        if (!experimentEditId) return;
+        const conclusion = experimentEdit.conclusion.trim();
+        if (conclusion.length < 4) { setDataFormError(L('请先填写至少 4 个字符的实验结论。', 'Enter an experiment conclusion of at least 4 characters first.')); return; }
+        const result = await callBridge('workspace.claimAdd', { text: conclusion.slice(0, 5000), status: 'hypothesis', confidence: 3, ...(experimentEditProjectId ? { projectId: experimentEditProjectId } : {}) });
+        const message = L(`已将实验结论保存为待检验主张：${clip(result.text || conclusion, 120)}`, `Experiment conclusion saved as a claim to test: ${clip(result.text || conclusion, 120)}`);
+        setDataFormNotice(message); showToast(message); refreshLibrary();
       });
       const setReproductionField = (key, value) => setReproductionForm(prev => ({ ...prev, [key]: value }));
       const setReproductionEditField = (key, value) => setReproductionEdit(prev => ({ ...prev, [key]: value }));
@@ -3784,7 +3794,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('变量（每行一个）', 'Variables (one per line)')), h('textarea', { rows: 2, value: experimentEdit.variables, maxLength: 10000, onChange: event => setExperimentEditField('variables', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('指标（每行一个）', 'Metrics (one per line)')), h('textarea', { rows: 2, value: experimentEdit.metrics, maxLength: 10000, onChange: event => setExperimentEditField('metrics', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveExperimentEdit }, L('保存实验进展', 'Save experiment update')))) : h('div', { className: 'rs-module-hint' }, L('选择上方实验记录开始编辑。', 'Choose an experiment above to start editing.'))) : null;
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveExperimentEdit }, L('保存实验进展', 'Save experiment update')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, title: L('把当前结论文本转为一条 hypothesis 主张，置信度为 3，并继承实验关联项目', 'Save the current conclusion text as a hypothesis claim with confidence 3 and the experiment project link'), onClick: saveExperimentConclusionAsClaim }, L('结论保存为主张', 'Save conclusion as claim')))) : h('div', { className: 'rs-module-hint' }, L('选择上方实验记录开始编辑。', 'Choose an experiment above to start editing.'))) : null;
       const reproductionStatusOptions = ['planning', 'in_progress', 'completed', 'failed', 'abandoned'];
       const reproductionWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('复现实验项目', 'Reproduction projects') },
         h('h2', null, L('复现实验项目', 'Reproduction projects')),
