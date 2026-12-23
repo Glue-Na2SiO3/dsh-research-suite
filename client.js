@@ -911,6 +911,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [projectForm, setProjectForm] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
       const [projectEditId, setProjectEditId] = React.useState('');
       const [projectEdit, setProjectEdit] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
+      const [projectBundleInfo, setProjectBundleInfo] = React.useState(null);
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -2264,6 +2265,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openProjectEditor = (project) => {
         setProjectEditId(project.id || '');
         setProjectEdit({ title: project.title || '', question: project.question || '', description: project.description || '', field: project.field || '', targetVenue: project.targetVenue || '', deadline: project.deadline || '', status: project.status || 'planning' });
+        setProjectBundleInfo(null);
         setRecordError(''); setRecordNotice('');
       };
       const saveProjectEdit = () => runRecordTask(async () => {
@@ -4072,6 +4074,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
         h('div', { className: 'rs-writing-check' }, linkedProjectTotal ? linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ') : L('还没有关联记录。可以从当前项目直接创建并预填：', 'No linked records yet. Create and prefill directly from this project:')),
+        projectBundleInfo && projectBundleInfo.projectId === projectEditId ? h('div', { className: 'rs-writing-check' }, `${L('最近导出', 'Last export')}: ${projectBundleInfo.filename} · ${projectBundleInfo.total} ${L('条关联记录', 'linked records')} · ${shortDate(projectBundleInfo.exportedAt)}${projectBundleInfo.summary ? ` · ${projectBundleInfo.summary}` : ''}`) : null,
         ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => group.open ? h('button', { type: 'button', className: 'rs-writing-check rs-linked-record-btn', key: `project-link-${group.key}-${item.id}`, onClick: () => group.open(item) }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)} →`) : h('div', { className: 'rs-writing-check', key: `project-link-${group.key}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`))),
         linkedProjectTotal ? null : h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareReportFromProject }, L('周报', 'Weekly report')),
@@ -4088,8 +4091,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const linked = Object.fromEntries(linkedProjectGroups.map(group => [group.key, group.items]));
         const counts = Object.fromEntries(linkedProjectGroups.map(group => [group.key, group.items.length]));
         const bundle = { format: 'research-project-bundle-v1', exportedAt: new Date().toISOString(), project: { id: projectEditId, ...projectEdit }, counts, linked };
-        triggerDownload(`research-project-${projectEditId}-bundle-${stamp}.json`, JSON.stringify(bundle, null, 2) + '\n', 'application/json');
-        setRecordNotice(L(`已导出项目资料包：${linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0)} 条关联记录。`, `Project bundle exported: ${linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0)} linked records.`));
+        const filename = `research-project-${projectEditId}-bundle-${stamp}.json`; const total = linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0);
+        triggerDownload(filename, JSON.stringify(bundle, null, 2) + '\n', 'application/json');
+        setProjectBundleInfo({ projectId: projectEditId, filename, total, counts, summary: linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · '), exportedAt: bundle.exportedAt });
+        setRecordNotice(L(`已导出项目资料包：${total} 条关联记录。`, `Project bundle exported: ${total} linked records.`));
         showToast(L('已导出项目资料包 JSON。', 'Project bundle JSON exported.'));
       };
       const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management') },
