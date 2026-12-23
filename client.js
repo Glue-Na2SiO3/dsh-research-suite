@@ -230,6 +230,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-palette-panel { position:absolute; top:48px; right:0; z-index:30; width:min(360px, calc(100vw - 32px)); padding:17px; border-radius:16px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); background:var(--rs-surface, rgba(20,28,38,.97)); box-shadow:0 24px 64px var(--rs-shadow, rgba(0,0,0,.35)); backdrop-filter: blur(18px); }
       .rs-palette-title { display:flex; align-items:center; justify-content:space-between; margin:0 0 3px; font-size:14px; font-weight:650; }
       .rs-palette-sub { margin:0 0 13px; font-size:11px; line-height:1.6; color:var(--rs-muted, #aab4c0); }
+      .rs-quicknav-panel { width:min(470px, calc(100vw - 32px)); max-height:min(76vh, 640px); overflow:auto; }
+      .rs-quicknav-search { width:100%; box-sizing:border-box; margin-bottom:10px; padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; }
+      .rs-quicknav-search:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.12)); }
+      .rs-quicknav-list { display:flex; flex-direction:column; gap:5px; }
+      .rs-quicknav-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:8px 10px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--rs-text, inherit); font:inherit; text-align:left; cursor:pointer; transition:background .16s ease, border-color .16s ease, transform .16s ease; }
+      .rs-quicknav-item:hover, .rs-quicknav-item:focus-visible { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-border, rgba(127,127,127,.25)); outline:none; transform:translateX(2px); }
+      .rs-quicknav-copy { display:flex; flex-direction:column; gap:1px; min-width:0; }
+      .rs-quicknav-copy strong { font-size:11px; line-height:1.4; }
+      .rs-quicknav-copy span { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; }
+      .rs-quicknav-go { flex:0 0 auto; color:var(--rs-muted, #aab4c0); }
+      @media (prefers-reduced-motion:reduce) { .rs-quicknav-item { transition:none; } .rs-quicknav-item:hover, .rs-quicknav-item:focus-visible { transform:none; } }
       .rs-theme-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
       .rs-theme-option { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); background:transparent; color:var(--rs-text, inherit); font:inherit; font-size:12px; cursor:pointer; text-align:left; }
       .rs-theme-option:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); }
@@ -755,6 +766,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const [customAccent, setCustomAccent] = React.useState(() => readStored(ACCENT_KEY, '') || '');
       const [paletteOpen, setPaletteOpen] = React.useState(false);
+      const [quickNavOpen, setQuickNavOpen] = React.useState(false);
+      const [quickNavQuery, setQuickNavQuery] = React.useState('');
       const [showScrollTop, setShowScrollTop] = React.useState(false);
       const [toast, setToast] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
@@ -1027,7 +1040,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!mode) return;
         const onKeyDown = (event) => {
         if (event.key === 'Escape') {
-          if (paletteOpen) setPaletteOpen(false);
+          if (quickNavOpen) setQuickNavOpen(false);
+          else if (paletteOpen) setPaletteOpen(false);
           else if (settingsOpen) setSettingsOpen(false);
           else store.set(false);
         }
@@ -1035,7 +1049,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, settingsOpen, store]);
+      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -1748,6 +1762,44 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, h('span', null, L('最近界面历史', 'Recent UI history')), h('span', { className: 'rs-ann-count' }, String(activityLog.length))),
           activityLog.length ? h('div', { className: 'rs-settings-history' }, ...activityLog.slice(0, 12).map((item, index) => h('div', { className: 'rs-settings-history-row', key: index }, h('span', { className: 'rs-settings-history-time' }, String(item.at || '').replace('T', ' ').slice(5, 16)), h('span', { className: 'rs-settings-history-detail' }, `${item.kind || 'event'} · ${item.kind === 'view' ? (activityViewLabel[item.detail] || item.detail) : (item.detail || '')}`)))) : h('div', { className: 'rs-module-hint' }, L('还没有界面历史。切换工作区或更新任务后会记录在这里。', 'No UI history yet. Switch views or update a task to record it here.'))),
         advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
+      const quickNavItems = [
+        { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
+        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器与图表图库', 'Search, library, reader and figure gallery'), view: 'library', keywords: 'library paper reader 文献 阅读' },
+        { id: 'data', label: L('数据与实验', 'Data & experiments'), hint: L('数据集、统计、协议、实验、复现与设计', 'Datasets, statistics, protocols, experiments, reproduction and design'), view: 'data', keywords: 'data experiment stats protocol reproduction design 数据 实验 统计 协议 复现 设计' },
+        { id: 'writing', label: L('写作与投稿', 'Writing & submission'), hint: L('手稿、投稿、申报书与报告', 'Manuscripts, submissions, proposals and reports'), view: 'writing', keywords: 'writing manuscript submission proposal report 写作 手稿 投稿 申报 报告' },
+        { id: 'projects', label: L('项目与证据', 'Projects & evidence'), hint: L('项目、日志、主张、知识卡与任务板', 'Projects, logs, claims, knowledge cards and task board'), view: 'projects', keywords: 'project claim log knowledge task 项目 主张 日志 知识 任务' },
+        { id: 'communication', label: L('汇报与申报', 'Communication & proposals'), hint: L('申报书、报告与汇报模板', 'Proposals, reports and communication templates'), view: 'communication', keywords: 'communication proposal report 汇报 申报 报告' },
+        { id: 'integrity', label: L('科研规范', 'Research integrity'), hint: L('证据台账、核验与规范工具', 'Evidence ledger, verification and integrity tools'), view: 'integrity', keywords: 'integrity evidence verify 规范 证据 核验' },
+        { id: 'data-quick', label: L('数据与实验快速录入', 'Quick data & experiment entry'), hint: L('快速创建数据集/协议/实验/复现/设计', 'Quickly create datasets, protocols, experiments, reproductions and designs'), view: 'data', workbench: L('数据与实验快速录入', 'Quick data & experiment entry'), keywords: 'quick create 快速 新建' },
+        { id: 'dataset-editor', label: L('数据集管理', 'Dataset management'), hint: L('编辑元数据、数据字典与 provenance', 'Edit metadata, data dictionary and provenance'), view: 'data', workbench: L('数据集管理', 'Dataset management'), keywords: 'dataset dictionary provenance 数据集 数据字典 provenance' },
+        { id: 'stats', label: L('统计分析工作台', 'Statistical analysis workbench'), hint: L('组间比较、相关分析与功效计算', 'Group comparison, correlation and power analysis'), view: 'data', workbench: L('统计分析工作台', 'Statistical analysis workbench'), keywords: 'stats statistics power correlation anova 统计 相关 功效' },
+        { id: 'protocol-editor', label: L('协议编辑器', 'Protocol editor'), hint: L('创建、编辑协议、偏离与导出', 'Create, edit, record deviations and export protocols'), view: 'data', workbench: L('协议编辑器', 'Protocol editor'), keywords: 'protocol 协议 偏离' },
+        { id: 'experiment-editor', label: L('实验记录编辑器', 'Experiment editor'), hint: L('变量、指标、结果与结论', 'Variables, metrics, results and conclusions'), view: 'data', workbench: L('实验记录编辑器', 'Experiment editor'), keywords: 'experiment 实验 变量 指标' },
+        { id: 'reproduction', label: L('复现实验项目', 'Reproduction projects'), hint: L('环境、运行、比较与 ZIP 打包', 'Environment, runs, comparison and ZIP packaging'), view: 'data', workbench: L('复现实验项目', 'Reproduction projects'), keywords: 'reproduction repro 复现 打包' },
+        { id: 'design', label: L('研究设计与预注册', 'Study design & preregistration'), hint: L('结局、样本量、伦理与预注册快照', 'Outcomes, sample size, ethics and preregistration snapshots'), view: 'data', workbench: L('研究设计与预注册', 'Study design & preregistration'), keywords: 'design preregister ethics 设计 预注册 伦理' },
+        { id: 'manuscript', label: L('手稿工作台', 'Manuscript workbench'), hint: L('元数据、章节、预检、导出与快照', 'Metadata, sections, preflight, exports and snapshots'), view: 'writing', workbench: L('手稿工作台', 'Manuscript workbench'), keywords: 'manuscript writing 手稿 写作 章节' },
+        { id: 'submission', label: L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'), hint: L('清单、审稿意见、回复与投稿包', 'Checklist, reviewer comments, responses and package'), view: 'writing', workbench: L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'), keywords: 'submission reviewer checklist 投稿 审稿 清单' },
+        { id: 'proposal', label: L('申报书编辑器', 'Proposal editor'), hint: L('章节、项目关联、预检与导出', 'Sections, project links, preflight and exports'), view: 'writing', workbench: L('申报书编辑器', 'Proposal editor'), keywords: 'proposal grant 申报书 项目' },
+        { id: 'knowledge', label: L('知识卡片与概念图', 'Knowledge cards & concept graph'), hint: L('卡片编辑、复习队列与图谱导出', 'Card editing, review queue and graph exports'), view: 'projects', workbench: L('知识卡片与概念图', 'Knowledge cards & concept graph'), keywords: 'knowledge card concept graph 知识 卡片 概念图' },
+        { id: 'project', label: L('科研项目管理', 'Research project management'), hint: L('项目元数据、关联记录与进度', 'Project metadata, linked records and progress'), view: 'projects', workbench: L('科研项目管理', 'Research project management'), keywords: 'project manager 项目 管理' },
+      ];
+      const quickNavNeedle = quickNavQuery.trim().toLowerCase();
+      const filteredQuickNavItems = quickNavItems.filter(item => !quickNavNeedle || `${item.label} ${item.hint} ${item.keywords}`.toLowerCase().includes(quickNavNeedle));
+      const jumpToQuickNavItem = (item) => {
+        setQuickNavOpen(false); setQuickNavQuery(''); setView(item.view);
+        if (!item.workbench) return;
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
+          const nodes = root.querySelectorAll('.rs-writing-workbench'); let target = null;
+          for (const node of nodes) { if (node.getAttribute('aria-label') === item.workbench) { target = node; break; } }
+          if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 160);
+      };
+      const quickNavPanel = quickNavOpen ? h('div', { className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
+        h('div', { className: 'rs-palette-title' }, h('span', null, L('快速前往', 'Quick jump')), h('span', { className: 'rs-ann-count' }, `${filteredQuickNavItems.length}/${quickNavItems.length}`)),
+        h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台或功能关键词，点击即可跳转并滚动定位。', 'Search pages, workbenches or feature keywords; click to jump and scroll into place.')),
+        h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索：手稿、数据集、复现…', 'Search: manuscript, dataset, reproduction…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => setQuickNavQuery(event.target.value) }),
+        filteredQuickNavItems.length ? h('div', { className: 'rs-quicknav-list' }, ...filteredQuickNavItems.map(item => h('button', { type: 'button', className: 'rs-quicknav-item', key: `quicknav-${item.id}`, onClick: () => jumpToQuickNavItem(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, item.label), h('span', null, item.hint)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')))) : h('div', { className: 'rs-module-hint' }, L('没有匹配的页面或工作台。', 'No matching pages or workbenches.'))) : null;
       const header = h('header', { className: 'rs-topbar' },
         h('div', { className: 'rs-brand' },
           h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
@@ -1755,11 +1807,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setQuickNavOpen(open => !open); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump')),
+          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
             h('span', { 'aria-hidden': true }, '⌄')),
-          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
           h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') },
             h('span', { 'aria-hidden': true }, '↩ '),
             h('span', { className: 'rs-return-label' }, t('returnFull'))),
@@ -1779,7 +1832,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                 h('input', { type: 'color', value: hasCustomAccent ? customAccent : (vars.accent.startsWith('#') ? vars.accent : '#6db8ff'), 'aria-label': t('customAccent'), onChange: event => setCustomAccent(event.target.value) }))),
             h('div', { className: 'rs-color-row', style: { marginTop: '8px', paddingTop: '8px', borderTop: '0' } },
               h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null,
-          settingsPanel));
+          settingsPanel, quickNavPanel));
 
       const areaCopy = {
         literature: {
