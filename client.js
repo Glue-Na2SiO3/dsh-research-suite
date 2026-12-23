@@ -801,6 +801,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [manuscriptMetaVenue, setManuscriptMetaVenue] = React.useState('');
       const [manuscriptMetaStatus, setManuscriptMetaStatus] = React.useState('draft');
       const [manuscriptMetaAbstract, setManuscriptMetaAbstract] = React.useState('');
+      const [manuscriptMetaAuthors, setManuscriptMetaAuthors] = React.useState('');
+      const [manuscriptMetaKeywords, setManuscriptMetaKeywords] = React.useState('');
+      const [manuscriptMetaCitationStyle, setManuscriptMetaCitationStyle] = React.useState('apa');
       const [manuscriptSectionId, setManuscriptSectionId] = React.useState('');
       const [manuscriptSectionTitle, setManuscriptSectionTitle] = React.useState('');
       const [manuscriptSectionContent, setManuscriptSectionContent] = React.useState('');
@@ -1948,6 +1951,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setManuscriptId(manuscript.id); setManuscriptDraft(manuscript);
         setManuscriptMetaTitle(manuscript.title || ''); setManuscriptMetaVenue(manuscript.venue || '');
         setManuscriptMetaStatus(manuscript.status || 'draft'); setManuscriptMetaAbstract(manuscript.abstract || '');
+        setManuscriptMetaAuthors((manuscript.authors || []).join(', ')); setManuscriptMetaKeywords((manuscript.keywords || []).join(', '));
+        setManuscriptMetaCitationStyle(manuscript.citationStyle || 'apa');
         const first = (manuscript.sections || [])[0];
         setManuscriptSectionId(first ? first.id : ''); setManuscriptSectionTitle(first ? first.title : ''); setManuscriptSectionContent(first ? first.content : '');
         setManuscriptPreflight(null);
@@ -1974,9 +1979,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const saveManuscriptMetadata = () => runManuscriptTask(async () => {
         if (!manuscriptId) return;
         const title = manuscriptMetaTitle.trim(); if (!title) { setManuscriptError(L('手稿标题不能为空。', 'Manuscript title is required.')); return; }
-        const result = await callBridge('writing.manuscriptUpdate', { manuscriptId, patch: { title, venue: manuscriptMetaVenue.trim(), status: manuscriptMetaStatus, abstract: manuscriptMetaAbstract } });
+        const splitList = text => String(text || '').split(/[,，\n]/).map(item => item.trim()).filter(Boolean);
+        const result = await callBridge('writing.manuscriptUpdate', { manuscriptId, patch: { title, venue: manuscriptMetaVenue.trim(), status: manuscriptMetaStatus, abstract: manuscriptMetaAbstract, authors: splitList(manuscriptMetaAuthors), keywords: splitList(manuscriptMetaKeywords), citationStyle: manuscriptMetaCitationStyle } });
         setManuscriptDraft(result.manuscript); setManuscriptMetaTitle(result.manuscript.title || ''); setManuscriptMetaVenue(result.manuscript.venue || '');
         setManuscriptMetaStatus(result.manuscript.status || 'draft'); setManuscriptMetaAbstract(result.manuscript.abstract || '');
+        setManuscriptMetaAuthors((result.manuscript.authors || []).join(', ')); setManuscriptMetaKeywords((result.manuscript.keywords || []).join(', '));
+        setManuscriptMetaCitationStyle(result.manuscript.citationStyle || 'apa');
         setManuscriptNotice(L('手稿元数据已保存。', 'Manuscript metadata saved.')); refreshLibrary();
       });
       const saveManuscriptSection = () => runManuscriptTask(async () => {
@@ -3248,6 +3256,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('手稿标题 *', 'Manuscript title *')), h('input', { type: 'text', value: manuscriptMetaTitle, maxLength: 500, onChange: event => setManuscriptMetaTitle(event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: manuscriptMetaVenue, maxLength: 500, onChange: event => setManuscriptMetaVenue(event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('稿件状态', 'Status')), h('select', { value: manuscriptMetaStatus, onChange: event => setManuscriptMetaStatus(event.target.value) }, ...manuscriptStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('作者（逗号分隔）', 'Authors (comma separated)')), h('input', { type: 'text', value: manuscriptMetaAuthors, maxLength: 5000, onChange: event => setManuscriptMetaAuthors(event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关键词（逗号分隔）', 'Keywords (comma separated)')), h('input', { type: 'text', value: manuscriptMetaKeywords, maxLength: 5000, onChange: event => setManuscriptMetaKeywords(event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('引用样式', 'Citation style')), h('select', { value: manuscriptMetaCitationStyle, onChange: event => setManuscriptMetaCitationStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style)))),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('摘要', 'Abstract')), h('textarea', { rows: 4, value: manuscriptMetaAbstract, maxLength: 50000, onChange: event => setManuscriptMetaAbstract(event.target.value), placeholder: L('研究问题、方法、主要发现与意义…', 'Question, methods, key findings and significance…') }))),
           h('div', { className: 'rs-writing-actions' },
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptMetadata }, L('保存手稿元数据', 'Save metadata')),
