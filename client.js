@@ -1835,6 +1835,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { id: 'proposal', label: L('申报书编辑器', 'Proposal editor'), hint: L('章节、项目关联、预检与导出', 'Sections, project links, preflight and exports'), view: 'writing', workbench: L('申报书编辑器', 'Proposal editor'), keywords: 'proposal grant 申报书 项目' },
         { id: 'knowledge', label: L('知识卡片与概念图', 'Knowledge cards & concept graph'), hint: L('卡片编辑、复习队列与图谱导出', 'Card editing, review queue and graph exports'), view: 'projects', workbench: L('知识卡片与概念图', 'Knowledge cards & concept graph'), keywords: 'knowledge card concept graph 知识 卡片 概念图' },
         { id: 'project', label: L('科研项目管理', 'Research project management'), hint: L('项目元数据、关联记录与进度', 'Project metadata, linked records and progress'), view: 'projects', workbench: L('科研项目管理', 'Research project management'), keywords: 'project manager 项目 管理' },
+        { id: 'task-board', label: L('任务看板', 'Task board'), hint: L('待办任务、负责人、截止日期与优先级', 'Open tasks, owners, due dates and priorities'), view: 'projects', workbench: L('任务看板', 'Task board'), keywords: 'task todo board 任务 待办 截止 优先' },
+        { id: 'idea-board', label: L('Idea 候选看板', 'Idea candidates'), hint: L('研究问题、假设、评分与优先级', 'Research questions, hypotheses, scoring and priority'), view: 'projects', workbench: L('Idea 候选看板', 'Idea candidates'), keywords: 'idea hypothesis score 候选 假设 评分' },
+        { id: 'submission-quick', label: L('投稿记录快速创建', 'Quick submission entry'), hint: L('新建投稿并关联手稿、期刊与指南', 'Create a submission with manuscript, venue and guideline'), view: 'writing', workbench: L('投稿记录快速创建', 'Quick submission entry'), keywords: 'submission journal submit 投稿 期刊' },
+        { id: 'report-generate', label: L('报告快速生成', 'Quick report generation'), hint: L('周报、组会、海报、幻灯片与答辩提纲', 'Weekly, group meeting, poster, slides and defense outlines'), view: 'communication', workbench: L('报告快速生成', 'Quick report generation'), keywords: 'report weekly meeting poster slides defense 报告 周报 组会 海报 幻灯片 答辩' },
       ];
       const quickNavNeedle = quickNavQuery.trim().toLowerCase();
       const filteredQuickNavItems = quickNavItems.filter(item => !quickNavNeedle || `${item.label} ${item.hint} ${item.keywords}`.toLowerCase().includes(quickNavNeedle));
@@ -1845,7 +1849,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!item.workbench) return;
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const nodes = root.querySelectorAll('.rs-writing-workbench'); let target = null;
+          const nodes = root.querySelectorAll('section[aria-label], .rs-writing-workbench'); let target = null;
           for (const node of nodes) { if (node.getAttribute('aria-label') === item.workbench) { target = node; break; } }
           if (target && typeof target.scrollIntoView === 'function') {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
