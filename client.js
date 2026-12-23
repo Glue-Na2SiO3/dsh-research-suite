@@ -1025,6 +1025,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [dataFormError, setDataFormError] = React.useState('');
       const [dataFormNotice, setDataFormNotice] = React.useState('');
       const [statsForm, setStatsForm] = React.useState({ path: '', valueColumn: '', groupColumn: '', test: 'auto', xColumn: '', yColumn: '', method: 'auto', powerDesign: 'two_sample_t', effectSize: '0.5', p1: '0.3', p2: '0.4', nPerGroup: '', kGroups: '3', alpha: '0.05', desiredPower: '0.8', projectId: '' });
+      const [profilePath, setProfilePath] = React.useState('');
+      const [profilePreviewRows, setProfilePreviewRows] = React.useState('5');
+      const [profileResult, setProfileResult] = React.useState(null);
+      const [profileBusy, setProfileBusy] = React.useState(false);
+      const [profileError, setProfileError] = React.useState('');
+      const [profileNotice, setProfileNotice] = React.useState('');
       const [statsResult, setStatsResult] = React.useState(null);
       const [statsBusy, setStatsBusy] = React.useState(false);
       const [statsError, setStatsError] = React.useState('');
@@ -3569,6 +3575,19 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const message = L(`已将统计结果写入项目日志${form.projectId ? '并关联当前项目' : ''}。`, `Statistical result saved to a project log${form.projectId ? ' linked to the selected project' : ''}.`);
         setStatsNotice(message); showToast(message); refreshLibrary();
       });
+      const runDataProfileNow = async () => {
+        if (profileBusy) return;
+        const pathValue = profilePath.trim();
+        if (!pathValue) { setProfileError(L('请填写数据文件路径，或从数据集快速填入路径。', 'Enter a data file path or fill one from a dataset.')); return; }
+        setProfileBusy(true); setProfileError(''); setProfileNotice('');
+        try {
+          const result = await callBridge('data.profile', { path: pathValue, previewRows: Math.min(20, Math.max(1, Math.round(Number(profilePreviewRows) || 5))) });
+          setProfileResult(result);
+          const message = L(`数据画像完成：${result.rows ?? 0} 行 · ${result.columns ?? 0} 列 · 重复行 ${result.duplicateRows ?? 0}。`, `Data profile ready: ${result.rows ?? 0} rows · ${result.columns ?? 0} columns · ${result.duplicateRows ?? 0} duplicate rows.`);
+          setProfileNotice(message); showToast(message);
+        } catch (error) { setProfileError(error.message || String(error)); }
+        finally { setProfileBusy(false); }
+      };
       const packageReproductionNow = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
@@ -4610,12 +4629,34 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('注册 URL（可选）', 'Registration URL (optional)')), h('input', { type: 'text', value: designRegistration.url, maxLength: 2000, onChange: event => setDesignRegistrationField('url', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: preregisterDesignNow }, L('生成本地预注册快照', 'Create local preregistration snapshot'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方设计开始编辑。', 'Choose a design above to start editing.'))) : null;
       const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench, reproductionWorkbench, designEditorWorkbench);
+      const dataProfileWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据画像与质量预览', 'Data profile & quality preview') },
+        h('h2', null, L('数据画像与质量预览', 'Data profile & quality preview')),
+        h('p', null, L('对本地 CSV/TSV/JSON/XLSX 运行数据画像：查看行数、列数、重复行、内存占用、每列类型与缺失/唯一值、数值统计和预览行；同时标出高缺失、常数列和高基数文本列。数据不离开本机。', 'Profile local CSV/TSV/JSON/XLSX data: row/column counts, duplicate rows, memory, per-column type/missing/unique, numeric statistics and preview rows; flags high-missing, constant and high-cardinality text columns. Data stays local.')),
+        profileError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, profileError) : null,
+        profileNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, profileNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('数据文件路径（工作区内）', 'Data file path (inside workspace)')), h('input', { type: 'text', value: profilePath, maxLength: 2000, onChange: event => setProfilePath(event.target.value), placeholder: 'data/your-data.csv' })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('预览行数（1–20）', 'Preview rows (1–20)')), h('input', { type: 'number', min: 1, max: 20, value: profilePreviewRows, onChange: event => setProfilePreviewRows(event.target.value) })),
+          datasetList.length ? h('label', { className: 'rs-writing-field' }, h('span', null, L('从已登记数据集填入路径', 'Fill path from registered dataset')), h('select', { value: (datasetList.find(item => item.path === profilePath) || {}).id || '', onChange: event => { const dataset = datasetList.find(item => item.id === event.target.value); if (dataset) setProfilePath(dataset.path || ''); } }, h('option', { value: '' }, L('选择一个数据集…', 'Choose a dataset…')), ...datasetList.filter(item => item.path).map(item => h('option', { key: item.id || item.path, value: item.id || '' }, `${item.title || item.id} · ${item.path}`)))) : null),
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: profileBusy || !profilePath.trim(), onClick: runDataProfileNow }, profileBusy ? L('画像中…', 'Profiling…') : L('运行数据画像', 'Run data profile')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !statsForm.path.trim(), onClick: () => setProfilePath(statsForm.path) }, L('使用统计工作台路径', 'Use stats path'))),
+        profileResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('数据画像', 'Data profile')}: ${profileResult.path || profilePath}`),
+          h('div', { className: 'rs-writing-check' }, `${L('行', 'Rows')}: ${profileResult.rows ?? 0} · ${L('列', 'Columns')}: ${profileResult.columns ?? 0} · ${L('重复行', 'Duplicate rows')}: ${profileResult.duplicateRows ?? 0} · ${L('内存', 'Memory')}: ${((Number(profileResult.memoryBytes) || 0) / 1024 / 1024).toFixed(2)} MB`),
+          (profileResult.columnProfiles || []).length ? h('div', { className: 'rs-data-profile-columns' }, ...profileResult.columnProfiles.map(column => {
+            const missingPct = profileResult.rows ? Math.round((Number(column.missing) || 0) / profileResult.rows * 1000) / 10 : 0;
+            const flags = []; if (missingPct >= 20) flags.push(L('高缺失', 'high missing')); if ((Number(column.unique) || 0) <= 1) flags.push(L('常数列', 'constant')); if (column.kind === 'text') flags.push(L('高基数文本', 'high-cardinality text'));
+            const numeric = column.kind === 'numeric' ? ` · mean ${column.mean ?? '—'} · std ${column.std ?? '—'} · min ${column.min ?? '—'} · median ${column.median ?? '—'} · max ${column.max ?? '—'}` : '';
+            return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${column.dtype || ''} · ${column.kind || ''} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
+          })) : null,
+          (profileResult.preview || []).length ? h('div', { className: 'rs-writing-check' }, L('预览', 'Preview'), h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(profileResult.preview, null, 2))) : null) : h('div', { className: 'rs-module-hint' }, L('还没有数据画像。输入路径后运行。', 'No data profile yet. Enter a path and run.')));
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
         h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
-        null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
+        null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, dataProfileWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
