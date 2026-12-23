@@ -506,6 +506,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-check { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-writing-check.is-error { color:var(--rs-state-error, #ff8eaa); }
       .rs-writing-report-content { margin-top:10px; padding:10px; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; line-height:1.65; }
+      .rs-record-filter { flex:1 1 180px; min-width:160px; }
       .rs-record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin-top:10px; align-items:start; }
       .rs-record-card { padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, transparent); min-width:0; }
       .rs-record-card h3 { margin:0 0 4px; font-size:12px; }
@@ -859,6 +860,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeNotice, setKnowledgeNotice] = React.useState('');
       const [knowledgeForm, setKnowledgeForm] = React.useState({ title: '', type: 'concept', summary: '', body: '', question: '', answer: '', sourceQuote: '', paperId: '', tags: '' });
       const [knowledgeReviewQueue, setKnowledgeReviewQueue] = React.useState([]);
+      const [recordFilterQuery, setRecordFilterQuery] = React.useState('');
       const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
       const [chartSources, setChartSources] = React.useState([]);
       const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
@@ -2586,12 +2588,28 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('span', { className: 'rs-skeleton rs-skeleton-title' }), h('span', { className: 'rs-skeleton rs-skeleton-line' }), h('span', { className: 'rs-skeleton rs-skeleton-line rs-skeleton-short' }))) : [];
       const areaPage = (title, subtitle, stats, modules, actions = null, extra = null) => h('section', { className: 'rs-area-page' },
         h('div', { className: 'rs-area-page-head' }, h('div', null, h('h1', null, title), h('p', { className: 'rs-area-page-lead' }, subtitle), h('div', { className: 'rs-area-stats' }, ...stats.map(item => h('span', { className: 'rs-area-stat', key: item[0] }, h('b', null, String(item[1] ?? '—')), item[0])))),
-          h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), actions)),
+          h('div', { className: 'rs-reader-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading', onClick: () => setLibRefresh(value => value + 1) }, recordsStatus === 'loading' ? L('读取中…', 'Loading…') : L('刷新记录', 'Refresh records')), h('input', { type: 'search', className: 'rs-task-input rs-record-filter', value: recordFilterQuery, placeholder: L('筛选当前页记录（标题、问题、状态…）', 'Filter records on this page (title, question, status…)'), 'aria-label': L('筛选当前页记录', 'Filter records on this page'), onChange: event => setRecordFilterQuery(event.target.value) }), recordFilterQuery ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setRecordFilterQuery('') }, L('清空筛选', 'Clear filter')) : null, actions)),
         recordsNotice, h('div', { className: 'rs-module-grid' }, ...(areaLoading ? skeletonCards : modules)), extra);
-      const datasetList = rec.datasets || [], figureList = rec.figures || [], protocolList = rec.protocols || [], reproList = rec.reproductions || [], designList = rec.designs || [], experimentList = rec.experiments || [];
-      const manuscriptList = rec.manuscripts || [], proposalList = rec.proposals || [], submissionList = rec.submissions || [], reportList = rec.reports || [];
-      const projectList = rec.projects || [], logList = rec.logs || [], claimList = rec.claims || [], evidenceList = rec.evidence || [], taskList = rec.tasks || [];
+      const recordFilterText = recordFilterQuery.trim().toLowerCase();
+      const recordMatches = (...parts) => !recordFilterText || parts.flat(3).filter(Boolean).join(' ').toLowerCase().includes(recordFilterText);
+      const rawDatasetList = rec.datasets || [], rawFigureList = rec.figures || [], rawProtocolList = rec.protocols || [], rawReproList = rec.reproductions || [], rawDesignList = rec.designs || [], rawExperimentList = rec.experiments || [];
+      const rawManuscriptList = rec.manuscripts || [], rawProposalList = rec.proposals || [], rawSubmissionList = rec.submissions || [], rawReportList = rec.reports || [];
+      const rawProjectList = rec.projects || [], rawLogList = rec.logs || [], rawClaimList = rec.claims || [], rawEvidenceList = rec.evidence || [], taskList = rec.tasks || [];
       const ideaList = rec.ideas || [], paperList = rec.papers || [];
+      const datasetList = rawDatasetList.filter(item => recordMatches(item.title, item.path, item.description, item.format, item.source));
+      const figureList = rawFigureList.filter(item => recordMatches(item.title, item.type, item.createdAt));
+      const protocolList = rawProtocolList.filter(item => recordMatches(item.title, item.objective, item.hypothesis, item.status, item.materials, item.steps, item.notes));
+      const reproList = rawReproList.filter(item => recordMatches(item.title, item.status, item.paperTitle, item.codeUrl, item.dataUrl));
+      const designList = rawDesignList.filter(item => recordMatches(item.title, item.question, item.designType, item.hypothesis, item.primaryOutcome, item.analysisPlan, item.status));
+      const experimentList = rawExperimentList.filter(item => recordMatches(item.title, item.status, item.hypothesis, item.design, item.results, item.conclusion));
+      const manuscriptList = rawManuscriptList.filter(item => recordMatches(item.title, item.venue, item.status));
+      const proposalList = rawProposalList.filter(item => recordMatches(item.title, item.funder, item.deadline, item.status, item.summary, item.type));
+      const submissionList = rawSubmissionList.filter(item => recordMatches(item.title, item.venue, item.status, item.guideline, item.deadline));
+      const reportList = rawReportList.filter(item => recordMatches(item.title, item.kind, item.periodLabel));
+      const projectList = rawProjectList.filter(item => recordMatches(item.title, item.question, item.description, item.field, item.targetVenue, item.status));
+      const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, item.content));
+      const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status));
+      const evidenceList = rawEvidenceList.filter(item => recordMatches(item.source, item.quote, item.relation, item.strength, item.limitations, item.locator, item.notes));
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
