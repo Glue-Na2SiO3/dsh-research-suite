@@ -436,6 +436,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-lib-export summary { cursor:pointer; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-lib-export .rs-writing-actions { margin-top:5px; }
       .rs-lib-export .rs-btn { min-height:25px; padding:4px 7px; font-size:9px; }
+      .rs-lib-export textarea { width:100%; box-sizing:border-box; margin-top:5px; }
       .rs-filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
       .rs-filter-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
       .rs-filter-wide { grid-column:1 / -1; }
@@ -747,6 +748,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
       const [libExportNotice, setLibExportNotice] = React.useState('');
+      const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
+      const [recordText, setRecordText] = React.useState('');
       const [webPanelOpen, setWebPanelOpen] = React.useState(false);
       const [webProvider, setWebProvider] = React.useState('google_scholar_web');
       const [webQuery, setWebQuery] = React.useState('');
@@ -1324,6 +1327,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportReadingMatrixNow = (format) => withBridge(async () => {
         const result = await callBridge('library.readingMatrix', { format, ...libraryFilterPayload() });
         const message = L(`阅读矩阵已导出（${format}）：${result.path || result.file || ''}`, `Reading matrix exported (${format}): ${result.path || result.file || ''}`);
+        setLibExportNotice(message); showToast(message);
+      });
+      const copySelectedCitation = () => withBridge(async () => {
+        if (!selectedId) return;
+        const result = await callBridge('library.citation', { paperId: selectedId, style: readerCiteStyle });
+        const citation = result.citation || '';
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(citation);
+        else triggerDownload('citation.txt', citation, 'text/plain');
+        const message = L(`已复制 ${result.style} 引用。`, `Copied ${result.style} citation.`);
+        setLibExportNotice(message); showToast(message);
+      });
+      const importRecordText = () => withBridge(async () => {
+        const content = recordText.trim();
+        if (!content) { setLibError(L('请粘贴 BibTeX、RIS 或 RefWorks 题录。', 'Paste BibTeX, RIS or RefWorks records first.')); return; }
+        const result = await callBridge('scholar.import_records', { content, format: 'auto', acquire: false });
+        setRecordText(''); refreshLibrary();
+        const count = Array.isArray(result.imported) ? result.imported.length : (result.importedCount || 0);
+        const message = L(`已导入 ${count} 条题录并自动分类。`, `Imported ${count} records with auto-classification.`);
         setLibExportNotice(message); showToast(message);
       });
       const importWebResult = async (item) => {
@@ -2483,6 +2504,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-writing-actions' },
           h('span', { className: 'rs-pane-kicker' }, L('阅读矩阵', 'Reading matrix')),
           ...['markdown', 'csv', 'json'].map(format => h('button', { type: 'button', key: `matrix-${format}`, className: 'rs-btn', disabled: bridgeBusy, onClick: () => exportReadingMatrixNow(format) }, format === 'markdown' ? 'Markdown' : format.toUpperCase()))));
+      const recordImportRow = h('details', { className: 'rs-lib-export' },
+        h('summary', null, L('粘贴题录导入（BibTeX / RIS / RefWorks）', 'Paste records (BibTeX / RIS / RefWorks)')),
+        h('textarea', { className: 'rs-task-input', rows: 3, value: recordText, maxLength: 200000, placeholder: L('粘贴题录文本后点击导入；自动解析、入库并分类。', 'Paste record text, then import: parsed, added and auto-classified.'), 'aria-label': L('粘贴题录文本', 'Record text'), onChange: event => setRecordText(event.target.value) }),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bridgeBusy || !recordText.trim(), onClick: importRecordText }, L('导入题录并自动分类', 'Import & auto-classify'))));
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('div', { className: 'rs-lib-search-row' },
@@ -2490,6 +2515,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           libQuery.trim().length >= 2 ? h('button', { type: 'button', className: 'rs-btn rs-lib-bridge', disabled: discoverBusy, title: L('用当前关键词检索开放获取文献', 'Search open-access literature with the current query'), onClick: () => { const query = libQuery.trim(); setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, discoverBusy ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature')) : null),
         libStats && libStats.total ? h('div', { className: 'rs-lib-actions' }, h('button', { type: 'button', className: 'rs-btn rs-lib-classify-all', disabled: bridgeBusy, onClick: classifyAllLibraryPapers }, L('批量自动分类未分类文献', 'Auto-classify unclassified'))) : null,
         libraryExportRow,
+        recordImportRow,
         discoverPanel,
         webSearchRow,
         webPanel,
@@ -2554,6 +2580,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
+        h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style))),
+        h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: classifySelectedPaper }, L('自动分类', 'Auto-classify')),
         (selectedPaper.attachments || []).some(item => item.kind === 'pdf') ? null : h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: retrySelectedPdf }, L('下载 / 重试 PDF', 'Download / retry PDF')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('markdown') }, L('导出笔记 MD', 'Export notes MD')),
