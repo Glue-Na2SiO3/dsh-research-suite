@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
     const NOTES_KEY = 'dsh-research-suite:annotations';
     const FONT_KEY = 'dsh-research-suite:research-font-size';
     const ADVANCED_KEY = 'dsh-research-suite:research-advanced';
+    const COMPACT_KEY = 'dsh-research-suite:research-compact';
     const ACTIVITY_KEY = 'dsh-research-suite:research-activity';
     const QUICKNAV_RECENT_KEY = 'dsh-research-suite:quicknav-recent';
     const DISCOVER_HISTORY_KEY = 'dsh-research-suite:discover-history';
@@ -506,6 +507,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-workbench { margin-top:16px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.05)); }
       .rs-writing-workbench h2 { margin:0 0 4px; font-size:15px; }
       .rs-writing-workbench p { margin:0; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.65; }
+      .rs-overlay.rs-compact .rs-hero { padding:24px 0 14px; }
+      .rs-overlay.rs-compact .rs-dashboard { gap:10px; margin-top:10px; }
+      .rs-overlay.rs-compact .rs-dashboard-card { padding:13px 15px; border-radius:14px; }
+      .rs-overlay.rs-compact .rs-card { padding:11px; border-radius:11px; }
+      .rs-overlay.rs-compact .rs-writing-workbench { margin-top:10px; padding:10px 12px; border-radius:11px; }
+      .rs-overlay.rs-compact .rs-writing-workbench h2 { margin-bottom:3px; font-size:13px; }
+      .rs-overlay.rs-compact .rs-writing-workbench p { font-size:9.5px; line-height:1.5; }
+      .rs-overlay.rs-compact .rs-writing-form-grid { gap:6px; margin-top:7px; }
+      .rs-overlay.rs-compact .rs-writing-field { gap:2px; }
+      .rs-overlay.rs-compact .rs-writing-field input, .rs-overlay.rs-compact .rs-writing-field textarea, .rs-overlay.rs-compact .rs-writing-field select { padding:5px 7px; border-radius:6px; font-size:10px; }
+      .rs-overlay.rs-compact .rs-writing-field textarea { min-height:68px; }
       .rs-writing-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-top:10px; align-items:end; }
       .rs-writing-field { display:flex; flex-direction:column; gap:4px; color:var(--rs-muted, #aab4c0); font-size:10px; min-width:0; }
       .rs-writing-field input, .rs-writing-field textarea, .rs-writing-field select { width:100%; box-sizing:border-box; padding:7px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; }
@@ -799,6 +811,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [settingsError, setSettingsError] = React.useState('');
       const [activityLog, setActivityLog] = React.useState(readActivity);
       const [advancedMode, setAdvancedMode] = React.useState(() => readStored(ADVANCED_KEY, '0') === '1');
+      const [compactMode, setCompactMode] = React.useState(() => readStored(COMPACT_KEY, '0') === '1');
       const [notes, setNotes] = React.useState(readNotes);
       const [selectedQuote, setSelectedQuote] = React.useState('');
       const [draft, setDraft] = React.useState('');
@@ -1090,6 +1103,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
       React.useEffect(() => { writeStored(FONT_KEY, String(readerFontSize)); }, [readerFontSize]);
       React.useEffect(() => { writeStored(ADVANCED_KEY, advancedMode ? '1' : '0'); }, [advancedMode]);
+      React.useEffect(() => { writeStored(COMPACT_KEY, compactMode ? '1' : '0'); }, [compactMode]);
       React.useEffect(() => { writeStored(ACTIVITY_KEY, JSON.stringify(activityLog.slice(0, 80))); }, [activityLog]);
       React.useEffect(() => { writeStored(QUICKNAV_RECENT_KEY, JSON.stringify(quickNavRecent.slice(0, 6))); }, [quickNavRecent]);
       React.useEffect(() => {
@@ -1776,6 +1790,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-palette-title' }, h('span', null, L('界面设置与备份', 'Interface settings & backup')), h('span', { className: 'rs-ann-count' }, advancedMode ? L('高级科研模式', 'Advanced') : L('普通模式', 'Basic'))),
         h('p', { className: 'rs-palette-sub' }, L('本机界面偏好、批注与操作历史可备份与恢复；不会上传到网络。', 'Backup and restore local UI preferences, annotations and activity; nothing leaves this machine.')),
         h('label', { className: 'rs-settings-toggle' }, h('input', { type: 'checkbox', checked: advancedMode, onChange: event => setAdvancedMode(event.target.checked) }), L('高级科研模式（显示字号范围与配置预览）', 'Advanced research mode (font range and config preview)')),
+        h('label', { className: 'rs-settings-toggle' }, h('input', { type: 'checkbox', checked: compactMode, onChange: event => setCompactMode(event.target.checked) }), L('紧凑工作台密度（减少留白，显示更多内容）', 'Compact workbench density (less whitespace, more content visible)')),
         advancedMode ? h('label', { className: 'rs-settings-range' }, h('span', null, L('正文字号', 'Text size')), h('input', { type: 'range', min: 12, max: 22, value: readerFontSize, onChange: event => setReaderFontSize(Number(event.target.value)) }), h('b', null, String(readerFontSize))) : null,
         h('div', { className: 'rs-settings-actions' },
           h('button', { type: 'button', className: 'rs-btn', onClick: exportCockpitConfig }, L('导出配置', 'Export config')),
@@ -3970,7 +3985,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views'), onKeyDown: onViewTabKeyDown },
         ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
       const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
-      return h('div', { className: 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onScroll: event => { const next = event.currentTarget.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); } },
+      return h('div', { className: compactMode ? 'rs-overlay rs-compact' : 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onScroll: event => { const next = event.currentTarget.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); } },
         h('style', null, STYLE, COCKPIT_STYLE),
         h('div', { className: 'rs-shell' }, header, nav, h('main', null, contentView), footer, toastView, showScrollTop ? h('button', { type: 'button', className: 'rs-backtop', onClick: () => { if (rootRef.current && rootRef.current.scrollTo) rootRef.current.scrollTo({ top: 0, behavior: 'smooth' }); setShowScrollTop(false); }, 'aria-label': L('回到顶部', 'Back to top'), title: L('回到顶部', 'Back to top') }, '↑') : null));
     }
