@@ -2007,6 +2007,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setManuscriptDraft(result.manuscript); setManuscriptSnapshotLabel(''); setManuscriptSnapshotNote('');
         setManuscriptNotice(L(`已保存版本快照：${result.version?.label || ''}`, `Saved version snapshot: ${result.version?.label || ''}`)); refreshLibrary();
       });
+      const downloadManuscriptSnapshot = (version) => runManuscriptTask(async () => {
+        if (!manuscriptId || !version?.id) return;
+        const result = await callBridge('writing.snapshotRead', { manuscriptId, versionId: version.id });
+        const filename = `${String(version.label || version.id).replace(/[^\w.-]+/g, '-')}.json`;
+        triggerDownload(filename, result.text || JSON.stringify(result.snapshot, null, 2) + '\n', 'application/json');
+        setManuscriptNotice(L(`已下载快照：${filename}`, `Snapshot downloaded: ${filename}`));
+      });
       const exportCurrentManuscript = (format) => runManuscriptTask(async () => {
         if (!manuscriptId) return;
         const result = await callBridge('writing.export', { manuscriptId, formats: [format] });
@@ -3221,7 +3228,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('快照标签（可选）', 'Snapshot label (optional)')), h('input', { type: 'text', value: manuscriptSnapshotLabel, maxLength: 200, placeholder: 'v1', onChange: event => setManuscriptSnapshotLabel(event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('快照备注（可选）', 'Snapshot note (optional)')), h('input', { type: 'text', value: manuscriptSnapshotNote, maxLength: 4000, placeholder: L('本次修改摘要…', 'Summary of this revision…'), onChange: event => setManuscriptSnapshotNote(event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptSnapshot }, L('保存版本快照', 'Save snapshot'))),
-            ...((manuscriptDraft.versions || []).slice(-5).reverse().map(version => h('div', { className: 'rs-writing-check', key: `ms-version-${version.id}` }, `${version.label || ''} · ${version.sectionCount ?? 0} ${L('节', 'sections')} · ${version.wordCount ?? 0} ${L('词', 'words')} · ${shortDate(version.createdAt)}${version.note ? ` · ${version.note}` : ''}`)))),
+            ...((manuscriptDraft.versions || []).slice(-5).reverse().map(version => h('div', { className: 'rs-writing-check', key: `ms-version-${version.id}` }, h('div', null, `${version.label || ''} · ${version.sectionCount ?? 0} ${L('节', 'sections')} · ${version.wordCount ?? 0} ${L('词', 'words')} · ${shortDate(version.createdAt)}${version.note ? ` · ${version.note}` : ''}`), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => downloadManuscriptSnapshot(version) }, L('下载快照', 'Download snapshot'))))))),
           h('div', { className: 'rs-writing-editor-grid' },
             h('div', null,
               h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('imrad') }, L('IMRaD 模板', 'IMRaD template')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('chinese') }, L('中文结构模板', 'Chinese structure template'))),
