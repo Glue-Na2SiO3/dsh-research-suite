@@ -975,6 +975,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [referenceCheckBusy, setReferenceCheckBusy] = React.useState(false);
       const [referenceCheckError, setReferenceCheckError] = React.useState('');
       const [referenceCheckNotice, setReferenceCheckNotice] = React.useState('');
+      const [similarityTargetText, setSimilarityTargetText] = React.useState('');
+      const [similaritySourcesText, setSimilaritySourcesText] = React.useState('');
+      const [similarityShingleSize, setSimilarityShingleSize] = React.useState('6');
+      const [similarityTop, setSimilarityTop] = React.useState('10');
+      const [similarityResult, setSimilarityResult] = React.useState(null);
+      const [similarityBusy, setSimilarityBusy] = React.useState(false);
+      const [similarityError, setSimilarityError] = React.useState('');
+      const [similarityNotice, setSimilarityNotice] = React.useState('');
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -4707,7 +4715,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ...(referenceCheckResult.results || []).map((item, index) => h('div', { key: `reference-result-${index}`, className: 'rs-writing-check' },
             h('span', null, `${index + 1}. ${item.input || ''} · ${item.status || ''}${item.doi ? ` · DOI ${item.doi}` : ''}${item.reason ? ` — ${item.reason}` : ''}${item.matched ? ` · ${L('匹配', 'matched')}: ${item.matched.title || ''}${item.matched.year ? ` (${item.matched.year})` : ''}${item.matched.doi ? ` · ${item.matched.doi}` : ''}` : ''}${item.titleCoverage !== undefined ? ` · coverage ${item.titleCoverage}` : ''}${(item.issues || []).length ? ` · ${L('问题', 'issues')}: ${item.issues.join('; ')}` : ''}${item.retractionCheck ? ` · ${L('撤稿检查', 'retraction check')}: ${item.retractionCheck}` : ''}`),
             item.matched?.url ? h('a', { className: 'rs-chip-link', href: item.matched.url, target: '_blank', rel: 'noreferrer noopener' }, 'Crossref / DOI ↗') : null))) : null);
-      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
+      const similarityCheckWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地文本相似度自查', 'Local text similarity check') },
+        h('h2', null, L('本地文本相似度自查', 'Local text similarity check')),
+        h('p', null, L('把待检查文本与若干来源文本做本地词面 shingle 重叠分析，标出重叠来源与高风险段落。它只比较你提供的来源，不是 Turnitin/CNKI/iThenticate 报告，也不能证明抄袭或原创。', 'Compare text against supplied source blocks using local lexical shingles to flag overlapping sources and passages. It only compares the sources you provide; it is not a Turnitin/CNKI/iThenticate report and cannot prove plagiarism or originality.')),
+        similarityError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, similarityError) : null,
+        similarityNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, similarityNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('待检查文本（至少 20 字符）', 'Text to check (at least 20 characters)')), h('textarea', { rows: 6, value: similarityTargetText, onChange: event => setSimilarityTargetText(event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('来源文本块（每个以 [来源名称] 或 # 来源名称 开头）', 'Source blocks (each starts with [Source name] or # Source name)')), h('textarea', { rows: 6, value: similaritySourcesText, onChange: event => setSimilaritySourcesText(event.target.value), placeholder: '[Reference paper]\nSource text here...\n\n[Web page]\nAnother source...' })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('shingle 大小（3–12）', 'Shingle size (3–12)')), h('input', { type: 'number', min: 3, max: 12, value: similarityShingleSize, onChange: event => setSimilarityShingleSize(event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('Top 可疑段落（1–50）', 'Top suspicious passages (1–50)')), h('input', { type: 'number', min: 1, max: 50, value: similarityTop, onChange: event => setSimilarityTop(event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: similarityBusy || !similarityTargetText.trim(), onClick: runSimilarityCheckNow }, similarityBusy ? L('检查中…', 'Checking…') : L('运行本地相似度自查', 'Run local similarity check')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: similarityBusy, onClick: () => { setSimilarityTargetText(''); setSimilaritySourcesText(''); setSimilarityResult(null); setSimilarityError(''); setSimilarityNotice(''); } }, L('清空', 'Clear'))),
+        similarityResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('本地相似度结果', 'Local similarity results')} · ${L('总词面重叠', 'overall lexical overlap')} ${((Number(similarityResult.overallOverlap) || 0) * 100).toFixed(1)}%`),
+          h('div', { className: 'rs-writing-check' }, `${similarityResult.method || ''} · shingle ${similarityResult.shingleSize ?? ''} · ${L('待检查字符', 'query chars')} ${similarityResult.queryChars ?? 0} · ${L('shingles', 'shingles')} ${similarityResult.queryShingles ?? 0}`),
+          similarityResult.disclaimer ? h('div', { className: 'rs-writing-check' }, similarityResult.disclaimer) : null,
+          (similarityResult.matches || []).length ? h('div', { className: 'rs-similarity-matches' }, ...similarityResult.matches.map(match => h('div', { key: `sim-match-${match.id || match.label}`, className: 'rs-writing-check' }, `${match.label || match.id} · ${((Number(match.overlap) || 0) * 100).toFixed(1)}% · ${match.matchedShingles ?? 0} ${L('个匹配 shingle', 'matched shingles')}${(match.examples || []).length ? ` · ${L('示例', 'examples')}: ${match.examples.join(' | ')}` : ''}`))) : null,
+          (similarityResult.suspiciousPassages || []).length ? h('div', { className: 'rs-similarity-passages' }, ...similarityResult.suspiciousPassages.map((item, index) => h('div', { key: `sim-passage-${index}`, className: 'rs-writing-check' }, `${((Number(item.overlap) || 0) * 100).toFixed(1)}% · ${item.characters ?? 0} ${L('字符', 'chars')} — ${item.passage || ''}`))) : h('div', { className: 'rs-module-hint' }, L('没有达到 25% 重叠阈值的片段。', 'No passages reached the 25% overlap threshold.'))) : null);
+      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, similarityCheckWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
@@ -5079,6 +5106,32 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setReferenceCheckNotice(message); showToast(message);
         } catch (error) { setReferenceCheckError(error.message || String(error)); }
         finally { setReferenceCheckBusy(false); }
+      };
+      const parseSimilaritySources = () => {
+        const sources = []; let current = null;
+        for (const line of similaritySourcesText.split(/\r?\n/)) {
+          const trimmed = line.trim();
+          const header = trimmed.match(/^\[(.+)\]$/) || trimmed.match(/^#{1,6}\s+(.+)$/);
+          if (header) { current = { label: header[1].trim(), lines: [] }; sources.push(current); continue; }
+          if (!current) { current = { label: L('来源', 'Source') + ' 1', lines: [] }; sources.push(current); }
+          current.lines.push(line);
+        }
+        return sources.map((source, index) => ({ id: `source-${index + 1}`, label: source.label || `Source ${index + 1}`, text: source.lines.join('\n').trim() })).filter(source => source.text);
+      };
+      const runSimilarityCheckNow = async () => {
+        if (similarityBusy) return;
+        const text = similarityTargetText.trim();
+        if (text.length < 20) { setSimilarityError(L('待检查文本至少需要 20 个字符。', 'The text to check needs at least 20 characters.')); return; }
+        const sources = parseSimilaritySources();
+        if (!sources.length) { setSimilarityError(L('请至少提供一个来源文本块。来源标题格式：[来源名称] 或 # 来源名称。', 'Provide at least one source block. Header format: [Source name] or # Source name.')); return; }
+        setSimilarityBusy(true); setSimilarityError(''); setSimilarityNotice('');
+        try {
+          const report = await callBridge('similarity.check', { text, sources, n: Number(similarityShingleSize) || 6, top: Number(similarityTop) || 10 });
+          setSimilarityResult(report);
+          const message = L(`本地相似度自查完成：总词面重叠 ${(report.overallOverlap * 100).toFixed(1)}%。`, `Local similarity check finished: ${(report.overallOverlap * 100).toFixed(1)}% overall lexical overlap.`);
+          setSimilarityNotice(message); showToast(message);
+        } catch (error) { setSimilarityError(error.message || String(error)); }
+        finally { setSimilarityBusy(false); }
       };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
