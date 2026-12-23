@@ -2244,6 +2244,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
         }, 180);
       };
+      const prepareProposalFromProject = () => {
+        if (!projectEditId) return;
+        const summary = [projectEdit.question, projectEdit.description].map(value => String(value || '').trim()).filter(Boolean).join('\n\n');
+        setProposalForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('项目申报书', 'Project proposal')}`, summary: previous.summary.trim() ? previous.summary : summary }));
+        setView('communication');
+        setWritingAuxNotice(L('已从当前项目预填申报书，请补充资助方、截止日期和申报书章节。', 'Proposal form prefilled from this project; add funder, deadline and proposal sections.'));
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
+          const targetLabel = L('申报书快速创建', 'Quick proposal entry');
+          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
+        }, 180);
+      };
       const addProjectClaim = () => runRecordTask(async () => {
         const text = claimForm.text.trim(); if (text.length < 4) { setRecordError(L('主张至少需要 4 个字符。', 'Claim needs at least 4 characters.')); return; }
         const result = await callBridge('workspace.claimAdd', { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, ...(claimForm.projectId ? { projectId: claimForm.projectId } : {}) });
@@ -3944,7 +3956,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: projectEdit.targetVenue, maxLength: 300, onChange: event => setProjectEditField('targetVenue', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('研究问题', 'Research question')), h('textarea', { rows: 2, value: projectEdit.question, maxLength: 2000, onChange: event => setProjectEditField('question', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 4, value: projectEdit.description, maxLength: 10000, onChange: event => setProjectEditField('description', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-project-${projectEditId}-${stamp}.json`, JSON.stringify({ id: projectEditId, exportedAt: new Date().toISOString(), ...projectEdit }, null, 2) + '\n', 'application/json'); showToast(L('已导出科研项目 JSON。', 'Research project JSON exported.')); } }, L('导出项目 JSON', 'Export project JSON')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReportFromProject }, L('基于项目生成周报', 'Create weekly report from project'))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-project-${projectEditId}-${stamp}.json`, JSON.stringify({ id: projectEditId, exportedAt: new Date().toISOString(), ...projectEdit }, null, 2) + '\n', 'application/json'); showToast(L('已导出科研项目 JSON。', 'Research project JSON exported.')); } }, L('导出项目 JSON', 'Export project JSON')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReportFromProject }, L('基于项目生成周报', 'Create weekly report from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareProposalFromProject }, L('基于项目创建申报书', 'Create proposal from project'))),
           linkedProjectSummary) : null);
       const recordQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研记录快速录入', 'Quick research records') },
         h('h2', null, L('科研记录快速录入', 'Quick research records')),
