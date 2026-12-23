@@ -507,6 +507,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-workbench { margin-top:16px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.05)); }
       .rs-writing-workbench h2 { margin:0 0 4px; font-size:15px; }
       .rs-writing-workbench p { margin:0; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.65; }
+      .rs-writing-workbench.rs-workbench-focus { animation:rs-workbench-focus 1.4s ease both; }
+      @keyframes rs-workbench-focus { 0% { box-shadow:0 0 0 0 var(--rs-glow1, rgba(109,184,255,.2)); } 35% { box-shadow:0 0 0 4px var(--rs-chip, rgba(109,184,255,.16)); } 100% { box-shadow:0 0 0 0 transparent; } }
+      @media (prefers-reduced-motion:reduce) { .rs-writing-workbench.rs-workbench-focus { animation:none; outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; } }
       .rs-overlay.rs-compact .rs-hero { padding:24px 0 14px; }
       .rs-overlay.rs-compact .rs-dashboard { gap:10px; margin-top:10px; }
       .rs-overlay.rs-compact .rs-dashboard-card { padding:13px 15px; border-radius:14px; }
@@ -1837,7 +1840,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
           const nodes = root.querySelectorAll('.rs-writing-workbench'); let target = null;
           for (const node of nodes) { if (node.getAttribute('aria-label') === item.workbench) { target = node; break; } }
-          if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.classList.add('rs-workbench-focus');
+            window.setTimeout(() => target.classList.remove('rs-workbench-focus'), 1400);
+          }
         }, 160);
       };
       const quickNavPanel = quickNavOpen ? h('div', { className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
