@@ -843,6 +843,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
       const [libExportNotice, setLibExportNotice] = React.useState('');
+      const [reviewList, setReviewList] = React.useState([]);
+      const [reviewStatus, setReviewStatus] = React.useState('idle');
+      const [reviewError, setReviewError] = React.useState('');
+      const [reviewNotice, setReviewNotice] = React.useState('');
+      const [reviewBusy, setReviewBusy] = React.useState(false);
+      const [reviewDetailId, setReviewDetailId] = React.useState('');
+      const [reviewDetail, setReviewDetail] = React.useState(null);
+      const [reviewForm, setReviewForm] = React.useState({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1227,6 +1235,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         return () => { alive = false; };
       }, [mode, view, selectedId, readerStart, libRefresh]);
       React.useEffect(() => {
+        if (!mode || view !== 'library') return;
+        let alive = true;
+        setReviewStatus('loading'); setReviewError('');
+        (async () => {
+          try {
+            const response = await callBridge('review.list', { limit: 100 });
+            if (!alive) return;
+            setReviewList(Array.isArray(response.reviews) ? response.reviews : []);
+            setReviewStatus('ready');
+          } catch (error) {
+            if (!alive) return;
+            setReviewStatus('error'); setReviewError(error.message || String(error));
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, libRefresh]);
+      React.useEffect(() => {
         if (!mode || view !== 'library' || !selectedId || readerFormat !== 'pdf-interactive') return;
         let alive = true;
         setPdfPageStatus('loading'); setPdfPageError('');
@@ -1463,6 +1488,56 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setLibExportNotice(message); showToast(message); refreshLibrary();
       });
       const libraryFilterPayload = () => ({ query: libQuery.trim() || undefined, tag: libTagFilter || undefined, collection: libCollectionFilter || undefined, status: libStatusFilter || undefined, favorite: libFavoriteFilter ? true : undefined });
+      const reviewFormFromDetail = (review) => ({
+        title: review.title || '', question: review.question || '', protocol: review.protocol || '',
+        includeCriteria: (review.criteria?.include || []).join('\n'), excludeCriteria: (review.criteria?.exclude || []).join('\n'),
+        sourcesText: (review.sources || []).map(source => `${source.name || ''} | ${source.records ?? 0}${source.note ? ` | ${source.note}` : ''}`).join('\n'),
+        status: review.status || 'active',
+      });
+      const newReviewForm = () => {
+        setReviewDetailId(''); setReviewDetail(null);
+        setReviewForm({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
+        setReviewError(''); setReviewNotice('');
+      };
+      const openReviewEditor = async (reviewId) => {
+        if (!reviewId || reviewBusy) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const detail = await callBridge('review.get', { reviewId });
+          setReviewDetail(detail); setReviewDetailId(detail.id || reviewId); setReviewForm(reviewFormFromDetail(detail));
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const refreshReviewList = async () => {
+        try {
+          const response = await callBridge('review.list', { limit: 100 });
+          setReviewList(Array.isArray(response.reviews) ? response.reviews : []); setReviewStatus('ready');
+        } catch (error) { setReviewStatus('error'); setReviewError(error.message || String(error)); }
+      };
+      const saveReviewNow = async () => {
+        if (reviewBusy) return;
+        const title = reviewForm.title.trim();
+        if (!title) { setReviewError(L('系统综述标题不能为空。', 'Systematic review title is required.')); return; }
+        const editing = Boolean(reviewDetailId);
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+          const criteria = { include: splitLines(reviewForm.includeCriteria), exclude: splitLines(reviewForm.excludeCriteria) };
+          const sources = splitLines(reviewForm.sourcesText).map(line => {
+            const parts = line.split('|').map(part => part.trim());
+            const records = Number(parts[1]);
+            return { name: parts[0] || L('未命名来源', 'Unnamed source'), records: Number.isFinite(records) && records >= 0 ? Math.floor(records) : 0, ...(parts.slice(2).filter(Boolean).length ? { note: parts.slice(2).join(' | ') } : {}) };
+          });
+          const payload = { title, question: reviewForm.question.trim(), protocol: reviewForm.protocol, criteria, sources, status: reviewForm.status };
+          const result = editing ? await callBridge('review.update', { reviewId: reviewDetailId, patch: payload }) : await callBridge('review.create', payload);
+          const saved = result.review;
+          setReviewDetail(saved); setReviewDetailId(saved.id); setReviewForm(reviewFormFromDetail(saved));
+          await refreshReviewList();
+          const message = editing ? L('系统综述已更新。', 'Systematic review updated.') : L('系统综述已创建。', 'Systematic review created.');
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
         const message = L(`文献库已导出（${result.count} 篇，${format}）：${result.path}`, `Library exported (${result.count} papers, ${format}): ${result.path}`);
@@ -1858,7 +1933,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const quickNavItems = [
         { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
-        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器与图表图库', 'Search, library, reader and figure gallery'), view: 'library', keywords: 'library paper reader 文献 阅读' },
+        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库与系统综述', 'Search, library, reader, figure gallery and systematic reviews'), view: 'library', keywords: 'library paper reader review systematic prisma screening 文献 阅读 系统综述 筛选' },
         { id: 'data', label: L('数据与实验', 'Data & experiments'), hint: L('数据集、统计、协议、实验、复现与设计', 'Datasets, statistics, protocols, experiments, reproduction and design'), view: 'data', keywords: 'data experiment stats protocol reproduction design 数据 实验 统计 协议 复现 设计' },
         { id: 'writing', label: L('写作与投稿', 'Writing & submission'), hint: L('手稿、投稿、申报书与报告', 'Manuscripts, submissions, proposals and reports'), view: 'writing', keywords: 'writing manuscript submission proposal report 写作 手稿 投稿 申报 报告' },
         { id: 'projects', label: L('项目与证据', 'Projects & evidence'), hint: L('项目、日志、主张、知识卡与任务板', 'Projects, logs, claims, knowledge cards and task board'), view: 'projects', keywords: 'project claim log knowledge task 项目 主张 日志 知识 任务' },
@@ -3411,7 +3486,35 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('div', { className: 'rs-chart-actions' }, h('span', { className: 'rs-pane-kicker' }, L('预设', 'Presets')), ...[['bar', L('柱状', 'Bar')], ['box', L('箱线', 'Box')], ['hist', L('直方图', 'Hist')], ['scatter', L('散点', 'Scatter')], ['line', L('折线', 'Line')]].map(item => h('button', { type: 'button', key: item[0], className: 'rs-btn', disabled: chartBusy, onClick: () => applyChartPreset(item[0]) }, item[1])), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: generateWorkbenchChart, disabled: chartBusy }, chartBusy ? L('生成中…', 'Generating…') : L('生成图表并加入图库', 'Generate chart & add to gallery')))) : null,
         chartError ? h('div', { className: 'rs-chart-status rs-web-error', role: 'alert' }, chartError) : null,
         chartNotice ? h('div', { className: 'rs-chart-status rs-chart-success', role: 'status' }, chartNotice) : null) : null;
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel);
+      const setReviewField = (key, value) => setReviewForm(previous => ({ ...previous, [key]: value }));
+      const reviewPrismaRows = reviewDetail?.prisma ? [
+        [L('识别记录', 'Identified'), reviewDetail.prisma.identified], [L('去除重复', 'Duplicates removed'), reviewDetail.prisma.duplicatesRemoved], [L('已筛选', 'Screened'), reviewDetail.prisma.recordsScreened],
+        [L('标题摘要排除', 'Title/abstract excluded'), reviewDetail.prisma.titleAbstractExcluded], [L('寻求全文', 'Full text sought'), reviewDetail.prisma.fullTextSought], [L('全文评估', 'Full text assessed'), reviewDetail.prisma.fullTextAssessed],
+        [L('全文排除', 'Full text excluded'), reviewDetail.prisma.fullTextExcluded], [L('最终纳入', 'Included'), reviewDetail.prisma.included], [L('待定/可能', 'Pending / maybe'), reviewDetail.prisma.pending], [L('已追踪记录', 'Records tracked'), reviewDetail.prisma.recordsTracked],
+      ] : [];
+      const systematicReviewWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('系统综述工作台', 'Systematic review workbench') },
+        h('h2', null, L('系统综述工作台', 'Systematic review workbench')),
+        h('p', null, L('创建系统综述，维护研究问题、协议、纳入/排除标准与数据库来源；基于本地筛选记录自动计算 PRISMA 流程计数。', 'Create systematic reviews with a question, protocol, inclusion/exclusion criteria and database sources; PRISMA counts are derived from locally tracked screening records.')),
+        reviewStatus === 'loading' ? h('div', { className: 'rs-module-hint' }, L('正在读取系统综述…', 'Loading systematic reviews…')) : null,
+        reviewError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, reviewError) : null,
+        reviewNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, reviewNotice) : null,
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: refreshReviewList }, L('刷新综述', 'Refresh reviews')), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy, onClick: newReviewForm }, L('新建综述', 'New review'))),
+        h('div', { className: 'rs-writing-section-list' }, reviewList.length ? h(React.Fragment, null, ...reviewList.map(review => h('button', { type: 'button', key: `review-${review.id}`, className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => openReviewEditor(review.id) }, `${review.title} · ${review.status} · ${L('纳入', 'included')} ${review.included ?? 0} · ${L('待定', 'pending')} ${review.pending ?? 0}`))) : (reviewStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有系统综述。填写下方基本信息并创建第一个综述。', 'No systematic reviews yet. Fill in the form below to create the first one.')) : null)),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('综述标题 *', 'Review title *')), h('input', { type: 'text', value: reviewForm.title, maxLength: 500, onChange: event => setReviewField('title', event.target.value), placeholder: L('例如：某疗法的系统综述', 'e.g. A systematic review of a treatment') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: reviewForm.status, onChange: event => setReviewField('status', event.target.value) }, h('option', { value: 'active' }, 'active'), h('option', { value: 'completed' }, 'completed'))),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('研究问题', 'Review question')), h('textarea', { rows: 2, value: reviewForm.question, maxLength: 5000, onChange: event => setReviewField('question', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('综述协议', 'Review protocol')), h('textarea', { rows: 3, value: reviewForm.protocol, maxLength: 30000, onChange: event => setReviewField('protocol', event.target.value), placeholder: L('检索策略、PICO、筛选流程、数据提取与偏倚评估计划…', 'Search strategy, PICO, screening workflow, data extraction and risk-of-bias plan…') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('纳入标准（每行一条）', 'Inclusion criteria (one per line)')), h('textarea', { rows: 3, value: reviewForm.includeCriteria, onChange: event => setReviewField('includeCriteria', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('排除标准（每行一条）', 'Exclusion criteria (one per line)')), h('textarea', { rows: 3, value: reviewForm.excludeCriteria, onChange: event => setReviewField('excludeCriteria', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('数据库来源（每行：来源 | 记录数 | 备注）', 'Sources (one per line: source | records | note)')), h('textarea', { rows: 3, value: reviewForm.sourcesText, onChange: event => setReviewField('sourcesText', event.target.value), placeholder: 'PubMed | 120 | search executed 2026-01-01' }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy || !reviewForm.title.trim(), onClick: saveReviewNow }, reviewDetailId ? L('保存综述修改', 'Save review changes') : L('创建综述', 'Create review'))),
+        reviewDetail ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('PRISMA 本地计数', 'PRISMA local counts')),
+          h('div', { className: 'rs-writing-actions' }, ...reviewPrismaRows.map(([label, value]) => h('span', { key: `review-prisma-${label}`, className: 'rs-task-due' }, `${label}: ${value ?? 0}`))),
+          reviewDetail.prisma?.caveat ? h('div', { className: 'rs-writing-check' }, reviewDetail.prisma.caveat) : null,
+          h('div', { className: 'rs-writing-check' }, `${L('筛选记录', 'Screening records')}: ${reviewDetail.screeningCount ?? 0} · ${L('证据矩阵', 'Evidence matrix')}: ${reviewDetail.matrixCount ?? 0} · ${L('偏倚评估', 'Risk of bias')}: ${reviewDetail.biasCount ?? 0}`)) : h('div', { className: 'rs-module-hint' }, L('选择已有综述或填写表单创建新综述。', 'Select an existing review or fill the form to create a new one.')));
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
