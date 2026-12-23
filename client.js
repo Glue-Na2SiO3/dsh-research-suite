@@ -4067,10 +4067,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { key: 'reproductions', label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId), open: item => { openReproductionEditor(item); setView('data'); focusQuickWorkbench(L('复现实验项目', 'Reproduction projects')); } },
         { key: 'reports', label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId), open: item => { openReportDetail(item.id); setView('communication'); focusQuickWorkbench(L('报告内容', 'Report content')); } },
       ] : [];
+      const linkedProjectTotal = linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0);
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
-        h('div', { className: 'rs-writing-check' }, linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ')),
-        ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => group.open ? h('button', { type: 'button', className: 'rs-writing-check rs-linked-record-btn', key: `project-link-${group.key}-${item.id}`, onClick: () => group.open(item) }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)} →`) : h('div', { className: 'rs-writing-check', key: `project-link-${group.key}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`)))) : null;
+        h('div', { className: 'rs-writing-check' }, linkedProjectTotal ? linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ') : L('还没有关联记录。可以从当前项目直接创建并预填：', 'No linked records yet. Create and prefill directly from this project:')),
+        ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => group.open ? h('button', { type: 'button', className: 'rs-writing-check rs-linked-record-btn', key: `project-link-${group.key}-${item.id}`, onClick: () => group.open(item) }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)} →`) : h('div', { className: 'rs-writing-check', key: `project-link-${group.key}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`))),
+        linkedProjectTotal ? null : h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareReportFromProject }, L('周报', 'Weekly report')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareProposalFromProject }, L('申报书', 'Proposal')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareManuscriptFromProject }, L('手稿', 'Manuscript')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareExperimentFromProject }, L('实验', 'Experiment')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareProtocolFromProject }, L('协议', 'Protocol')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareReproductionFromProject }, L('复现', 'Reproduction')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: prepareDesignFromProject }, L('研究设计', 'Study design')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: () => showTasksForProject(projectEditId) }, L('任务看板', 'Task board')))) : null;
       const exportProjectBundle = () => {
         if (!projectEditId) return;
         const stamp = new Date().toISOString().slice(0, 10);
