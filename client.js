@@ -1380,6 +1380,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setFigures(loaded); setFiguresStatus('ready');
         } catch (error) { setFiguresStatus('error'); setFiguresError(error.message || String(error)); }
       };
+      const downloadFigureFile = async (figure) => {
+        const files = (figure.files || []).filter(file => /\.(png|svg)$/i.test(String(file.path || '')));
+        const file = files.find(item => /\.png$/i.test(item.path)) || files[0];
+        if (!file) { setFiguresError(L('这张图没有可下载的 PNG/SVG 文件。', 'No downloadable PNG/SVG file for this figure.')); return; }
+        setFiguresError('');
+        try {
+          const image = await callBridge('figures.image', { path: file.path });
+          const binary = window.atob(image.base64); const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          const filename = String(file.path).split('/').pop() || 'figure.png';
+          triggerDownload(filename, bytes, image.mime);
+          showToast(L(`已下载图表：${filename}`, `Figure downloaded: ${filename}`));
+        } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
+      };
       const addWorkspaceTask = async () => {
         if (!taskTitle.trim() || taskBusy) return;
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
@@ -2597,7 +2611,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         figures.length ? h('div', { className: 'rs-figure-grid' }, ...figures.map(figure => h('article', { className: 'rs-figure-card', key: figure.id },
           figure.preview ? h('img', { className: 'rs-figure-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-figure-nofig' }, L('无预览', 'No preview')),
           h('div', { className: 'rs-figure-title' }, figure.title || figure.type || 'Untitled figure'),
-          h('div', { className: 'rs-figure-meta' }, `${figure.type || ''} · ${figure.files?.[0]?.path || ''}`)))) : null) : null;
+          h('div', { className: 'rs-figure-meta' }, `${figure.type || ''} · ${figure.files?.[0]?.path || ''}`),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: () => downloadFigureFile(figure) }, L('下载 PNG/SVG', 'Download PNG/SVG')))))) : null) : null;
       const chartColumns = Array.isArray(chartMeta?.columns) ? chartMeta.columns : [];
       const chartNumericColumns = chartColumns.filter(column => column.kind === 'numeric');
       const columnPicker = (label, value, setValue, columns, { allowEmpty = false, multiple = false } = {}) => h('label', { className: 'rs-chart-field' },
@@ -2877,7 +2892,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runPowerCalc }, L('计算功效/样本量', 'Calculate power / n'))))),
         statsResult ? h('div', { className: 'rs-writing-checks' },
           h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsResult.kind}`),
-          h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2))) : null);
+          h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2)),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); triggerDownload(`research-stats-${statsResult.kind}-${stamp}.json`, JSON.stringify(statsResult, null, 2) + '\n', 'application/json'); } }, L('导出统计结果 JSON', 'Export stats JSON')))) : null);
       const protocolEditorWorkbench = protocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor') },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
         h('p', null, L('选择协议后修改状态、目标、假设、材料与步骤；保存会生成新版本。可记录偏离并导出 Markdown/JSON。', 'Choose a protocol to edit status, objective, hypothesis, materials and steps; each save creates a new version. Record deviations and export Markdown/JSON.')),
