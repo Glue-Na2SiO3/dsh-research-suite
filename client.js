@@ -970,6 +970,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [contributionStatus, setContributionStatus] = React.useState('idle');
       const [contributionForm, setContributionForm] = React.useState({ projectId: '', manuscriptId: '', title: '', contributorsText: '' });
       const [contributionExportResult, setContributionExportResult] = React.useState(null);
+      const [referenceCheckText, setReferenceCheckText] = React.useState('');
+      const [referenceCheckResult, setReferenceCheckResult] = React.useState(null);
+      const [referenceCheckBusy, setReferenceCheckBusy] = React.useState(false);
+      const [referenceCheckError, setReferenceCheckError] = React.useState('');
+      const [referenceCheckNotice, setReferenceCheckNotice] = React.useState('');
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
@@ -4684,7 +4689,25 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                   h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('审稿意见 *', 'Reviewer comment *')), h('textarea', { rows: 3, value: reviewerForm.comment, maxLength: 20000, onChange: event => setReviewerField('comment', event.target.value) })),
                   h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('回复（可选）', 'Response (optional)')), h('textarea', { rows: 3, value: reviewerForm.response, maxLength: 20000, onChange: event => setReviewerField('response', event.target.value) }))),
                 h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !reviewerForm.comment.trim(), onClick: saveReviewerComment }, L('保存审稿意见', 'Save reviewer comment')))))) : h('p', { className: 'rs-module-hint' }, L('点击上方投稿记录查看清单与审稿回复。', 'Choose a submission above to inspect its checklist and reviewer replies.'))) : null;
-      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
+      const referenceCheckWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('参考文献核验', 'Reference verification') },
+        h('h2', null, L('参考文献核验', 'Reference verification')),
+        h('p', null, L('逐条核验参考文献：识别 DOI 后查 Crossref 与 OpenAlex，报告身份/年份/作者问题及撤稿标记。一次最多 20 条；网络不可用或未命中不代表文献不存在，提交前仍需到出版方核对撤稿通知。', 'Verify references one by one: resolve DOI via Crossref and OpenAlex, report identity/year/author issues and retraction flags. Up to 20 per run; unavailable or unmatched results do not prove a work does not exist, and retraction notices must still be checked at the publisher before submission.')),
+        referenceCheckError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, referenceCheckError) : null,
+        referenceCheckNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, referenceCheckNotice) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('参考文献列表（每行一条，最多 20 条）', 'References (one per line, up to 20)')), h('textarea', { rows: 6, value: referenceCheckText, onChange: event => setReferenceCheckText(event.target.value), placeholder: L('例如：Smith, J. et al. (2024). Title. Journal. https://doi.org/10.xxxx/xxxxx', 'e.g. Smith, J. et al. (2024). Title. Journal. https://doi.org/10.xxxx/xxxxx') }))),
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: referenceCheckBusy || !referenceCheckText.trim(), onClick: runReferenceVerificationNow }, referenceCheckBusy ? L('核验中…', 'Verifying…') : L('核验参考文献', 'Verify references')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: fillReferenceCheckFromBibliography }, L('从书目库载入', 'Load from bibliography')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: () => { setReferenceCheckText(''); setReferenceCheckResult(null); setReferenceCheckError(''); setReferenceCheckNotice(''); } }, L('清空', 'Clear'))),
+        referenceCheckResult ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('核验结果', 'Verification results')}: ${referenceCheckResult.total ?? 0}`),
+          h('div', { className: 'rs-writing-actions' }, ...['verified', 'needs_review', 'not_found', 'unavailable', 'retracted'].map(status => h('span', { key: `reference-status-${status}`, className: 'rs-task-due' }, `${status}: ${referenceCheckResult.counts?.[status] ?? 0}`))),
+          referenceCheckResult.limitations ? h('div', { className: 'rs-writing-check' }, referenceCheckResult.limitations) : null,
+          ...(referenceCheckResult.results || []).map((item, index) => h('div', { key: `reference-result-${index}`, className: 'rs-writing-check' },
+            h('span', null, `${index + 1}. ${item.input || ''} · ${item.status || ''}${item.doi ? ` · DOI ${item.doi}` : ''}${item.reason ? ` — ${item.reason}` : ''}${item.matched ? ` · ${L('匹配', 'matched')}: ${item.matched.title || ''}${item.matched.year ? ` (${item.matched.year})` : ''}${item.matched.doi ? ` · ${item.matched.doi}` : ''}` : ''}${item.titleCoverage !== undefined ? ` · coverage ${item.titleCoverage}` : ''}${(item.issues || []).length ? ` · ${L('问题', 'issues')}: ${item.issues.join('; ')}` : ''}${item.retractionCheck ? ` · ${L('撤稿检查', 'retraction check')}: ${item.retractionCheck}` : ''}`),
+            item.matched?.url ? h('a', { className: 'rs-chip-link', href: item.matched.url, target: '_blank', rel: 'noreferrer noopener' }, 'Crossref / DOI ↗') : null))) : null);
+      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
@@ -5032,6 +5055,30 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setLabCollabNotice(message); showToast(message);
         } catch (error) { setLabCollabError(error.message || String(error)); }
         finally { setLabCollabBusy(false); }
+      };
+      const fillReferenceCheckFromBibliography = () => {
+        if (!bibEntries.length) { setReferenceCheckError(L('书目库为空，无法载入参考文献。可先在文献页添加或导入书目。', 'The bibliography is empty; add or import entries on the literature page first.')); return; }
+        const lines = bibEntries.slice(0, 20).map(entry => {
+          const fields = entry.fields || {};
+          const doi = fields.doi ? `doi:${fields.doi}` : '';
+          return [fields.author || fields.editor || '', fields.title || entry.key || '', fields.year || fields.date || '', fields.journal || fields.booktitle || fields.publisher || '', doi].filter(Boolean).join('. ');
+        }).filter(Boolean);
+        setReferenceCheckText(lines.join('\n')); setReferenceCheckError(''); setReferenceCheckNotice(L(`已从书目库载入 ${lines.length} 条参考文献（最多 20 条）。`, `Loaded ${lines.length} references from the bibliography (up to 20).`));
+      };
+      const runReferenceVerificationNow = async () => {
+        if (referenceCheckBusy) return;
+        const references = referenceCheckText.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+        if (!references.length) { setReferenceCheckError(L('请输入至少一条参考文献（每行一条）。', 'Enter at least one reference (one per line).')); return; }
+        if (references.length > 20) { setReferenceCheckError(L('一次最多核验 20 条参考文献，请拆分后再试。', 'At most 20 references can be verified at once; split the list and retry.')); return; }
+        setReferenceCheckBusy(true); setReferenceCheckError(''); setReferenceCheckNotice('');
+        try {
+          const result = await callBridge('reference.verify', { references });
+          setReferenceCheckResult(result);
+          const counts = result.counts || {};
+          const message = L(`参考文献核验完成：verified ${counts.verified || 0} · needs_review ${counts.needs_review || 0} · not_found ${counts.not_found || 0} · unavailable ${counts.unavailable || 0} · retracted ${counts.retracted || 0}`, `Reference verification finished: verified ${counts.verified || 0} · needs_review ${counts.needs_review || 0} · not_found ${counts.not_found || 0} · unavailable ${counts.unavailable || 0} · retracted ${counts.retracted || 0}`);
+          setReferenceCheckNotice(message); showToast(message);
+        } catch (error) { setReferenceCheckError(error.message || String(error)); }
+        finally { setReferenceCheckBusy(false); }
       };
       const exportProjectBundleMarkdown = () => {
         if (!projectEditId) return;
