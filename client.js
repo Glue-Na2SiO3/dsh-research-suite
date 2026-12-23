@@ -825,6 +825,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
+      const [datasetDictionary, setDatasetDictionary] = React.useState([]);
+      const [datasetColumnForm, setDatasetColumnForm] = React.useState({ name: '', type: '', description: '', unit: '' });
       const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
@@ -2178,6 +2180,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const loadDatasetIntoEdit = (dataset) => {
         setDatasetEditId(dataset.id || '');
         setDatasetEdit({ title: dataset.title || '', description: dataset.description || '', source: dataset.source || '', sourceUrl: dataset.sourceUrl || '', license: dataset.license || '', accession: dataset.accession || '', version: dataset.version || '', owner: dataset.owner || '', notes: dataset.notes || '' });
+        setDatasetDictionary(dataset.dictionary || []); setDatasetColumnForm({ name: '', type: '', description: '', unit: '' });
         setDatasetProvenanceForm({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
         setDataFormError(''); setDataFormNotice('');
       };
@@ -2190,6 +2193,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const title = datasetEdit.title.trim(); if (!title) { setDataFormError(L('数据集标题不能为空。', 'Dataset title is required.')); return; }
         const result = await callBridge('data.datasetUpdate', { datasetId: datasetEditId, patch: { title, description: datasetEdit.description.trim(), source: datasetEdit.source.trim(), sourceUrl: datasetEdit.sourceUrl.trim(), license: datasetEdit.license.trim(), accession: datasetEdit.accession.trim(), version: datasetEdit.version.trim(), owner: datasetEdit.owner.trim(), notes: datasetEdit.notes.trim() } });
         loadDatasetIntoEdit(result.dataset); setDataFormNotice(L('数据集元数据已保存。', 'Dataset metadata saved.')); refreshLibrary();
+      });
+      const setDatasetColumnField = (key, value) => setDatasetColumnForm(prev => ({ ...prev, [key]: value }));
+      const addDatasetDictionaryColumn = () => runDataFormTask(async () => {
+        if (!datasetEditId) return;
+        const name = datasetColumnForm.name.trim(); if (!name) { setDataFormError(L('列名不能为空。', 'Column name is required.')); return; }
+        const columns = [...datasetDictionary, { name, type: datasetColumnForm.type.trim(), description: datasetColumnForm.description.trim(), unit: datasetColumnForm.unit.trim() }];
+        const result = await callBridge('data.datasetDictionarySet', { datasetId: datasetEditId, columns });
+        setDatasetDictionary(result.dataset?.dictionary || []); setDatasetColumnForm({ name: '', type: '', description: '', unit: '' });
+        setDataFormNotice(L(`数据字典已更新（${result.dataset?.dictionary?.length ?? 0} 列）。`, `Data dictionary updated (${result.dataset?.dictionary?.length ?? 0} columns).`)); refreshLibrary();
       });
       const addDatasetProvenanceNow = () => runDataFormTask(async () => {
         if (!datasetEditId) return;
@@ -3085,6 +3097,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('描述', 'Description')), h('textarea', { rows: 2, value: datasetEdit.description, maxLength: 20000, onChange: event => setDatasetEditField('description', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: datasetEdit.notes, maxLength: 20000, onChange: event => setDatasetEditField('notes', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDatasetEdit }, L('保存数据集元数据', 'Save dataset metadata')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['markdown']) }, L('导出数据字典 MD', 'Export dictionary MD')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['json']) }, L('导出数据集 JSON', 'Export dataset JSON'))),
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('数据字典', 'Data dictionary')),
+            ...(datasetDictionary.length ? datasetDictionary.map(column => h('div', { className: 'rs-writing-check', key: `dict-${column.name}` }, `${column.name} · ${column.type || '—'}${column.unit ? ` (${column.unit})` : ''} · ${column.description || '—'}`)) : [h('div', { className: 'rs-writing-check', key: 'dict-empty' }, L('尚未登记列说明。', 'No column descriptions yet.'))]),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('列名 *', 'Column name *')), h('input', { type: 'text', value: datasetColumnForm.name, maxLength: 200, onChange: event => setDatasetColumnField('name', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('类型', 'Type')), h('input', { type: 'text', value: datasetColumnForm.type, maxLength: 200, placeholder: 'numeric / category', onChange: event => setDatasetColumnField('type', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('单位（可选）', 'Unit (optional)')), h('input', { type: 'text', value: datasetColumnForm.unit, maxLength: 200, onChange: event => setDatasetColumnField('unit', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('说明', 'Description')), h('input', { type: 'text', value: datasetColumnForm.description, maxLength: 3000, onChange: event => setDatasetColumnField('description', event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !datasetColumnForm.name.trim(), onClick: addDatasetDictionaryColumn }, L('添加/更新字典列', 'Add/update dictionary column')))),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('新增 provenance 事件', 'Add provenance event')),
             h('div', { className: 'rs-writing-form-grid' },
