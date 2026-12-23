@@ -1338,6 +1338,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const message = L(`已复制 ${result.style} 引用。`, `Copied ${result.style} citation.`);
         setLibExportNotice(message); showToast(message);
       });
+      const copySelectedIdentifier = (kind) => withBridge(async () => {
+        const field = kind === 'doi' ? selectedPaper?.doi : kind === 'arxiv' ? selectedPaper?.arxivId : kind === 'oa' ? selectedPaper?.openAccessUrl : '';
+        const label = kind === 'doi' ? 'DOI' : kind === 'arxiv' ? 'arXiv ID' : 'OA PDF URL';
+        const text = String(field || '').trim();
+        if (!text) { const message = L(`当前论文没有 ${label}。`, `Current paper has no ${label}.`); showToast(message, 'error'); return; }
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
+        else triggerDownload(`${kind}.txt`, text + '\n', 'text/plain');
+        const message = L(`已复制 ${label}。`, `Copied ${label}.`);
+        setLibExportNotice(message); showToast(message);
+      });
       const importRecordText = () => withBridge(async () => {
         const content = recordText.trim();
         if (!content) { setLibError(L('请粘贴 BibTeX、RIS 或 RefWorks 题录。', 'Paste BibTeX, RIS or RefWorks records first.')); return; }
@@ -2582,6 +2592,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
+        selectedPaper.doi ? h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: () => copySelectedIdentifier('doi') }, L('复制 DOI', 'Copy DOI')) : null,
+        selectedPaper.arxivId ? h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: () => copySelectedIdentifier('arxiv') }, 'arXiv') : null,
+        selectedPaper.openAccessUrl ? h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: () => copySelectedIdentifier('oa') }, L('复制 OA 链接', 'Copy OA URL')) : null,
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: classifySelectedPaper }, L('自动分类', 'Auto-classify')),
         (selectedPaper.attachments || []).some(item => item.kind === 'pdf') ? null : h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: retrySelectedPdf }, L('下载 / 重试 PDF', 'Download / retry PDF')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !((selectedPaper.notes && selectedPaper.notes.length) || (selectedPaper.annotations && selectedPaper.annotations.length)), onClick: () => exportLibraryNotes('markdown') }, L('导出笔记 MD', 'Export notes MD')),
