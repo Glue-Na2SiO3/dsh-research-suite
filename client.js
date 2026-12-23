@@ -905,6 +905,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetEditId, setDatasetEditId] = React.useState('');
       const [datasetEdit, setDatasetEdit] = React.useState({ title: '', description: '', source: '', sourceUrl: '', license: '', accession: '', version: '', owner: '', notes: '' });
       const [datasetDictionary, setDatasetDictionary] = React.useState([]);
+      const [datasetExportFiles, setDatasetExportFiles] = React.useState([]);
       const [datasetColumnForm, setDatasetColumnForm] = React.useState({ name: '', type: '', description: '', unit: '' });
       const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
       const [datasetProvenanceEvents, setDatasetProvenanceEvents] = React.useState([]);
@@ -2380,6 +2381,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDatasetEditId(dataset.id || '');
         setDatasetEdit({ title: dataset.title || '', description: dataset.description || '', source: dataset.source || '', sourceUrl: dataset.sourceUrl || '', license: dataset.license || '', accession: dataset.accession || '', version: dataset.version || '', owner: dataset.owner || '', notes: dataset.notes || '' });
         setDatasetDictionary(dataset.dictionary || []); setDatasetColumnForm({ name: '', type: '', description: '', unit: '' });
+        setDatasetExportFiles([]);
         setDatasetProvenanceEvents(dataset.provenance || []);
         setDatasetProvenanceForm({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
         setDataFormError(''); setDataFormNotice('');
@@ -2415,7 +2417,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportDatasetNow = (formats) => runDataFormTask(async () => {
         if (!datasetEditId) return;
         const result = await callBridge('data.datasetExport', { datasetId: datasetEditId, formats });
+        setDatasetExportFiles(result.files || []);
         setDataFormNotice(L(`数据集已导出：${(result.files || []).map(file => file.path).join(', ')}（字典 ${result.dictionaryCount ?? 0} 列，provenance ${result.provenanceCount ?? 0} 条）`, `Dataset exported: ${(result.files || []).map(file => file.path).join(', ')} (dictionary ${result.dictionaryCount ?? 0} columns, provenance ${result.provenanceCount ?? 0} events)`)); refreshLibrary();
+      });
+      const downloadDatasetExportFile = (file) => runDataFormTask(async () => {
+        if (!datasetEditId || !file?.path) return;
+        const result = await callBridge('data.datasetExportFile', { datasetId: datasetEditId, path: file.path });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(file.path).split('/').pop() || `dataset-export.${file.format === 'json' ? 'json' : 'md'}`;
+        triggerDownload(filename, bytes, result.mime || 'application/octet-stream');
+        setDataFormNotice(L(`已下载数据集导出文件：${filename}`, `Dataset export downloaded: ${filename}`));
       });
       const parseProtocolParameters = (text) => {
         const raw = String(text || '').trim(); if (!raw) return {};
@@ -3362,6 +3374,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('描述', 'Description')), h('textarea', { rows: 2, value: datasetEdit.description, maxLength: 20000, onChange: event => setDatasetEditField('description', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注', 'Notes')), h('textarea', { rows: 2, value: datasetEdit.notes, maxLength: 20000, onChange: event => setDatasetEditField('notes', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDatasetEdit }, L('保存数据集元数据', 'Save dataset metadata')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['markdown']) }, L('导出数据字典 MD', 'Export dictionary MD')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportDatasetNow(['json']) }, L('导出数据集 JSON', 'Export dataset JSON'))),
+          datasetExportFiles.length ? h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('最近导出文件', 'Recent export files')), ...datasetExportFiles.map((file, index) => h('span', { key: `dataset-export-file-${index}`, className: 'rs-writing-check' }, `${String(file.path || '').split('/').pop()} `, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => downloadDatasetExportFile(file) }, L('下载', 'Download'))))) : null,
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('数据字典', 'Data dictionary')),
             ...(datasetDictionary.length ? datasetDictionary.map(column => h('div', { className: 'rs-writing-check', key: `dict-${column.name}` }, `${column.name} · ${column.type || '—'}${column.unit ? ` (${column.unit})` : ''} · ${column.description || '—'}`)) : [h('div', { className: 'rs-writing-check', key: 'dict-empty' }, L('尚未登记列说明。', 'No column descriptions yet.'))]),
