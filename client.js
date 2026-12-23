@@ -3407,10 +3407,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!definition.items.length) { setBulkStatusError(L('当前筛选下没有可更新的记录。', 'No records match the current filter.')); return; }
         setBulkStatusBusy(true); setBulkStatusError(''); setBulkStatusMessage('');
         let updated = 0; const failures = [];
+        setBatchProgress({ kind: 'bulk-status', label: L(`${definition.label} 批量状态`, `${definition.label} bulk status`), done: 0, total: definition.items.length });
         for (const item of definition.items) {
           try { await callBridge(definition.update, { [definition.idField]: item.id, patch: { status: bulkStatusValue } }); updated += 1; }
           catch (error) { failures.push(error.message || String(error)); }
+          setBatchProgress({ kind: 'bulk-status', label: L(`${definition.label} 批量状态`, `${definition.label} bulk status`), done: updated + failures.length, total: definition.items.length });
         }
+        setBatchProgress(previous => previous && previous.kind === 'bulk-status' ? { ...previous, done: previous.total } : previous);
+        window.setTimeout(() => setBatchProgress(previous => previous && previous.kind === 'bulk-status' ? null : previous), 1500);
         setBulkStatusBusy(false);
         setBulkStatusMessage(L(`批量状态：${updated}/${definition.items.length} 条更新为 ${bulkStatusValue}。`, `Bulk status: ${updated}/${definition.items.length} updated to ${bulkStatusValue}.`));
         if (failures.length) setBulkStatusError(L(`部分更新失败：${failures[0]}`, `Some updates failed: ${failures[0]}`));
