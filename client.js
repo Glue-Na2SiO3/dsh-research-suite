@@ -2233,6 +2233,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('writing.proposalExport', { proposalId: proposalDetail.id, format });
         setWritingAuxNotice(L(`已导出申报书：${result.path}`, `Proposal exported: ${result.path}`)); refreshLibrary();
       });
+      const reportTemplates = {
+        weekly: { title: '', highlights: '本周完成的关键阅读/实验/写作\n需要导师或合作者决定的问题', nextSteps: '完成下周主实验\n整理阶段性结果并更新手稿', notes: '请根据本周真实记录修改模板内容。' },
+        group_meeting: { title: '', highlights: '研究问题与当前假设\n本期主要结果或进展', nextSteps: '需要讨论的方案选择\n下一步实验或分析计划', notes: '组会讨论用；请核对数据与引用。' },
+        poster: { title: '', highlights: '核心问题与动机\n方法亮点\n主要发现', nextSteps: '准备高清图、二维码与备用讲解', notes: '海报提纲模板；请按会议尺寸排版。' },
+        slides: { title: '', highlights: '研究问题\n方法\n主要结果\n结论与局限', nextSteps: '准备现场演示或备用页', notes: '幻灯片提纲模板；请核对每页引用。' },
+        defense: { title: '', highlights: '研究背景与问题\n主要贡献\n关键证据', nextSteps: '预演答辩委员会可能追问的问题', notes: '答辩提纲模板；请按学校要求调整。' },
+      };
+      const applyReportTemplate = (kind) => {
+        const template = reportTemplates[kind]; if (!template) return;
+        setReportForm(prev => ({ ...prev, ...template, kind }));
+        setWritingAuxError(''); setWritingAuxNotice(L('已填入报告模板，可按真实记录修改后生成。', 'Report template loaded; edit with real records before generating.'));
+      };
       const generateReportFromForm = () => runWritingAuxTask(async () => {
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         const days = reportForm.days.trim() === '' ? undefined : Number(reportForm.days);
@@ -2572,6 +2584,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                 : chartType === 'roc' || chartType === 'pr'
                   ? [columnPicker(L('真实标签列（0/1 数值）', 'True label column (numeric 0/1)'), chartLabel, setChartLabel, chartNumericColumns), columnPicker(L('分数列', 'Score column'), chartScore, setChartScore, chartNumericColumns)]
                   : [columnPicker(L('真实标签列', 'True label column'), chartTruth, setChartTruth, chartColumns), columnPicker(L('预测标签列', 'Predicted label column'), chartPred, setChartPred, chartColumns)];
+      const applyChartPreset = (type) => {
+        setChartType(type); setChartTheme('colorblind'); setChartError('');
+        setChartNotice(L('已应用图表预设；可继续调整变量后生成。', 'Chart preset applied; adjust variables and generate.'));
+      };
       const chartPanel = chartPanelOpen ? h('section', { className: 'rs-chart-panel', 'aria-label': L('图表工作台', 'Chart workbench') },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
@@ -2590,7 +2606,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             ...chartControls,
             h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') }))),
-          h('div', { className: 'rs-chart-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: generateWorkbenchChart, disabled: chartBusy }, chartBusy ? L('生成中…', 'Generating…') : L('生成图表并加入图库', 'Generate chart & add to gallery')))) : null,
+          h('div', { className: 'rs-chart-actions' }, h('span', { className: 'rs-pane-kicker' }, L('预设', 'Presets')), ...[['bar', L('柱状', 'Bar')], ['box', L('箱线', 'Box')], ['hist', L('直方图', 'Hist')], ['scatter', L('散点', 'Scatter')], ['line', L('折线', 'Line')]].map(item => h('button', { type: 'button', key: item[0], className: 'rs-btn', disabled: chartBusy, onClick: () => applyChartPreset(item[0]) }, item[1])), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: generateWorkbenchChart, disabled: chartBusy }, chartBusy ? L('生成中…', 'Generating…') : L('生成图表并加入图库', 'Generate chart & add to gallery')))) : null,
         chartError ? h('div', { className: 'rs-chart-status rs-web-error', role: 'alert' }, chartError) : null,
         chartNotice ? h('div', { className: 'rs-chart-status rs-chart-success', role: 'status' }, chartNotice) : null) : null;
       const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel);
@@ -3273,7 +3289,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('亮点（每行一条）', 'Highlights (one per line)')), h('textarea', { rows: 3, value: reportForm.highlights, maxLength: 20000, onChange: event => setReportField('highlights', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('下一步（每行一条）', 'Next steps (one per line)')), h('textarea', { rows: 3, value: reportForm.nextSteps, maxLength: 20000, onChange: event => setReportField('nextSteps', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 3, value: reportForm.notes, maxLength: 20000, onChange: event => setReportField('notes', event.target.value) }))),
-        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: generateReportFromForm }, L('生成报告 Markdown', 'Generate report Markdown'))));
+        h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('模板', 'Templates')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('weekly') }, L('周报', 'Weekly')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('group_meeting') }, L('组会', 'Group meeting')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('poster') }, L('海报', 'Poster')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('slides') }, L('幻灯片', 'Slides')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('defense') }, L('答辩', 'Defense')), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: generateReportFromForm }, L('生成报告 Markdown', 'Generate report Markdown'))));
       const reportDetailWorkbench = reportDetail ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告内容', 'Report content') },
         h('h2', null, reportDetail.report?.title || L('报告内容', 'Report content')),
         h('p', null, `${reportDetail.report?.kind || ''} · ${reportDetail.report?.markdownFile || ''}`),
