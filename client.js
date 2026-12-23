@@ -2534,6 +2534,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (knowledgeCards !== null || knowledgeGraph !== null) await fetchKnowledgeList();
         setKnowledgeNotice(L('已把证据引句转为知识卡片（finding）。', 'Evidence quote converted into a knowledge card (finding).'));
       });
+      const createKnowledgeCardFromPaper = () => runKnowledgeTask(async () => {
+        const paper = selectedPaper; if (!paper || !paper.id) { setKnowledgeError(L('请先在文献阅读区选择一篇论文。', 'Choose a paper in the reading desk first.')); return; }
+        const abstract = String(paper.abstract || paper.summary || '').trim();
+        const authors = Array.isArray(paper.authors) ? paper.authors.slice(0, 5).join(', ') : String(paper.authors || '');
+        const metadata = [authors, paper.year, paper.venue || paper.journal, paper.doi ? `DOI: ${paper.doi}` : ''].filter(Boolean).join(' · ');
+        await callBridge('knowledge.add', { title: String(paper.title || paper.id).slice(0, 500), type: 'concept', summary: abstract.slice(0, 2000), body: [abstract, metadata].filter(Boolean).join('\n\n'), tags: Array.isArray(paper.tags) ? paper.tags : [], paperIds: [paper.id] });
+        if (knowledgeCards !== null || knowledgeGraph !== null) await fetchKnowledgeList();
+        const message = L(`已基于论文创建知识卡：${paper.title || paper.id}`, `Knowledge card created from paper: ${paper.title || paper.id}`);
+        setKnowledgeNotice(message); showToast(message);
+      });
       const exportKnowledgeNow = (format) => runKnowledgeTask(async () => {
         const result = await callBridge('knowledge.export', { formats: [format] });
         setKnowledgeNotice(L(`已导出知识文件：${(result.files || []).map(file => file.path).join(', ')}`, `Knowledge exported: ${(result.files || []).map(file => file.path).join(', ')}`));
@@ -3226,6 +3236,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: readerFormat === 'pdf' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showOriginalPdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('原版 PDF', 'Original PDF')),
           h('button', { type: 'button', className: readerFormat === 'pdf-interactive' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showInteractivePdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length), title: L('页面上拖选文字并保存高亮/评论；不修改原版 PDF', 'Drag-select text on the page and save highlights/comments; the original PDF is not modified') }, L('PDF 划词', 'Select in PDF')),
           h('button', { type: 'button', className: 'rs-btn', onClick: showHighlightedPdf, disabled: bridgeBusy || !(selectedPaper.annotations || []).some(item => typeof item.quote === 'string' && item.quote.trim()), title: L('从已保存批注的引文生成带高亮的派生 PDF，原件不变', 'Generate a derived PDF with visible highlights from saved annotation quotes; the original stays untouched') }, L('带高亮 PDF', 'Highlighted PDF')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: createKnowledgeCardFromPaper, disabled: knowledgeBusy, title: L('把当前论文的标题、摘要、期刊/年份、标签与关联论文 ID 写入知识卡', 'Create a knowledge card from the current paper title, abstract, venue/year, tags and paper id') }, L('保存为知识卡', 'Save as knowledge card')),
           readerFormat === 'text' ? h('span', { className: 'rs-reader-font', role: 'group', 'aria-label': L('正文字号', 'Text size') }, h('span', null, L('字号', 'Text size')), h('button', { type: 'button', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'), h('b', null, String(readerFontSize)), h('button', { type: 'button', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
