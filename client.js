@@ -1394,6 +1394,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L(`已下载图表：${filename}`, `Figure downloaded: ${filename}`));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
+      const downloadFigureSpec = async (figure) => {
+        if (!figure.specFile) { setFiguresError(L('这张图没有保存 spec 文件。', 'No spec file was saved for this figure.')); return; }
+        try {
+          const spec = await callBridge('figures.spec', { path: figure.specFile });
+          const filename = String(figure.specFile).split('/').pop() || 'figure-spec.json';
+          triggerDownload(filename, spec.text || JSON.stringify(spec.json, null, 2) + '\n', 'application/json');
+          showToast(L(`已下载图表 spec：${filename}`, `Figure spec downloaded: ${filename}`));
+        } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
+      };
       const addWorkspaceTask = async () => {
         if (!taskTitle.trim() || taskBusy) return;
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
@@ -2612,7 +2621,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           figure.preview ? h('img', { className: 'rs-figure-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-figure-nofig' }, L('无预览', 'No preview')),
           h('div', { className: 'rs-figure-title' }, figure.title || figure.type || 'Untitled figure'),
           h('div', { className: 'rs-figure-meta' }, `${figure.type || ''} · ${figure.files?.[0]?.path || ''}`),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: () => downloadFigureFile(figure) }, L('下载 PNG/SVG', 'Download PNG/SVG')))))) : null) : null;
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: () => downloadFigureFile(figure) }, L('下载 PNG/SVG', 'Download PNG/SVG')), figure.specFile ? h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: () => downloadFigureSpec(figure) }, L('下载 spec', 'Download spec')) : null)))) : null) : null;
       const chartColumns = Array.isArray(chartMeta?.columns) ? chartMeta.columns : [];
       const chartNumericColumns = chartColumns.filter(column => column.kind === 'numeric');
       const columnPicker = (label, value, setValue, columns, { allowEmpty = false, multiple = false } = {}) => h('label', { className: 'rs-chart-field' },
