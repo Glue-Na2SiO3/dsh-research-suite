@@ -2730,6 +2730,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const protocolStatusOptions = ['draft', 'active', 'completed', 'archived'];
       const experimentStatusOptions = ['planned', 'running', 'completed', 'failed', 'abandoned'];
       const dataProjectPicker = (value, onChange) => h('select', { value, onChange: event => onChange(event.target.value) }, h('option', { value: '' }, L('不绑定项目', 'No project')), ...projectList.map(project => h('option', { key: project.id, value: project.id }, project.title)));
+      const protocolTemplates = {
+        rct: { title: '随机对照试验（RCT）协议', objective: '评估干预相对对照对主要结局的影响。', hypothesis: '与对照组相比，干预组的主要结局将显著改善。', materials: '知情同意书\n随机化序列\n干预方案与对照方案\n结局评估表', steps: '筛选并纳入符合标准的受试者\n签署知情同意并按随机序列分组\n执行干预或对照方案\n在预设时间点评估主要与次要结局\n记录缺失、偏离与不良事件\n按预先约定的统计分析计划分析数据' },
+        lab: { title: '湿实验操作协议', objective: '明确本实验要验证的假设与测量指标。', hypothesis: '在处理条件下，目标指标相对对照发生预期变化。', materials: '样本\n试剂/培养基\n仪器与耗材\n对照样品', steps: '核对样本与试剂批号及有效期\n设置处理组与对照组\n按参数执行实验并记录条件\n记录原始读数与异常情况\n独立重复实验并汇总' },
+        data: { title: '数据分析计划协议', objective: '在查看主要结果前约定分析步骤与判读标准。', hypothesis: '预设主分析将支持或拒绝研究假设。', materials: '原始数据文件\n数据字典\n分析脚本与环境记录', steps: '核对数据版本与完整性并登记哈希\n清洗数据并记录排除规则\n进行描述性统计与可视化\n执行预设主分析\n进行敏感性分析与缺失数据检查\n记录偏离、局限与结论' },
+      };
+      const applyProtocolTemplate = (key) => {
+        const template = protocolTemplates[key]; if (!template) return;
+        setProtocolForm(prev => ({ ...prev, ...template }));
+        setDataFormError(''); setDataFormNotice(L('已填入协议模板，可直接修改后创建。', 'Protocol template loaded; edit then create.'));
+      };
       const dataQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据与实验快速录入', 'Quick data & experiment entry') },
         h('h2', null, L('数据与实验快速录入', 'Quick data & experiment entry')),
         h('p', null, L('登记数据集、新建协议与研究设计、记录实验假设；保存后写入当前工作区并进入数据/实验/协议/设计记录。', 'Register datasets, create protocols and study designs, record experiment hypotheses; entries persist in the current workspace.')),
@@ -2756,7 +2766,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('假设', 'Hypothesis')), h('textarea', { rows: 2, value: protocolForm.hypothesis, maxLength: 20000, onChange: event => setProtocolField('hypothesis', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('材料（每行一条）', 'Materials (one per line)')), h('textarea', { rows: 3, value: protocolForm.materials, maxLength: 20000, onChange: event => setProtocolField('materials', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('步骤（每行一条）', 'Steps (one per line)')), h('textarea', { rows: 4, value: protocolForm.steps, maxLength: 20000, onChange: event => setProtocolField('steps', event.target.value) }))),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !protocolForm.title.trim(), onClick: createProtocolFromForm }, L('创建协议', 'Create protocol')))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !protocolForm.title.trim(), onClick: createProtocolFromForm }, L('创建协议', 'Create protocol')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('rct') }, L('RCT 模板', 'RCT template')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('lab') }, L('湿实验模板', 'Lab template')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => applyProtocolTemplate('data') }, L('数据分析模板', 'Data analysis template')))),
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('新建研究设计', 'New study design')),
             h('p', null, L('填写研究问题、设计类型、主结局与分析计划。', 'Capture the question, design type, primary outcome and analysis plan.')),
