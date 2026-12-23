@@ -3986,8 +3986,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         { label: L('主张', 'Claims'), items: rawClaimList.filter(item => item.projectId === projectEditId) },
         { label: L('实验', 'Experiments'), items: rawExperimentList.filter(item => item.projectId === projectEditId) },
         { label: L('协议', 'Protocols'), items: rawProtocolList.filter(item => item.projectId === projectEditId) },
+        { label: L('研究设计', 'Study designs'), items: rawDesignList.filter(item => item.projectId === projectEditId) },
         { label: L('申报书', 'Proposals'), items: rawProposalList.filter(item => item.projectId === projectEditId) },
         { label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId) },
+        { label: L('报告', 'Reports'), items: rawReportList.filter(item => item.projectId === projectEditId) },
       ] : [];
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
@@ -3995,7 +3997,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => h('div', { className: 'rs-writing-check', key: `project-link-${group.label}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`)))) : null;
       const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management') },
         h('h2', null, L('科研项目管理', 'Research project management')),
-        h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、实验、协议与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, experiments, protocols and reports.')),
+        h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、实验、协议、研究设计、申报书、复现项目与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, experiments, protocols, study designs, proposals, reproductions and reports.')),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('项目标题 *', 'Project title *')), h('input', { type: 'text', value: projectForm.title, maxLength: 300, placeholder: L('例如：科研 Agent 校准验证', 'e.g. Research agent calibration study'), onChange: event => setProjectField('title', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Research question')), h('input', { type: 'text', value: projectForm.question, maxLength: 2000, onChange: event => setProjectField('question', event.target.value) })),
