@@ -894,6 +894,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [logForm, setLogForm] = React.useState({ title: '', kind: 'note', content: '', projectId: '' });
       const [claimForm, setClaimForm] = React.useState({ text: '', status: 'hypothesis', confidence: 3, projectId: '' });
       const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' });
+      const [editingEvidenceId, setEditingEvidenceId] = React.useState('');
       const [recordBusy, setRecordBusy] = React.useState(false);
       const [recordError, setRecordError] = React.useState('');
       const [recordNotice, setRecordNotice] = React.useState('');
@@ -2227,10 +2228,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!source && !evidenceForm.paperId) { setRecordError(L('请填写来源或关联本地论文。', 'Provide a source or link a local paper.')); return; }
         const pageValue = evidenceForm.page.trim() === '' ? undefined : Number(evidenceForm.page);
         if (pageValue !== undefined && (!Number.isFinite(pageValue) || pageValue < 0)) { setRecordError(L('页码必须是非负数字。', 'Page must be a non-negative number.')); return; }
-        const result = await callBridge('evidence.add', { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true, claimId: evidenceForm.claimId || undefined, projectId: evidenceForm.projectId || undefined, locator: evidenceForm.locator.trim(), page: pageValue, aiDistilled: evidenceForm.aiDistilled === true, tags: evidenceForm.tags.split(/[,，\n]/).map(item => item.trim()).filter(Boolean), notes: evidenceForm.notes.trim() });
+        const payload = { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true, claimId: evidenceForm.claimId || undefined, projectId: evidenceForm.projectId || undefined, locator: evidenceForm.locator.trim(), page: pageValue, aiDistilled: evidenceForm.aiDistilled === true, tags: evidenceForm.tags.split(/[,，\n]/).map(item => item.trim()).filter(Boolean), notes: evidenceForm.notes.trim() };
+        const wasEditing = Boolean(editingEvidenceId);
+        const result = editingEvidenceId ? await callBridge('evidence.update', { evidenceId: editingEvidenceId, patch: payload }) : await callBridge('evidence.add', payload);
         setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }));
-        setRecordNotice(L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
+        setEditingEvidenceId('');
+        setRecordNotice(wasEditing ? L(`证据已更新：${result.evidence.id}`, `Evidence updated: ${result.evidence.id}`) : L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
+      const editEvidenceRecord = (item) => {
+        if (!item || !item.id) return;
+        setEditingEvidenceId(item.id);
+        setEvidenceForm({ paperId: item.paperId || '', source: item.source || '', quote: item.quote || '', relation: item.relation || 'supports', strength: item.strength || 'moderate', limitations: item.limitations || '', verify: false, claimId: item.claimId || '', projectId: item.projectId || '', locator: item.locator || '', page: item.page === undefined || item.page === null ? '' : String(item.page), aiDistilled: item.aiDistilled === true, tags: Array.isArray(item.tags) ? item.tags.join(', ') : '', notes: item.notes || '' });
+        setRecordError(''); setRecordNotice(L('正在编辑证据记录，修改后保存。', 'Editing evidence record; save changes below.'));
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
+          const targetLabel = L('科研记录快速录入', 'Quick research records');
+          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
+        }, 120);
+      };
       const addManuscriptTemplateSections = (template) => runManuscriptTask(async () => {
         if (!manuscriptId) return;
         const titles = template === 'chinese'
@@ -2789,6 +2804,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!evidenceId) return;
         if (typeof window.confirm === 'function' && !window.confirm(L('确定删除这条证据吗？该操作不可撤销。', 'Delete this evidence record? This cannot be undone.'))) return;
         await callBridge('evidence.delete', { evidenceId });
+        if (editingEvidenceId === evidenceId) setEditingEvidenceId('');
         setRecordNotice(L('证据记录已删除。', 'Evidence record deleted.')); refreshLibrary();
       });
       const emptyList = libStatus === 'loading'
@@ -3187,7 +3203,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
-        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
+        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => editEvidenceRecord(item) }, L('编辑证据', 'Edit evidence')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
       const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
         entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
           h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setChartPath(dataset.path || ''); setChartMeta(null); setChartError(''); setChartNotice(''); setChartPanelOpen(true); } }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
@@ -3844,7 +3860,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 2, value: evidenceForm.notes, maxLength: 10000, onChange: event => setEvidenceField('notes', event.target.value) }))),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.aiDistilled, onChange: event => setEvidenceField('aiDistilled', event.target.checked) }), L('这是 AI 蒸馏/转述引句（保存前请核对原文）', 'This is an AI-distilled/paraphrased quote (check the source before saving)')),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.verify, onChange: event => setEvidenceField('verify', event.target.checked) }), L('保存后与本地论文全文核验（需有全文索引）', 'Verify against local paper full text on save (needs full-text index)')),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, L('保存证据', 'Save evidence')))));
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, editingEvidenceId ? L('保存证据修改', 'Save evidence changes') : L('保存证据', 'Save evidence')), editingEvidenceId ? h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy, onClick: () => { setEditingEvidenceId(''); setEvidenceForm({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }); setRecordError(''); setRecordNotice(''); } }, L('取消编辑', 'Cancel edit')) : null)));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
         [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project'])));
