@@ -932,6 +932,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [statsNotice, setStatsNotice] = React.useState('');
       const [protocolEditId, setProtocolEditId] = React.useState('');
       const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '', designId: '', parameters: '', notes: '' });
+      const [protocolDeviations, setProtocolDeviations] = React.useState([]);
+      const [protocolRevisions, setProtocolRevisions] = React.useState([]);
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
       const [experimentEditId, setExperimentEditId] = React.useState('');
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
@@ -2625,6 +2627,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openProtocolEditor = (protocol) => {
         setProtocolEditId(protocol.id || '');
         setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
+        setProtocolDeviations(protocol.deviations || []); setProtocolRevisions(protocol.revisions || []);
         setDeviationForm({ description: '', reason: '', impact: '', action: '', recordedBy: '' }); setDataFormError(''); setDataFormNotice('');
       };
       const setProtocolEditField = (key, value) => setProtocolEdit(prev => ({ ...prev, [key]: value }));
@@ -2636,6 +2639,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.protocolUpdate', { protocolId: protocolEditId, patch: { title, status: protocolEdit.status, objective: protocolEdit.objective.trim(), hypothesis: protocolEdit.hypothesis.trim(), materials: splitLines(protocolEdit.materials), steps: splitLines(protocolEdit.steps), designId: protocolEdit.designId, parameters: parseProtocolParameters(protocolEdit.parameters), notes: protocolEdit.notes.trim() } });
         const protocol = result.protocol;
         setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
+        setProtocolDeviations(protocol.deviations || []); setProtocolRevisions(protocol.revisions || []);
         setDataFormNotice(L(`协议已保存，新版本 v${protocol.version ?? '?'}。`, `Protocol saved as version v${protocol.version ?? '?'}.`)); refreshLibrary();
       });
       const createExperimentFromProtocol = () => runDataFormTask(async () => {
@@ -2652,6 +2656,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const description = deviationForm.description.trim(); if (!description) { setDataFormError(L('偏离描述不能为空。', 'Deviation description is required.')); return; }
         const result = await callBridge('data.protocolDeviationAdd', { protocolId: protocolEditId, description, reason: deviationForm.reason.trim(), impact: deviationForm.impact.trim(), action: deviationForm.action.trim(), recordedBy: deviationForm.recordedBy.trim() });
         setDeviationForm(prev => ({ ...prev, description: '', reason: '', impact: '', action: '' }));
+        try { const full = await callBridge('data.protocolGet', { protocolId: protocolEditId }); const protocol = full.protocol || {}; setProtocolDeviations(protocol.deviations || []); setProtocolRevisions(protocol.revisions || []); } catch { setProtocolDeviations(prev => [...prev, result.deviation]); }
         setDataFormNotice(L(`已记录协议偏离，共 ${result.total} 条。`, `Protocol deviation recorded; total ${result.total}.`)); refreshLibrary();
       });
       const exportProtocolNow = (format) => runDataFormTask(async () => {
@@ -3413,6 +3418,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('markdown') }, L('导出 Markdown', 'Export Markdown')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('json') }, L('导出 JSON', 'Export JSON')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: createExperimentFromProtocol }, L('基于协议创建实验', 'Create experiment from protocol'))),
+          (protocolDeviations.length || protocolRevisions.length) ? h('div', { className: 'rs-writing-checks' },
+            h('strong', null, `${L('协议历史', 'Protocol history')} · ${protocolDeviations.length} ${L('条偏离', 'deviations')} · ${protocolRevisions.length} ${L('个修订', 'revisions')}`),
+            protocolDeviations.length ? h('details', { className: 'rs-writing-checks' },
+              h('summary', null, `${L('查看已有偏离', 'View recorded deviations')} (${protocolDeviations.length})`),
+              ...protocolDeviations.slice().reverse().slice(0, 20).map(deviation => h('div', { className: 'rs-writing-check', key: deviation.id }, `${deviation.occurredAt || String(deviation.createdAt || '').slice(0, 10)} · ${clip(deviation.description, 220)}${deviation.reason ? ` · ${L('原因', 'Reason')}: ${clip(deviation.reason, 120)}` : ''}${deviation.action ? ` · ${L('措施', 'Action')}: ${clip(deviation.action, 120)}` : ''}${deviation.recordedBy ? ` · ${L('记录人', 'By')}: ${deviation.recordedBy}` : ''}`))) : null,
+            protocolRevisions.length ? h('details', { className: 'rs-writing-checks' },
+              h('summary', null, `${L('查看历史修订', 'View previous revisions')} (${protocolRevisions.length})`),
+              ...protocolRevisions.slice(0, 10).map((revision, index) => h('div', { className: 'rs-writing-check', key: revision.savedAt || index }, `v${revision.version} · ${shortDate(revision.savedAt)}${revision.note ? ` · ${revision.note}` : ''}${revision.snapshot?.title ? ` · ${clip(revision.snapshot.title, 90)}` : ''}`))) : null) : null,
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('新增偏离记录', 'Record a deviation')),
             h('div', { className: 'rs-writing-form-grid' },
