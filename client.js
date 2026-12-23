@@ -2311,6 +2311,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         await fetchKnowledgeList();
         setKnowledgeNotice(L('已标记本次复习。', 'Card marked as reviewed.'));
       });
+      const markAllKnowledgeReviewed = () => runKnowledgeTask(async () => {
+        const cardIds = knowledgeReviewQueue.map(card => card.id).filter(Boolean);
+        if (!cardIds.length) return;
+        let done = 0, errors = 0;
+        for (const cardId of cardIds) {
+          try { await callBridge('knowledge.markReviewed', { cardId }); done += 1; setKnowledgeReviewQueue(prev => prev.filter(card => card.id !== cardId)); }
+          catch { errors += 1; }
+          setKnowledgeNotice(L(`正在标记复习… ${done + errors}/${cardIds.length}`, `Marking reviewed… ${done + errors}/${cardIds.length}`));
+        }
+        await fetchKnowledgeList();
+        setKnowledgeNotice(L(`批量复习完成：已标记 ${done} 张${errors ? `，失败 ${errors} 张` : ''}。`, `Batch review finished: ${done} reviewed${errors ? `, ${errors} failed` : ''}.`));
+      });
       const removeKnowledgeCard = (cardId) => runKnowledgeTask(async () => {
         if (typeof window.confirm === 'function' && !window.confirm(L('确定删除这张知识卡片吗？', 'Delete this knowledge card?'))) return;
         await callBridge('knowledge.remove', { cardId });
@@ -3777,6 +3789,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: loadKnowledgeReviewQueue }, L('加载问题卡复习队列', 'Load question review queue'))),
           knowledgeReviewQueue.length ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('问题卡复习队列', 'Question card review queue')),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: markAllKnowledgeReviewed }, L('全部标记已复习', 'Mark all reviewed'))),
             ...knowledgeReviewQueue.map(card => h('div', { className: 'rs-writing-check', key: `review-${card.id}` },
               h('div', null, `Q: ${card.title || card.question || ''}`),
               h('div', null, `A: ${clip(card.answer || card.question || '', 280)}`),
