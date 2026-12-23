@@ -2183,7 +2183,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportCurrentManuscript = (format) => runManuscriptTask(async () => {
         if (!manuscriptId) return;
         const result = await callBridge('writing.export', { manuscriptId, formats: [format] });
+        if (result.exportRecord) setManuscriptDraft(previous => previous ? { ...previous, exports: [...(previous.exports || []), result.exportRecord].slice(-30) } : previous);
         setManuscriptNotice(L(`已导出：${(result.files || []).map(file => file.path).join(', ')}`, `Exported: ${(result.files || []).map(file => file.path).join(', ')}`)); refreshLibrary();
+      });
+      const downloadManuscriptExportFile = (file) => runManuscriptTask(async () => {
+        if (!manuscriptId || !file?.path) return;
+        const result = await callBridge('writing.exportFile', { manuscriptId, path: file.path });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(file.path).split('/').pop() || 'manuscript-export';
+        triggerDownload(filename, bytes, result.mime || 'application/octet-stream');
+        setManuscriptNotice(L(`已下载导出文件：${filename}`, `Export downloaded: ${filename}`));
       });
       const runRecordTask = async (operation) => {
         if (recordBusy) return;
@@ -3613,6 +3623,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('快照备注（可选）', 'Snapshot note (optional)')), h('input', { type: 'text', value: manuscriptSnapshotNote, maxLength: 4000, placeholder: L('本次修改摘要…', 'Summary of this revision…'), onChange: event => setManuscriptSnapshotNote(event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptSnapshot }, L('保存版本快照', 'Save snapshot'))),
             ...((manuscriptDraft.versions || []).slice(-5).reverse().map(version => h('div', { className: 'rs-writing-check', key: `ms-version-${version.id}` }, h('div', null, `${version.label || ''} · ${version.sectionCount ?? 0} ${L('节', 'sections')} · ${version.wordCount ?? 0} ${L('词', 'words')} · ${shortDate(version.createdAt)}${version.note ? ` · ${version.note}` : ''}`), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => downloadManuscriptSnapshot(version) }, L('下载快照', 'Download snapshot'))))))),
+          (manuscriptDraft.exports || []).length ? h('details', { className: 'rs-writing-checks' },
+            h('summary', null, `${L('最近导出', 'Recent exports')} (${manuscriptDraft.exports.length})`),
+            ...[...manuscriptDraft.exports].reverse().slice(0, 5).map(record => h('div', { className: 'rs-writing-check', key: `ms-export-${record.id || record.createdAt}` },
+              h('div', null, `${shortDate(record.createdAt)} · ${record.citationStyle || ''} · ${(record.format || []).join(', ')}`),
+              ...(record.files || []).map((file, index) => h('div', { className: 'rs-writing-actions', key: `ms-export-file-${record.id || record.createdAt}-${index}` },
+                h('span', null, String(file.path || '').split('/').pop()),
+                h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => downloadManuscriptExportFile(file) }, L('下载', 'Download'))))))) : null,
           h('div', { className: 'rs-writing-editor-grid' },
             h('div', null,
               h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('imrad') }, L('IMRaD 模板', 'IMRaD template')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => addManuscriptTemplateSections('chinese') }, L('中文结构模板', 'Chinese structure template'))),
