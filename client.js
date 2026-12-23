@@ -877,7 +877,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [manuscriptSnapshotNote, setManuscriptSnapshotNote] = React.useState('');
       const [logForm, setLogForm] = React.useState({ title: '', kind: 'note', content: '', projectId: '' });
       const [claimForm, setClaimForm] = React.useState({ text: '', status: 'hypothesis', confidence: 3, projectId: '' });
-      const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '' });
+      const [evidenceForm, setEvidenceForm] = React.useState({ paperId: '', source: '', quote: '', relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' });
       const [recordBusy, setRecordBusy] = React.useState(false);
       const [recordError, setRecordError] = React.useState('');
       const [recordNotice, setRecordNotice] = React.useState('');
@@ -2201,8 +2201,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const quote = evidenceForm.quote.trim(); const source = evidenceForm.source.trim();
         if (!quote) { setRecordError(L('证据引句不能为空。', 'Evidence quote is required.')); return; }
         if (!source && !evidenceForm.paperId) { setRecordError(L('请填写来源或关联本地论文。', 'Provide a source or link a local paper.')); return; }
-        const result = await callBridge('evidence.add', { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true, claimId: evidenceForm.claimId || undefined, projectId: evidenceForm.projectId || undefined });
-        setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '' }));
+        const pageValue = evidenceForm.page.trim() === '' ? undefined : Number(evidenceForm.page);
+        if (pageValue !== undefined && (!Number.isFinite(pageValue) || pageValue < 0)) { setRecordError(L('页码必须是非负数字。', 'Page must be a non-negative number.')); return; }
+        const result = await callBridge('evidence.add', { paperId: evidenceForm.paperId || undefined, source, quote, relation: evidenceForm.relation, strength: evidenceForm.strength, limitations: evidenceForm.limitations.trim(), verify: evidenceForm.verify === true, claimId: evidenceForm.claimId || undefined, projectId: evidenceForm.projectId || undefined, locator: evidenceForm.locator.trim(), page: pageValue, aiDistilled: evidenceForm.aiDistilled === true, tags: evidenceForm.tags.split(/[,，\n]/).map(item => item.trim()).filter(Boolean), notes: evidenceForm.notes.trim() });
+        setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }));
         setRecordNotice(L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
       const addManuscriptTemplateSections = (template) => runManuscriptTask(async () => {
@@ -3800,6 +3802,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('关系', 'Relation')), h('select', { value: evidenceForm.relation, onChange: event => setEvidenceField('relation', event.target.value) }, ...evidenceRelationOptions.map(relation => h('option', { key: relation, value: relation }, relation)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('强度', 'Strength')), h('select', { value: evidenceForm.strength, onChange: event => setEvidenceField('strength', event.target.value) }, ...evidenceStrengthOptions.map(strength => h('option', { key: strength, value: strength }, strength)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('限制（可选）', 'Limitations (optional)')), h('textarea', { rows: 3, value: evidenceForm.limitations, maxLength: 5000, placeholder: L('样本、外推性、偏倚…', 'Sample, transferability, bias…'), onChange: event => setEvidenceField('limitations', event.target.value) }))),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('定位（可选）', 'Locator (optional)')), h('input', { type: 'text', value: evidenceForm.locator, maxLength: 500, placeholder: L('章节、段落、表 1 等', 'Section, paragraph, Table 1, etc.'), onChange: event => setEvidenceField('locator', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('页码（可选）', 'Page (optional)')), h('input', { type: 'number', min: 0, step: 1, value: evidenceForm.page, onChange: event => setEvidenceField('page', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('标签（逗号分隔）', 'Tags (comma separated)')), h('input', { type: 'text', value: evidenceForm.tags, maxLength: 3000, onChange: event => setEvidenceField('tags', event.target.value) })),
+              h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 2, value: evidenceForm.notes, maxLength: 10000, onChange: event => setEvidenceField('notes', event.target.value) }))),
+            h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.aiDistilled, onChange: event => setEvidenceField('aiDistilled', event.target.checked) }), L('这是 AI 蒸馏/转述引句（保存前请核对原文）', 'This is an AI-distilled/paraphrased quote (check the source before saving)')),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: evidenceForm.verify, onChange: event => setEvidenceField('verify', event.target.checked) }), L('保存后与本地论文全文核验（需有全文索引）', 'Verify against local paper full text on save (needs full-text index)')),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, L('保存证据', 'Save evidence')))));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
