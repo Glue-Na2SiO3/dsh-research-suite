@@ -2277,6 +2277,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setKnowledgeReviewQueue(prev => prev.filter(card => card.id !== cardId));
         setKnowledgeNotice(L('知识卡片已删除。', 'Knowledge card removed.'));
       });
+      const evidenceToKnowledgeCard = (item) => runKnowledgeTask(async () => {
+        const quote = String(item.quote || '').trim();
+        if (!quote) { setKnowledgeError(L('该证据没有可转换的引句。', 'This evidence record has no quote to convert.')); return; }
+        const title = `证据 · ${quote.length > 80 ? `${quote.slice(0, 80)}…` : quote}`;
+        const summary = [item.relation ? `${L('关系', 'Relation')}: ${item.relation}` : '', item.strength ? `${L('强度', 'Strength')}: ${item.strength}` : '', item.source ? `${L('来源', 'Source')}: ${item.source}` : ''].filter(Boolean).join(' · ');
+        const body = [quote, item.locator ? `${L('定位', 'Locator')}: ${item.locator}${item.page !== undefined && item.page !== null ? ` · ${L('页', 'page')} ${item.page}` : ''}` : '', item.limitations ? `${L('限制', 'Limitations')}: ${item.limitations}` : '', item.notes ? `${L('备注', 'Notes')}: ${item.notes}` : ''].filter(Boolean).join('\n\n');
+        await callBridge('knowledge.add', { title, type: 'finding', summary, body, sourceQuote: quote, tags: Array.isArray(item.tags) ? item.tags : [], paperIds: item.paperId ? [item.paperId] : [] });
+        if (knowledgeCards !== null || knowledgeGraph !== null) await fetchKnowledgeList();
+        setKnowledgeNotice(L('已把证据引句转为知识卡片（finding）。', 'Evidence quote converted into a knowledge card (finding).'));
+      });
       const exportKnowledgeNow = (format) => runKnowledgeTask(async () => {
         const result = await callBridge('knowledge.export', { formats: [format] });
         setKnowledgeNotice(L(`已导出知识文件：${(result.files || []).map(file => file.path).join(', ')}`, `Knowledge exported: ${(result.files || []).map(file => file.path).join(', ')}`));
@@ -3141,7 +3151,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
-        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
+        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
       const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
         entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
           h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setChartPath(dataset.path || ''); setChartMeta(null); setChartError(''); setChartNotice(''); setChartPanelOpen(true); } }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
