@@ -861,6 +861,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeForm, setKnowledgeForm] = React.useState({ title: '', type: 'concept', summary: '', body: '', question: '', answer: '', sourceQuote: '', paperId: '', tags: '' });
       const [knowledgeReviewQueue, setKnowledgeReviewQueue] = React.useState([]);
       const [recordFilterQuery, setRecordFilterQuery] = React.useState('');
+      const [bulkStatusTarget, setBulkStatusTarget] = React.useState('');
+      const [bulkStatusValue, setBulkStatusValue] = React.useState('');
+      const [bulkStatusBusy, setBulkStatusBusy] = React.useState(false);
+      const [bulkStatusMessage, setBulkStatusMessage] = React.useState('');
+      const [bulkStatusError, setBulkStatusError] = React.useState('');
       const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
       const [chartSources, setChartSources] = React.useState([]);
       const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
@@ -2661,6 +2666,41 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           triggerDownload(`research-records-${view}-${stamp}.json`, JSON.stringify({ view, filter: recordFilterQuery, exportedAt: new Date().toISOString(), count: rows.length, records: rows }, null, 2) + '\n', 'application/json;charset=utf-8');
         }
       };
+      const bulkStatusDefinitions = {
+        project: { label: L('科研项目', 'Research projects'), items: projectList, idField: 'projectId', update: 'workspace.projectUpdate', statuses: ['planning', 'active', 'paused', 'completed', 'archived'] },
+        protocol: { label: L('协议', 'Protocols'), items: protocolList, idField: 'protocolId', update: 'data.protocolUpdate', statuses: ['draft', 'active', 'completed', 'archived'] },
+        design: { label: L('研究设计', 'Study designs'), items: designList, idField: 'designId', update: 'data.designUpdate', statuses: ['draft', 'active', 'completed', 'archived'] },
+        experiment: { label: L('实验记录', 'Experiments'), items: experimentList, idField: 'experimentId', update: 'data.experimentUpdate', statuses: ['planned', 'running', 'completed', 'failed', 'abandoned'] },
+        reproduction: { label: L('复现项目', 'Reproductions'), items: reproList, idField: 'reproId', update: 'data.reproductionUpdate', statuses: ['planning', 'in_progress', 'completed', 'failed', 'abandoned'] },
+        manuscript: { label: L('手稿', 'Manuscripts'), items: manuscriptList, idField: 'manuscriptId', update: 'writing.manuscriptUpdate', statuses: ['draft', 'revising', 'in_review', 'submitted', 'accepted', 'published', 'archived'] },
+        submission: { label: L('投稿记录', 'Submissions'), items: submissionList, idField: 'submissionId', update: 'writing.submissionUpdate', statuses: ['preparing', 'ready', 'submitted', 'accepted', 'rejected', 'revise', 'withdrawn'] },
+        proposal: { label: L('申报书', 'Proposals'), items: proposalList, idField: 'proposalId', update: 'writing.proposalUpdate', statuses: ['idea', 'draft', 'internal_review', 'submitted', 'funded', 'rejected', 'archived'] },
+      };
+      const applyBulkStatus = async () => {
+        const definition = bulkStatusDefinitions[bulkStatusTarget];
+        if (!definition) { setBulkStatusError(L('请选择要批量更新的记录类型。', 'Choose a record type.')); return; }
+        if (!bulkStatusValue || !definition.statuses.includes(bulkStatusValue)) { setBulkStatusError(L('请选择目标状态。', 'Choose a target status.')); return; }
+        if (!definition.items.length) { setBulkStatusError(L('当前筛选下没有可更新的记录。', 'No records match the current filter.')); return; }
+        setBulkStatusBusy(true); setBulkStatusError(''); setBulkStatusMessage('');
+        let updated = 0; const failures = [];
+        for (const item of definition.items) {
+          try { await callBridge(definition.update, { [definition.idField]: item.id, patch: { status: bulkStatusValue } }); updated += 1; }
+          catch (error) { failures.push(error.message || String(error)); }
+        }
+        setBulkStatusBusy(false);
+        setBulkStatusMessage(L(`批量状态：${updated}/${definition.items.length} 条更新为 ${bulkStatusValue}。`, `Bulk status: ${updated}/${definition.items.length} updated to ${bulkStatusValue}.`));
+        if (failures.length) setBulkStatusError(L(`部分更新失败：${failures[0]}`, `Some updates failed: ${failures[0]}`));
+        refreshLibrary();
+      };
+      const bulkStatusPanel = (targetKeys) => h('section', { className: 'rs-writing-checks', 'aria-label': L('批量状态调整', 'Bulk status update') },
+        h('strong', null, L('批量状态调整', 'Bulk status update')),
+        h('p', null, L('作用范围：当前筛选后的记录；选择类型与目标状态后逐条调用本地更新接口。', 'Scope: records after current filter; choose type and target status to update each through local RPC.')),
+        h('div', { className: 'rs-writing-actions' },
+          h('select', { className: 'rs-task-input', value: targetKeys.includes(bulkStatusTarget) ? bulkStatusTarget : '', 'aria-label': L('批量更新记录类型', 'Bulk record type'), onChange: event => { setBulkStatusTarget(event.target.value); setBulkStatusValue(''); setBulkStatusError(''); setBulkStatusMessage(''); } }, h('option', { value: '' }, L('选择记录类型', 'Choose type')), ...targetKeys.map(key => h('option', { key, value: key }, bulkStatusDefinitions[key].label))),
+          h('select', { className: 'rs-task-input', value: bulkStatusValue, disabled: !targetKeys.includes(bulkStatusTarget), 'aria-label': L('批量目标状态', 'Bulk target status'), onChange: event => setBulkStatusValue(event.target.value) }, h('option', { value: '' }, L('选择目标状态', 'Choose status')), ...((bulkStatusDefinitions[bulkStatusTarget]?.statuses) || []).map(status => h('option', { key: status, value: status }, status))),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bulkStatusBusy || !bulkStatusValue || !targetKeys.includes(bulkStatusTarget), onClick: applyBulkStatus }, bulkStatusBusy ? L('更新中…', 'Updating…') : L('应用批量状态', 'Apply bulk status'))),
+        bulkStatusError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, bulkStatusError) : null,
+        bulkStatusMessage ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, bulkStatusMessage) : null);
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
@@ -2864,7 +2904,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
         h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
-        null, h(React.Fragment, null, dataQuickWorkbench, protocolExperimentWorkbench, chartPanel, figurePanel));
+        null, h(React.Fragment, null, dataQuickWorkbench, protocolExperimentWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
@@ -2957,7 +2997,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                   h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('审稿意见 *', 'Reviewer comment *')), h('textarea', { rows: 3, value: reviewerForm.comment, maxLength: 20000, onChange: event => setReviewerField('comment', event.target.value) })),
                   h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('回复（可选）', 'Response (optional)')), h('textarea', { rows: 3, value: reviewerForm.response, maxLength: 20000, onChange: event => setReviewerField('response', event.target.value) }))),
                 h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !reviewerForm.comment.trim(), onClick: saveReviewerComment }, L('保存审稿意见', 'Save reviewer comment')))))) : h('p', { className: 'rs-module-hint' }, L('点击上方投稿记录查看清单与审稿回复。', 'Choose a submission above to inspect its checklist and reviewer replies.'))) : null;
-      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench);
+      const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
@@ -3164,7 +3204,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, L('保存证据', 'Save evidence')))));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard));
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project'])));
       const communicationProposalModule = proposalModule;
       const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content')))), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
