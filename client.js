@@ -1686,11 +1686,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           } catch (error) { setChartSourceStatus('error'); setChartError(error.message || String(error)); }
         }
       };
-      const inspectChartDataset = async () => {
-        if (!chartPath.trim() || chartBusy) return;
+      const inspectChartDataset = async (pathOverride) => {
+        const targetPath = String(typeof pathOverride === 'string' ? pathOverride : chartPath).trim();
+        if (!targetPath || chartBusy) return;
         setChartBusy(true); setChartError(''); setChartNotice(''); setChartMetaStatus('loading');
         try {
-          const result = await callBridge('chart.inspect', { path: chartPath.trim() });
+          const result = await callBridge('chart.inspect', { path: targetPath });
           const columns = Array.isArray(result.columns) ? result.columns : [];
           const numeric = columns.filter(column => column.kind === 'numeric').map(column => column.name);
           const categorical = columns.filter(column => column.kind !== 'numeric').map(column => column.name);
@@ -1706,8 +1707,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setChartRow(categorical[0] || columns[0]?.name || '');
           setChartColumn(categorical[1] || categorical[0] || columns[1]?.name || columns[0]?.name || '');
           setChartGroup('');
+          setChartNotice(L(`已读取列画像：${result.rows ?? '?'} 行 · ${columns.length} 列，并自动推荐图表列。`, `Column profile loaded: ${result.rows ?? '?'} rows · ${columns.length} columns; chart columns suggested.`));
         } catch (error) { setChartMeta(null); setChartMetaStatus('error'); setChartError(error.message || String(error)); }
         finally { setChartBusy(false); }
+      };
+      const openDatasetInChart = (dataset) => {
+        const targetPath = dataset && dataset.path ? String(dataset.path) : '';
+        if (!targetPath) return;
+        setView('data'); setChartPath(targetPath); setChartMeta(null); setChartMetaStatus(''); setChartError(''); setChartNotice(''); setChartPanelOpen(true);
+        if (!chartPanelOpen) openChartWorkbench();
+        window.setTimeout(() => inspectChartDataset(targetPath), 180);
       };
       const generateWorkbenchChart = async () => {
         if (!chartMeta || !chartPath.trim() || chartBusy) return;
@@ -3465,7 +3474,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => editEvidenceRecord(item) }, L('编辑证据', 'Edit evidence')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
       const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
         entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
-          h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setChartPath(dataset.path || ''); setChartMeta(null); setChartError(''); setChartNotice(''); setChartPanelOpen(true); } }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
+          h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => openDatasetInChart(dataset) }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
         L('登记数据后可生成数据字典、SHA-256、provenance，并进入图表工作台。', 'Registering adds a dictionary, SHA-256, provenance and makes the data available to the chart workbench.'));
       const figureModule = moduleCard('figures', L('科研图库', 'Figure gallery'), figureList.length,
         h('div', null, entityList(figureList, (figure, index) => entity(`figure-${figure.id || index}`, figure.title || figure.type, `${figure.type || ''} · ${shortDate(figure.createdAt)} · ${figure.files?.[0]?.path || ''}`, null), L('还没有图。打开图表工作台生成第一张图，或让 Agent 用 research_plot 生成。', 'No figures yet. Generate one in the chart workbench or ask the Agent to use research_plot.')),
