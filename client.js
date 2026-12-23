@@ -1332,6 +1332,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const message = L(`阅读矩阵已导出（${format}）：${result.path || result.file || ''}`, `Reading matrix exported (${format}): ${result.path || result.file || ''}`);
         setLibExportNotice(message); showToast(message);
       });
+      const exportEvidenceLedger = (format) => withBridge(async () => {
+        const result = await callBridge('evidence.export', { format, query: recordFilterQuery.trim() || undefined });
+        const message = L(`证据审计已导出（${result.count} 条）：${result.path}`, `Evidence audit exported (${result.count} records): ${result.path}`);
+        setLibExportNotice(message); showToast(message);
+      });
       const copySelectedCitation = () => withBridge(async () => {
         if (!selectedId) return;
         const result = await callBridge('library.citation', { paperId: selectedId, style: readerCiteStyle });
@@ -3528,9 +3533,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const communicationView = areaPage(L('汇报与申报', 'Talks & proposals'), L('周报、组会、幻灯片、答辩提纲与申报书草稿都在这里；从本地项目、实验和手稿生成，再人工核对。', 'Weekly reports, group meeting, slides, defense outlines and proposal drafts — generated from local records, then checked by a human.'),
         [[L('申报书', 'Proposals'), proposalList.length], [L('报告/提纲', 'Reports/outlines'), reportList.length], [L('手稿', 'Manuscripts'), manuscriptList.length]],
         [communicationProposalModule, reportModule, manuscriptModule], null, communicationWorkbenchBundle);
+      const evidenceExportActions = h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('证据审计导出', 'Evidence audit export')), ...['markdown', 'json', 'csv'].map(format => h('button', { type: 'button', key: `evidence-export-${format}`, className: 'rs-btn', disabled: bridgeBusy || !evidenceList.length, onClick: () => exportEvidenceLedger(format) }, format === 'markdown' ? 'Markdown' : format.toUpperCase())));
       const integrityView = areaPage(L('科研规范', 'Research integrity'), L('证据要能回到原文：这里显示每条证据的引句、来源、支持/矛盾关系、强度、本地核验与 AI 蒸馏标记及限制。', 'Evidence must lead back to the source: inspect each record’s quote, source, relation, strength, local verification, AI-distilled flag and limitations.'),
         [[L('证据', 'Evidence'), evidenceList.length], [L('本地核验', 'Locally verified'), evidenceList.filter(item => item.verified).length], [L('AI 蒸馏', 'AI-distilled'), evidenceList.filter(item => item.aiDistilled).length]],
-        [evidenceModule, paperLinksModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean));
+        [evidenceModule, paperLinksModule, areaCopy.integrity ? moduleCard('integrity-reference', L('规范工具参考', 'Integrity tool reference'), areaCopy.integrity.tools.length, h('div', { className: 'rs-module-hint' }, areaCopy.integrity.summary), h('div', { className: 'rs-area-tools' }, ...areaCopy.integrity.tools.map(tool => h('code', { key: tool }, tool)))) : null].filter(Boolean), evidenceExportActions);
       const assetItems = [[L('文献', 'Papers'), 'papers'], [L('知识卡', 'Knowledge cards'), 'knowledgeCards'], [L('证据', 'Evidence'), 'evidence'], [L('协议', 'Protocols'), 'protocols'], [L('手稿', 'Manuscripts'), 'manuscripts'], [L('图表', 'Figures'), 'figures'], [L('数据集', 'Datasets'), 'datasets'], [L('项目', 'Projects'), 'projects']];
       const assetValues = assetItems.map(item => [item[0], Number(workspaceOverview?.[item[1]] || 0)]);
       const assetMax = Math.max(1, ...assetValues.map(item => item[1]));
