@@ -1434,6 +1434,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L(`已下载图表 spec：${filename}`, `Figure spec downloaded: ${filename}`));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
+      const downloadFigureManifest = async () => {
+        try {
+          const spec = await callBridge('figures.spec', { path: '.research-suite/figures/manifest.json' });
+          triggerDownload('figures-manifest.json', spec.text || JSON.stringify(spec.json, null, 2) + '\n', 'application/json');
+          showToast(L('已下载图库 manifest。', 'Figure manifest downloaded.'));
+        } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
+      };
       const addWorkspaceTask = async () => {
         if (!taskTitle.trim() || taskBusy) return;
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
@@ -2654,7 +2661,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', onClick: openChartWorkbench, 'aria-expanded': chartPanelOpen }, L('图表工作台', 'Chart workbench'))));
       const libraryErrorView = libError ? h('div', { className: 'rs-cockpit-empty', style: { marginTop: '12px', color: 'var(--rs-state-error, var(--rs-accent))' } }, `${L('本地库暂时打不开：', 'Could not load the library: ')}${libError}`) : null;
       const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery') },
-        h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close'))),
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: downloadFigureManifest }, L('下载 manifest', 'Download manifest')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close')))),
         figuresStatus === 'loading' ? h('div', { className: 'rs-cockpit-empty' }, L('正在载入图库…', 'Loading gallery…')) : null,
         figuresError ? h('div', { className: 'rs-cockpit-empty' }, `${L('图库加载失败：', 'Gallery failed: ')}${figuresError}`) : null,
         figuresStatus === 'ready' && !figures.length ? h('div', { className: 'rs-cockpit-empty' }, L('还没有图。让 Agent 用 research_plot 生成后在此查看。', 'No figures yet. Ask the Agent to create one with research_plot.')) : null,
@@ -3310,6 +3317,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
             ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind || 'link'}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
       const projectStatusOptions = ['planning', 'active', 'paused', 'completed', 'archived'];
+      const linkedProjectGroups = projectEditId ? [
+        { label: L('日志', 'Logs'), items: rawLogList.filter(item => item.projectId === projectEditId) },
+        { label: L('主张', 'Claims'), items: rawClaimList.filter(item => item.projectId === projectEditId) },
+        { label: L('实验', 'Experiments'), items: rawExperimentList.filter(item => item.projectId === projectEditId) },
+        { label: L('协议', 'Protocols'), items: rawProtocolList.filter(item => item.projectId === projectEditId) },
+        { label: L('申报书', 'Proposals'), items: rawProposalList.filter(item => item.projectId === projectEditId) },
+        { label: L('复现', 'Reproductions'), items: rawReproList.filter(item => item.projectId === projectEditId) },
+      ] : [];
+      const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
+        h('strong', null, L('项目关联记录', 'Linked project records')),
+        h('div', { className: 'rs-writing-check' }, linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ')),
+        ...linkedProjectGroups.flatMap(group => group.items.slice(0, 2).map(item => h('div', { className: 'rs-writing-check', key: `project-link-${group.label}-${item.id}` }, `${group.label}: ${clip(item.title || item.text || item.source || item.id, 160)}`)))) : null;
       const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management') },
         h('h2', null, L('科研项目管理', 'Research project management')),
         h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、实验、协议与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, experiments, protocols and reports.')),
@@ -3331,7 +3350,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: projectEdit.targetVenue, maxLength: 300, onChange: event => setProjectEditField('targetVenue', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('研究问题', 'Research question')), h('textarea', { rows: 2, value: projectEdit.question, maxLength: 2000, onChange: event => setProjectEditField('question', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 4, value: projectEdit.description, maxLength: 10000, onChange: event => setProjectEditField('description', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')))) : null);
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes'))),
+          linkedProjectSummary) : null);
       const recordQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研记录快速录入', 'Quick research records') },
         h('h2', null, L('科研记录快速录入', 'Quick research records')),
         h('p', null, L('把日志、主张与证据直接写入当前工作区；这些是后续写作、汇报与证据追溯的真实来源。', 'Write logs, claims and evidence directly to this workspace; they feed later writing, reports and evidence traceability.')),
