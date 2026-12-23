@@ -873,6 +873,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeNotice, setKnowledgeNotice] = React.useState('');
       const [knowledgeForm, setKnowledgeForm] = React.useState({ title: '', type: 'concept', summary: '', body: '', question: '', answer: '', sourceQuote: '', paperId: '', tags: '' });
       const [knowledgeReviewQueue, setKnowledgeReviewQueue] = React.useState([]);
+      const [knowledgeEditingId, setKnowledgeEditingId] = React.useState('');
       const [recordFilterQuery, setRecordFilterQuery] = React.useState('');
       const [bulkStatusTarget, setBulkStatusTarget] = React.useState('');
       const [bulkStatusValue, setBulkStatusValue] = React.useState('');
@@ -2091,11 +2092,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const addKnowledgeCard = () => runKnowledgeTask(async () => {
         const title = knowledgeForm.title.trim(); if (!title) { setKnowledgeError(L('知识卡片标题不能为空。', 'Knowledge card title is required.')); return; }
         const tags = knowledgeForm.tags.split(/[,，\n]/).map(item => item.trim()).filter(Boolean);
-        await callBridge('knowledge.add', { title, type: knowledgeForm.type, summary: knowledgeForm.summary, body: knowledgeForm.body, question: knowledgeForm.question, answer: knowledgeForm.answer, sourceQuote: knowledgeForm.sourceQuote, tags, paperIds: knowledgeForm.paperId ? [knowledgeForm.paperId] : [] });
+        const payload = { title, type: knowledgeForm.type, summary: knowledgeForm.summary, body: knowledgeForm.body, question: knowledgeForm.question, answer: knowledgeForm.answer, sourceQuote: knowledgeForm.sourceQuote, tags, paperIds: knowledgeForm.paperId ? [knowledgeForm.paperId] : [] };
+        const wasEditing = Boolean(knowledgeEditingId);
+        if (knowledgeEditingId) await callBridge('knowledge.update', { cardId: knowledgeEditingId, patch: payload });
+        else await callBridge('knowledge.add', payload);
+        setKnowledgeEditingId('');
         setKnowledgeForm(prev => ({ ...prev, title: '', summary: '', body: '', question: '', answer: '', sourceQuote: '', tags: '' }));
         await fetchKnowledgeList();
-        setKnowledgeNotice(L('知识卡片已保存。', 'Knowledge card saved.'));
+        setKnowledgeNotice(wasEditing ? L('知识卡片已更新。', 'Knowledge card updated.') : L('知识卡片已保存。', 'Knowledge card saved.'));
       });
+      const editKnowledgeCard = (card) => {
+        setKnowledgeEditingId(card.id || '');
+        setKnowledgeForm({ title: card.title || '', type: card.type || 'concept', summary: card.summary || '', body: card.body || '', question: card.question || '', answer: card.answer || '', sourceQuote: card.sourceQuote || '', paperId: (card.paperIds || [])[0] || '', tags: (card.tags || []).join(', ') });
+        setKnowledgeError(''); setKnowledgeNotice(L('正在编辑知识卡片，修改后保存。', 'Editing knowledge card; save changes below.'));
+      };
       const loadKnowledgeReviewQueue = () => runKnowledgeTask(async () => {
         const result = await callBridge('knowledge.reviewQueue', {});
         setKnowledgeReviewQueue(result.cards || []);
@@ -3370,7 +3380,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
         h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeCards ? `${knowledgeCards.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
         h('details', { className: 'rs-writing-checks' },
-          h('summary', null, L('新增知识卡片', 'Add knowledge card')),
+          h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片标题 *', 'Card title *')), h('input', { type: 'text', value: knowledgeForm.title, maxLength: 500, onChange: event => setKnowledgeField('title', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片类型', 'Card type')), h('select', { value: knowledgeForm.type, onChange: event => setKnowledgeField('type', event.target.value) }, ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, type)))),
@@ -3381,7 +3391,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('原文引句（可选）', 'Source quote (optional)')), h('textarea', { rows: 2, value: knowledgeForm.sourceQuote, maxLength: 10000, onChange: event => setKnowledgeField('sourceQuote', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关联论文', 'Linked paper')), h('select', { value: knowledgeForm.paperId, onChange: event => setKnowledgeField('paperId', event.target.value) }, h('option', { value: '' }, L('不关联论文', 'No linked paper')), ...paperList.map(paper => h('option', { key: paper.id, value: paper.id }, paper.title)))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('标签（逗号或换行分隔）', 'Tags (comma/newline separated)')), h('input', { type: 'text', value: knowledgeForm.tags, maxLength: 2000, onChange: event => setKnowledgeField('tags', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy || !knowledgeForm.title.trim(), onClick: addKnowledgeCard }, L('保存知识卡片', 'Save knowledge card')))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy || !knowledgeForm.title.trim(), onClick: addKnowledgeCard }, knowledgeEditingId ? L('保存修改', 'Save changes') : L('保存知识卡片', 'Save knowledge card')), knowledgeEditingId ? h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => { setKnowledgeEditingId(''); setKnowledgeForm({ title: '', type: 'concept', summary: '', body: '', question: '', answer: '', sourceQuote: '', paperId: '', tags: '' }); setKnowledgeError(''); setKnowledgeNotice(''); } }, L('取消编辑', 'Cancel edit')) : null)),
         knowledgeCards ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-actions' },
             h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => exportKnowledgeNow('markdown') }, 'Markdown'),
@@ -3400,7 +3410,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             card.summary ? h('p', null, clip(card.summary, 200)) : null,
             card.question ? h('p', null, `Q: ${clip(card.question, 180)}`) : null,
             card.answer ? h('p', null, `A: ${clip(card.answer, 180)}`) : null,
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => editKnowledgeCard(card) }, L('编辑卡片', 'Edit card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
           knowledgeGraph ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('概念图概览', 'Concept graph summary')),
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
