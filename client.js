@@ -863,6 +863,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [bibImportText, setBibImportText] = React.useState('');
       const [bibImportFormat, setBibImportFormat] = React.useState('auto');
       const [bibOverwrite, setBibOverwrite] = React.useState(false);
+      const [citationTraceForm, setCitationTraceForm] = React.useState({ doi: '', title: '', limit: '10' });
+      const [citationTrace, setCitationTrace] = React.useState(null);
+      const [citationTraceBusy, setCitationTraceBusy] = React.useState(false);
+      const [citationTraceError, setCitationTraceError] = React.useState('');
+      const [citationLandscapeForm, setCitationLandscapeForm] = React.useState({ query: '', limit: '10', yearFrom: '', yearTo: '' });
+      const [citationLandscape, setCitationLandscape] = React.useState(null);
+      const [citationLandscapeBusy, setCitationLandscapeBusy] = React.useState(false);
+      const [citationLandscapeError, setCitationLandscapeError] = React.useState('');
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1759,6 +1767,35 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setBibError(error.message || String(error)); }
         finally { setBibBusy(false); }
       };
+      const setCitationTraceField = (key, value) => setCitationTraceForm(previous => ({ ...previous, [key]: value }));
+      const setCitationLandscapeField = (key, value) => setCitationLandscapeForm(previous => ({ ...previous, [key]: value }));
+      const runCitationTrace = async (useSelectedPaper = false) => {
+        if (citationTraceBusy) return;
+        const limit = Math.min(25, Math.max(1, Math.round(Number(citationTraceForm.limit) || 10)));
+        const doi = citationTraceForm.doi.trim(); const title = citationTraceForm.title.trim();
+        if (!useSelectedPaper && !doi && !title) { setCitationTraceError(L('请输入 DOI 或标题，或在阅读区选择一篇本地论文后按当前论文追踪。', 'Enter a DOI or title, or select a local paper and trace from the current paper.')); return; }
+        if (useSelectedPaper && !selectedId) { setCitationTraceError(L('请先在阅读区选择一篇论文。', 'Select a paper in the reading desk first.')); return; }
+        setCitationTraceBusy(true); setCitationTraceError('');
+        try {
+          const payload = useSelectedPaper ? { paperId: selectedId, limit } : { ...(doi ? { doi } : {}), ...(title ? { title } : {}), limit };
+          const result = await callBridge('citation.trace', payload);
+          setCitationTrace(result); showToast(L('引文追踪完成。', 'Citation trace completed.'));
+        } catch (error) { setCitationTraceError(error.message || String(error)); }
+        finally { setCitationTraceBusy(false); }
+      };
+      const runCitationLandscape = async () => {
+        if (citationLandscapeBusy) return;
+        const query = citationLandscapeForm.query.trim();
+        if (query.length < 2) { setCitationLandscapeError(L('请输入至少 2 个字符的领域检索词。', 'Enter a research landscape query of at least 2 characters.')); return; }
+        setCitationLandscapeBusy(true); setCitationLandscapeError('');
+        try {
+          const yearFrom = String(citationLandscapeForm.yearFrom || '').trim(); const yearTo = String(citationLandscapeForm.yearTo || '').trim();
+          const payload = { query, limit: Math.min(20, Math.max(1, Math.round(Number(citationLandscapeForm.limit) || 10))), ...(yearFrom && Number.isFinite(Number(yearFrom)) ? { yearFrom: Math.round(Number(yearFrom)) } : {}), ...(yearTo && Number.isFinite(Number(yearTo)) ? { yearTo: Math.round(Number(yearTo)) } : {}) };
+          const result = await callBridge('citation.landscape', payload);
+          setCitationLandscape(result); showToast(L('领域脉络分析完成。', 'Research landscape completed.'));
+        } catch (error) { setCitationLandscapeError(error.message || String(error)); }
+        finally { setCitationLandscapeBusy(false); }
+      };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
         const message = L(`文献库已导出（${result.count} 篇，${format}）：${result.path}`, `Library exported (${result.count} papers, ${format}): ${result.path}`);
@@ -2154,7 +2191,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         advancedMode ? h('div', { className: 'rs-settings-section' }, h('div', { className: 'rs-settings-section-title' }, L('高级配置预览', 'Advanced config preview')), h('pre', { className: 'rs-settings-pre' }, JSON.stringify({ themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent, notes: notes.length, history: activityLog.length }, null, 2))) : null) : null;
       const quickNavItems = [
         { id: 'home', label: L('总览仪表盘', 'Overview dashboard'), hint: L('科研资产、任务进度与下一步建议', 'Research assets, task progress and next actions'), view: 'home', keywords: 'overview home dashboard 总览 仪表盘' },
-        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库、系统综述与书目', 'Search, library, reader, figure gallery, systematic reviews and bibliography'), view: 'library', keywords: 'library paper reader review systematic prisma screening bibliography bibtex csl 文献 阅读 系统综述 筛选 书目' },
+        { id: 'library', label: L('文献与阅读', 'Literature & reading'), hint: L('检索、文献库、阅读器、图表图库、系统综述、书目与引文网络', 'Search, library, reader, figure gallery, systematic reviews, bibliography and citation network'), view: 'library', keywords: 'library paper reader review systematic prisma screening bibliography bibtex csl citation network openalex landscape 文献 阅读 系统综述 筛选 书目 引文 脉络' },
         { id: 'data', label: L('数据与实验', 'Data & experiments'), hint: L('数据集、统计、协议、实验、复现与设计', 'Datasets, statistics, protocols, experiments, reproduction and design'), view: 'data', keywords: 'data experiment stats protocol reproduction design 数据 实验 统计 协议 复现 设计' },
         { id: 'writing', label: L('写作与投稿', 'Writing & submission'), hint: L('手稿、投稿、申报书与报告', 'Manuscripts, submissions, proposals and reports'), view: 'writing', keywords: 'writing manuscript submission proposal report 写作 手稿 投稿 申报 报告' },
         { id: 'projects', label: L('项目与证据', 'Projects & evidence'), hint: L('项目、日志、主张、知识卡与任务板', 'Projects, logs, claims, knowledge cards and task board'), view: 'projects', keywords: 'project claim log knowledge task 项目 主张 日志 知识 任务' },
@@ -3820,7 +3857,47 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('导入格式', 'Import format')), h('select', { value: bibImportFormat, onChange: event => setBibImportFormat(event.target.value) }, h('option', { value: 'auto' }, L('自动识别', 'Auto-detect')), h('option', { value: 'bibtex' }, 'BibTeX'), h('option', { value: 'json' }, 'JSON'))),
           h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: bibOverwrite, onChange: event => setBibOverwrite(event.target.checked) }), L('覆盖已有条目', 'Overwrite existing entries'))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bibBusy || !bibImportText.trim(), onClick: importBibliographyNow }, L('导入书目', 'Import bibliography'))));
-      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench);
+      const citationNetworkWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('引文网络与领域脉络', 'Citation network & research landscape') },
+        h('h2', null, L('引文网络与领域脉络', 'Citation network & research landscape')),
+        h('p', null, L('以当前本地论文、DOI 或标题为种子，调用 OpenAlex 抓取参考文献和被引文献；也可按领域检索词分析样本中的年份、期刊、关键词和高被引论文。结果受检索来源与样本限制，不等同于系统综述。', 'Trace references and citing works via OpenAlex from the current local paper, a DOI or a title; analyze a sampled field by year, venue, keywords and highly cited papers. Results depend on queried sources and sample limits and are not a systematic review.')),
+        h('strong', null, L('引文追踪（OpenAlex）', 'Citation tracing (OpenAlex)')),
+        citationTraceError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, citationTraceError) : null,
+        h('div', { className: 'rs-writing-actions' },
+          h('button', { type: 'button', className: 'rs-btn', disabled: citationTraceBusy || !selectedId, onClick: () => runCitationTrace(true) }, citationTraceBusy ? L('追踪中…', 'Tracing…') : L('追踪当前论文', 'Trace current paper')),
+          h('span', { className: 'rs-writing-check' }, selectedPaper ? selectedPaper.title : L('阅读区未选择论文', 'No paper selected'))),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('种子 DOI', 'Seed DOI')), h('input', { type: 'text', value: citationTraceForm.doi, onChange: event => setCitationTraceField('doi', event.target.value), placeholder: '10.xxxx/xxxxx' })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('种子标题', 'Seed title')), h('input', { type: 'text', value: citationTraceForm.title, maxLength: 500, onChange: event => setCitationTraceField('title', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('参考文献/被引数量上限（1–25）', 'Reference/citation limit (1–25)')), h('input', { type: 'number', min: 1, max: 25, value: citationTraceForm.limit, onChange: event => setCitationTraceField('limit', event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: citationTraceBusy || (!citationTraceForm.doi.trim() && !citationTraceForm.title.trim()), onClick: () => runCitationTrace(false) }, L('按 DOI / 标题追踪', 'Trace by DOI / title'))),
+        citationTrace ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, L('追踪种子', 'Trace seed')),
+          h('div', { className: 'rs-writing-check' }, `${citationTrace.seed?.title || ''}${citationTrace.seed?.year ? ` · ${citationTrace.seed.year}` : ''}${citationTrace.seed?.doi ? ` · DOI ${citationTrace.seed.doi}` : ''}`),
+          h('div', { className: 'rs-writing-check' }, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? (citationTrace.references || []).length} (${L('可用', 'available')} ${citationTrace.counts?.referencesAvailable ?? '—'}) · ${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? (citationTrace.citations || []).length} · ${L('来源', 'Source')}: ${citationTrace.source || 'openalex'}`),
+          citationTrace.traceFile ? h('div', { className: 'rs-writing-check' }, `${L('保存到', 'Saved to')}: ${citationTrace.traceFile}`) : null,
+          (citationTrace.warnings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('警告', 'Warnings')}: ${citationTrace.warnings.length} · ${citationTrace.warnings.slice(0, 3).map(warning => `${warning.relation || ''}:${warning.error || ''}`).join(' | ')}`) : null,
+          h('pre', { className: 'rs-writing-report-content' }, citationTrace.mermaid || ''),
+          (citationTrace.references || []).length ? h('div', { className: 'rs-writing-actions' }, ...citationTrace.references.slice(0, 25).map(item => h('a', { key: `cite-ref-${item.id || item.title}`, className: 'rs-chip-link', href: item.url || undefined, target: '_blank', rel: 'noreferrer noopener' }, `${item.title || ''}${item.year ? ` (${item.year})` : ''}`))) : null,
+          (citationTrace.citations || []).length ? h('div', { className: 'rs-writing-actions' }, ...citationTrace.citations.slice(0, 25).map(item => h('a', { key: `cite-citing-${item.id || item.title}`, className: 'rs-chip-link', href: item.url || undefined, target: '_blank', rel: 'noreferrer noopener' }, `${item.title || ''}${item.year ? ` (${item.year})` : ''}${item.citations !== null && item.citations !== undefined ? ` · cited ${item.citations}` : ''}`))) : null) : null,
+        h('strong', null, L('领域检索脉络', 'Research landscape')),
+        citationLandscapeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, citationLandscapeError) : null,
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('领域检索词', 'Landscape query')), h('input', { type: 'text', value: citationLandscapeForm.query, maxLength: 500, onChange: event => setCitationLandscapeField('query', event.target.value), placeholder: L('例如：single-cell RNA sequencing', 'e.g. single-cell RNA sequencing') })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('样本上限（1–20）', 'Sample limit (1–20)')), h('input', { type: 'number', min: 1, max: 20, value: citationLandscapeForm.limit, onChange: event => setCitationLandscapeField('limit', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('起始年份', 'Year from')), h('input', { type: 'number', value: citationLandscapeForm.yearFrom, onChange: event => setCitationLandscapeField('yearFrom', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('结束年份', 'Year to')), h('input', { type: 'number', value: citationLandscapeForm.yearTo, onChange: event => setCitationLandscapeField('yearTo', event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: citationLandscapeBusy || citationLandscapeForm.query.trim().length < 2, onClick: runCitationLandscape }, citationLandscapeBusy ? L('分析中…', 'Analyzing…') : L('分析领域脉络', 'Analyze landscape'))),
+        citationLandscape ? h('div', { className: 'rs-writing-checks' },
+          h('strong', null, `${L('领域', 'Landscape')}: ${citationLandscape.query} · ${L('样本', 'sample')} ${citationLandscape.count ?? 0}`),
+          h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(citationLandscape.sourceStatus || []).map(source => `${source.name}:${source.status}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
+          (citationLandscape.byYear || []).length ? h('div', { className: 'rs-writing-check' }, `${L('年份分布', 'By year')}: ${citationLandscape.byYear.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
+          (citationLandscape.topVenues || []).length ? h('div', { className: 'rs-writing-check' }, `${L('核心期刊/会议', 'Top venues')}: ${citationLandscape.topVenues.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
+          (citationLandscape.topKeywords || []).length ? h('div', { className: 'rs-writing-check' }, `${L('标题关键词', 'Title keywords')}: ${citationLandscape.topKeywords.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
+          (citationLandscape.topPapers || []).length ? h('div', { className: 'rs-writing-actions' }, ...citationLandscape.topPapers.map(item => h('a', { key: `landscape-${item.doi || item.title}`, className: 'rs-chip-link', href: item.url || (item.doi ? `https://doi.org/${String(item.doi).replace(/^https?:\/\/doi\.org\//i, '')}` : undefined), target: '_blank', rel: 'noreferrer noopener' }, `${item.title || ''}${item.year ? ` (${item.year})` : ''}${item.citations !== null && item.citations !== undefined ? ` · cited ${item.citations}` : ''}`))) : null,
+          citationLandscape.caveat ? h('div', { className: 'rs-writing-check' }, citationLandscape.caveat) : null,
+          citationLandscape.markdownFile ? h('div', { className: 'rs-writing-check' }, `${L('Markdown 文件', 'Markdown file')}: ${citationLandscape.markdownFile}`) : null,
+          citationLandscape.jsonFile ? h('div', { className: 'rs-writing-check' }, `${L('JSON 文件', 'JSON file')}: ${citationLandscape.jsonFile}`) : null) : null);
+      const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench, bibliographyWorkbench, citationNetworkWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
