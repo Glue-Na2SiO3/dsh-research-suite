@@ -831,6 +831,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
       const [designDetailId, setDesignDetailId] = React.useState('');
+      const [designHasRegistration, setDesignHasRegistration] = React.useState(false);
       const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
       const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
       const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned', variables: '', metrics: '' });
@@ -2247,6 +2248,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           dataProtection: design.ethics?.dataProtection || '', risks: (design.ethics?.risks || []).join('\n'), mitigations: (design.ethics?.mitigations || []).join('\n'),
         });
         setDesignRegistration({ platform: design.registration?.platform || '', identifier: design.registration?.identifier || '', url: design.registration?.url || '' });
+        setDesignHasRegistration(Boolean(design.registration && (design.registration.snapshotFile || design.registration.registeredAt)));
         setDataFormError(''); setDataFormNotice('');
       };
       const openDesignEditor = (designId) => runDataFormTask(async () => {
@@ -2274,6 +2276,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.designPreregister', { designId: designDetailId, platform: designRegistration.platform.trim(), identifier: designRegistration.identifier.trim(), url: designRegistration.url.trim() });
         loadDesignIntoEdit(result.design);
         setDataFormNotice(L(`已生成本地预注册快照：${result.registration?.snapshotMarkdown || ''}`, `Local pre-registration snapshot created: ${result.registration?.snapshotMarkdown || ''}`)); refreshLibrary();
+      });
+      const downloadDesignSnapshot = (kind) => runDataFormTask(async () => {
+        if (!designDetailId) return;
+        const result = await callBridge('data.designSnapshotRead', { designId: designDetailId, kind });
+        const filename = String(result.path || '').split('/').pop() || `preregistration.${kind === 'json' ? 'json' : 'md'}`;
+        triggerDownload(filename, result.text || '', kind === 'json' ? 'application/json' : 'text/markdown;charset=utf-8');
+        setDataFormNotice(L(`已下载预注册快照：${filename}`, `Preregistration snapshot downloaded: ${filename}`));
       });
       const addExperimentFromForm = () => runDataFormTask(async () => {
         const title = experimentForm.title.trim(); if (!title) { setDataFormError(L('实验标题不能为空。', 'Experiment title is required.')); return; }
@@ -3278,7 +3287,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('数据保护', 'Data protection')), h('textarea', { rows: 2, value: designEdit.dataProtection, maxLength: 10000, onChange: event => setDesignEditField('dataProtection', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('风险（每行一条）', 'Risks (one per line)')), h('textarea', { rows: 2, value: designEdit.risks, maxLength: 20000, onChange: event => setDesignEditField('risks', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('缓解措施（每行一条）', 'Mitigations (one per line)')), h('textarea', { rows: 2, value: designEdit.mitigations, maxLength: 20000, onChange: event => setDesignEditField('mitigations', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDesignEdit }, L('保存研究设计', 'Save study design')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !designDetailId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-design-${designDetailId}-${stamp}.json`, JSON.stringify({ id: designDetailId, exportedAt: new Date().toISOString(), ...designEdit, registration: designRegistration }, null, 2) + '\n', 'application/json'); showToast(L('已导出研究设计 JSON。', 'Study design JSON exported.')); } }, L('导出设计 JSON', 'Export design JSON'))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDesignEdit }, L('保存研究设计', 'Save study design')), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !designDetailId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-design-${designDetailId}-${stamp}.json`, JSON.stringify({ id: designDetailId, exportedAt: new Date().toISOString(), ...designEdit, registration: designRegistration }, null, 2) + '\n', 'application/json'); showToast(L('已导出研究设计 JSON。', 'Study design JSON exported.')); } }, L('导出设计 JSON', 'Export design JSON')), designHasRegistration ? h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => downloadDesignSnapshot('markdown') }, L('下载预注册 MD', 'Download prereg MD')) : null, designHasRegistration ? h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => downloadDesignSnapshot('json') }, L('下载预注册 JSON', 'Download prereg JSON')) : null),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('本地预注册快照', 'Local preregistration snapshot')),
             h('p', null, L('仅生成本地不可变快照，不提交外部注册机构；可填写平台、注册号与 URL 作为参考记录。', 'Creates a local immutable snapshot only; not submitted to any external registry. Platform/id/URL are reference fields.')),
