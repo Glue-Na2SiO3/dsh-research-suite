@@ -3787,7 +3787,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const submissionDetailWorkbench = submissionList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('投稿清单与审稿回复', 'Submission checklist & reviewer replies') },
         h('h2', null, L('投稿清单与审稿回复', 'Submission checklist & reviewer replies')),
         h('p', null, L('选择投稿记录后更新状态、勾选报告清单、记录审稿意见与逐条回复，并可一键构建投稿包（需要该投稿关联最新手稿导出）。', 'Choose a submission to update status, tick reporting checklist items, record reviewer comments/replies and build a submission package (requires a linked manuscript export).')),
-        h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${item.status || 'preparing'}`))),
+        h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => { const deadline = projectDeadlineBadge(item); return h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${item.status || 'preparing'}${deadline ? ` · ${deadline.label}` : ''}`); })),
         submissionDetail ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-actions' },
             h('strong', null, submissionDetail.title),
@@ -3832,7 +3832,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, writingWorkbenchBundle);
       const projectDeadlineBadge = (project) => {
         const match = String(project.deadline || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
-        if (!match || ['completed', 'archived', 'submitted', 'funded', 'rejected'].includes(project.status || 'planning')) return null;
+        if (!match || ['completed', 'archived', 'submitted', 'funded', 'rejected', 'accepted', 'withdrawn'].includes(project.status || 'planning')) return null;
         const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         const due = match[1];
         if (due < today) { const days = Math.max(1, Math.round((new Date(`${today}T00:00:00`) - new Date(`${due}T00:00:00`)) / 86400000)); return { tone: 'overdue', label: `${L('逾期', 'Overdue')} ${days}${L('天', 'd')}` }; }
@@ -4180,6 +4180,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       addSuggestion('project-deadlines', urgentProjectItems.length, L('关注项目截止日期', 'Watch project deadlines'), urgentProjectItems[0] ? `${urgentProjectItems[0].title || ''} · ${projectDeadlineBadge(urgentProjectItems[0])?.label || ''}` : L('查看临近截止的项目', 'Review projects approaching their deadline'), 'projects', '#f0b35e');
       const urgentProposalItems = (suggestionSource.proposals || []).filter(item => ['overdue', 'today', 'soon'].includes(projectDeadlineBadge(item)?.tone));
       addSuggestion('proposal-deadlines', urgentProposalItems.length, L('关注申报截止日期', 'Watch proposal deadlines'), urgentProposalItems[0] ? `${urgentProposalItems[0].title || ''} · ${projectDeadlineBadge(urgentProposalItems[0])?.label || ''}` : L('查看临近截止的申报书', 'Review proposals approaching their deadline'), 'communication', '#f58ca8');
+      const urgentSubmissionItems = (suggestionSource.submissions || []).filter(item => ['overdue', 'today', 'soon'].includes(projectDeadlineBadge(item)?.tone));
+      addSuggestion('submission-deadlines', urgentSubmissionItems.length, L('关注投稿截止日期', 'Watch submission deadlines'), urgentSubmissionItems[0] ? `${urgentSubmissionItems[0].title || ''} · ${projectDeadlineBadge(urgentSubmissionItems[0])?.label || ''}` : L('查看临近截止的投稿', 'Review submissions approaching their deadline'), 'writing', '#f58ca8');
       addSuggestion('tasks', (suggestionSource.tasks || []).filter(task => (task.status || 'todo') !== 'done').length, L('处理待办任务', 'Work on open tasks'), openTasksPreview[0]?.title || L('查看任务看板中的下一步', 'Review the next step on the task board'), 'projects', '#6db8ff');
       addSuggestion('evidence', (suggestionSource.evidence || []).filter(item => !item.verified).length, L('核验证据原文', 'Verify evidence quotes'), L('把引句与本地全文逐条核对', 'Check quotes against the local full text'), 'integrity', '#f0b35e');
       addSuggestion('experiments', (suggestionSource.experiments || []).filter(item => (item.status || 'planned') === 'planned').length, L('推进计划中实验', 'Advance planned experiments'), L('填写设计、结果与结论，让实验继续向前', 'Fill in design, results and conclusion to keep experiments moving'), 'data', '#7fd3c2');
