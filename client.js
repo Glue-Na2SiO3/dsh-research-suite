@@ -243,7 +243,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-quicknav-list { display:flex; flex-direction:column; gap:5px; }
       .rs-quicknav-record-results { display:flex; flex-direction:column; gap:5px; margin-top:10px; padding-top:9px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); }
       .rs-quicknav-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:8px 10px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--rs-text, inherit); font:inherit; text-align:left; cursor:pointer; transition:background .16s ease, border-color .16s ease, transform .16s ease; }
-      .rs-quicknav-item:hover, .rs-quicknav-item:focus-visible { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-border, rgba(127,127,127,.25)); outline:none; transform:translateX(2px); }
+      .rs-quicknav-item:hover, .rs-quicknav-item:focus-visible, .rs-quicknav-item.is-active { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-accent, #6db8ff); outline:none; transform:translateX(2px); }
+      .rs-quicknav-item.is-active .rs-quicknav-go { color:var(--rs-accent, #6db8ff); }
       .rs-quicknav-copy { display:flex; flex-direction:column; gap:1px; min-width:0; }
       .rs-quicknav-copy strong { font-size:11px; line-height:1.4; }
       .rs-quicknav-copy span { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; }
@@ -815,6 +816,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [paletteOpen, setPaletteOpen] = React.useState(false);
       const [quickNavOpen, setQuickNavOpen] = React.useState(false);
       const [quickNavQuery, setQuickNavQuery] = React.useState('');
+      const [quickNavActiveIndex, setQuickNavActiveIndex] = React.useState(0);
       const [quickNavRecent, setQuickNavRecent] = React.useState(() => { try { const raw = readStored(QUICKNAV_RECENT_KEY, ''); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string').slice(0, 6) : []; } catch { return []; } });
       const [showScrollTop, setShowScrollTop] = React.useState(false);
       const [batchProgress, setBatchProgress] = React.useState(null);
@@ -1099,7 +1101,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => {
         if (!mode) return;
         const onKeyDown = (event) => {
-        if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setPaletteOpen(false); setSettingsOpen(false); return; }
+        if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
         if (event.key === 'Escape') {
           if (quickNavOpen) setQuickNavOpen(false);
           else if (paletteOpen) setPaletteOpen(false);
@@ -1129,6 +1131,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => { writeStored(COMPACT_KEY, compactMode ? '1' : '0'); }, [compactMode]);
       React.useEffect(() => { writeStored(ACTIVITY_KEY, JSON.stringify(activityLog.slice(0, 80))); }, [activityLog]);
       React.useEffect(() => { writeStored(QUICKNAV_RECENT_KEY, JSON.stringify(quickNavRecent.slice(0, 6))); }, [quickNavRecent]);
+      React.useEffect(() => {
+        if (!quickNavOpen) return;
+        const active = rootRef.current && rootRef.current.querySelector('.rs-quicknav-item.is-active');
+        const panel = active && active.closest ? active.closest('.rs-quicknav-panel') : null;
+        if (!active || !panel) return;
+        const panelRect = panel.getBoundingClientRect(); const itemRect = active.getBoundingClientRect();
+        if (itemRect.top < panelRect.top) panel.scrollTop -= panelRect.top - itemRect.top + 4;
+        else if (itemRect.bottom > panelRect.bottom) panel.scrollTop += itemRect.bottom - panelRect.bottom + 4;
+      }, [quickNavOpen, quickNavQuery, quickNavActiveIndex]);
       React.useEffect(() => {
         if (!mode) return;
         setActivityLog(previous => {
@@ -1858,7 +1869,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const recentQuickNavItems = quickNavRecent.map(id => quickNavItems.find(item => item.id === id)).filter(Boolean);
       const jumpToQuickNavItem = (item) => {
         setQuickNavRecent(previous => [item.id, ...previous.filter(id => id !== item.id)].slice(0, 6));
-        setQuickNavOpen(false); setQuickNavQuery(''); setView(item.view);
+        setQuickNavOpen(false); setQuickNavQuery(''); setQuickNavActiveIndex(0); setView(item.view);
         if (!item.workbench) return;
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
@@ -1897,15 +1908,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ...((Array.isArray(records?.proposals) ? records.proposals : [])).map(item => ({ key: `proposal-${item.id}`, kind: L('申报书', 'Proposal'), title: item.title || item.id, subtitle: [item.funder, item.status, item.summary].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, item.summary, item.funder, item.call].join(' '), updatedAt: item.updatedAt || '', open: () => { setView('communication'); openProposalDetail(item.id); focusQuickWorkbench(L('申报书编辑器', 'Proposal editor')); } })),
         ...((Array.isArray(records?.reports) ? records.reports : [])).map(item => ({ key: `report-${item.id}`, kind: L('报告', 'Report'), title: item.title || item.id, subtitle: [item.kind, item.periodLabel, item.status].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, item.kind, item.periodLabel].join(' '), updatedAt: item.updatedAt || '', open: () => { setView('communication'); openReportDetail(item.id); focusQuickWorkbench(L('报告内容', 'Report content')); } })),
       ].filter(item => item.haystack.toLowerCase().includes(quickNavNeedle)).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 10) : [];
+      const quickNavVisibleResults = [...filteredQuickNavItems, ...quickNavRecordCandidates];
+      const activeQuickNavResult = Math.min(quickNavActiveIndex, Math.max(0, quickNavVisibleResults.length - 1));
+      const activateQuickNavResult = (item) => {
+        if (!item) return;
+        setQuickNavOpen(false); setQuickNavQuery(''); setQuickNavActiveIndex(0);
+        if (item.open) item.open(); else jumpToQuickNavItem(item);
+      };
       const quickNavPanel = quickNavOpen ? h('div', { className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
         h('div', { className: 'rs-palette-title' }, h('span', null, L('快速前往', 'Quick jump')), h('span', { className: 'rs-ann-count' }, quickNavNeedle ? `${filteredQuickNavItems.length + quickNavRecordCandidates.length} ${L('个匹配', 'matches')}` : `${quickNavItems.length} ${L('个目的地', 'destinations')}`)),
-        h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台、功能关键词或真实科研记录的标题/描述；回车打开第一个匹配项，点击即可跳转并定位。', 'Search pages, workbenches, feature keywords or real research record titles/descriptions; press Enter to open the first match, or click to jump and locate.')),
-        h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索页面、工作台或科研记录…', 'Search pages, workbenches or research records…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => setQuickNavQuery(event.target.value), onKeyDown: event => { if (event.key === 'Enter') { const first = filteredQuickNavItems[0] || quickNavRecordCandidates[0]; if (first) { event.preventDefault(); if (first.open) { setQuickNavOpen(false); setQuickNavQuery(''); first.open(); } else jumpToQuickNavItem(first); } } else if (event.key === 'Escape') { event.preventDefault(); setQuickNavOpen(false); } } }),
+        h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台、功能关键词或真实科研记录的标题/描述；↑↓ 选择结果，回车打开当前项，点击也可跳转并定位。', 'Search pages, workbenches, feature keywords or real research record titles/descriptions; use ↑↓ to choose a result, Enter to open it, or click to jump and locate.')),
+        h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索页面、工作台或科研记录…', 'Search pages, workbenches or research records…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => { setQuickNavQuery(event.target.value); setQuickNavActiveIndex(0); }, onKeyDown: event => {
+          if (event.key === 'ArrowDown') { event.preventDefault(); if (quickNavVisibleResults.length) setQuickNavActiveIndex(previous => Math.min(quickNavVisibleResults.length - 1, previous + 1)); }
+          else if (event.key === 'ArrowUp') { event.preventDefault(); if (quickNavVisibleResults.length) setQuickNavActiveIndex(previous => Math.max(0, previous - 1)); }
+          else if (event.key === 'Enter') { const item = quickNavVisibleResults[activeQuickNavResult] || quickNavVisibleResults[0]; if (item) { event.preventDefault(); activateQuickNavResult(item); } }
+          else if (event.key === 'Escape') { event.preventDefault(); setQuickNavOpen(false); }
+        } }),
         !quickNavNeedle && recentQuickNavItems.length ? h('div', { className: 'rs-quicknav-recent' },
           h('div', { className: 'rs-quicknav-group-title' }, L('最近前往', 'Recent destinations')),
           h('div', { className: 'rs-quicknav-recent-list' }, ...recentQuickNavItems.map(item => h('button', { type: 'button', key: `quicknav-recent-${item.id}`, className: 'rs-quicknav-chip', onClick: () => jumpToQuickNavItem(item) }, item.label)))) : null,
-        filteredQuickNavItems.length ? h('div', { className: 'rs-quicknav-list' }, ...filteredQuickNavItems.map(item => h('button', { type: 'button', className: 'rs-quicknav-item', key: `quicknav-${item.id}`, onClick: () => jumpToQuickNavItem(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, item.label), h('span', null, item.hint)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')))) : (quickNavNeedle && quickNavRecordCandidates.length ? null : h('div', { className: 'rs-module-hint' }, L('没有匹配的页面、工作台或科研记录。', 'No matching pages, workbenches or research records.'))),
-        quickNavNeedle && quickNavRecordCandidates.length ? h('div', { className: 'rs-quicknav-record-results' }, h('div', { className: 'rs-quicknav-group-title' }, `${L('科研记录', 'Research records')} (${quickNavRecordCandidates.length})`), ...quickNavRecordCandidates.map(item => h('button', { type: 'button', className: 'rs-quicknav-item', key: `quicknav-record-${item.key}`, onClick: () => { setQuickNavOpen(false); setQuickNavQuery(''); item.open(); } }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, `${item.kind} · ${item.title}`), h('span', null, item.subtitle)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')))) : null) : null;
+        filteredQuickNavItems.length ? h('div', { className: 'rs-quicknav-list' }, ...filteredQuickNavItems.map((item, index) => h('button', { type: 'button', className: `rs-quicknav-item${index === activeQuickNavResult ? ' is-active' : ''}`, 'aria-current': index === activeQuickNavResult ? 'true' : undefined, key: `quicknav-${item.id}`, onClick: () => activateQuickNavResult(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, item.label), h('span', null, item.hint)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')))) : (quickNavNeedle && quickNavRecordCandidates.length ? null : h('div', { className: 'rs-module-hint' }, L('没有匹配的页面、工作台或科研记录。', 'No matching pages, workbenches or research records.'))),
+        quickNavNeedle && quickNavRecordCandidates.length ? h('div', { className: 'rs-quicknav-record-results' }, h('div', { className: 'rs-quicknav-group-title' }, `${L('科研记录', 'Research records')} (${quickNavRecordCandidates.length})`), ...quickNavRecordCandidates.map((item, index) => { const resultIndex = filteredQuickNavItems.length + index; return h('button', { type: 'button', className: `rs-quicknav-item${resultIndex === activeQuickNavResult ? ' is-active' : ''}`, 'aria-current': resultIndex === activeQuickNavResult ? 'true' : undefined, key: `quicknav-record-${item.key}`, onClick: () => activateQuickNavResult(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, `${item.kind} · ${item.title}`), h('span', null, item.subtitle)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')); })) : null) : null;
       const header = h('header', { className: 'rs-topbar' },
         h('div', { className: 'rs-brand' },
           h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
@@ -1913,7 +1936,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump')),
+          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump')),
           h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
