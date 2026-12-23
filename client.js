@@ -912,6 +912,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [chartWidth, setChartWidth] = React.useState('9');
       const [chartHeight, setChartHeight] = React.useState('5.5');
       const [chartDpi, setChartDpi] = React.useState('180');
+      const [chartTrendline, setChartTrendline] = React.useState(false);
       const [chartTheme, setChartTheme] = React.useState('colorblind');
       const [taskTitle, setTaskTitle] = React.useState('');
       const [taskQuery, setTaskQuery] = React.useState('');
@@ -1593,7 +1594,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           const payload = { path: chartPath.trim(), type: chartType, title: chartTitle.trim(), theme: chartTheme, width: Number(chartWidth), height: Number(chartHeight), dpi: Number(chartDpi) };
           if (chartType === 'bar' || chartType === 'line') Object.assign(payload, { xColumn: chartX, valueColumns: chartValueColumns, aggregate: chartAggregate, showStd: chartShowStd });
-          else if (chartType === 'scatter') Object.assign(payload, { xColumn: chartX, yColumn: chartY, ...(chartGroup ? { groupColumn: chartGroup } : {}) });
+          else if (chartType === 'scatter') Object.assign(payload, { xColumn: chartX, yColumn: chartY, ...(chartGroup ? { groupColumn: chartGroup } : {}), trendline: chartTrendline });
           else if (chartType === 'hist') Object.assign(payload, { valueColumn: chartValue, ...(chartBins ? { bins: Number(chartBins) } : {}) });
           else if (chartType === 'box') Object.assign(payload, { xColumn: chartX, valueColumn: chartValue });
           else if (chartType === 'heatmap') Object.assign(payload, { rowColumn: chartRow, columnColumn: chartColumn, valueColumn: chartValue });
@@ -2830,6 +2831,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-chart-field' }, h('span', null, L('图型', 'Chart type')), h('select', { value: chartType, onChange: event => setChartType(event.target.value) }, ...[['bar', 'bar'], ['line', 'line'], ['scatter', 'scatter'], ['box', 'box'], ['hist', 'hist'], ['heatmap', 'heatmap'], ['roc', 'ROC'], ['pr', 'PR'], ['confusion', 'confusion']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             ...chartControls,
             h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+            h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartTrendline, onChange: event => setChartTrendline(event.target.checked) }), L('散点图显示线性趋势线', 'Linear trendline for scatter plot')),
             h('label', { className: 'rs-chart-field rs-chart-wide' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: chartTitle, onChange: event => setChartTitle(event.target.value), placeholder: L('图表标题', 'Chart title') })),
             h('label', { className: 'rs-chart-field' }, h('span', null, L('宽度（英寸）', 'Width (in)')), h('input', { type: 'number', min: 3, max: 20, step: '0.1', value: chartWidth, onChange: event => setChartWidth(event.target.value) })),
             h('label', { className: 'rs-chart-field' }, h('span', null, L('高度（英寸）', 'Height (in)')), h('input', { type: 'number', min: 2.5, max: 16, step: '0.1', value: chartHeight, onChange: event => setChartHeight(event.target.value) })),
