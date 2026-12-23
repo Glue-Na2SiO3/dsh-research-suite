@@ -945,7 +945,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [dataFormBusy, setDataFormBusy] = React.useState(false);
       const [dataFormError, setDataFormError] = React.useState('');
       const [dataFormNotice, setDataFormNotice] = React.useState('');
-      const [statsForm, setStatsForm] = React.useState({ path: '', valueColumn: '', groupColumn: '', test: 'auto', xColumn: '', yColumn: '', method: 'auto', powerDesign: 'two_sample_t', effectSize: '0.5', p1: '0.3', p2: '0.4', nPerGroup: '', kGroups: '3', alpha: '0.05', desiredPower: '0.8' });
+      const [statsForm, setStatsForm] = React.useState({ path: '', valueColumn: '', groupColumn: '', test: 'auto', xColumn: '', yColumn: '', method: 'auto', powerDesign: 'two_sample_t', effectSize: '0.5', p1: '0.3', p2: '0.4', nPerGroup: '', kGroups: '3', alpha: '0.05', desiredPower: '0.8', projectId: '' });
       const [statsResult, setStatsResult] = React.useState(null);
       const [statsBusy, setStatsBusy] = React.useState(false);
       const [statsError, setStatsError] = React.useState('');
@@ -3023,6 +3023,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('data.power', payload);
         setStatsResult({ kind: 'power', result }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
       });
+      const saveStatsResultToProjectLog = () => runRecordTask(async () => {
+        if (!statsResult) return;
+        const kindLabel = { compare: L('组间比较', 'Group comparison'), correlate: L('相关分析', 'Correlation'), power: L('功效/样本量', 'Power / sample size') }[statsResult.kind] || statsResult.kind;
+        const details = statsResult.kind === 'compare'
+          ? [['path', statsForm.path.trim()], ['valueColumn', statsForm.valueColumn.trim()], ['groupColumn', statsForm.groupColumn.trim()], ['test', statsForm.test]]
+          : statsResult.kind === 'correlate'
+            ? [['path', statsForm.path.trim()], ['xColumn', statsForm.xColumn.trim()], ['yColumn', statsForm.yColumn.trim()], ['method', statsForm.method]]
+            : [['design', statsForm.powerDesign], ['alpha', statsForm.alpha], ['desiredPower', statsForm.desiredPower], ['effectSize', statsForm.effectSize], ['p1', statsForm.p1], ['p2', statsForm.p2], ['nPerGroup', statsForm.nPerGroup], ['kGroups', statsForm.kGroups]];
+        const resultJson = JSON.stringify(statsResult.result, null, 2);
+        const content = [`统计类型: ${kindLabel}`, ...details.filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '').map(([key, value]) => `${key}: ${value}`), '', '结果 JSON:', resultJson.length > 45000 ? `${resultJson.slice(0, 45000)}\n…` : resultJson].join('\n');
+        await callBridge('workspace.logAdd', { title: `统计结果 · ${kindLabel} · ${new Date().toISOString().slice(0, 10)}`, kind: 'result', content, tags: ['statistics', statsResult.kind], ...(statsForm.projectId ? { projectId: statsForm.projectId } : {}) });
+        const message = L(`已将统计结果写入项目日志${statsForm.projectId ? '并关联当前项目' : ''}。`, `Statistical result saved to a project log${statsForm.projectId ? ' linked to the selected project' : ''}.`);
+        setStatsNotice(message); showToast(message); refreshLibrary();
+      });
       const packageReproductionNow = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
         const result = await callBridge('data.reproPackage', { reproId: reproductionEditId });
@@ -3683,7 +3697,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         statsResult ? h('div', { className: 'rs-writing-checks' },
           h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsResult.kind}`),
           h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2)),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); triggerDownload(`research-stats-${statsResult.kind}-${stamp}.json`, JSON.stringify(statsResult, null, 2) + '\n', 'application/json'); } }, L('导出统计结果 JSON', 'Export stats JSON')))) : null);
+          h('div', { className: 'rs-writing-actions' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（写入日志用）', 'Project for log')), dataProjectPicker(statsForm.projectId, value => setStatsField('projectId', value))),
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveStatsResultToProjectLog }, L('写入项目日志', 'Save to project log')),
+            h('button', { type: 'button', className: 'rs-btn', onClick: () => { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); triggerDownload(`research-stats-${statsResult.kind}-${stamp}.json`, JSON.stringify(statsResult, null, 2) + '\n', 'application/json'); } }, L('导出统计结果 JSON', 'Export stats JSON')))) : null);
       const protocolEditorWorkbench = protocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor') },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
         h('p', null, L('选择协议后修改状态、目标、假设、材料与步骤；保存会生成新版本。可记录偏离并导出 Markdown/JSON。', 'Choose a protocol to edit status, objective, hypothesis, materials and steps; each save creates a new version. Record deviations and export Markdown/JSON.')),
