@@ -1825,8 +1825,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const quickNavPanel = quickNavOpen ? h('div', { className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
         h('div', { className: 'rs-palette-title' }, h('span', null, L('快速前往', 'Quick jump')), h('span', { className: 'rs-ann-count' }, `${filteredQuickNavItems.length}/${quickNavItems.length}`)),
-        h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台或功能关键词，点击即可跳转并滚动定位。', 'Search pages, workbenches or feature keywords; click to jump and scroll into place.')),
-        h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索：手稿、数据集、复现…', 'Search: manuscript, dataset, reproduction…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => setQuickNavQuery(event.target.value) }),
+        h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台或功能关键词，回车打开第一个匹配项，点击即可跳转并滚动定位。', 'Search pages, workbenches or feature keywords; press Enter to open the first match, or click to jump and scroll into place.')),
+        h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索：手稿、数据集、复现…', 'Search: manuscript, dataset, reproduction…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => setQuickNavQuery(event.target.value), onKeyDown: event => { if (event.key === 'Enter' && filteredQuickNavItems.length) { event.preventDefault(); jumpToQuickNavItem(filteredQuickNavItems[0]); } else if (event.key === 'Escape') { event.preventDefault(); setQuickNavOpen(false); } } }),
         !quickNavNeedle && recentQuickNavItems.length ? h('div', { className: 'rs-quicknav-recent' },
           h('div', { className: 'rs-quicknav-group-title' }, L('最近前往', 'Recent destinations')),
           h('div', { className: 'rs-quicknav-recent-list' }, ...recentQuickNavItems.map(item => h('button', { type: 'button', key: `quicknav-recent-${item.id}`, className: 'rs-quicknav-chip', onClick: () => jumpToQuickNavItem(item) }, item.label)))) : null,
