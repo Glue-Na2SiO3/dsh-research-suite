@@ -505,6 +505,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-outline .rs-chip-btn { text-align:left; white-space:normal; overflow-wrap:anywhere; }
       .rs-writing-checks { display:flex; flex-direction:column; gap:4px; margin-top:8px; padding:8px; border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.08)); }
       .rs-writing-check { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
+      .rs-overlay details.rs-writing-checks { border:1px solid var(--rs-border, rgba(127,127,127,.22)); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent); padding:10px 12px; }
+      .rs-overlay details.rs-writing-checks > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; color:var(--rs-text, inherit); font-weight:600; font-size:11px; line-height:1.5; user-select:none; }
+      .rs-overlay details.rs-writing-checks > summary::-webkit-details-marker { display:none; }
+      .rs-overlay details.rs-writing-checks > summary::after { content:'▾'; color:var(--rs-muted, #aab4c0); transition:transform .2s ease, color .2s ease; }
+      .rs-overlay details.rs-writing-checks[open] > summary::after { transform:rotate(180deg); color:var(--rs-accent, #6db8ff); }
+      .rs-overlay details.rs-writing-checks[open] > *:not(summary) { animation:rs-details-in .22s ease both; }
+      @keyframes rs-details-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
+      @media (prefers-reduced-motion:reduce) { .rs-overlay details.rs-writing-checks > summary::after, .rs-overlay details.rs-writing-checks[open] > *:not(summary) { transition:none; animation:none; } }
       .rs-writing-check.is-error { color:var(--rs-state-error, #ff8eaa); }
       .rs-writing-report-content { margin-top:10px; padding:10px; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; line-height:1.65; }
       .rs-record-filter { flex:1 1 180px; min-width:160px; }
