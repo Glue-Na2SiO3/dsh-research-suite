@@ -936,6 +936,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [protocolEdit, setProtocolEdit] = React.useState({ title: '', status: 'draft', objective: '', hypothesis: '', materials: '', steps: '', designId: '', parameters: '', notes: '' });
       const [protocolDeviations, setProtocolDeviations] = React.useState([]);
       const [protocolRevisions, setProtocolRevisions] = React.useState([]);
+      const [protocolExportFiles, setProtocolExportFiles] = React.useState([]);
       const [deviationForm, setDeviationForm] = React.useState({ description: '', reason: '', impact: '', action: '', recordedBy: '' });
       const [experimentEditId, setExperimentEditId] = React.useState('');
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
@@ -2663,6 +2664,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProtocolEditId(protocol.id || '');
         setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
         setProtocolDeviations(protocol.deviations || []); setProtocolRevisions(protocol.revisions || []);
+        setProtocolExportFiles([]);
         setDeviationForm({ description: '', reason: '', impact: '', action: '', recordedBy: '' }); setDataFormError(''); setDataFormNotice('');
       };
       const setProtocolEditField = (key, value) => setProtocolEdit(prev => ({ ...prev, [key]: value }));
@@ -2697,7 +2699,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportProtocolNow = (format) => runDataFormTask(async () => {
         if (!protocolEditId) return;
         const result = await callBridge('data.protocolExport', { protocolId: protocolEditId, format });
+        setProtocolExportFiles(previous => [{ format: result.format, path: result.path, bytes: result.bytes, version: result.version }, ...previous.filter(file => file.path !== result.path)].slice(0, 6));
         setDataFormNotice(L(`协议已导出：${result.path}`, `Protocol exported: ${result.path}`)); refreshLibrary();
+      });
+      const downloadProtocolExportFile = (file) => runDataFormTask(async () => {
+        if (!protocolEditId || !file?.path) return;
+        const result = await callBridge('data.protocolExportFile', { protocolId: protocolEditId, path: file.path });
+        const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+        const filename = String(file.path).split('/').pop() || `protocol-${file.version || ''}.${file.format === 'json' ? 'json' : 'md'}`;
+        triggerDownload(filename, bytes, result.mime || 'application/octet-stream');
+        setDataFormNotice(L(`已下载协议导出文件：${filename}`, `Protocol export downloaded: ${filename}`));
       });
       const openExperimentEditor = (experiment) => {
         setExperimentEditId(experiment.id || '');
@@ -3457,6 +3469,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('markdown') }, L('导出 Markdown', 'Export Markdown')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => exportProtocolNow('json') }, L('导出 JSON', 'Export JSON')),
             h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: createExperimentFromProtocol }, L('基于协议创建实验', 'Create experiment from protocol'))),
+          protocolExportFiles.length ? h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('最近导出文件', 'Recent export files')), ...protocolExportFiles.map((file, index) => h('span', { key: `protocol-export-file-${index}`, className: 'rs-writing-check' }, `${String(file.path || '').split('/').pop()} `, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => downloadProtocolExportFile(file) }, L('下载', 'Download'))))) : null,
           (protocolDeviations.length || protocolRevisions.length) ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, `${L('协议历史', 'Protocol history')} · ${protocolDeviations.length} ${L('条偏离', 'deviations')} · ${protocolRevisions.length} ${L('个修订', 'revisions')}`),
             protocolDeviations.length ? h('details', { className: 'rs-writing-checks' },
