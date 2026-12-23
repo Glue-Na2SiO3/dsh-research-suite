@@ -256,4 +256,10 @@ test('research mode includes the self-contained local library cockpit and host b
   assert.match(code, /library\.classifyAll/);
   assert.match(code, /批量自动分类未分类文献/);
   assert.match(code, /rs-lib-classify-all/);
+  assert.match(code, /writing\.manuscriptCreate/);
+  assert.match(code, /writing\.sectionSave/);
+  assert.match(code, /manuscriptWorkbench/);
+  assert.match(code, /保存手稿元数据/);
+  assert.match(code, /预检引用与占位符/);
+  assert.match(code, /章节编辑器/);
 });

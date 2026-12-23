@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.56.0 — 2026-12-23
+
+### Added
+
+- Whole-workflow audit identified read-only writing pages as a core gap; the
+  writing tab now has an in-app manuscript workbench:
+  - create a manuscript with title and optional venue
+  - select/open an existing manuscript; edit title, venue, status and abstract
+  - create/edit sections in Markdown with `{{cite:key}}` support and save
+  - delete a section with confirmation; outline shows section word counts
+  - preflight citations/placeholders with visible error/warning checks
+  - export Markdown or DOCX directly from the cockpit and show saved paths
+  - after mutations refresh workspace records and show success/error feedback
+- New owner-only RPCs: `writing.manuscriptCreate`, `writing.manuscriptGet`,
+  `writing.manuscriptUpdate`, `writing.sectionSave`, `writing.sectionDelete`,
+  `writing.preflight`, `writing.export`.
+- Tests: `tests/writing-ui.test.mjs` exercises create → section save → metadata
+  update → clean preflight → Markdown export → dirty citations/placeholder
+  preflight → get → section delete → invalid title error.
+
+### Notes
+
+- Other non-literature pages (datasets, protocols, evidence, project records,
+  reports) remain read-only record dashboards for now; next audit round should
+  bring quick-create forms to them rather than claiming whole-UI parity.
+
 ## 0.55.0 — 2026-12-21
 
 ### Added

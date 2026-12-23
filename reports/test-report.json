@@ -1,8 +1,8 @@
 {
   "suite": "dsh-research-suite",
-  "version": "0.55.0",
-  "startedAt": "2026-12-22T02:37:41.584Z",
-  "finishedAt": "2026-12-22T02:40:29.508Z",
+  "version": "0.56.0",
+  "startedAt": "2026-12-23T12:36:02.264Z",
+  "finishedAt": "2026-12-23T12:38:37.285Z",
   "node": "v24.22.3",
   "testFiles": [
     "tests\\adapters.test.mjs",
@@ -37,10 +37,11 @@
     "tests\\submission-report.test.mjs",
     "tests\\ui-bridge.test.mjs",
     "tests\\verification.test.mjs",
-    "tests\\workspace.test.mjs"
+    "tests\\workspace.test.mjs",
+    "tests\\writing-ui.test.mjs"
   ],
-  "tests": 279,
-  "pass": 279,
+  "tests": 280,
+  "pass": 280,
   "fail": 0,
   "exitCode": 0,
   "cases": [
@@ -1438,6 +1439,11 @@
       "ok": true,
       "index": 279,
       "name": "addLog accepts empty content but not an omitted title"
+    },
+    {
+      "ok": true,
+      "index": 280,
+      "name": "writing RPCs create, edit, preflight, export and delete a manuscript in the current workspace"
     }
   ]
 }

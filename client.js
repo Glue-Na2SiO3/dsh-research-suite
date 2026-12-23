@@ -481,6 +481,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-history-label { color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-disc-history-item { flex:0 1 auto !important; min-height:24px !important; padding:3px 7px !important; font-size:9px !important; }
       .rs-disc-retry { margin-top:6px; min-height:29px; padding:5px 9px; font-size:10px; }
+      .rs-writing-workbench { margin-top:16px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.05)); }
+      .rs-writing-workbench h2 { margin:0 0 4px; font-size:15px; }
+      .rs-writing-workbench p { margin:0; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.65; }
+      .rs-writing-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; margin-top:10px; align-items:end; }
+      .rs-writing-field { display:flex; flex-direction:column; gap:4px; color:var(--rs-muted, #aab4c0); font-size:10px; min-width:0; }
+      .rs-writing-field input, .rs-writing-field textarea, .rs-writing-field select { width:100%; box-sizing:border-box; padding:7px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; }
+      .rs-writing-field input:focus, .rs-writing-field textarea:focus, .rs-writing-field select:focus { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-writing-field textarea { min-height:92px; resize:vertical; line-height:1.65; }
+      .rs-writing-field textarea.rs-writing-content { min-height:300px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:11px; }
+      .rs-writing-field-wide { grid-column:1 / -1; }
+      .rs-writing-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px; }
+      .rs-writing-actions strong { margin-right:4px; font-size:11px; }
+      .rs-writing-section-list { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+      .rs-writing-editor-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin-top:12px; align-items:start; }
+      .rs-writing-outline { display:flex; flex-direction:column; gap:5px; min-width:0; }
+      .rs-writing-outline strong { font-size:11px; }
+      .rs-writing-outline .rs-chip-btn { text-align:left; white-space:normal; overflow-wrap:anywhere; }
+      .rs-writing-checks { display:flex; flex-direction:column; gap:4px; margin-top:8px; padding:8px; border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.08)); }
+      .rs-writing-check { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
+      .rs-writing-check.is-error { color:var(--rs-state-error, #ff8eaa); }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
@@ -756,6 +776,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [records, setRecords] = React.useState(null);
       const [recordsStatus, setRecordsStatus] = React.useState('idle');
       const [recordsError, setRecordsError] = React.useState('');
+      const [newManuscriptTitle, setNewManuscriptTitle] = React.useState('');
+      const [newManuscriptVenue, setNewManuscriptVenue] = React.useState('');
+      const [manuscriptId, setManuscriptId] = React.useState('');
+      const [manuscriptDraft, setManuscriptDraft] = React.useState(null);
+      const [manuscriptMetaTitle, setManuscriptMetaTitle] = React.useState('');
+      const [manuscriptMetaVenue, setManuscriptMetaVenue] = React.useState('');
+      const [manuscriptMetaStatus, setManuscriptMetaStatus] = React.useState('draft');
+      const [manuscriptMetaAbstract, setManuscriptMetaAbstract] = React.useState('');
+      const [manuscriptSectionId, setManuscriptSectionId] = React.useState('');
+      const [manuscriptSectionTitle, setManuscriptSectionTitle] = React.useState('');
+      const [manuscriptSectionContent, setManuscriptSectionContent] = React.useState('');
+      const [manuscriptBusy, setManuscriptBusy] = React.useState(false);
+      const [manuscriptError, setManuscriptError] = React.useState('');
+      const [manuscriptNotice, setManuscriptNotice] = React.useState('');
+      const [manuscriptPreflight, setManuscriptPreflight] = React.useState(null);
       const [chartPanelOpen, setChartPanelOpen] = React.useState(false);
       const [chartSources, setChartSources] = React.useState([]);
       const [chartSourceStatus, setChartSourceStatus] = React.useState('idle');
@@ -1734,6 +1769,75 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           L('导入 PDF', 'Import PDF'), h('input', { className: 'rs-file-input', type: 'file', accept: '.pdf,application/pdf', onChange: event => importLibraryFile(event, 'pdf') })),
         h('label', { className: 'rs-web-link rs-file-btn', tabIndex: 0, role: 'button', 'aria-label': L('导入 RIS、RefWorks 或 BibTeX 题录', 'Import RIS, RefWorks or BibTeX records'), onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); const input = event.currentTarget.querySelector('input'); if (input) input.click(); } } },
           L('导入题录', 'Import records'), h('input', { className: 'rs-file-input', type: 'file', accept: '.ris,.bib,.txt,.nbib', onChange: event => importLibraryFile(event, 'records') })));
+      const runManuscriptTask = async (operation) => {
+        if (manuscriptBusy) return;
+        setManuscriptBusy(true); setManuscriptError(''); setManuscriptNotice('');
+        try { await operation(); } catch (error) { setManuscriptError(error.message || String(error)); } finally { setManuscriptBusy(false); }
+      };
+      const loadManuscriptIntoDraft = (manuscript) => {
+        if (!manuscript) return;
+        setManuscriptId(manuscript.id); setManuscriptDraft(manuscript);
+        setManuscriptMetaTitle(manuscript.title || ''); setManuscriptMetaVenue(manuscript.venue || '');
+        setManuscriptMetaStatus(manuscript.status || 'draft'); setManuscriptMetaAbstract(manuscript.abstract || '');
+        const first = (manuscript.sections || [])[0];
+        setManuscriptSectionId(first ? first.id : ''); setManuscriptSectionTitle(first ? first.title : ''); setManuscriptSectionContent(first ? first.content : '');
+        setManuscriptPreflight(null);
+      };
+      const openManuscript = (id) => runManuscriptTask(async () => {
+        const result = await callBridge('writing.manuscriptGet', { manuscriptId: id });
+        loadManuscriptIntoDraft(result.manuscript || result);
+      });
+      const createNewManuscript = () => runManuscriptTask(async () => {
+        const title = newManuscriptTitle.trim(); if (!title) { setManuscriptError(L('手稿标题不能为空。', 'Manuscript title is required.')); return; }
+        const result = await callBridge('writing.manuscriptCreate', { title, venue: newManuscriptVenue.trim() });
+        loadManuscriptIntoDraft(result.manuscript);
+        setNewManuscriptTitle(''); setNewManuscriptVenue('');
+        setManuscriptNotice(L(`已创建手稿：${result.manuscript.title}`, `Manuscript created: ${result.manuscript.title}`)); refreshLibrary();
+      });
+      const editManuscriptSection = (section) => {
+        setManuscriptSectionId(section.id || ''); setManuscriptSectionTitle(section.title || ''); setManuscriptSectionContent(section.content || '');
+        setManuscriptError(''); setManuscriptNotice('');
+      };
+      const startNewManuscriptSection = () => {
+        setManuscriptSectionId(''); setManuscriptSectionTitle(''); setManuscriptSectionContent('');
+        setManuscriptError(''); setManuscriptNotice('');
+      };
+      const saveManuscriptMetadata = () => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const title = manuscriptMetaTitle.trim(); if (!title) { setManuscriptError(L('手稿标题不能为空。', 'Manuscript title is required.')); return; }
+        const result = await callBridge('writing.manuscriptUpdate', { manuscriptId, patch: { title, venue: manuscriptMetaVenue.trim(), status: manuscriptMetaStatus, abstract: manuscriptMetaAbstract } });
+        setManuscriptDraft(result.manuscript); setManuscriptMetaTitle(result.manuscript.title || ''); setManuscriptMetaVenue(result.manuscript.venue || '');
+        setManuscriptMetaStatus(result.manuscript.status || 'draft'); setManuscriptMetaAbstract(result.manuscript.abstract || '');
+        setManuscriptNotice(L('手稿元数据已保存。', 'Manuscript metadata saved.')); refreshLibrary();
+      });
+      const saveManuscriptSection = () => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const title = manuscriptSectionTitle.trim(); if (!title) { setManuscriptError(L('章节标题不能为空。', 'Section title is required.')); return; }
+        const result = await callBridge('writing.sectionSave', { manuscriptId, ...(manuscriptSectionId ? { sectionId: manuscriptSectionId } : {}), title, content: manuscriptSectionContent });
+        setManuscriptDraft(result.manuscript);
+        if (result.section) { setManuscriptSectionId(result.section.id); setManuscriptSectionTitle(result.section.title); setManuscriptSectionContent(result.section.content); }
+        setManuscriptNotice(L('章节已保存。', 'Section saved.')); refreshLibrary();
+      });
+      const deleteManuscriptSection = () => runManuscriptTask(async () => {
+        if (!manuscriptId || !manuscriptSectionId) return;
+        if (typeof window.confirm === 'function' && !window.confirm(L('确定删除当前章节吗？已有快照不会被删除。', 'Delete the current section? Existing snapshots are kept.'))) return;
+        const result = await callBridge('writing.sectionDelete', { manuscriptId, sectionId: manuscriptSectionId });
+        setManuscriptDraft(result.manuscript);
+        const first = (result.manuscript.sections || [])[0];
+        setManuscriptSectionId(first ? first.id : ''); setManuscriptSectionTitle(first ? first.title : ''); setManuscriptSectionContent(first ? first.content : '');
+        setManuscriptNotice(L(`已删除章节：${result.removed.title}`, `Section deleted: ${result.removed.title}`)); refreshLibrary();
+      });
+      const checkManuscript = () => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const result = await callBridge('writing.preflight', { manuscriptId });
+        setManuscriptPreflight(result);
+        setManuscriptNotice(result.ready ? L(`预检通过，共 ${result.issueCount} 条提示。`, `Preflight passed with ${result.issueCount} notes.`) : L(`预检未通过：${result.errorCount} 个错误，${result.warningCount} 个警告。`, `Preflight failed: ${result.errorCount} errors, ${result.warningCount} warnings.`));
+      });
+      const exportCurrentManuscript = (format) => runManuscriptTask(async () => {
+        if (!manuscriptId) return;
+        const result = await callBridge('writing.export', { manuscriptId, formats: [format] });
+        setManuscriptNotice(L(`已导出：${(result.files || []).map(file => file.path).join(', ')}`, `Exported: ${(result.files || []).map(file => file.path).join(', ')}`)); refreshLibrary();
+      });
       const emptyList = libStatus === 'loading'
         ? L('正在读取本地文献库…', 'Loading the local library…')
         : hasActiveLibraryFilter
@@ -2032,9 +2136,47 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const manuscriptModule = moduleCard('manuscripts', L('手稿', 'Manuscripts'), manuscriptList.length, entityList(manuscriptList, (item, index) => entity(`manuscript-${item.id || index}`, item.title, `${item.status || ''} · ${item.wordCount ?? 0} ${L('词', 'words')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.versionCount ?? 0} ${L('个快照', 'snapshots')} · ${shortDate(item.updatedAt)}`, null), L('还没有手稿。在对话里用 research_manuscript create 建立章节与引用。', 'No manuscripts yet. Use research_manuscript create in the conversation.')), L('可用 research_manuscript preflight 检查占位符/未解析引用，再导出 Markdown、LaTeX、DOCX 或 PDF。', 'Use research_manuscript preflight, then export Markdown, LaTeX, DOCX or PDF.'));
       const proposalModule = moduleCard('proposals', L('申报书', 'Proposals'), proposalList.length, entityList(proposalList, (item, index) => entity(`proposal-${item.id || index}`, item.title, `${item.type || 'grant'} · ${item.status || 'draft'} · ${item.funder || L('资助方未填', 'funder unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')} · ${item.sectionCount ?? 0} ${L('节', 'sections')} · ${item.wordCount ?? 0} ${L('词', 'words')}`, item.summary ? clip(item.summary, 220) : null), L('还没有申报书草稿。在对话里用 research_proposal create 建立模板与章节。', 'No proposal drafts yet. Use research_proposal create in the conversation.')), L('默认章节模板可增删改；preflight 标出占位符与空章节；仅本地起草，不代替资助方检查。', 'Edit the default sections, run preflight for placeholders/empty sections, and verify funder rules manually.'));
       const submissionModule = moduleCard('submissions', L('投稿与审稿', 'Submissions'), submissionList.length, entityList(submissionList, (item, index) => entity(`submission-${item.id || index}`, item.title, `${item.venue || L('未填期刊/会议', 'venue unset')} · ${item.status || ''} · ${item.deadline || L('无截止日期', 'no deadline')}`, null), L('还没有投稿记录。在对话里用 research_submission create 建立清单与审稿回复。', 'No submissions yet. Use research_submission create in the conversation.')));
+      const manuscriptStatusOptions = ['draft', 'revising', 'in_review', 'submitted', 'accepted', 'published', 'archived'];
+      const manuscriptWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('手稿工作台', 'Manuscript workbench') },
+        h('h2', null, L('手稿工作台', 'Manuscript workbench')),
+        h('p', null, L('在页面内新建手稿、编辑章节与摘要、保存元数据、预检引用/占位符并导出 Markdown/DOCX；修改会写入本地工作区。', 'Create a manuscript, edit sections and abstract, save metadata, preflight citations/placeholders and export Markdown/DOCX — all written locally.')),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('新稿件标题 *', 'New manuscript title *')), h('input', { type: 'text', value: newManuscriptTitle, maxLength: 500, placeholder: L('例如：面向可复现科研的文献工作流', 'e.g. A reproducible literature workflow'), onChange: event => setNewManuscriptTitle(event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议（可选）', 'Target venue (optional)')), h('input', { type: 'text', value: newManuscriptVenue, maxLength: 500, placeholder: L('期刊或会议名称', 'Journal or conference'), onChange: event => setNewManuscriptVenue(event.target.value) })),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy || !newManuscriptTitle.trim(), onClick: createNewManuscript }, manuscriptBusy ? L('处理中…', 'Working…') : L('＋ 新建手稿', '＋ New manuscript'))),
+        manuscriptList.length ? h('div', { className: 'rs-writing-section-list', 'aria-label': L('选择要编辑的手稿', 'Choose a manuscript to edit') }, ...manuscriptList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: manuscriptBusy, onClick: () => openManuscript(item.id) }, `${item.title} · ${item.wordCount ?? 0} ${L('词', 'words')}`))) : null,
+        manuscriptError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, manuscriptError) : null,
+        manuscriptNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, manuscriptNotice) : null,
+        manuscriptDraft ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('手稿标题 *', 'Manuscript title *')), h('input', { type: 'text', value: manuscriptMetaTitle, maxLength: 500, onChange: event => setManuscriptMetaTitle(event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: manuscriptMetaVenue, maxLength: 500, onChange: event => setManuscriptMetaVenue(event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('稿件状态', 'Status')), h('select', { value: manuscriptMetaStatus, onChange: event => setManuscriptMetaStatus(event.target.value) }, ...manuscriptStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('摘要', 'Abstract')), h('textarea', { rows: 4, value: manuscriptMetaAbstract, maxLength: 50000, onChange: event => setManuscriptMetaAbstract(event.target.value), placeholder: L('研究问题、方法、主要发现与意义…', 'Question, methods, key findings and significance…') }))),
+          h('div', { className: 'rs-writing-actions' },
+            h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptMetadata }, L('保存手稿元数据', 'Save metadata')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: checkManuscript }, L('预检引用与占位符', 'Preflight citations & placeholders')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => exportCurrentManuscript('markdown') }, L('导出 Markdown', 'Export Markdown')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => exportCurrentManuscript('docx') }, L('导出 DOCX', 'Export DOCX'))),
+          manuscriptPreflight ? h('div', { className: 'rs-writing-checks', role: 'status' },
+            h('div', { className: 'rs-writing-check' }, `${L('预检', 'Preflight')}: ${manuscriptPreflight.ready ? L('通过', 'passed') : L('未通过', 'failed')} · ${manuscriptPreflight.issueCount} ${L('条', 'issues')} · ${manuscriptPreflight.counts?.words ?? 0} ${L('词', 'words')}`),
+            ...((manuscriptPreflight.checks || []).length ? manuscriptPreflight.checks.slice(0, 30).map((check, index) => h('div', { className: `rs-writing-check${check.severity === 'error' ? ' is-error' : ''}`, key: `ms-check-${index}` }, `${check.severity === 'error' ? '✖' : '⚠'} ${check.message}`)) : [h('div', { className: 'rs-writing-check', key: 'ms-check-empty' }, L('未发现可报告的问题。', 'No reportable issues.'))])) : null,
+          h('div', { className: 'rs-writing-editor-grid' },
+            h('div', null,
+              h('div', { className: 'rs-writing-actions' }, h('strong', null, L('章节编辑器', 'Section editor')), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: startNewManuscriptSection }, L('＋ 新建章节', '＋ New section'))),
+              h('div', { className: 'rs-writing-form-grid' },
+                h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('章节标题 *', 'Section title *')), h('input', { type: 'text', value: manuscriptSectionTitle, maxLength: 300, placeholder: L('引言、方法、结果、讨论…', 'Introduction, Methods, Results, Discussion…'), onChange: event => setManuscriptSectionTitle(event.target.value) })),
+                h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('章节内容（支持 Markdown、{{cite:key}} 引用）', 'Section content (Markdown, {{cite:key}} citations)')), h('textarea', { className: 'rs-writing-content', rows: 16, value: manuscriptSectionContent, maxLength: 300000, onChange: event => setManuscriptSectionContent(event.target.value), placeholder: L('在这里撰写正文…', 'Write the section here…') }))),
+              h('div', { className: 'rs-writing-actions' },
+                h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptSection }, L('保存章节', 'Save section')),
+                manuscriptSectionId ? h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: deleteManuscriptSection }, L('删除当前章节', 'Delete current section')) : null)),
+            h('div', { className: 'rs-writing-outline' },
+              h('strong', null, L('章节大纲', 'Sections')),
+              ...(manuscriptDraft.sections || []).map(section => h('button', { type: 'button', className: 'rs-chip-btn', key: section.id, disabled: manuscriptBusy, onClick: () => editManuscriptSection(section) }, `${section.title} · ${section.wordCount ?? 0} ${L('词', 'words')}`)),
+              !(manuscriptDraft.sections || []).length ? h('div', { className: 'rs-module-hint' }, L('还没有章节，先在左侧添加并保存。', 'No sections yet — add and save one on the left.')) : null))) : h('div', { className: 'rs-module-hint' }, L('选择上方一篇手稿打开编辑器，或新建手稿。', 'Choose a manuscript above to edit, or create a new one.')));
       const writingView = areaPage(L('写作与投稿', 'Writing & submission'), L('手稿、申报书和投稿状态都在这里；从章节、引用、预检到导出/投稿包，不再只跳回文献库。', 'Manuscripts, proposals and submission status live here — from sections and citations through preflight to export/package.'),
         [[L('手稿', 'Manuscripts'), manuscriptList.length], [L('申报书', 'Proposals'), proposalList.length], [L('投稿', 'Submissions'), submissionList.length], [L('报告', 'Reports'), reportList.length]],
-        [manuscriptModule, proposalModule, submissionModule, paperLinksModule]);
+        [manuscriptModule, proposalModule, submissionModule, paperLinksModule], null, manuscriptWorkbench);
       const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}`, item.question ? clip(item.question, 240) : clip(item.description, 200)), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
       const logModule = moduleCard('logs', L('项目日志', 'Project logs'), logList.length, entityList(logList, (item, index) => entity(`log-${item.id || index}`, item.title || item.kind, `${item.kind || 'note'} · ${shortDate(item.createdAt || item.at)}`, clip(item.content, 220)), L('还没有日志。在对话里用 research_log add 记录阅读、决策、实验与失败。', 'No logs yet. Use research_log add in the conversation.')));
       const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), claimList.length, entityList(claimList, (item, index) => { const text = item.text || item.statement || item.claim || item.title || ''; const meta = `${item.status || ''}${item.confidence !== undefined ? ` · ${item.confidence}/5` : ''}`; return entity(`claim-${item.id || index}`, text, meta, null); }, L('还没有主张。在对话里用 research_claim add 保存假设/支持/争议/反驳状态。', 'No claims yet. Use research_claim add in the conversation.')));
