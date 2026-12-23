@@ -910,10 +910,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
       const [datasetProvenanceEvents, setDatasetProvenanceEvents] = React.useState([]);
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', designId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '', parameters: '', notes: '' });
-      const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
+      const [designForm, setDesignForm] = React.useState({ title: '', projectId: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
       const [designDetailId, setDesignDetailId] = React.useState('');
       const [designHasRegistration, setDesignHasRegistration] = React.useState(false);
-      const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
+      const [designEdit, setDesignEdit] = React.useState({ title: '', projectId: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
       const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
       const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned', variables: '', metrics: '' });
       const [reproductionForm, setReproductionForm] = React.useState({ title: '', paperId: '', projectId: '', status: 'planning', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' });
@@ -2301,6 +2301,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
         }, 180);
       };
+      const prepareDesignFromProject = () => {
+        if (!projectEditId) return;
+        setDesignForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${projectEdit.title || ''} · ${L('研究设计', 'Study design')}`, projectId: projectEditId, question: previous.question.trim() ? previous.question : (projectEdit.question || '') }));
+        setView('data');
+        setDataFormNotice(L('已从当前项目预填研究设计：标题、项目关联与研究问题已带入，请补充设计类型、结局和分析计划。', 'Study design prefilled from this project: title, project link and research question; add design type, outcomes and analysis plan.'));
+        window.setTimeout(() => {
+          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
+          const targetLabel = L('数据与实验快速录入', 'Quick data & experiment entry');
+          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
+        }, 180);
+      };
       const addProjectClaim = () => runRecordTask(async () => {
         const text = claimForm.text.trim(); if (text.length < 4) { setRecordError(L('主张至少需要 4 个字符。', 'Claim needs at least 4 characters.')); return; }
         const result = await callBridge('workspace.claimAdd', { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, ...(claimForm.projectId ? { projectId: claimForm.projectId } : {}) });
@@ -2519,17 +2530,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const createDesignFromForm = () => runDataFormTask(async () => {
         const title = designForm.title.trim(); if (!title) { setDataFormError(L('研究设计标题不能为空。', 'Design title is required.')); return; }
         const result = await callBridge('data.designCreate', {
-          title, question: designForm.question.trim(), designType: designForm.designType.trim(), hypothesis: designForm.hypothesis.trim(),
+          title, projectId: designForm.projectId || undefined, question: designForm.question.trim(), designType: designForm.designType.trim(), hypothesis: designForm.hypothesis.trim(),
           primaryOutcome: designForm.primaryOutcome.trim(), analysisPlan: designForm.analysisPlan.trim(),
         });
-        setDesignForm(prev => ({ ...prev, title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' }));
+        setDesignForm(prev => ({ ...prev, title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '', projectId: '' }));
         setDataFormNotice(L(`已创建研究设计：${result.design.title}`, `Study design created: ${result.design.title}`)); refreshLibrary();
       });
       const loadDesignIntoEdit = (design) => {
         if (!design) return;
         setDesignDetailId(design.id || '');
         setDesignEdit({
-          title: design.title || '', question: design.question || '', designType: design.designType || '', hypothesis: design.hypothesis || '',
+          title: design.title || '', projectId: design.projectId || '', question: design.question || '', designType: design.designType || '', hypothesis: design.hypothesis || '',
           primaryOutcome: design.primaryOutcome || '', secondaryOutcomes: (design.secondaryOutcomes || []).join('\n'), analysisPlan: design.analysisPlan || '',
           sampleSizePlan: design.sampleSizePlan || '', randomization: design.randomization || '', blinding: design.blinding || '', stoppingRules: design.stoppingRules || '',
           inclusionCriteria: (design.inclusionCriteria || []).join('\n'), exclusionCriteria: (design.exclusionCriteria || []).join('\n'), status: design.status || 'draft',
@@ -2551,7 +2562,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const title = designEdit.title.trim(); if (!title) { setDataFormError(L('研究设计标题不能为空。', 'Design title is required.')); return; }
         const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         const result = await callBridge('data.designUpdate', { designId: designDetailId, patch: {
-          title, question: designEdit.question.trim(), designType: designEdit.designType.trim(), hypothesis: designEdit.hypothesis.trim(),
+          title, projectId: designEdit.projectId || '', question: designEdit.question.trim(), designType: designEdit.designType.trim(), hypothesis: designEdit.hypothesis.trim(),
           primaryOutcome: designEdit.primaryOutcome.trim(), secondaryOutcomes: splitLines(designEdit.secondaryOutcomes), analysisPlan: designEdit.analysisPlan,
           sampleSizePlan: designEdit.sampleSizePlan, randomization: designEdit.randomization.trim(), blinding: designEdit.blinding.trim(), stoppingRules: designEdit.stoppingRules.trim(),
           inclusionCriteria: splitLines(designEdit.inclusionCriteria), exclusionCriteria: splitLines(designEdit.exclusionCriteria), status: designEdit.status,
@@ -3431,6 +3442,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('p', null, L('填写研究问题、设计类型、主结局与分析计划。', 'Capture the question, design type, primary outcome and analysis plan.')),
             h('div', { className: 'rs-writing-form-grid' },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('研究设计标题 *', 'Design title *')), h('input', { type: 'text', value: designForm.title, maxLength: 500, placeholder: L('例如：校准对预测偏差的影响', 'e.g. Effect of calibration on prediction bias'), onChange: event => setDesignField('title', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目', 'Linked project')), h('select', { value: designForm.projectId, onChange: event => setDesignField('projectId', event.target.value) }, h('option', { value: '' }, L('不关联', 'None')), ...projectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Question')), h('textarea', { rows: 2, value: designForm.question, maxLength: 5000, onChange: event => setDesignField('question', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('设计类型', 'Design type')), h('input', { type: 'text', value: designForm.designType, maxLength: 300, placeholder: L('RCT / cohort / cross-sectional…', 'RCT / cohort / cross-sectional…'), onChange: event => setDesignField('designType', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('假设', 'Hypothesis')), h('textarea', { rows: 2, value: designForm.hypothesis, maxLength: 10000, onChange: event => setDesignField('hypothesis', event.target.value) })),
@@ -3654,6 +3666,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         designDetailId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('研究设计标题 *', 'Design title *')), h('input', { type: 'text', value: designEdit.title, maxLength: 500, onChange: event => setDesignEditField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目', 'Linked project')), h('select', { value: designEdit.projectId, onChange: event => setDesignEditField('projectId', event.target.value) }, h('option', { value: '' }, L('不关联', 'None')), ...projectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: designEdit.status, onChange: event => setDesignEditField('status', event.target.value) }, ...['draft', 'active', 'completed', 'archived'].map(status => h('option', { key: status, value: status }, status)))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Question')), h('textarea', { rows: 2, value: designEdit.question, maxLength: 5000, onChange: event => setDesignEditField('question', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('设计类型', 'Design type')), h('input', { type: 'text', value: designEdit.designType, maxLength: 300, onChange: event => setDesignEditField('designType', event.target.value) })),
@@ -4001,7 +4014,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: projectEdit.targetVenue, maxLength: 300, onChange: event => setProjectEditField('targetVenue', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('研究问题', 'Research question')), h('textarea', { rows: 2, value: projectEdit.question, maxLength: 2000, onChange: event => setProjectEditField('question', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 4, value: projectEdit.description, maxLength: 10000, onChange: event => setProjectEditField('description', event.target.value) }))),
-          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-project-${projectEditId}-${stamp}.json`, JSON.stringify({ id: projectEditId, exportedAt: new Date().toISOString(), ...projectEdit }, null, 2) + '\n', 'application/json'); showToast(L('已导出科研项目 JSON。', 'Research project JSON exported.')); } }, L('导出项目 JSON', 'Export project JSON')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReportFromProject }, L('基于项目生成周报', 'Create weekly report from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareProposalFromProject }, L('基于项目创建申报书', 'Create proposal from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareManuscriptFromProject }, L('基于项目创建手稿', 'Create manuscript from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareExperimentFromProject }, L('基于项目创建实验', 'Create experiment from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareProtocolFromProject }, L('基于项目创建协议', 'Create protocol from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReproductionFromProject }, L('基于项目创建复现', 'Create reproduction from project'))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: () => { const stamp = new Date().toISOString().slice(0, 10); triggerDownload(`research-project-${projectEditId}-${stamp}.json`, JSON.stringify({ id: projectEditId, exportedAt: new Date().toISOString(), ...projectEdit }, null, 2) + '\n', 'application/json'); showToast(L('已导出科研项目 JSON。', 'Research project JSON exported.')); } }, L('导出项目 JSON', 'Export project JSON')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReportFromProject }, L('基于项目生成周报', 'Create weekly report from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareProposalFromProject }, L('基于项目创建申报书', 'Create proposal from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareManuscriptFromProject }, L('基于项目创建手稿', 'Create manuscript from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareExperimentFromProject }, L('基于项目创建实验', 'Create experiment from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareProtocolFromProject }, L('基于项目创建协议', 'Create protocol from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareReproductionFromProject }, L('基于项目创建复现', 'Create reproduction from project')), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !projectEditId, onClick: prepareDesignFromProject }, L('基于项目创建研究设计', 'Create study design from project'))),
           linkedProjectSummary) : null);
       const recordQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研记录快速录入', 'Quick research records') },
         h('h2', null, L('科研记录快速录入', 'Quick research records')),
