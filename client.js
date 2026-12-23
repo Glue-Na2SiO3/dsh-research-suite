@@ -1590,7 +1590,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const editing = Boolean(editingTaskId);
         if (editing) await callBridge('workspace.taskUpdate', { taskId: editingTaskId, patch: { title: taskTitle.trim(), projectId: taskProjectId, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() } });
         else await callBridge('workspace.taskAdd', { title: taskTitle.trim(), projectId: taskProjectId || undefined, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
-        setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskProjectId('');
+        setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskProjectId(taskProjectFilter || '');
           setEditingTaskId('');
           setTaskNotice(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
           showToast(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
@@ -1612,7 +1612,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         }, 0);
       };
       const cancelEditingTask = () => {
-        setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskProjectId(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');
+        setEditingTaskId(''); setTaskTitle(''); setTaskOwner(''); setTaskProjectId(taskProjectFilter || ''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskError(''); setTaskNotice('');
       };
       const setWorkspaceTaskStatus = async (taskId, status) => {
         if (!taskId || taskBusy) return;
@@ -2383,7 +2383,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const showTasksForProject = (projectId = projectEditId) => {
         if (!projectId) return;
-        setTaskProjectFilter(projectId); setTaskQuery(''); setView('projects');
+        setTaskProjectFilter(projectId); setTaskProjectId(projectId); setTaskQuery(''); setView('projects');
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
           const targetLabel = L('任务看板', 'Task board');
@@ -3974,7 +3974,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const taskBoard = h('section', { className: 'rs-task-board-shell', 'aria-label': L('任务看板', 'Task board') },
         h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('任务看板', 'Task board')), h('p', null, L('在这里安排下一步、指定负责人和截止日，并直接更新任务状态；所有任务保存在本地工作区。', 'Plan the next step, assign an owner and due date, and update task status directly; tasks are stored in the local workspace.'))), h('div', { className: 'rs-task-board-tools' }, h('input', { type: 'search', className: 'rs-task-search', value: taskQuery, placeholder: L('筛选任务…', 'Filter tasks…'), 'aria-label': L('筛选任务', 'Filter tasks'), onChange: event => setTaskQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setTaskQuery(''); } }), taskQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除任务筛选', 'Clear task filter'), onClick: () => setTaskQuery('') }, '×') : null, h('span', { className: 'rs-task-board-summary', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${taskQuery.trim() ? `${visibleTaskList.length} / ${taskList.length} ${L('项匹配', 'matched')} · ` : ''}${taskList.filter(item => (item.status || 'todo') !== 'done').length} ${L('项未完成', 'open')}`), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('csv'), disabled: !taskList.length }, taskQuery.trim() ? L('导出全部 CSV', 'Export all CSV') : L('导出任务 CSV', 'Export tasks CSV')), h('button', { type: 'button', className: 'rs-btn', onClick: () => exportTaskBoard('markdown'), disabled: !taskList.length }, taskQuery.trim() ? L('导出全部 MD', 'Export all MD') : L('导出任务 MD', 'Export tasks MD')))),
-        h('div', { className: 'rs-task-board-tools' }, h('label', { className: 'rs-task-field' }, h('span', null, L('按项目筛选任务', 'Filter tasks by project')), h('select', { className: 'rs-task-input', value: taskProjectFilter, onChange: event => setTaskProjectFilter(event.target.value), 'aria-label': L('按项目筛选任务', 'Filter tasks by project') }, h('option', { value: '' }, L('全部项目', 'All projects')), ...rawProjectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id))))),
+        h('div', { className: 'rs-task-board-tools' }, h('label', { className: 'rs-task-field' }, h('span', null, L('按项目筛选任务', 'Filter tasks by project')), h('select', { className: 'rs-task-input', value: taskProjectFilter, onChange: event => { const value = event.target.value; setTaskProjectFilter(value); setTaskProjectId(value); }, 'aria-label': L('按项目筛选任务', 'Filter tasks by project') }, h('option', { value: '' }, L('全部项目', 'All projects')), ...rawProjectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id))))),
         h('div', { className: 'rs-task-composer', onKeyDown: onTaskComposerKeyDown }, h('div', { className: 'rs-task-composer-grid' },
           h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('任务标题 *', 'Task title *')), h('input', { type: 'text', className: 'rs-task-input', value: taskTitle, maxLength: 500, placeholder: L('下一步要做什么？', 'What should happen next?'), onChange: event => setTaskTitle(event.target.value), 'aria-label': L('任务标题', 'Task title') })),
           h('label', { className: 'rs-task-field' }, h('span', null, L('负责人', 'Owner')), h('input', { type: 'text', className: 'rs-task-input', value: taskOwner, maxLength: 300, placeholder: L('姓名', 'Name'), onChange: event => setTaskOwner(event.target.value), 'aria-label': L('任务负责人', 'Task owner') })),
