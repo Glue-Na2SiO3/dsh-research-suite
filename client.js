@@ -501,6 +501,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-checks { display:flex; flex-direction:column; gap:4px; margin-top:8px; padding:8px; border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.08)); }
       .rs-writing-check { color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-writing-check.is-error { color:var(--rs-state-error, #ff8eaa); }
+      .rs-writing-report-content { margin-top:10px; padding:10px; max-height:420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; line-height:1.65; }
       .rs-record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin-top:10px; align-items:start; }
       .rs-record-card { padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, transparent); min-width:0; }
       .rs-record-card h3 { margin:0 0 4px; font-size:12px; }
@@ -803,9 +804,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [recordBusy, setRecordBusy] = React.useState(false);
       const [recordError, setRecordError] = React.useState('');
       const [recordNotice, setRecordNotice] = React.useState('');
+      const [projectForm, setProjectForm] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
+      const [projectEditId, setProjectEditId] = React.useState('');
+      const [projectEdit, setProjectEdit] = React.useState({ title: '', question: '', description: '', field: '', targetVenue: '', deadline: '', status: 'planning' });
       const [datasetForm, setDatasetForm] = React.useState({ title: '', path: '', description: '', profile: true });
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
+      const [designDetailId, setDesignDetailId] = React.useState('');
+      const [designEdit, setDesignEdit] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', secondaryOutcomes: '', analysisPlan: '', sampleSizePlan: '', randomization: '', blinding: '', stoppingRules: '', inclusionCriteria: '', exclusionCriteria: '', status: 'draft', approvalId: '', approvalStatus: '', consentProcedure: '', dataProtection: '', risks: '', mitigations: '' });
+      const [designRegistration, setDesignRegistration] = React.useState({ platform: '', identifier: '', url: '' });
       const [experimentForm, setExperimentForm] = React.useState({ title: '', projectId: '', hypothesis: '', design: '', status: 'planned' });
       const [dataFormBusy, setDataFormBusy] = React.useState(false);
       const [dataFormError, setDataFormError] = React.useState('');
@@ -818,6 +825,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [submissionForm, setSubmissionForm] = React.useState({ title: '', venue: '', manuscriptId: '', guideline: 'GENERIC', status: 'preparing', deadline: '', notes: '' });
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
+      const [reportDetail, setReportDetail] = React.useState(null);
       const [writingAuxBusy, setWritingAuxBusy] = React.useState(false);
       const [writingAuxError, setWritingAuxError] = React.useState('');
       const [writingAuxNotice, setWritingAuxNotice] = React.useState('');
@@ -1901,6 +1909,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setLogForm(prev => ({ ...prev, title: '', content: '' }));
         setRecordNotice(L(`已保存项目日志：${result.title}`, `Project log saved: ${result.title}`)); refreshLibrary();
       });
+      const setProjectField = (key, value) => setProjectForm(prev => ({ ...prev, [key]: value }));
+      const setProjectEditField = (key, value) => setProjectEdit(prev => ({ ...prev, [key]: value }));
+      const addProjectFromForm = () => runRecordTask(async () => {
+        const title = projectForm.title.trim(); if (title.length < 2) { setRecordError(L('项目标题至少需要 2 个字符。', 'Project title needs at least 2 characters.')); return; }
+        const result = await callBridge('workspace.projectAdd', { title, question: projectForm.question.trim(), description: projectForm.description.trim(), field: projectForm.field.trim(), targetVenue: projectForm.targetVenue.trim(), ...(projectForm.deadline ? { deadline: projectForm.deadline } : {}), status: projectForm.status });
+        setProjectForm(prev => ({ ...prev, title: '', question: '', description: '', deadline: '' }));
+        setRecordNotice(L(`已创建科研项目：${result.title}`, `Research project created: ${result.title}`)); refreshLibrary();
+      });
+      const openProjectEditor = (project) => {
+        setProjectEditId(project.id || '');
+        setProjectEdit({ title: project.title || '', question: project.question || '', description: project.description || '', field: project.field || '', targetVenue: project.targetVenue || '', deadline: project.deadline || '', status: project.status || 'planning' });
+        setRecordError(''); setRecordNotice('');
+      };
+      const saveProjectEdit = () => runRecordTask(async () => {
+        if (!projectEditId) return;
+        const title = projectEdit.title.trim(); if (title.length < 2) { setRecordError(L('项目标题至少需要 2 个字符。', 'Project title needs at least 2 characters.')); return; }
+        const result = await callBridge('workspace.projectUpdate', { projectId: projectEditId, patch: { title, question: projectEdit.question.trim(), description: projectEdit.description.trim(), field: projectEdit.field.trim(), targetVenue: projectEdit.targetVenue.trim(), deadline: projectEdit.deadline || null, status: projectEdit.status } });
+        setProjectEdit({ title: result.title || '', question: result.question || '', description: result.description || '', field: result.field || '', targetVenue: result.targetVenue || '', deadline: result.deadline || '', status: result.status || 'planning' });
+        setRecordNotice(L(`科研项目已更新：${result.title}`, `Research project updated: ${result.title}`)); refreshLibrary();
+      });
       const addProjectClaim = () => runRecordTask(async () => {
         const text = claimForm.text.trim(); if (text.length < 4) { setRecordError(L('主张至少需要 4 个字符。', 'Claim needs at least 4 characters.')); return; }
         const result = await callBridge('workspace.claimAdd', { text, status: claimForm.status, confidence: Number(claimForm.confidence) || 3, ...(claimForm.projectId ? { projectId: claimForm.projectId } : {}) });
@@ -1995,6 +2023,46 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDesignForm(prev => ({ ...prev, title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' }));
         setDataFormNotice(L(`已创建研究设计：${result.design.title}`, `Study design created: ${result.design.title}`)); refreshLibrary();
       });
+      const loadDesignIntoEdit = (design) => {
+        if (!design) return;
+        setDesignDetailId(design.id || '');
+        setDesignEdit({
+          title: design.title || '', question: design.question || '', designType: design.designType || '', hypothesis: design.hypothesis || '',
+          primaryOutcome: design.primaryOutcome || '', secondaryOutcomes: (design.secondaryOutcomes || []).join('\n'), analysisPlan: design.analysisPlan || '',
+          sampleSizePlan: design.sampleSizePlan || '', randomization: design.randomization || '', blinding: design.blinding || '', stoppingRules: design.stoppingRules || '',
+          inclusionCriteria: (design.inclusionCriteria || []).join('\n'), exclusionCriteria: (design.exclusionCriteria || []).join('\n'), status: design.status || 'draft',
+          approvalId: design.ethics?.approvalId || '', approvalStatus: design.ethics?.approvalStatus || '', consentProcedure: design.ethics?.consentProcedure || '',
+          dataProtection: design.ethics?.dataProtection || '', risks: (design.ethics?.risks || []).join('\n'), mitigations: (design.ethics?.mitigations || []).join('\n'),
+        });
+        setDesignRegistration({ platform: design.registration?.platform || '', identifier: design.registration?.identifier || '', url: design.registration?.url || '' });
+        setDataFormError(''); setDataFormNotice('');
+      };
+      const openDesignEditor = (designId) => runDataFormTask(async () => {
+        const design = await callBridge('data.designGet', { designId });
+        loadDesignIntoEdit(design);
+      });
+      const setDesignEditField = (key, value) => setDesignEdit(prev => ({ ...prev, [key]: value }));
+      const setDesignRegistrationField = (key, value) => setDesignRegistration(prev => ({ ...prev, [key]: value }));
+      const saveDesignEdit = () => runDataFormTask(async () => {
+        if (!designDetailId) return;
+        const title = designEdit.title.trim(); if (!title) { setDataFormError(L('研究设计标题不能为空。', 'Design title is required.')); return; }
+        const splitLines = text => String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        const result = await callBridge('data.designUpdate', { designId: designDetailId, patch: {
+          title, question: designEdit.question.trim(), designType: designEdit.designType.trim(), hypothesis: designEdit.hypothesis.trim(),
+          primaryOutcome: designEdit.primaryOutcome.trim(), secondaryOutcomes: splitLines(designEdit.secondaryOutcomes), analysisPlan: designEdit.analysisPlan,
+          sampleSizePlan: designEdit.sampleSizePlan, randomization: designEdit.randomization.trim(), blinding: designEdit.blinding.trim(), stoppingRules: designEdit.stoppingRules.trim(),
+          inclusionCriteria: splitLines(designEdit.inclusionCriteria), exclusionCriteria: splitLines(designEdit.exclusionCriteria), status: designEdit.status,
+          ethics: { approvalId: designEdit.approvalId.trim(), approvalStatus: designEdit.approvalStatus.trim(), consentProcedure: designEdit.consentProcedure.trim(), dataProtection: designEdit.dataProtection.trim(), risks: splitLines(designEdit.risks), mitigations: splitLines(designEdit.mitigations) },
+        } });
+        loadDesignIntoEdit(result.design);
+        setDataFormNotice(L(`研究设计已保存（完整度 ${result.design.completeness?.percent ?? 0}%）。`, `Design saved (completeness ${result.design.completeness?.percent ?? 0}%).`)); refreshLibrary();
+      });
+      const preregisterDesignNow = () => runDataFormTask(async () => {
+        if (!designDetailId) return;
+        const result = await callBridge('data.designPreregister', { designId: designDetailId, platform: designRegistration.platform.trim(), identifier: designRegistration.identifier.trim(), url: designRegistration.url.trim() });
+        loadDesignIntoEdit(result.design);
+        setDataFormNotice(L(`已生成本地预注册快照：${result.registration?.snapshotMarkdown || ''}`, `Local pre-registration snapshot created: ${result.registration?.snapshotMarkdown || ''}`)); refreshLibrary();
+      });
       const addExperimentFromForm = () => runDataFormTask(async () => {
         const title = experimentForm.title.trim(); if (!title) { setDataFormError(L('实验标题不能为空。', 'Experiment title is required.')); return; }
         const result = await callBridge('data.experimentAdd', {
@@ -2058,6 +2126,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('writing.proposalCreate', { title, type: proposalForm.type, status: proposalForm.status, funder: proposalForm.funder.trim(), deadline: proposalForm.deadline.trim(), summary: proposalForm.summary.trim() });
         setProposalForm(prev => ({ ...prev, title: '', funder: '', deadline: '', summary: '' }));
         setWritingAuxNotice(L(`已创建申报书：${result.proposal.title}（默认章节 ${result.proposal.sections?.length || 0} 节）`, `Proposal created: ${result.proposal.title} (${result.proposal.sections?.length || 0} default sections)`)); refreshLibrary();
+      });
+      const openReportDetail = (reportId) => runWritingAuxTask(async () => {
+        const result = await callBridge('writing.reportGet', { reportId });
+        setReportDetail(result);
       });
       const loadProposalIntoDraft = (proposal) => {
         if (!proposal) return;
@@ -2551,7 +2623,42 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结果', 'Results')), h('textarea', { rows: 4, value: experimentEdit.results, maxLength: 20000, onChange: event => setExperimentEditField('results', event.target.value) })),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('结论', 'Conclusion')), h('textarea', { rows: 3, value: experimentEdit.conclusion, maxLength: 10000, onChange: event => setExperimentEditField('conclusion', event.target.value) }))),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveExperimentEdit }, L('保存实验进展', 'Save experiment update')))) : h('div', { className: 'rs-module-hint' }, L('选择上方实验记录开始编辑。', 'Choose an experiment above to start editing.'))) : null;
-      const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench);
+      const designEditorWorkbench = designList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration') },
+        h('h2', null, L('研究设计与预注册', 'Study design & preregistration')),
+        h('p', null, L('选择研究设计后编辑问题、结局、分析计划、样本量、随机化/盲法、纳排标准与伦理字段，并生成本地预注册快照。', 'Edit questions, outcomes, analysis plan, sample size, randomization/blinding, criteria and ethics; create a local preregistration snapshot.')),
+        h('div', { className: 'rs-writing-section-list' }, ...designList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openDesignEditor(item.id) }, `${item.title} · ${item.percentComplete ?? 0}%`))),
+        designDetailId ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('研究设计标题 *', 'Design title *')), h('input', { type: 'text', value: designEdit.title, maxLength: 500, onChange: event => setDesignEditField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: designEdit.status, onChange: event => setDesignEditField('status', event.target.value) }, ...['draft', 'active', 'completed', 'archived'].map(status => h('option', { key: status, value: status }, status)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Question')), h('textarea', { rows: 2, value: designEdit.question, maxLength: 5000, onChange: event => setDesignEditField('question', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('设计类型', 'Design type')), h('input', { type: 'text', value: designEdit.designType, maxLength: 300, onChange: event => setDesignEditField('designType', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('假设', 'Hypothesis')), h('textarea', { rows: 3, value: designEdit.hypothesis, maxLength: 10000, onChange: event => setDesignEditField('hypothesis', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('主要结局指标', 'Primary outcome')), h('textarea', { rows: 2, value: designEdit.primaryOutcome, maxLength: 5000, onChange: event => setDesignEditField('primaryOutcome', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('次要结局（每行一条）', 'Secondary outcomes (one per line)')), h('textarea', { rows: 2, value: designEdit.secondaryOutcomes, maxLength: 20000, onChange: event => setDesignEditField('secondaryOutcomes', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('纳入标准（每行一条）', 'Inclusion criteria (one per line)')), h('textarea', { rows: 3, value: designEdit.inclusionCriteria, maxLength: 20000, onChange: event => setDesignEditField('inclusionCriteria', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('排除标准（每行一条）', 'Exclusion criteria (one per line)')), h('textarea', { rows: 3, value: designEdit.exclusionCriteria, maxLength: 20000, onChange: event => setDesignEditField('exclusionCriteria', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('统计分析计划', 'Analysis plan')), h('textarea', { rows: 5, value: designEdit.analysisPlan, maxLength: 50000, onChange: event => setDesignEditField('analysisPlan', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('样本量与功效计划', 'Sample size / power plan')), h('textarea', { rows: 3, value: designEdit.sampleSizePlan, maxLength: 20000, onChange: event => setDesignEditField('sampleSizePlan', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('随机化', 'Randomization')), h('textarea', { rows: 2, value: designEdit.randomization, maxLength: 10000, onChange: event => setDesignEditField('randomization', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('盲法', 'Blinding')), h('textarea', { rows: 2, value: designEdit.blinding, maxLength: 10000, onChange: event => setDesignEditField('blinding', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('停止规则', 'Stopping rules')), h('textarea', { rows: 2, value: designEdit.stoppingRules, maxLength: 10000, onChange: event => setDesignEditField('stoppingRules', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('伦理审批号', 'Ethics approval id')), h('input', { type: 'text', value: designEdit.approvalId, maxLength: 500, onChange: event => setDesignEditField('approvalId', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('伦理审批状态', 'Ethics approval status')), h('input', { type: 'text', value: designEdit.approvalStatus, maxLength: 500, onChange: event => setDesignEditField('approvalStatus', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('知情同意流程', 'Consent procedure')), h('textarea', { rows: 2, value: designEdit.consentProcedure, maxLength: 10000, onChange: event => setDesignEditField('consentProcedure', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('数据保护', 'Data protection')), h('textarea', { rows: 2, value: designEdit.dataProtection, maxLength: 10000, onChange: event => setDesignEditField('dataProtection', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('风险（每行一条）', 'Risks (one per line)')), h('textarea', { rows: 2, value: designEdit.risks, maxLength: 20000, onChange: event => setDesignEditField('risks', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('缓解措施（每行一条）', 'Mitigations (one per line)')), h('textarea', { rows: 2, value: designEdit.mitigations, maxLength: 20000, onChange: event => setDesignEditField('mitigations', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy, onClick: saveDesignEdit }, L('保存研究设计', 'Save study design'))),
+          h('div', { className: 'rs-writing-checks' },
+            h('strong', null, L('本地预注册快照', 'Local preregistration snapshot')),
+            h('p', null, L('仅生成本地不可变快照，不提交外部注册机构；可填写平台、注册号与 URL 作为参考记录。', 'Creates a local immutable snapshot only; not submitted to any external registry. Platform/id/URL are reference fields.')),
+            h('div', { className: 'rs-writing-form-grid' },
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('注册平台（可选）', 'Platform (optional)')), h('input', { type: 'text', value: designRegistration.platform, maxLength: 300, onChange: event => setDesignRegistrationField('platform', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('注册号（可选）', 'Identifier (optional)')), h('input', { type: 'text', value: designRegistration.identifier, maxLength: 500, onChange: event => setDesignRegistrationField('identifier', event.target.value) })),
+              h('label', { className: 'rs-writing-field' }, h('span', null, L('注册 URL（可选）', 'Registration URL (optional)')), h('input', { type: 'text', value: designRegistration.url, maxLength: 2000, onChange: event => setDesignRegistrationField('url', event.target.value) }))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: preregisterDesignNow }, L('生成本地预注册快照', 'Create local preregistration snapshot'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方设计开始编辑。', 'Choose a design above to start editing.'))) : null;
+      const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench, designEditorWorkbench);
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
@@ -2796,6 +2903,29 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('strong', null, L('概念图概览', 'Concept graph summary')),
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
             ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind || 'link'}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
+      const projectStatusOptions = ['planning', 'active', 'paused', 'completed', 'archived'];
+      const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management') },
+        h('h2', null, L('科研项目管理', 'Research project management')),
+        h('p', null, L('新建科研项目并在页面内编辑状态、研究问题、描述、领域、目标期刊/会议与截止日期；项目可被日志、主张、实验、协议与报告绑定。', 'Create projects and edit status, question, description, field, target venue and deadline; projects can be linked from logs, claims, experiments, protocols and reports.')),
+        h('div', { className: 'rs-writing-form-grid' },
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('项目标题 *', 'Project title *')), h('input', { type: 'text', value: projectForm.title, maxLength: 300, placeholder: L('例如：科研 Agent 校准验证', 'e.g. Research agent calibration study'), onChange: event => setProjectField('title', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Research question')), h('input', { type: 'text', value: projectForm.question, maxLength: 2000, onChange: event => setProjectField('question', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: projectForm.status, onChange: event => setProjectField('status', event.target.value) }, ...projectStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('学科领域', 'Field')), h('input', { type: 'text', value: projectForm.field, maxLength: 200, onChange: event => setProjectField('field', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: projectForm.targetVenue, maxLength: 300, onChange: event => setProjectField('targetVenue', event.target.value) })),
+          h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: projectForm.deadline, onChange: event => setProjectField('deadline', event.target.value) })),
+          h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 3, value: projectForm.description, maxLength: 10000, onChange: event => setProjectField('description', event.target.value) }))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || projectForm.title.trim().length < 2, onClick: addProjectFromForm }, L('新建项目', 'Create project'))),
+        projectList.length ? h('div', { className: 'rs-writing-section-list' }, ...projectList.map(project => h('button', { type: 'button', key: project.id, className: 'rs-chip-btn', disabled: recordBusy, onClick: () => openProjectEditor(project) }, `${project.title} · ${project.status || 'planning'}`))) : null,
+        projectEditId ? h(React.Fragment, null,
+          h('div', { className: 'rs-writing-form-grid' },
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('项目标题 *', 'Project title *')), h('input', { type: 'text', value: projectEdit.title, maxLength: 300, onChange: event => setProjectEditField('title', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: projectEdit.status, onChange: event => setProjectEditField('status', event.target.value) }, ...projectStatusOptions.map(status => h('option', { key: status, value: status }, status)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: projectEdit.deadline, onChange: event => setProjectEditField('deadline', event.target.value) })),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: projectEdit.targetVenue, maxLength: 300, onChange: event => setProjectEditField('targetVenue', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('研究问题', 'Research question')), h('textarea', { rows: 2, value: projectEdit.question, maxLength: 2000, onChange: event => setProjectEditField('question', event.target.value) })),
+            h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 4, value: projectEdit.description, maxLength: 10000, onChange: event => setProjectEditField('description', event.target.value) }))),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveProjectEdit }, L('保存项目修改', 'Save project changes')))) : null);
       const recordQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研记录快速录入', 'Quick research records') },
         h('h2', null, L('科研记录快速录入', 'Quick research records')),
         h('p', null, L('把日志、主张与证据直接写入当前工作区；这些是后续写作、汇报与证据追溯的真实来源。', 'Write logs, claims and evidence directly to this workspace; they feed later writing, reports and evidence traceability.')),
@@ -2834,9 +2964,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || !evidenceForm.quote.trim() || (!evidenceForm.source.trim() && !evidenceForm.paperId), onClick: addEvidenceRecord }, L('保存证据', 'Save evidence')))));
       const projectsView = areaPage(L('项目与证据', 'Projects & evidence'), L('项目、日志、主张、证据、实验和协作任务——这是科研的长期记忆，不是另一个文献列表。', 'Projects, logs, claims, evidence, experiments and lab tasks — the long-term memory of the work, not another paper list.'),
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
-        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard));
+        [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard));
       const communicationProposalModule = proposalModule;
-      const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
+      const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${item.kind || 'report'} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content')))), L('还没有报告。可在对话里用 research_report generate 生成 weekly、group_meeting、poster、slides 或 defense 提纲。', 'No reports yet. Use research_report generate for weekly, group_meeting, poster, slides or defense.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
       const proposalStatusOptions = ['idea', 'draft', 'internal_review', 'submitted', 'funded', 'rejected', 'archived'];
       const reportKindOptions = ['weekly', 'group_meeting', 'poster', 'slides', 'defense'];
@@ -2894,10 +3024,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('下一步（每行一条）', 'Next steps (one per line)')), h('textarea', { rows: 3, value: reportForm.nextSteps, maxLength: 20000, onChange: event => setReportField('nextSteps', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 3, value: reportForm.notes, maxLength: 20000, onChange: event => setReportField('notes', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: generateReportFromForm }, L('生成报告 Markdown', 'Generate report Markdown'))));
+      const reportDetailWorkbench = reportDetail ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告内容', 'Report content') },
+        h('h2', null, reportDetail.report?.title || L('报告内容', 'Report content')),
+        h('p', null, `${reportDetail.report?.kind || ''} · ${reportDetail.report?.markdownFile || ''}`),
+        h('pre', { className: 'rs-writing-report-content' }, reportDetail.content || L('无法读取报告内容。', 'Could not read report content.'))) : null;
       const communicationWorkbenchBundle = h(React.Fragment, null,
         writingAuxError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, writingAuxError) : null,
         writingAuxNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, writingAuxNotice) : null,
-        proposalQuickWorkbench, proposalEditorWorkbench, reportQuickWorkbench);
+        proposalQuickWorkbench, proposalEditorWorkbench, reportQuickWorkbench, reportDetailWorkbench);
       const communicationView = areaPage(L('汇报与申报', 'Talks & proposals'), L('周报、组会、幻灯片、答辩提纲与申报书草稿都在这里；从本地项目、实验和手稿生成，再人工核对。', 'Weekly reports, group meeting, slides, defense outlines and proposal drafts — generated from local records, then checked by a human.'),
         [[L('申报书', 'Proposals'), proposalList.length], [L('报告/提纲', 'Reports/outlines'), reportList.length], [L('手稿', 'Manuscripts'), manuscriptList.length]],
         [communicationProposalModule, reportModule, manuscriptModule], null, communicationWorkbenchBundle);
