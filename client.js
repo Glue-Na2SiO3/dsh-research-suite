@@ -4177,7 +4177,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           sourceReaderResult.doi ? h('div', { className: 'rs-writing-check' }, `DOI: ${sourceReaderResult.doi}`) : null,
           sourceReaderResult.note ? h('div', { className: 'rs-writing-check' }, sourceReaderResult.note) : null,
           sourceReaderResult.abstract ? h('div', { className: 'rs-writing-check' }, `${L('摘要', 'Abstract')}: ${sourceReaderResult.abstract}`) : null,
-          (sourceReaderResult.headings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('标题结构', 'Headings')}: ${sourceReaderResult.headings.slice(0, 20).join(' · ')}`) : null,
+          (sourceReaderResult.headings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('标题结构', 'Headings')}: ${sourceReaderResult.headings.slice(0, 20).map(heading => heading?.title || String(heading)).join(' · ')}`) : null,
           h('div', { className: 'rs-writing-check' }, `${L('窗口', 'Window')} ${sourceReaderResult.start ?? 0}–${sourceReaderResult.end ?? ''} / ${sourceReaderResult.totalChars ?? '—'}${sourceReaderResult.isTruncated ? ` · ${L('下一页偏移', 'next offset')} ${sourceReaderResult.nextStart ?? sourceReaderResult.end ?? ''}` : ` · ${L('已读到末尾', 'end of text')}`}`),
           h('div', { className: 'rs-writing-actions' },
             sourceReaderResult.isTruncated && sourceReaderResult.nextStart !== undefined ? h('button', { type: 'button', className: 'rs-btn', disabled: sourceReaderBusy, onClick: () => runSourceReaderNow(sourceReaderResult.nextStart) }, L('继续阅读 →', 'Continue →')) : null,
