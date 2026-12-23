@@ -4145,11 +4145,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           queryPreview.note ? h('div', { className: 'rs-writing-check' }, queryPreview.note) : null) : null,
         h('div', { className: 'rs-writing-checks' },
           h('strong', null, `${L('已保存检索式', 'Saved queries')}: ${savedQueryList.length}`),
-          savedQueryList.length ? h('div', { className: 'rs-saved-query-list' }, ...savedQueryList.map(record => h('div', { key: `saved-query-${record.id}`, className: 'rs-writing-check' },
-            h('span', null, `${record.name} · ${record.query} · ${L('上次运行', 'Last run')} ${record.lastRunAt ? String(record.lastRunAt).slice(0, 10) : '—'} · ${L('结果', 'results')} ${record.lastResultCount ?? '—'}`),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => loadSavedQueryIntoForm(record) }, L('加载', 'Load')),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => runSearchQueryNow(record.id) }, L('运行', 'Run')),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => removeSavedQueryNow(record.id) }, L('删除', 'Remove'))))) : (savedQueryStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有已保存检索式。填写名称和检索条件后保存。', 'No saved queries yet. Enter a name and query terms then save.')) : null)),
+          savedQueryList.length ? h('div', { className: 'rs-saved-query-list' }, ...savedQueryList.map(record => {
+            const loadRecord = () => loadSavedQueryIntoForm(record);
+            return h('div', { key: `saved-query-${record.id}`, className: 'rs-writing-check' },
+              h('span', null, `${record.name} · ${record.query} · ${L('上次运行', 'Last run')} ${record.lastRunAt ? String(record.lastRunAt).slice(0, 10) : '—'} · ${L('结果', 'results')} ${record.lastResultCount ?? '—'}`),
+              h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: loadRecord }, L('加载', 'Load')),
+              h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => runSearchQueryNow(record.id) }, L('运行', 'Run')),
+              h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => removeSavedQueryNow(record.id) }, L('删除', 'Remove')));
+          })) : (savedQueryStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有已保存检索式。填写名称和检索条件后保存。', 'No saved queries yet. Enter a name and query terms then save.')) : null)),
         queryResult ? h('div', { className: 'rs-writing-checks' },
           h('strong', null, `${L('候选结果', 'Candidate results')}: ${queryResult.name || queryResult.query} · ${L('返回', 'returned')} ${queryResult.count ?? 0}${queryResult.returnedBeforePostFilters !== undefined ? ` (${L('过滤前', 'before post-filters')} ${queryResult.returnedBeforePostFilters})` : ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('检索式', 'Query')}: ${queryResult.query || ''}`),
