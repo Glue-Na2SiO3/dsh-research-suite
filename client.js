@@ -2820,6 +2820,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           triggerDownload(`research-records-${view}-${stamp}.json`, JSON.stringify({ view, filter: recordFilterQuery, exportedAt: new Date().toISOString(), count: rows.length, records: rows }, null, 2) + '\n', 'application/json;charset=utf-8');
         }
       };
+      const exportWorkspaceSnapshot = () => {
+        if (!records) { showToast(L('工作区记录尚未加载，请稍后重试。', 'Workspace records are not loaded yet.'), 'error'); return; }
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const snapshot = { format: 'research-workspace-snapshot-v1', exportedAt: new Date().toISOString(), recordFilter: recordFilterQuery || '', records, overview: workspaceOverview || null, knowledgeGraph: knowledgeGraph || null };
+        triggerDownload(`research-workspace-snapshot-${stamp}.json`, JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
+        showToast(L('已导出全工作区快照 JSON。', 'Workspace snapshot exported as JSON.'));
+      };
       const bulkStatusDefinitions = {
         project: { label: L('科研项目', 'Research projects'), items: projectList, idField: 'projectId', update: 'workspace.projectUpdate', statuses: ['planning', 'active', 'paused', 'completed', 'archived'] },
         protocol: { label: L('协议', 'Protocols'), items: protocolList, idField: 'protocolId', update: 'data.protocolUpdate', statuses: ['draft', 'active', 'completed', 'archived'] },
@@ -3539,7 +3546,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const ringBackground = taskTotal ? `conic-gradient(${ringParts.join(', ')})` : 'conic-gradient(rgba(127,127,127,.22) 0 100%)';
       const dashboardView = h('section', { className: 'rs-dashboard', 'aria-label': L('科研仪表盘', 'Research dashboard') },
         h('div', { className: 'rs-dashboard-card rs-dashboard-bars' },
-          h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('科研资产总览', 'Research assets')), h('p', null, L('来自当前工作区的真实计数 · 实时更新', 'Live counts from this workspace'))), h('span', { className: 'rs-dashboard-total' }, `${assetTotal} ${L('项', 'items')}`)),
+        h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('科研资产总览', 'Research assets')), h('p', null, L('来自当前工作区的真实计数 · 实时更新', 'Live counts from this workspace'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: recordsStatus === 'loading' || !records, onClick: exportWorkspaceSnapshot }, L('导出全工作区快照', 'Export workspace snapshot')), h('span', { className: 'rs-dashboard-total' }, `${assetTotal} ${L('项', 'items')}`))),
           h('div', { className: 'rs-asset-bars', role: 'img', 'aria-label': L('科研资产条形图', 'Research assets bar chart') }, ...assetValues.map((item, index) => h('div', { className: 'rs-asset-row', key: item[0] },
             h('span', { className: 'rs-asset-label' }, item[0]),
             h('div', { className: 'rs-asset-track' }, h('div', { className: 'rs-asset-fill', style: { width: `${item[1] ? Math.max(4, item[1] / assetMax * 100) : 0}%`, background: assetPalette[index % assetPalette.length] } })),
