@@ -854,6 +854,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewScreenForm, setReviewScreenForm] = React.useState({ recordId: '', title: '', paperId: '', authorsText: '', year: '', venue: '', doi: '', source: '', stage: 'title_abstract', decision: 'pending', reason: '', tagsText: '', notes: '', duplicate: false });
       const [reviewMatrixForm, setReviewMatrixForm] = React.useState({ rowId: '', paperId: '', title: '', columnsText: '', notes: '' });
       const [reviewBiasForm, setReviewBiasForm] = React.useState({ biasId: '', paperId: '', title: '', tool: '', domainsText: '', overall: '', notes: '' });
+      const [reviewExportFiles, setReviewExportFiles] = React.useState([]);
       const [snapshotPreview, setSnapshotPreview] = React.useState(null);
       const [snapshotError, setSnapshotError] = React.useState('');
       const [readerCiteStyle, setReaderCiteStyle] = React.useState('apa');
@@ -1511,6 +1512,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReviewForm({ title: '', question: '', protocol: '', includeCriteria: '', excludeCriteria: '', sourcesText: '', status: 'active' });
         setReviewScreenForm(blankReviewScreenForm());
         setReviewMatrixForm(blankReviewMatrixForm()); setReviewBiasForm(blankReviewBiasForm());
+        setReviewExportFiles([]);
         setReviewError(''); setReviewNotice('');
       };
       const openReviewEditor = async (reviewId) => {
@@ -1521,6 +1523,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setReviewDetail(detail); setReviewDetailId(detail.id || reviewId); setReviewForm(reviewFormFromDetail(detail));
           setReviewScreenForm(blankReviewScreenForm());
           setReviewMatrixForm(blankReviewMatrixForm()); setReviewBiasForm(blankReviewBiasForm());
+          try { const filesResponse = await callBridge('review.exportFiles', { reviewId: detail.id || reviewId }); setReviewExportFiles(Array.isArray(filesResponse.files) ? filesResponse.files : []); }
+          catch { setReviewExportFiles([]); }
         } catch (error) { setReviewError(error.message || String(error)); }
         finally { setReviewBusy(false); }
       };
@@ -1640,6 +1644,36 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const editReviewBiasRow = (row) => {
         setReviewBiasForm(reviewBiasFormFromRow(row)); setReviewError(''); setReviewNotice(L('正在编辑偏倚风险评估，修改后保存。', 'Editing a risk-of-bias assessment; save changes below.'));
         window.setTimeout(() => { const root = rootRef.current; const target = root && typeof root.querySelector === 'function' ? root.querySelector('.rs-review-bias-form') : null; if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      };
+      const refreshReviewExports = async (reviewId = reviewDetailId) => {
+        if (!reviewId) return;
+        try { const response = await callBridge('review.exportFiles', { reviewId }); setReviewExportFiles(Array.isArray(response.files) ? response.files : []); }
+        catch (error) { setReviewError(error.message || String(error)); }
+      };
+      const exportReviewNow = async (format) => {
+        if (!reviewDetailId || reviewBusy) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const result = await callBridge('review.export', { reviewId: reviewDetailId, formats: [format] });
+          const filesResponse = await callBridge('review.exportFiles', { reviewId: reviewDetailId }); setReviewExportFiles(Array.isArray(filesResponse.files) ? filesResponse.files : []);
+          const message = L(`系统综述已导出（${String(format).toUpperCase()}）：${(result.files || []).length} 个文件。`, `Systematic review exported (${String(format).toUpperCase()}): ${(result.files || []).length} file(s).`);
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
+      };
+      const downloadReviewExportFile = async (file) => {
+        if (!reviewDetailId || reviewBusy || !file || !file.path) return;
+        setReviewBusy(true); setReviewError(''); setReviewNotice('');
+        try {
+          const result = await callBridge('review.exportFile', { reviewId: reviewDetailId, path: file.path });
+          const binary = window.atob(result.base64); const bytes = new Uint8Array(binary.length);
+          for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+          const filename = String(file.name || result.path || 'review-export').split('/').pop();
+          triggerDownload(filename, bytes, result.mime || 'application/octet-stream');
+          const message = L(`已下载综述导出文件：${filename}`, `Review export downloaded: ${filename}`);
+          setReviewNotice(message); showToast(message);
+        } catch (error) { setReviewError(error.message || String(error)); }
+        finally { setReviewBusy(false); }
       };
       const exportLibraryNow = (format) => withBridge(async () => {
         const result = await callBridge('library.export', { format, ...libraryFilterPayload() });
@@ -3667,7 +3701,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             reviewBiasForm.biasId ? h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => { setReviewBiasForm(blankReviewBiasForm()); setReviewError(''); setReviewNotice(''); } }, L('取消偏倚编辑', 'Cancel bias edit')) : null),
           reviewDetail.biasCount ? h('div', { className: 'rs-review-bias-list' }, ...reviewDetail.bias.map(row => h('div', { key: `review-bias-${row.id}`, className: 'rs-writing-check' },
             h('span', null, `${row.title} · ${row.tool || L('未选工具', 'No tool')} · ${L('总体', 'Overall')} ${row.overall || '—'} · ${Object.entries(row.domains || {}).map(([name, domain]) => `${name}=${domain?.judgement || 'unclear'}`).join(', ') || L('无偏倚域', 'No domains')}${row.notes ? ` · ${row.notes}` : ''}`),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewBiasRow(row) }, L('编辑偏倚评估', 'Edit bias assessment'))))) : h('div', { className: 'rs-module-hint' }, L('还没有偏倚评估。填写标题和偏倚域后保存。', 'No risk-of-bias assessments yet. Add a title and bias domains above.'))) : null);
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewBiasRow(row) }, L('编辑偏倚评估', 'Edit bias assessment'))))) : h('div', { className: 'rs-module-hint' }, L('还没有偏倚评估。填写标题和偏倚域后保存。', 'No risk-of-bias assessments yet. Add a title and bias domains above.'))) : null,
+        reviewDetail ? h('div', { className: 'rs-writing-checks rs-review-export' },
+          h('strong', null, L('系统综述导出', 'Systematic review export')),
+          h('div', { className: 'rs-writing-actions' },
+            h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => exportReviewNow('markdown') }, L('导出 Markdown', 'Export Markdown')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => exportReviewNow('csv') }, L('导出 CSV', 'Export CSV')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => exportReviewNow('json') }, L('导出 JSON', 'Export JSON')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => refreshReviewExports() }, L('刷新导出文件', 'Refresh exports'))),
+          reviewExportFiles.length ? h('div', { className: 'rs-review-export-list' }, ...reviewExportFiles.map(file => h('div', { key: `review-export-${file.path}`, className: 'rs-writing-check' },
+            h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
       const libraryView = h(React.Fragment, null, cockpitHead, libraryErrorView, h('div', { className: 'rs-cockpit' }, leftPane, readerPane, sidePane), chartPanel, figurePanel, systematicReviewWorkbench);
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
