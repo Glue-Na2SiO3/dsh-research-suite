@@ -2699,6 +2699,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try { await operation(); } catch (error) { setStatsError(error.message || String(error)); } finally { setStatsBusy(false); }
       };
       const setStatsField = (key, value) => setStatsForm(prev => ({ ...prev, [key]: value }));
+      const applyStatsDataset = (datasetId) => runStatsTask(async () => {
+        if (!datasetId) return;
+        const dataset = await callBridge('data.datasetGet', { datasetId });
+        const dictionary = Array.isArray(dataset.dictionary) ? dataset.dictionary : [];
+        const typeOf = column => String(column.type || column.dtype || '').toLowerCase();
+        const numeric = dictionary.filter(column => /(int|float|number|numeric|double|decimal|数值|连续)/.test(typeOf(column))).map(column => column.name);
+        const categorical = dictionary.filter(column => /(bool|category|categ|object|string|text|enum|分类|类别|文本)/.test(typeOf(column))).map(column => column.name);
+        setStatsForm(previous => ({ ...previous, path: dataset.path || '', valueColumn: numeric[0] || previous.valueColumn, groupColumn: categorical[0] || previous.groupColumn, xColumn: numeric[0] || previous.xColumn, yColumn: numeric[1] || numeric[0] || previous.yColumn }));
+        setStatsNotice(dictionary.length ? L(`已从数据集“${dataset.title}”填入路径与建议列，请核对后运行。`, `Path and suggested columns filled from dataset “${dataset.title}”; review before running.`) : L('已填入数据集路径；该数据集暂无字典列信息，请手动填写列名。', 'Dataset path filled; no dictionary columns are available yet, so enter column names manually.'));
+      });
       const statsNumber = (value) => {
         if (value === '' || value === null || value === undefined) return undefined;
         const number = Number(value); return Number.isFinite(number) ? number : undefined;
@@ -3300,7 +3310,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const statsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('统计分析工作台', 'Statistical analysis workbench') },
         h('h2', null, L('统计分析工作台', 'Statistical analysis workbench')),
         h('p', null, L('对本地数据结构进行组间比较、相关分析或功效/样本量计算；结果来自本地 Python 统计脚本，请结合研究设计解释。', 'Run group comparison, correlation or power/sample-size analysis on local data; results come from the local Python statistics script and must be interpreted with the study design.')),
-        datasetList.length ? h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('已登记数据集快速填入', 'Pick a registered dataset')), h('select', { value: datasetList.some(item => item.path === statsForm.path) ? statsForm.path : '', onChange: event => setStatsField('path', event.target.value) }, h('option', { value: '' }, L('选择一个已登记数据集…', 'Choose a registered dataset…')), ...datasetList.filter(item => item.path).map(item => h('option', { key: item.id || item.path, value: item.path }, `${item.title || item.id} · ${item.path}`)))), h('span', { className: 'rs-module-hint' }, L('选择后会自动填入下方三张统计卡片的数据路径。', 'The selected path is shared by all three statistics cards.'))) : null,
+        datasetList.length ? h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('已登记数据集快速填入', 'Pick a registered dataset')), h('select', { value: (datasetList.find(item => item.path === statsForm.path) || {}).id || '', onChange: event => applyStatsDataset(event.target.value) }, h('option', { value: '' }, L('选择一个已登记数据集…', 'Choose a registered dataset…')), ...datasetList.filter(item => item.path).map(item => h('option', { key: item.id || item.path, value: item.id || '' }, `${item.title || item.id} · ${item.path}`)))), h('span', { className: 'rs-module-hint' }, L('选择后会自动填入数据路径，并根据数据字典推荐数值列、分组列和散点列。', 'Selecting fills the data path and suggests value, group and scatter columns from the data dictionary.'))) : null,
         statsError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, statsError) : null,
         statsNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, statsNotice) : null,
         h('div', { className: 'rs-record-grid' },
