@@ -2571,6 +2571,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           : L(`证据核验未通过或缺少可核验全文（未通过 ${result.unverified} 条）。`, `Evidence was not verified or has no local full text (${result.unverified} unverified).`);
         setRecordNotice(message); refreshLibrary();
       });
+      const deleteEvidenceRecord = (evidenceId) => runRecordTask(async () => {
+        if (!evidenceId) return;
+        if (typeof window.confirm === 'function' && !window.confirm(L('确定删除这条证据吗？该操作不可撤销。', 'Delete this evidence record? This cannot be undone.'))) return;
+        await callBridge('evidence.delete', { evidenceId });
+        setRecordNotice(L('证据记录已删除。', 'Evidence record deleted.')); refreshLibrary();
+      });
       const emptyList = libStatus === 'loading'
         ? L('正在读取本地文献库…', 'Loading the local library…')
         : hasActiveLibraryFilter
@@ -2962,7 +2968,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
-        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text'))));
+        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
       const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
         entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
           h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => { setChartPath(dataset.path || ''); setChartMeta(null); setChartError(''); setChartNotice(''); setChartPanelOpen(true); } }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
@@ -3640,7 +3646,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const reportDetailWorkbench = reportDetail ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告内容', 'Report content') },
         h('h2', null, reportDetail.report?.title || L('报告内容', 'Report content')),
         h('p', null, `${reportDetail.report?.kind || ''} · ${reportDetail.report?.markdownFile || ''}`),
-        h('pre', { className: 'rs-writing-report-content' }, reportDetail.content || L('无法读取报告内容。', 'Could not read report content.'))) : null;
+        h('pre', { className: 'rs-writing-report-content' }, reportDetail.content || L('无法读取报告内容。', 'Could not read report content.')),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: !reportDetail.content, onClick: () => { const filename = String(reportDetail.report?.markdownFile || 'report.md').split('/').pop(); triggerDownload(filename, reportDetail.content, 'text/markdown;charset=utf-8'); showToast(L('已下载报告 Markdown。', 'Report Markdown downloaded.')); } }, L('下载 Markdown', 'Download Markdown')))) : null;
       const communicationWorkbenchBundle = h(React.Fragment, null,
         writingAuxError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, writingAuxError) : null,
         writingAuxNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, writingAuxNotice) : null,
