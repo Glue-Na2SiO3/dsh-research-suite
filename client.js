@@ -907,6 +907,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetDictionary, setDatasetDictionary] = React.useState([]);
       const [datasetColumnForm, setDatasetColumnForm] = React.useState({ name: '', type: '', description: '', unit: '' });
       const [datasetProvenanceForm, setDatasetProvenanceForm] = React.useState({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
+      const [datasetProvenanceEvents, setDatasetProvenanceEvents] = React.useState([]);
       const [protocolForm, setProtocolForm] = React.useState({ title: '', projectId: '', designId: '', status: 'draft', objective: '', hypothesis: '', steps: '', materials: '', parameters: '', notes: '' });
       const [designForm, setDesignForm] = React.useState({ title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '' });
       const [designDetailId, setDesignDetailId] = React.useState('');
@@ -2369,6 +2370,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDatasetEditId(dataset.id || '');
         setDatasetEdit({ title: dataset.title || '', description: dataset.description || '', source: dataset.source || '', sourceUrl: dataset.sourceUrl || '', license: dataset.license || '', accession: dataset.accession || '', version: dataset.version || '', owner: dataset.owner || '', notes: dataset.notes || '' });
         setDatasetDictionary(dataset.dictionary || []); setDatasetColumnForm({ name: '', type: '', description: '', unit: '' });
+        setDatasetProvenanceEvents(dataset.provenance || []);
         setDatasetProvenanceForm({ stage: 'cleaned', description: '', by: '', command: '', artifacts: '', notes: '' });
         setDataFormError(''); setDataFormNotice('');
       };
@@ -2397,6 +2399,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const artifacts = datasetProvenanceForm.artifacts.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
         const result = await callBridge('data.datasetProvenanceAdd', { datasetId: datasetEditId, stage: datasetProvenanceForm.stage, description, by: datasetProvenanceForm.by.trim(), command: datasetProvenanceForm.command.trim(), artifacts, notes: datasetProvenanceForm.notes.trim() });
         setDatasetProvenanceForm(prev => ({ ...prev, description: '', command: '', artifacts: '', notes: '' }));
+        setDatasetProvenanceEvents(result.dataset?.provenance || []);
         setDataFormNotice(L(`已记录 provenance 事件（共 ${result.dataset?.provenance?.length ?? 0} 条）。`, `Provenance event recorded (${result.dataset?.provenance?.length ?? 0} total).`)); refreshLibrary();
       });
       const exportDatasetNow = (formats) => runDataFormTask(async () => {
@@ -3348,6 +3351,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('单位（可选）', 'Unit (optional)')), h('input', { type: 'text', value: datasetColumnForm.unit, maxLength: 200, onChange: event => setDatasetColumnField('unit', event.target.value) })),
               h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('说明', 'Description')), h('input', { type: 'text', value: datasetColumnForm.description, maxLength: 3000, onChange: event => setDatasetColumnField('description', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !datasetColumnForm.name.trim(), onClick: addDatasetDictionaryColumn }, L('添加/更新字典列', 'Add/update dictionary column')))),
+          datasetProvenanceEvents.length ? h('details', { className: 'rs-writing-checks' },
+            h('summary', null, `${L('已有 provenance 事件', 'Recorded provenance events')} (${datasetProvenanceEvents.length})`),
+            ...datasetProvenanceEvents.slice().reverse().slice(0, 20).map(event => h('div', { className: 'rs-writing-check', key: event.id }, `${String(event.at || '').replace('T', ' ').slice(0, 16)} · ${event.stage || ''} · ${clip(event.description, 220)}${event.by ? ` · ${L('记录人', 'By')}: ${event.by}` : ''}${event.command ? ` · ${L('命令', 'Command')}: ${clip(event.command, 140)}` : ''}${Array.isArray(event.artifacts) && event.artifacts.length ? ` · ${L('工件', 'Artifacts')}: ${event.artifacts.length}` : ''}${event.notes ? ` · ${L('备注', 'Notes')}: ${clip(event.notes, 140)}` : ''}`))) : null,
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('新增 provenance 事件', 'Add provenance event')),
             h('div', { className: 'rs-writing-form-grid' },
