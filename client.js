@@ -720,6 +720,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-workbench h2 { display:flex; align-items:center; gap:8px; margin:0 0 4px; font-size:15px; letter-spacing:.005em; }
       .rs-writing-workbench > h2::before { content:""; flex:0 0 auto; width:4px; height:1.05em; border-radius:999px; background:linear-gradient(180deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); box-shadow:0 0 12px var(--rs-glow1, rgba(84,139,255,.24)); transition:height .2s ease, box-shadow .2s ease; }
       .rs-writing-workbench:focus-within > h2::before { height:1.25em; box-shadow:0 0 18px var(--rs-glow1, rgba(84,139,255,.3)); }
+      @media (prefers-reduced-motion:reduce) { .rs-writing-workbench > h2::before { transition:none !important; } }
       .rs-writing-workbench p { margin:0; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.65; }
       .rs-writing-workbench.rs-workbench-focus { animation:rs-workbench-focus 1.4s ease both; }
       @keyframes rs-workbench-focus { 0% { box-shadow:0 0 0 0 var(--rs-glow1, rgba(109,184,255,.2)); } 35% { box-shadow:0 0 0 4px var(--rs-chip, rgba(109,184,255,.16)); } 100% { box-shadow:0 0 0 0 transparent; } }
