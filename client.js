@@ -717,6 +717,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-knowledge-graph .rs-writing-check { transition:transform .18s ease, color .18s ease; }
       .rs-knowledge-graph .rs-writing-check:hover { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
       @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
+      .rs-module-grid > .rs-module-card:nth-child(2) { animation-delay:.04s; }
+      .rs-module-grid > .rs-module-card:nth-child(3) { animation-delay:.08s; }
+      .rs-module-grid > .rs-module-card:nth-child(4) { animation-delay:.12s; }
+      .rs-module-grid > .rs-module-card:nth-child(5) { animation-delay:.16s; }
+      .rs-module-grid > .rs-module-card:nth-child(6) { animation-delay:.2s; }
+      .rs-module-grid > .rs-module-card:nth-child(7) { animation-delay:.24s; }
+      .rs-module-grid > .rs-module-card:nth-child(8) { animation-delay:.28s; }
+      .rs-task-board > .rs-task-col:nth-child(2) { animation-delay:.05s; }
+      .rs-task-board > .rs-task-col:nth-child(3) { animation-delay:.1s; }
+      .rs-task-board > .rs-task-col:nth-child(4) { animation-delay:.15s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(2) { animation-delay:.04s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(3) { animation-delay:.08s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(4) { animation-delay:.12s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(5) { animation-delay:.16s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(6) { animation-delay:.2s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(7) { animation-delay:.24s; }
+      .rs-record-grid > .rs-knowledge-card:nth-child(8) { animation-delay:.28s; }
       .rs-record-card h3 { margin:0 0 4px; font-size:12px; }
       .rs-record-card p { font-size:10px; }
       .rs-record-card .rs-writing-form-grid { grid-template-columns:1fr; }
