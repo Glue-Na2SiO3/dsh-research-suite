@@ -1220,7 +1220,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-pdf-page-picker input { width:48px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; text-align:center; background:#fff; color:#0f172a; transition:border-color .18s ease, box-shadow .18s ease; }
       .rs-pdf-page-picker input:focus { outline:none; border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,.16); }
       .rs-pdf-hint { flex:1 1 250px; color:#64748b; font-size:9px; line-height:1.45; }
-      .rs-pdf-count { color:#64748b; font-size:9px; }
+      .rs-pdf-count { color:#64748b; font-size:9px; font-variant-numeric:tabular-nums; }
       .rs-pdf-page-wrap { position:relative; width:min(100%, 860px); margin:10px auto 0; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.12); overflow:hidden; animation:rs-rise .26s ease backwards; }
       .rs-pdf-page-img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
       .rs-pdf-text-layer { position:absolute; inset:0; z-index:2; user-select:text; }
