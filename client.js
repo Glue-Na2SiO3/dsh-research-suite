@@ -720,6 +720,25 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-knowledge-graph .rs-writing-check { transition:transform .18s ease, color .18s ease; }
       .rs-knowledge-graph .rs-writing-check:hover { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
       @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
+      .rs-reference-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-similarity-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-ref-status { padding:3px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; font-size:9px; line-height:1.4; }
+      .rs-ref-status.rs-ref-verified { border-color:#6fc69d; color:#6fc69d; background:rgba(111,198,157,.08); }
+      .rs-ref-status.rs-ref-needs_review { border-color:#f0b35e; color:#f0b35e; background:rgba(240,179,94,.08); }
+      .rs-ref-status.rs-ref-not_found, .rs-ref-status.rs-ref-unavailable { color:var(--rs-muted, #aab4c0); }
+      .rs-ref-status.rs-ref-retracted { border-color:#e37272; color:#ff9e9e; background:rgba(227,114,114,.09); }
+      .rs-ref-item { padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-ref-item.rs-ref-verified { border-left-color:#6fc69d; }
+      .rs-ref-item.rs-ref-needs_review { border-left-color:#f0b35e; }
+      .rs-ref-item.rs-ref-retracted { border-left-color:#e37272; background:rgba(227,114,114,.06); }
+      .rs-ref-item:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
+      .rs-similarity-matches, .rs-similarity-passages { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+      .rs-similarity-match, .rs-similarity-passage { padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-similarity-match.is-high, .rs-similarity-passage.is-high { border-left-color:#e37272; background:linear-gradient(120deg, rgba(227,114,114,.08), transparent 80%); }
+      .rs-similarity-match.is-medium, .rs-similarity-passage.is-medium { border-left-color:#f0b35e; background:rgba(240,179,94,.06); }
+      .rs-similarity-match.is-low, .rs-similarity-passage.is-low { border-left-color:#6fc69d; }
+      .rs-similarity-match:hover, .rs-similarity-passage:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
+      @media (prefers-reduced-motion:reduce) { .rs-ref-item:hover, .rs-similarity-match:hover, .rs-similarity-passage:hover { transform:none; } }
       .rs-module-grid > .rs-module-card:nth-child(2) { animation-delay:.04s; }
       .rs-module-grid > .rs-module-card:nth-child(3) { animation-delay:.08s; }
       .rs-module-grid > .rs-module-card:nth-child(4) { animation-delay:.12s; }
@@ -5130,11 +5149,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: referenceCheckBusy || !referenceCheckText.trim(), onClick: runReferenceVerificationNow }, referenceCheckBusy ? L('核验中…', 'Verifying…') : L('核验参考文献', 'Verify references')),
           h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: fillReferenceCheckFromBibliography }, L('从书目库载入', 'Load from bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: () => { setReferenceCheckText(''); setReferenceCheckResult(null); setReferenceCheckError(''); setReferenceCheckNotice(''); } }, L('清空', 'Clear'))),
-        referenceCheckResult ? h('div', { className: 'rs-writing-checks' },
+        referenceCheckResult ? h('div', { className: 'rs-writing-checks rs-reference-results' },
           h('strong', null, `${L('核验结果', 'Verification results')}: ${referenceCheckResult.total ?? 0}`),
-          h('div', { className: 'rs-writing-actions' }, ...['verified', 'needs_review', 'not_found', 'unavailable', 'retracted'].map(status => h('span', { key: `reference-status-${status}`, className: 'rs-task-due' }, `${status}: ${referenceCheckResult.counts?.[status] ?? 0}`))),
+          h('div', { className: 'rs-writing-actions' }, ...['verified', 'needs_review', 'not_found', 'unavailable', 'retracted'].map(status => h('span', { key: `reference-status-${status}`, className: `rs-task-due rs-ref-status rs-ref-${status}` }, `${status}: ${referenceCheckResult.counts?.[status] ?? 0}`))),
           referenceCheckResult.limitations ? h('div', { className: 'rs-writing-check' }, referenceCheckResult.limitations) : null,
-          ...(referenceCheckResult.results || []).map((item, index) => h('div', { key: `reference-result-${index}`, className: 'rs-writing-check' },
+          ...(referenceCheckResult.results || []).map((item, index) => h('div', { key: `reference-result-${index}`, className: `rs-writing-check rs-ref-item rs-ref-${String(item.status || 'unavailable').replace(/[^a-z_]/gi, '').toLowerCase() || 'unavailable'}` },
             h('span', null, `${index + 1}. ${item.input || ''} · ${item.status || ''}${item.doi ? ` · DOI ${item.doi}` : ''}${item.reason ? ` — ${item.reason}` : ''}${item.matched ? ` · ${L('匹配', 'matched')}: ${item.matched.title || ''}${item.matched.year ? ` (${item.matched.year})` : ''}${item.matched.doi ? ` · ${item.matched.doi}` : ''}` : ''}${item.titleCoverage !== undefined ? ` · coverage ${item.titleCoverage}` : ''}${(item.issues || []).length ? ` · ${L('问题', 'issues')}: ${item.issues.join('; ')}` : ''}${item.retractionCheck ? ` · ${L('撤稿检查', 'retraction check')}: ${item.retractionCheck}` : ''}`),
             item.matched?.url ? h('a', { className: 'rs-chip-link', href: item.matched.url, target: '_blank', rel: 'noreferrer noopener' }, 'Crossref / DOI ↗') : null))) : null);
       const similarityCheckWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地文本相似度自查', 'Local text similarity check') },
@@ -5150,12 +5169,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: similarityBusy || !similarityTargetText.trim(), onClick: runSimilarityCheckNow }, similarityBusy ? L('检查中…', 'Checking…') : L('运行本地相似度自查', 'Run local similarity check')),
           h('button', { type: 'button', className: 'rs-btn', disabled: similarityBusy, onClick: () => { setSimilarityTargetText(''); setSimilaritySourcesText(''); setSimilarityResult(null); setSimilarityError(''); setSimilarityNotice(''); } }, L('清空', 'Clear'))),
-        similarityResult ? h('div', { className: 'rs-writing-checks' },
+        similarityResult ? h('div', { className: 'rs-writing-checks rs-similarity-results' },
           h('strong', null, `${L('本地相似度结果', 'Local similarity results')} · ${L('总词面重叠', 'overall lexical overlap')} ${((Number(similarityResult.overallOverlap) || 0) * 100).toFixed(1)}%`),
           h('div', { className: 'rs-writing-check' }, `${similarityResult.method || ''} · shingle ${similarityResult.shingleSize ?? ''} · ${L('待检查字符', 'query chars')} ${similarityResult.queryChars ?? 0} · ${L('shingles', 'shingles')} ${similarityResult.queryShingles ?? 0}`),
           similarityResult.disclaimer ? h('div', { className: 'rs-writing-check' }, similarityResult.disclaimer) : null,
-          (similarityResult.matches || []).length ? h('div', { className: 'rs-similarity-matches' }, ...similarityResult.matches.map(match => h('div', { key: `sim-match-${match.id || match.label}`, className: 'rs-writing-check' }, `${match.label || match.id} · ${((Number(match.overlap) || 0) * 100).toFixed(1)}% · ${match.matchedShingles ?? 0} ${L('个匹配 shingle', 'matched shingles')}${(match.examples || []).length ? ` · ${L('示例', 'examples')}: ${match.examples.join(' | ')}` : ''}`))) : null,
-          (similarityResult.suspiciousPassages || []).length ? h('div', { className: 'rs-similarity-passages' }, ...similarityResult.suspiciousPassages.map((item, index) => h('div', { key: `sim-passage-${index}`, className: 'rs-writing-check' }, `${((Number(item.overlap) || 0) * 100).toFixed(1)}% · ${item.characters ?? 0} ${L('字符', 'chars')} — ${item.passage || ''}`))) : h('div', { className: 'rs-module-hint' }, L('没有达到 25% 重叠阈值的片段。', 'No passages reached the 25% overlap threshold.'))) : null);
+          (similarityResult.matches || []).length ? h('div', { className: 'rs-similarity-matches' }, ...similarityResult.matches.map(match => h('div', { key: `sim-match-${match.id || match.label}`, className: `rs-writing-check rs-similarity-match ${Number(match.overlap) >= 0.5 ? 'is-high' : Number(match.overlap) >= 0.25 ? 'is-medium' : 'is-low'}` }, `${match.label || match.id} · ${((Number(match.overlap) || 0) * 100).toFixed(1)}% · ${match.matchedShingles ?? 0} ${L('个匹配 shingle', 'matched shingles')}${(match.examples || []).length ? ` · ${L('示例', 'examples')}: ${match.examples.join(' | ')}` : ''}`))) : null,
+          (similarityResult.suspiciousPassages || []).length ? h('div', { className: 'rs-similarity-passages' }, ...similarityResult.suspiciousPassages.map((item, index) => h('div', { key: `sim-passage-${index}`, className: `rs-writing-check rs-similarity-passage ${Number(item.overlap) >= 0.5 ? 'is-high' : Number(item.overlap) >= 0.25 ? 'is-medium' : 'is-low'}` }, `${((Number(item.overlap) || 0) * 100).toFixed(1)}% · ${item.characters ?? 0} ${L('字符', 'chars')} — ${item.passage || ''}`))) : h('div', { className: 'rs-module-hint' }, L('没有达到 25% 重叠阈值的片段。', 'No passages reached the 25% overlap threshold.'))) : null);
       const venueSearchWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('期刊与会议检索', 'Venue search') },
         h('h2', null, L('期刊与会议检索', 'Venue search')),
         h('p', null, L('通过 OpenAlex 查询期刊、会议或论文仓库的候选发表场所，查看类型、出版商、ISSN、开放获取、作品数、被引数和 h-index。排名、录用率、范围匹配和当前征稿必须到官网核对。', 'Search OpenAlex for candidate journals, conferences or repositories with type, publisher, ISSN, open access, works, citations and h-index. Rankings, acceptance rates, scope fit and current calls must be checked on the official website.')),
