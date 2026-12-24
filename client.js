@@ -834,6 +834,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-figure-card:hover .rs-figure-title { color:var(--rs-accent, #6db8ff); }
       .rs-figure-meta { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-chart-panel { margin-top:14px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(16px); animation:rs-rise .4s ease backwards; }
+      .rs-chart-panel.is-busy { border-color:var(--rs-accent, #6db8ff); }
+      .rs-chart-panel.is-busy::before { animation-duration:1.2s; opacity:1; }
+      .rs-chart-panel.is-busy .rs-progress-bar { background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 0 14px var(--rs-glow1, rgba(84,139,255,.2)); animation:rs-progress-slide 1.05s ease-in-out infinite, rs-title-flow 1.8s linear infinite; }
+      .rs-chart-panel.is-busy .rs-btn:disabled { cursor:progress; }
       .rs-chart-hint { margin:8px 0; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.65; }
       .rs-chart-source { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
       .rs-chart-source .rs-filter-select { flex:1 1 220px; min-width:160px; }
@@ -4231,7 +4235,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setChartNotice(L('已应用图表预设；可继续调整变量后生成。', 'Chart preset applied; adjust variables and generate.'));
       };
       const activeChartSource = chartSources.find(item => item.path === chartPath);
-      const chartPanel = chartPanelOpen ? h('section', { className: 'rs-chart-panel', 'aria-label': L('图表工作台', 'Chart workbench') },
+      const chartPanel = chartPanelOpen ? h('section', { className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench') },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
         chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running') }, h('span', { className: 'rs-progress-bar' })) : null,
