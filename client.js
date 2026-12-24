@@ -1011,7 +1011,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-card-title { font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-task-card-meta, .rs-task-card-notes { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-task-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
-      .rs-task-due, .rs-task-priority { display:inline-flex; align-items:center; padding:1px 6px; border-radius:999px; font-size:9px; line-height:1.5; }
+      .rs-task-due, .rs-task-priority { display:inline-flex; align-items:center; padding:1px 6px; border:1px solid transparent; border-radius:999px; font-size:9px; line-height:1.5; transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+      .rs-task-due:hover, .rs-task-priority:hover { transform:translateY(-1px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 4px 12px var(--rs-glow1, rgba(84,139,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-task-due:hover, .rs-task-priority:hover { transform:none; } }
       .rs-task-due { background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); }
       .rs-task-due-overdue { background:rgba(227,114,114,.16); color:#ff9a9a; font-weight:600; }
       .rs-task-due-today { background:rgba(240,179,94,.17); color:#f0b35e; font-weight:600; }
