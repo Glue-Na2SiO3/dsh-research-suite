@@ -511,6 +511,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-composer-grid .rs-task-field-title { grid-column:1 / -1; }
       .rs-idea-composer-grid .rs-task-add-btn { grid-column:1 / -1; justify-self:start; }
       .rs-idea-composer-actions { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+      .rs-idea-advanced { border:1px dashed var(--rs-border, rgba(127,127,127,.24)); border-radius:10px; padding:8px 10px; background:var(--rs-surface, rgba(127,127,127,.035)); }
+      .rs-idea-advanced > summary { cursor:pointer; color:var(--rs-muted, #aab4c0); font-size:10px; font-weight:700; transition:color .16s ease; }
+      .rs-idea-advanced > summary:hover, .rs-idea-advanced[open] > summary { color:var(--rs-accent, #6db8ff); }
       .rs-idea-score-grid { display:grid; grid-template-columns:minmax(170px,1.5fr) repeat(5, minmax(78px, .55fr)); gap:8px; align-items:end; }
       .rs-idea-score-grid .rs-idea-rationale-field { grid-column:1 / -2; }
       .rs-idea-score-grid .rs-task-add-btn { align-self:end; white-space:nowrap; }
@@ -1627,6 +1630,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [editingIdeaId, setEditingIdeaId] = React.useState('');
       const [ideaEditStatus, setIdeaEditStatus] = React.useState('seed');
       const [ideaEditTags, setIdeaEditTags] = React.useState('');
+      const [ideaAdvanced, setIdeaAdvanced] = React.useState({ motivation: '', alternativeApproach: '', requiredData: '', requiredResources: '', risks: '', competingHypotheses: '' });
       const [ideaTitle, setIdeaTitle] = React.useState('');
       const [ideaQuery, setIdeaQuery] = React.useState('');
       const [ideaStatusFilter, setIdeaStatusFilter] = React.useState('');
@@ -2745,16 +2749,19 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const addWorkspaceIdea = async () => {
         if (!ideaTitle.trim() || ideaBusy) return;
         const editing = Boolean(editingIdeaId);
+        const ideaPayload = { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim(), status: ideaEditStatus, tags: ideaEditTags.split(/[,，\n]/).map(tag => tag.trim()).filter(Boolean) };
+        const advancedFields = { motivation: ideaAdvanced.motivation.trim(), alternativeApproach: ideaAdvanced.alternativeApproach.trim(), requiredData: ideaAdvanced.requiredData.trim(), requiredResources: ideaAdvanced.requiredResources.trim(), risks: ideaAdvanced.risks.split(/\n/).map(item => item.trim()).filter(Boolean), competingHypotheses: ideaAdvanced.competingHypotheses.split(/\n/).map(item => item.trim()).filter(Boolean) };
         setIdeaBusy(true); setIdeaError(''); setIdeaNotice('');
         try {
           const created = editing
-            ? await callBridge('workspace.ideaUpdate', { ideaId: editingIdeaId, patch: { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim(), status: ideaEditStatus, tags: ideaEditTags.split(/[,，\n]/).map(tag => tag.trim()).filter(Boolean) } })
-            : await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim(), status: ideaEditStatus, tags: ideaEditTags.split(/[,，\n]/).map(tag => tag.trim()).filter(Boolean) });
+            ? await callBridge('workspace.ideaUpdate', { ideaId: editingIdeaId, patch: { ...ideaPayload, ...advancedFields } })
+            : await callBridge('workspace.ideaAdd', { ...ideaPayload, ...advancedFields });
           setIdeaScoreId(created && created.idea ? created.idea.id : '');
           setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
           setEditingIdeaId('');
           setIdeaEditStatus('seed');
           setIdeaEditTags('');
+          setIdeaAdvanced({ motivation: '', alternativeApproach: '', requiredData: '', requiredResources: '', risks: '', competingHypotheses: '' });
           if (!editing) setIdeaStatusFilter('');
           const message = editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加到候选看板；可在下方评分面板评分。', 'Idea added to candidates; use the scoring panel below to rate it.');
           setIdeaNotice(message);
@@ -2770,6 +2777,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setIdeaTitle(idea.title || ''); setIdeaQuestion(idea.question || ''); setIdeaHypothesis(idea.hypothesis || ''); setIdeaMethod(idea.method || '');
         setIdeaEditStatus(idea.status || 'seed');
         setIdeaEditTags((idea.tags || []).join(', '));
+        setIdeaAdvanced({ motivation: idea.motivation || '', alternativeApproach: idea.alternativeApproach || '', requiredData: idea.requiredData || '', requiredResources: idea.requiredResources || '', risks: (idea.risks || []).join('\n'), competingHypotheses: (idea.competingHypotheses || []).join('\n') });
         setIdeaError(''); setIdeaNotice(L('正在编辑 Idea，修改后点击“保存修改”。', 'Editing idea — change fields then click Save changes.'));
         setTimeout(() => {
           const composer = rootRef.current && rootRef.current.querySelector('.rs-idea-composer:not(.rs-idea-score-panel)');
@@ -2783,6 +2791,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setEditingIdeaId(''); setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
         setIdeaEditStatus('seed');
         setIdeaEditTags('');
+        setIdeaAdvanced({ motivation: '', alternativeApproach: '', requiredData: '', requiredResources: '', risks: '', competingHypotheses: '' });
         setIdeaError(''); setIdeaNotice('');
       };
       const convertIdeaToTask = async (idea) => {
@@ -5763,6 +5772,16 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const ideaQueryNorm = ideaQuery.trim().toLowerCase();
       const ideaStatusOptions = [['seed', L('种子', 'Seed')], ['exploring', L('探索中', 'Exploring')], ['validated', L('已验证', 'Validated')], ['parked', L('暂缓', 'Parked')], ['rejected', L('已拒绝', 'Rejected')]];
       const ideaStatusLabel = (value) => (ideaStatusOptions.find(item => item[0] === (value || 'seed')) || ideaStatusOptions[0])[1];
+      const ideaAdvancedField = (key, labelZh, labelEn, placeholderZh, placeholderEn, maxLength) => h('label', { key, className: 'rs-task-field' }, h('span', null, L(labelZh, labelEn)), h('textarea', { className: 'rs-task-input', rows: 2, maxLength, value: ideaAdvanced[key], placeholder: L(placeholderZh, placeholderEn), onChange: event => setIdeaAdvanced(prev => ({ ...prev, [key]: event.target.value })) }));
+      const ideaAdvancedEditor = h('details', { className: 'rs-idea-advanced', style: { gridColumn: '1 / -1' } },
+        h('summary', null, L('高级字段（动机、替代方法、数据需求、风险等）', 'Advanced fields (motivation, alternatives, data needs, risks)')),
+        h('div', { className: 'rs-idea-composer-grid', style: { marginTop: '8px' } },
+          ideaAdvancedField('motivation', '研究动机', 'Motivation', '为什么值得研究？', 'Why is this worth studying?', 10000),
+          ideaAdvancedField('alternativeApproach', '替代方法', 'Alternative approach', '还有哪些实现或验证路线？', 'What other route could test it?', 10000),
+          ideaAdvancedField('requiredData', '所需数据', 'Required data', '需要哪些数据、样本或字段？', 'What data, samples or fields are needed?', 10000),
+          ideaAdvancedField('requiredResources', '所需资源', 'Required resources', '需要哪些计算、设备或协作资源？', 'What compute, equipment or collaborators are needed?', 10000),
+          ideaAdvancedField('risks', '风险与限制（每行一条）', 'Risks and limitations (one per line)', '例如：样本量不足可能降低统计功效', 'e.g. small sample may reduce statistical power', 5000),
+          ideaAdvancedField('competingHypotheses', '竞争假设（每行一条）', 'Competing hypotheses (one per line)', '例如：效应可能由数据泄漏导致', 'e.g. the effect could come from data leakage', 5000)));
       const filteredIdeaList = ideaList.filter(idea => (!ideaStatusFilter || (idea.status || 'seed') === ideaStatusFilter) && (!ideaQueryNorm || [idea.title, idea.question, idea.hypothesis, idea.method, idea.status, ...(idea.tags || [])].join(' ').toLowerCase().includes(ideaQueryNorm)));
       const visibleIdeaList = ideaSortMode === 'score' ? [...filteredIdeaList].sort((a, b) => (Number.isFinite(b.score) ? b.score : -1) - (Number.isFinite(a.score) ? a.score : -1)) : ideaSortMode === 'updated' ? [...filteredIdeaList].sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))) : filteredIdeaList;
       const ideaBoard = h('section', { className: 'rs-idea-board-shell', 'aria-label': L('Idea 候选看板', 'Idea candidates'), 'aria-busy': ideaBusy || ideaScoreBusy },
@@ -5776,6 +5795,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('label', { className: 'rs-task-field' }, h('span', null, L('方法', 'Method')), h('input', { type: 'text', className: 'rs-task-input', value: ideaMethod, maxLength: 5000, placeholder: L('打算怎么做？', 'How to test it?'), onChange: event => setIdeaMethod(event.target.value) })),
             h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: ideaEditStatus, onChange: event => setIdeaEditStatus(event.target.value) }, ...ideaStatusOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
             h('label', { className: 'rs-task-field', style: { gridColumn: '1 / -1' } }, h('span', null, L('标签（逗号或换行分隔）', 'Tags (comma or newline separated)')), h('input', { type: 'text', className: 'rs-task-input', value: ideaEditTags, maxLength: 1000, placeholder: L('例如：可复现性, 因果推断, 方法学', 'e.g. reproducibility, causal inference, methodology'), onChange: event => setIdeaEditTags(event.target.value) })),
+            ideaAdvancedEditor,
             h('div', { className: 'rs-idea-composer-actions' }, editingIdeaId ? h('button', { type: 'button', className: 'rs-btn', disabled: ideaBusy, onClick: cancelEditingIdea }, L('取消编辑', 'Cancel edit')) : null, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : editingIdeaId ? L('保存修改', 'Save changes') : L('＋ 添加 Idea', '＋ Add idea')))),
           ideaError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaError) : null,
         ideaNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status', 'aria-live': 'polite' }, ideaNotice) : null),
