@@ -4652,6 +4652,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const comparedPaper = selectedPaper && paperCompareId && paperCompareId !== selectedId ? (paperCompareDetail && paperCompareDetail.id === paperCompareId ? { ...(papers.find(item => item.id === paperCompareId) || {}), ...paperCompareDetail } : (papers.find(item => item.id === paperCompareId) || null)) : null;
       const compareValue = (value) => Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value || '').trim();
       const compareRow = (label, a, b) => [label, a || '—', b || '—'];
+      const compareCount = (value) => Array.isArray(value) ? value.length : Number(value) || 0;
       const compareLink = (paper) => { const doi = String(paper.doi || '').trim(); return paper.url || paper.openAccessUrl || (doi ? (/^https?:\/\//i.test(doi) ? doi : 'https://doi.org/' + doi) : ''); };
       const compareRows = selectedPaper && comparedPaper ? [
         compareRow(L('作者', 'Authors'), compareValue(selectedPaper.authors), compareValue(comparedPaper.authors)),
@@ -4660,8 +4661,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         compareRow('DOI', selectedPaper.doi, comparedPaper.doi),
         compareRow(L('链接', 'Links'), compareLink(selectedPaper), compareLink(comparedPaper)),
         compareRow(L('阅读状态', 'Reading status'), statusLabel[selectedPaper.status] || selectedPaper.status, statusLabel[comparedPaper.status] || comparedPaper.status),
+        compareRow(L('收藏', 'Favorite'), selectedPaper.favorite ? '★' : '', comparedPaper.favorite ? '★' : ''),
         compareRow(L('评分', 'Rating'), selectedPaper.rating === undefined || selectedPaper.rating === null ? '' : `${selectedPaper.rating}/5`, comparedPaper.rating === undefined || comparedPaper.rating === null ? '' : `${comparedPaper.rating}/5`),
-        compareRow(L('标签', 'Tags'), compareValue(selectedPaper.tags), compareValue(comparedPaper.tags))
+        compareRow(L('标签', 'Tags'), compareValue(selectedPaper.tags), compareValue(comparedPaper.tags)),
+        compareRow(L('笔记 / 批注', 'Notes / annotations'), `${compareCount(selectedPaper.notes)} / ${compareCount(selectedPaper.annotations)}`, `${compareCount(comparedPaper.notes)} / ${compareCount(comparedPaper.annotations)}`)
       ] : [];
       const compareAbstract = (paper) => String(paper && (paper.abstract || paper.summary) || '').trim();
       const mdCompareCell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 1200);
