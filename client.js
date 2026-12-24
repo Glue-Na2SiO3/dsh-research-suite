@@ -1607,6 +1607,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskNotes, setTaskNotes] = React.useState('');
       const [taskProjectId, setTaskProjectId] = React.useState('');
       const [taskBusy, setTaskBusy] = React.useState(false);
+      const [paperTaskBusy, setPaperTaskBusy] = React.useState(false);
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
       const [editingTaskId, setEditingTaskId] = React.useState('');
@@ -2612,6 +2613,31 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setLibRefresh(value => value + 1);
         } catch (error) { setTaskError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
         finally { setTaskBusy(false); }
+      };
+      const addSelectedPaperToTaskBoard = async (paper) => {
+        if (!paper || !paper.title || paperTaskBusy) return;
+        const title = `${L('精读', 'Read closely')}: ${String(paper.title).trim()}`.slice(0, 500);
+        const authors = Array.isArray(paper.authors) ? paper.authors.filter(Boolean).join(', ') : String(paper.authors || '').trim();
+        const abstract = String(paper.abstract || paper.summary || '').trim().slice(0, 4000);
+        setPaperTaskBusy(true);
+        try {
+          const noteLines = [
+            `${L('来源', 'Source')}: ${L('文献阅读', 'Literature reading')}`,
+            authors ? `${L('作者', 'Authors')}: ${authors}` : '',
+            paper.year ? `${L('年份', 'Year')}: ${paper.year}` : '',
+            paper.venue ? `${L('期刊 / 会议', 'Venue')}: ${paper.venue}` : '',
+            paper.doi ? `DOI: ${paper.doi}` : '',
+            paper.arxivId ? `arXiv: ${paper.arxivId}` : '',
+            paper.url ? `URL: ${paper.url}` : '',
+            abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
+          ].filter(Boolean);
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n') });
+          const message = L('已将这篇论文加入任务看板。', 'Added this paper to the task board.');
+          showToast(message);
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-task', detail: title }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+        finally { setPaperTaskBusy(false); }
       };
       const startEditingTask = (task) => {
         setEditingTaskId(task.id);
@@ -4361,6 +4387,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-reader-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, 'aria-pressed': Boolean(selectedPaper.favorite), onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
+        h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
         (selectedPaper.abstract || selectedPaper.summary) ? h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = String(selectedPaper.abstract || selectedPaper.summary || '').trim(); if (!text) { showToast(L('该文献没有可复制的摘要。', 'This paper has no abstract to copy.'), 'error'); return; } try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('paper-abstract.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制论文摘要。', 'Paper abstract copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制摘要', 'Copy abstract')) : null,
