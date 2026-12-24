@@ -1089,6 +1089,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-due:hover, .rs-task-priority:hover { transform:translateY(-1px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 4px 12px var(--rs-glow1, rgba(84,139,255,.08)); }
       @media (prefers-reduced-motion:reduce) { .rs-task-due:hover, .rs-task-priority:hover { transform:none; } }
       .rs-task-due { background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); }
+      .rs-task-due-ok { background:rgba(111,198,157,.12); color:#6fc69d; }
       .rs-task-due-overdue { background:rgba(227,114,114,.16); color:#ff9a9a; font-weight:600; }
       .rs-task-due-today { background:rgba(240,179,94,.17); color:#f0b35e; font-weight:600; }
       .rs-task-due-soon { background:rgba(109,184,255,.13); color:var(--rs-accent, #6db8ff); }
@@ -4852,7 +4853,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         datasetEditId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, `${L('元数据完整度', 'Metadata completeness')}: ${datasetQualityPercent}% · ${datasetQualityDone}/${datasetQualityChecks.length}`),
-            h('div', { className: 'rs-writing-actions' }, ...datasetQualityChecks.map(check => h('span', { key: `dataset-quality-${check.label}`, className: `rs-task-due${check.ok ? '' : ' rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
+        h('div', { className: 'rs-writing-actions' }, ...datasetQualityChecks.map(check => h('span', { key: `dataset-quality-${check.label}`, className: `rs-task-due ${check.ok ? 'rs-task-due-ok' : 'rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
             datasetQualityMissing.length ? h('div', { className: 'rs-writing-check' }, `${L('待补充', 'To complete')}: ${datasetQualityMissing.join('、')}`) : h('div', { className: 'rs-writing-check' }, L('核心元数据已齐全。', 'Core metadata is complete.'))),
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集标题 *', 'Dataset title *')), h('input', { type: 'text', value: datasetEdit.title, maxLength: 500, onChange: event => setDatasetEditField('title', event.target.value) })),
@@ -5532,7 +5533,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const linkedProjectSummary = projectEditId ? h('div', { className: 'rs-writing-checks' },
         h('strong', null, L('项目关联记录', 'Linked project records')),
         h('div', { className: 'rs-writing-check' }, `${L('项目完整度', 'Project completeness')}: ${projectQualityPercent}% · ${projectQualityDone}/${projectQualityChecks.length}`),
-        h('div', { className: 'rs-writing-actions' }, ...projectQualityChecks.map(check => h('span', { key: `project-quality-${check.label}`, className: `rs-task-due${check.ok ? '' : ' rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
+        h('div', { className: 'rs-writing-actions' }, ...projectQualityChecks.map(check => h('span', { key: `project-quality-${check.label}`, className: `rs-task-due ${check.ok ? 'rs-task-due-ok' : 'rs-task-due-overdue'}` }, `${check.ok ? '✓' : '○'} ${check.label}`))),
         projectQualityMissing.length ? h('div', { className: 'rs-writing-check' }, `${L('待补齐', 'To complete')}: ${projectQualityMissing.join('、')}`) : h('div', { className: 'rs-writing-check' }, L('项目核心信息与计划已齐全。', 'Core project information and planning are complete.')),
         h('div', { className: 'rs-writing-check' }, linkedProjectTotal ? linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · ') : L('还没有关联记录。可以从当前项目直接创建并预填：', 'No linked records yet. Create and prefill directly from this project:')),
         projectBundleInfo && projectBundleInfo.projectId === projectEditId ? h('div', { className: 'rs-writing-check' }, `${L('最近导出', 'Last export')}: ${projectBundleInfo.filename} · ${projectBundleInfo.format === 'markdown' ? 'Markdown' : 'JSON'} · ${projectBundleInfo.total} ${L('条关联记录', 'linked records')} · ${shortDate(projectBundleInfo.exportedAt)}${projectBundleInfo.summary ? ` · ${projectBundleInfo.summary}` : ''}`) : null,
