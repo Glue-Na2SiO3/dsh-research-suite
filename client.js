@@ -6330,7 +6330,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             const time = String(item.at || '').replace('T', ' ').slice(5, 16);
             const parts = [h('span', { key: 'time', className: 'rs-dashboard-recent-time' }, time), h('span', { key: 'kind', className: 'rs-dashboard-recent-kind' }, activityKindText(item.kind)), h('span', { key: 'detail', className: 'rs-dashboard-recent-detail' }, label)];
             const canOpen = openableActivityKinds.includes(item.kind) && Boolean(String(item.detail || '').trim());
-            return canOpen ? h('button', { type: 'button', className: 'rs-dashboard-recent-item', key: `recent-${index}`, onClick: () => openActivityTarget(item) }, ...parts) : h('div', { className: 'rs-dashboard-recent-item', key: `recent-${index}` }, ...parts);
+            return canOpen ? h('button', { type: 'button', className: 'rs-dashboard-recent-item', key: `recent-${index}`, title: item.kind === 'view' ? L('回到该页面', 'Go back to this view') : L('打开对应看板并定位此记录', 'Open the relevant board and locate this entry'), onClick: () => openActivityTarget(item) }, ...parts) : h('div', { className: 'rs-dashboard-recent-item', key: `recent-${index}` }, ...parts);
           })) : h('div', { className: 'rs-dashboard-empty' }, L('还没有动态记录。切换页面或推进任务后，这里会出现最近动态。', 'No activity yet. Switch views or advance tasks to see recent activity here.'))),
         h('div', { className: 'rs-dashboard-card rs-dashboard-tasks' },
           h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('任务进度', 'Task progress')), h('p', null, L('按状态展示任务看板进度', 'Tasks by status from the local board'))), h('span', { className: 'rs-dashboard-total' }, `${taskDone}/${taskTotal} ${L('完成', 'done')}`)),
