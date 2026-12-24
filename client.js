@@ -643,6 +643,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-lib-stat b { color:var(--rs-text, inherit); font-size:15px; font-weight:650; }
       .rs-cockpit { display:grid; grid-template-columns:270px minmax(0,1fr) 300px; gap:14px; align-items:start; margin-top:14px; }
       .rs-cockpit-pane { min-width:0; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(16px); animation:rs-rise .45s .05s ease both; transition:border-color .22s ease; }
+      .rs-lib-pane:focus-within, .rs-reader-pane:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 18px 44px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-cockpit-pane:hover { border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); }
       .rs-pane-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; font-size:12px; font-weight:650; color:var(--rs-text, inherit); }
       .rs-pane-kicker { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--rs-muted, #aab4c0); }
