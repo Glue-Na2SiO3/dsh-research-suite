@@ -473,6 +473,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-top-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
       .rs-idea-score-link { padding:2px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; background:transparent; color:var(--rs-accent, #7d9fc4); font:inherit; font-size:9px; cursor:pointer; transition:border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease; }
       .rs-idea-score-link:hover:not(:disabled) { border-color:var(--rs-accent, #7d9fc4); background:var(--rs-chip, rgba(109,184,255,.1)); transform:translateY(-1px); box-shadow:0 4px 10px var(--rs-glow1, rgba(84,139,255,.1)); }
+      .rs-idea-score-link:disabled { opacity:.5; cursor:wait; }
       @media (prefers-reduced-motion:reduce) { .rs-idea-score-link:hover:not(:disabled) { transform:none; } }
       .rs-idea-status { padding:2px 7px; border-radius:999px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:9px; letter-spacing:.04em; text-transform:uppercase; }
       .rs-idea-status-exploring { background:rgba(87,199,212,.13); color:#57c7d4; }
