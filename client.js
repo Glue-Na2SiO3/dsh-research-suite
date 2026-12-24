@@ -2800,6 +2800,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!title) { showToast(L('这个 Idea 还没有可用的标题或研究问题。', 'This idea has no title or research question to use.'), 'error'); return; }
         const duplicate = taskList.find(task => String(task.title || '').trim().toLowerCase() === title.toLowerCase() && (task.status || 'todo') !== 'done');
         if (duplicate) { const message = L('任务看板中已存在同名未完成任务，未重复创建。', 'An open task with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
+        const ideaListText = (values) => (Array.isArray(values) ? values : []).map(value => String(value || '').trim()).filter(Boolean).join('；');
         setIdeaTaskBusyId(idea.id); setIdeaError(''); setIdeaNotice('');
         try {
           const noteLines = [
@@ -2807,11 +2808,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             idea.question ? `${L('研究问题', 'Question')}: ${idea.question}` : '',
             idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '',
             idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '',
+            idea.motivation ? `${L('研究动机', 'Motivation')}: ${String(idea.motivation).slice(0, 2500)}` : '',
+            idea.alternativeApproach ? `${L('替代方法', 'Alternative approach')}: ${String(idea.alternativeApproach).slice(0, 2500)}` : '',
+            idea.requiredData ? `${L('所需数据', 'Required data')}: ${String(idea.requiredData).slice(0, 2500)}` : '',
+            idea.requiredResources ? `${L('所需资源', 'Required resources')}: ${String(idea.requiredResources).slice(0, 1500)}` : '',
+            ideaListText(idea.risks) ? `${L('风险与限制', 'Risks and limitations')}: ${ideaListText(idea.risks).slice(0, 2000)}` : '',
+            ideaListText(idea.competingHypotheses) ? `${L('竞争假设', 'Competing hypotheses')}: ${ideaListText(idea.competingHypotheses).slice(0, 2000)}` : '',
             typeof idea.score === 'number' ? `${L('Idea 评分', 'Idea score')}: ${Math.round(idea.score)}/100` : '',
             idea.recommendation && idea.recommendation !== 'unscored' ? `${L('Idea 建议', 'Idea recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '',
-            idea.status ? `${L('Idea 状态', 'Idea status')}: ${idea.status}` : ''
+            idea.status ? `${L('Idea 状态', 'Idea status')}: ${ideaStatusLabel(idea.status)}` : ''
           ].filter(Boolean);
-          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n') });
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n').slice(0, 9800) });
           const message = L(`已从 Idea「${title}」创建任务，可在任务看板中跟进。`, `Created a task from idea “${title}”; track it on the task board.`);
           setIdeaNotice(message); showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea-task', detail: title }, ...previous].slice(0, 80));
