@@ -428,7 +428,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-ann-add { min-height:32px; padding:6px 12px; font-size:12px; }
       .rs-notes-list { margin-top:13px; display:flex; flex-direction:column; gap:8px; max-height:360px; overflow:auto; padding-right:2px; }
       .rs-empty { padding:11px 12px; border:1px dashed var(--rs-border, rgba(127,127,127,.26)); border-radius:10px; font-size:11px; line-height:1.65; color:var(--rs-muted, #aab4c0); }
-      .rs-note-item { position:relative; padding:9px 30px 9px 11px; border-radius:9px; background:var(--rs-surface2, rgba(127,127,127,.08)); border-left:3px solid var(--rs-note-color, #f4d35e); box-shadow:inset 0 0 0 1px var(--rs-note-soft, transparent); }
+      .rs-note-item { position:relative; padding:9px 30px 9px 11px; border-radius:9px; background:var(--rs-surface2, rgba(127,127,127,.08)); border-left:3px solid var(--rs-note-color, #f4d35e); box-shadow:inset 0 0 0 1px var(--rs-note-soft, transparent); transition:transform .2s ease, box-shadow .2s ease; }
+      .rs-note-item:hover { transform:translateY(-1px); box-shadow:inset 0 0 0 1px var(--rs-note-soft, var(--rs-border, rgba(127,127,127,.22))), 0 8px 18px var(--rs-shadow, rgba(0,0,0,.14)); }
+      @media (prefers-reduced-motion:reduce) { .rs-note-item:hover { transform:none; } }
       .rs-note-quote { font-size:11px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
       .rs-note-comment { margin-top:4px; padding-top:4px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; white-space:pre-wrap; }
       .rs-note-time { display:block; margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; opacity:.76; }
@@ -779,6 +781,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
       .rs-reader-actions .rs-btn { min-height:31px; padding:6px 11px; font-size:11px; }
       .rs-doc { margin-top:14px; padding:20px 22px; min-height:380px; max-height:610px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-text, inherit); font-family:ui-serif, Georgia, "Noto Serif SC", "Songti SC", serif; font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word; user-select:text; }
+      .rs-doc::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
       .rs-pdf-frame { display:block; width:100%; height:610px; margin-top:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04); }
       .rs-pdf-interactive { margin-top:14px; max-height:680px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; padding:8px; }
@@ -795,6 +798,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-pdf-word::selection { color:transparent; background:rgba(109,184,255,.4); }
       .rs-pdf-highlight { position:absolute; z-index:1; border-radius:2px; pointer-events:none; mix-blend-mode:multiply; }
       .rs-reader-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-reader-progress-track { position:relative; height:5px; margin:10px 0 2px; border-radius:999px; overflow:hidden; background:var(--rs-chip, rgba(127,127,127,.14)); box-shadow:inset 0 0 0 1px var(--rs-border, rgba(127,127,127,.18)); }
+      .rs-reader-progress-fill { position:relative; height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 0 14px var(--rs-glow1, rgba(84,139,255,.2)); transition:width .45s cubic-bezier(.22,.8,.3,1); animation:rs-title-flow 4s linear infinite; }
+      .rs-reader-progress-fill::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.4) 46%, transparent 68%); transform:translateX(-120%); animation:rs-bar-shimmer 4.6s ease-in-out infinite; }
+      @media (prefers-reduced-motion:reduce) { .rs-reader-progress-fill, .rs-reader-progress-fill::after { animation:none !important; transition:none !important; } .rs-reader-progress-fill::after { opacity:0; } }
       .rs-export-notice { margin-top:10px; padding:7px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-side-tabs { display:flex; gap:5px; margin-bottom:10px; padding:3px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); }
       .rs-side-tab { flex:1; padding:7px 8px; border:0; border-radius:8px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:11px; cursor:pointer; }
@@ -3879,6 +3886,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
         readerHead || h('div', { className: 'rs-reader-head' }, h('h2', null, L('选择一篇论文开始阅读', 'Pick a paper to start reading'))),
         readerStatus,
+        readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null,
         libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status' }, libExportNotice) : null,
         selectedPaper ? h('div', { className: 'rs-reader-foot' },
           h('span', null, selectedPaper.attachments?.some(item => item.kind === 'pdf') ? L('原始 PDF 已原样保存 · 可随时切换原版', 'Original PDF stored intact') : L('未保存原始 PDF', 'No original PDF stored')),
