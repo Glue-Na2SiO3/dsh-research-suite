@@ -684,6 +684,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-filter-select { width:100%; min-width:0; box-sizing:border-box; padding:6px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:10px; outline:none; transition:border-color .18s ease, box-shadow .18s ease, background .18s ease; }
       .rs-filter-select:hover { border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); }
       .rs-filter-select:focus { border-color:var(--rs-accent, #6db8ff); background:var(--rs-surface, var(--rs-bg, transparent)); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.1)), 0 0 16px var(--rs-glow1, rgba(84,139,255,.07)); }
+      .rs-filter-grid .rs-filter-select.is-active { border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.08)); }
       .rs-filter-favorite { align-self:end; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:29px; padding:5px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:10px; cursor:pointer; transition:color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease; }
       .rs-filter-favorite:hover { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); transform:translateY(-1px); }
       .rs-filter-favorite.is-active { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
@@ -1374,6 +1375,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libCollectionFilter, setLibCollectionFilter] = React.useState('');
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
+      const [libSortMode, setLibSortMode] = React.useState('default');
       const [libExportNotice, setLibExportNotice] = React.useState('');
       const [reviewList, setReviewList] = React.useState([]);
       const [reviewStatus, setReviewStatus] = React.useState('idle');
@@ -3432,7 +3434,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         [libStats?.annotations ?? 0, L('批注', 'Annotations')],
       ];
       const statsView = h('div', { className: 'rs-lib-stats' }, ...statItems.map((item, index) => h('span', { className: 'rs-lib-stat', key: index }, h('b', null, String(item[0])), item[1])));
-      const paperItems = papers.map(paper => h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id) },
+      const sortedPapers = libSortMode === 'year-desc' ? [...papers].sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''))) : libSortMode === 'title' ? [...papers].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))) : papers;
+      const paperItems = sortedPapers.map(paper => h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id) },
         h('div', { className: 'rs-lib-item-title' }, paper.title),
         h('div', { className: 'rs-lib-item-meta' }, `${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`),
         h('div', { className: 'rs-badge-row' },
@@ -3468,7 +3471,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('select', { className: 'rs-filter-select', value: libTagFilter, 'aria-label': L('按标签筛选', 'Filter by tag'), onChange: event => changeFilter(setLibTagFilter, event.target.value) },
             h('option', { value: '' }, L('全部标签', 'All tags')),
             ...tagOptions.map(item => h('option', { key: item.tag, value: item.tag }, `${item.tag} (${item.count})`)))),
-        hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('清除全部筛选', 'Clear all filters')) : null);
+        h('label', { className: 'rs-filter-field rs-filter-wide' }, h('span', { className: 'rs-filter-label' }, L('排序方式', 'Sort by')), h('select', { className: `rs-filter-select${libSortMode !== 'default' ? ' is-active' : ''}`, value: libSortMode, 'aria-label': L('排序文献', 'Sort papers'), onChange: event => setLibSortMode(event.target.value) }, ...[['default', L('默认顺序', 'Default order')], ['year-desc', L('年份新到旧', 'Newest year first')], ['title', L('标题 A–Z', 'Title A–Z')]].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
++        hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('清除全部筛选', 'Clear all filters')) : null);
       const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(libQuery || '')}`;
       const cnkiUrl = `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(libQuery || '')}`;
       const webProviderOptions = [
