@@ -578,6 +578,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-examples p { margin:0 0 10px; font-size:12px; color:var(--rs-muted, #aab4c0); }
       .rs-example { display:block; width:100%; text-align:left; margin:6px 0; padding:10px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.2)); border-radius:9px; background:transparent; color:var(--rs-text, inherit); font:inherit; font-size:12px; line-height:1.55; cursor:default; }
       .rs-annotations { position:sticky; top:16px; margin-top:18px; padding:16px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 16px 44px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(12px); animation:rs-rise .5s .1s ease both; }
+      .rs-annotations:focus-within, .rs-figure-panel:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 16px 40px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-ann-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
       .rs-ann-title { margin:0; font-size:14px; font-weight:650; }
       .rs-ann-sub { margin:4px 0 0; color:var(--rs-muted, #aab4c0); font-size:11px; }
