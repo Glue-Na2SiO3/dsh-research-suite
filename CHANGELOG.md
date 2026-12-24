@@ -123,6 +123,9 @@
 - Added disabled/transition/hover-glow polish for idea and task actions,
   a CSS chevron affordance for actionable recent activity (touch and reduced-
   motion safe), dashboard loading pulse, and richer paper-card copy tooltips.
+- Final polish: smooth box-shadow transitions for research buttons and
+  color transitions for chip actions, plus explicit polite live-region
+  announcements for reader export/copy feedback and task/idea board notices.
 
 ## 0.57.0 — 2026-12-23
 
