@@ -456,6 +456,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-overlay :is(input, textarea, select):focus-visible { outline:2px solid var(--rs-accent, #6db8ff) !important; outline-offset:2px !important; }
       .rs-skip-link { position:fixed; top:-70px; left:12px; z-index:2147483647; padding:8px 12px; border:1px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 8px 24px var(--rs-shadow, rgba(0,0,0,.3)); font-size:12px; text-decoration:none; transition:top .18s ease; }
       .rs-skip-link:focus { top:12px; outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
+      .rs-overlay main:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:-2px; }
       .rs-idea-board-shell { padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
       .rs-task-board-shell:focus-within, .rs-idea-board-shell:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 18px 44px var(--rs-glow1, rgba(84,139,255,.14)); }
       .rs-idea-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); align-items:start; gap:12px; margin-top:14px; }
