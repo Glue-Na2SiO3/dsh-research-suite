@@ -948,6 +948,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-figure-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; margin-top:10px; }
       .rs-figure-card { padding:9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, rgba(127,127,127,.05)); min-width:0; overflow:hidden; animation:rs-rise .34s ease backwards; transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
       .rs-figure-card:hover { transform:translateY(-3px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 12px 28px var(--rs-glow1, rgba(84,139,255,.14)), 0 8px 20px var(--rs-shadow, rgba(0,0,0,.14)); }
+      .rs-figure-card:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 12px 28px var(--rs-glow1, rgba(84,139,255,.14)); }
       .rs-figure-img { display:block; width:100%; height:130px; object-fit:contain; border-radius:8px; background:#fff; transition:transform .35s ease, filter .25s ease; }
       .rs-figure-card:hover .rs-figure-img { transform:scale(1.03); filter:saturate(1.06); }
       .rs-figure-nofig { display:grid; place-items:center; height:130px; border-radius:8px; background:var(--rs-chip, rgba(109,184,255,.08)); color:var(--rs-muted, #aab4c0); font-size:10px; }
