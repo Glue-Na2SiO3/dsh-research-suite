@@ -411,6 +411,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-entity.rs-deadline-soon { border-left:3px solid #f0b35e; }
       .rs-entity.rs-deadline-overdue .rs-entity-meta { color:#ff9e9e; }
       .rs-entity.rs-deadline-today .rs-entity-meta, .rs-entity.rs-deadline-soon .rs-entity-meta { color:#ffd28f; }
+      .rs-submission-chip { border-left-width:3px; }
+      .rs-submission-preparing, .rs-submission-ready { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-submission-submitted { border-left-color:var(--rs-accent, #6db8ff); color:var(--rs-accent, #6db8ff); }
+      .rs-submission-accepted { border-left-color:#6fc69d; color:#6fc69d; }
+      .rs-submission-rejected, .rs-submission-withdrawn { border-left-color:#e37272; color:#ff9e9e; }
+      .rs-submission-revise { border-left-color:#f0b35e; color:#f0b35e; }
       .rs-chip-btn.rs-deadline-overdue { border-color:#e37272; background:rgba(227,114,114,.08); color:#ff9e9e; }
       .rs-chip-btn.rs-deadline-today { border-color:#f0b35e; background:rgba(240,179,94,.1); color:#ffd28f; }
       .rs-chip-btn.rs-deadline-soon { border-color:#f0b35e; color:#ffd28f; }
@@ -5217,7 +5223,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const submissionDetailWorkbench = submissionList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('投稿清单与审稿回复', 'Submission checklist & reviewer replies') },
         h('h2', null, L('投稿清单与审稿回复', 'Submission checklist & reviewer replies')),
         h('p', null, L('选择投稿记录后更新状态、勾选报告清单、记录审稿意见与逐条回复，并可一键构建投稿包（需要该投稿关联最新手稿导出）。', 'Choose a submission to update status, tick reporting checklist items, record reviewer comments/replies and build a submission package (requires a linked manuscript export).')),
-        h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => { const deadline = projectDeadlineBadge(item); return h('button', { type: 'button', key: item.id, className: `rs-chip-btn${deadline ? ` rs-deadline-${deadline.tone}` : ''}`, disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${item.status || 'preparing'}${deadline ? ` · ${deadline.label}` : ''}`); })),
+        h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => { const deadline = projectDeadlineBadge(item); return h('button', { type: 'button', key: item.id, className: `rs-chip-btn rs-submission-chip rs-submission-${String(item.status || 'preparing').replace(/[^a-z_]/gi, '').toLowerCase() || 'preparing'}${deadline ? ` rs-deadline-${deadline.tone}` : ''}`, disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${item.status || 'preparing'}${deadline ? ` · ${deadline.label}` : ''}`); })),
         submissionDetail ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-actions' },
             h('strong', null, submissionDetail.title),
