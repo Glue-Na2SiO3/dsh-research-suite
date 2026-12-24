@@ -472,6 +472,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-metric-fill { height:100%; border-radius:inherit; background:#b69cff; }
       .rs-idea-metric b { text-align:right; color:var(--rs-text, inherit); }
       .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
+      .rs-idea-recommend-prioritize { color:#6fc69d; }
+      .rs-idea-recommend-explore { color:#57c7d4; }
+      .rs-idea-recommend-park { color:#f0b35e; }
+      .rs-idea-recommend-park-or-de-risk { color:#ff9e9e; }
       .rs-idea-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
       .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-idea-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
@@ -5488,7 +5492,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
-          idea.recommendation && idea.recommendation !== 'unscored' ? h('div', { className: 'rs-idea-recommend' }, `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}`) : null,
+          idea.recommendation && idea.recommendation !== 'unscored' ? h('div', { className: `rs-idea-recommend rs-idea-recommend-${String(idea.recommendation).replace(/[^a-z-]/gi, '').toLowerCase()}` }, `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}`) : null,
           (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, ideaList.length ? L('没有匹配的 Idea。', 'No matching ideas.') : L('还没有 Idea。在对话里用 research_idea create 保存问题、假设、方法、所需数据与风险，再用 research_idea score 评分。', 'No ideas yet. Use research_idea create in the conversation, then score with research_idea score.')));
       const logKindOptions = ['note', 'decision', 'experiment', 'reading', 'meeting', 'idea', 'todo', 'result', 'error'];
       const claimStatusOptions = ['hypothesis', 'supported', 'contested', 'refuted'];
