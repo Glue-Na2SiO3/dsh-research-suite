@@ -1230,6 +1230,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-reader-meta { margin-top:7px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
       .rs-reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
       .rs-reader-actions .rs-btn { min-height:31px; padding:6px 11px; font-size:11px; }
+      .rs-reader-find { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:10px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-surface, rgba(127,127,127,.05)); }
+      .rs-reader-find .rs-task-search { flex:1 1 180px; width:auto; min-width:0; }
+      .rs-reader-find-count { color:var(--rs-muted, #aab4c0); font-size:10px; }
+      .rs-reader-find .rs-btn { min-height:28px; padding:5px 8px; font-size:10px; }
+      .rs-reader-match { padding:0 .12em; border-radius:2px; background:rgba(244,211,94,.42); color:inherit; box-shadow:0 0 0 1px rgba(244,211,94,.32); }
       .rs-paper-compare { margin-top:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; padding:10px 12px; background:var(--rs-surface, rgba(127,127,127,.045)); animation:rs-rise .26s ease both; transition:border-color .2s ease, box-shadow .2s ease; }
       .rs-paper-compare:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.1)), 0 10px 26px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-paper-compare-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px; }
@@ -1703,6 +1708,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [readerLoading, setReaderLoading] = React.useState(false);
       const [readerError, setReaderError] = React.useState('');
       const [readerFormat, setReaderFormat] = React.useState('text');
+      const [readerSearch, setReaderSearch] = React.useState('');
       const [readerFontSize, setReaderFontSize] = React.useState(() => { const value = Number(readStored(FONT_KEY, '15')); return Number.isFinite(value) ? Math.min(22, Math.max(12, Math.round(value))) : 15; });
       const [pdfUrl, setPdfUrl] = React.useState('');
       const [pdfStatus, setPdfStatus] = React.useState('idle');
@@ -4561,6 +4567,32 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         fileImportRow,
         filterControls,
         h('div', { className: 'rs-lib-list', 'aria-busy': libStatus === 'loading' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
+      const readerSearchTerm = readerSearch.trim();
+      const readerSearchLower = readerSearchTerm.toLowerCase();
+      const readerSearchMatches = [];
+      if (reader && reader.hasText && readerSearchLower) {
+        const readerHaystack = String(reader.text || '').toLowerCase();
+        let matchFrom = 0;
+        while (matchFrom < readerHaystack.length) {
+          const found = readerHaystack.indexOf(readerSearchLower, matchFrom);
+          if (found < 0) break;
+          readerSearchMatches.push(found);
+          matchFrom = found + readerSearchLower.length;
+        }
+      }
+      const readerTextContent = reader && reader.hasText
+        ? (!readerSearchLower ? reader.text : (() => {
+          const sourceText = String(reader.text || '');
+          const parts = []; let cursor = 0;
+          readerSearchMatches.forEach((position, index) => {
+            if (position > cursor) parts.push(sourceText.slice(cursor, position));
+            parts.push(h('mark', { key: `reader-match-${index}`, className: 'rs-reader-match' }, sourceText.slice(position, position + readerSearchLower.length)));
+            cursor = position + readerSearchLower.length;
+          });
+          if (cursor < sourceText.length) parts.push(sourceText.slice(cursor));
+          return parts;
+        })())
+        : '';
       const textReader = readerLoading
         ? h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite' }, L('正在打开全文…', 'Opening full text…'))
         : readerError
@@ -4568,7 +4600,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           : !selectedPaper
             ? h('div', { className: 'rs-doc-empty' }, L('从左侧选择一篇论文，开始精读、做笔记与批注。', 'Choose a paper on the left to read, take notes and annotate.'))
             : reader && reader.hasText
-          ? h('div', { className: 'rs-doc', style: { fontSize: `${readerFontSize}px` }, 'aria-label': L('论文正文', 'Paper text') }, reader.text)
+          ? h('div', { className: 'rs-doc', style: { fontSize: `${readerFontSize}px` }, 'aria-label': L('论文正文', 'Paper text') }, readerTextContent)
               : h('div', { className: 'rs-doc-empty' }, (reader && reader.note) || L('此文献还没有文本索引。先调用 research_download（indexText=true）或强制重试。', 'No text index yet. Call research_download with indexText=true or force a retry.'));
       const interactivePdfView = readerFormat === 'pdf-interactive'
         ? pdfPageStatus === 'error'
@@ -4670,10 +4702,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('section', null, h('h4', null, comparedPaper.title), h('p', null, paperCompareLoading ? L('正在加载摘要…', 'Loading abstract…') : (compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.'))))) : null,
         comparedPaper ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: paperCompareLoading, onClick: async () => { try { const copied = await copyTextOrDownload(compareMarkdown, 'paper-comparison.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制论文对比表。', 'Paper comparison copied.') : L('已下载 paper-comparison.md。', 'Downloaded paper-comparison.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制对比表', 'Copy comparison'))) : null
       ) : null;
+      const readerFindBar = selectedPaper && readerFormat === 'text' && reader && reader.hasText ? h('div', { className: 'rs-reader-find', role: 'search', 'aria-label': L('当前文本窗口查找', 'Search loaded text window') },
+        h('input', { type: 'search', className: 'rs-task-search', value: readerSearch, placeholder: L('在当前窗口查找…', 'Find in current window…'), 'aria-label': L('在当前文本窗口查找', 'Find in loaded text window'), onChange: event => setReaderSearch(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setReaderSearch(''); } }),
+        h('span', { className: 'rs-reader-find-count', role: 'status', 'aria-live': 'polite' }, readerSearchLower ? `${readerSearchMatches.length} ${L('处匹配', 'matches')} · ${L('本窗口', 'this window')}` : L('在当前已加载文本中查找', 'Search the loaded text window')),
+        readerSearch ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderSearch('') }, L('清除', 'Clear')) : null
+      ) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane', 'aria-label': L('论文阅读器', 'Paper reader'), 'aria-busy': readerLoading || pdfStatus === 'loading' || pdfPageStatus === 'loading' || bridgeBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
         readerHead || h('div', { className: 'rs-reader-head' }, h('h2', null, L('选择一篇论文开始阅读', 'Pick a paper to start reading'))),
         paperComparePanel,
+        readerFindBar,
         readerStatus,
         readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null,
         libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status', 'aria-live': 'polite' }, libExportNotice) : null,
