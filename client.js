@@ -455,6 +455,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-overlay :is(button, a, summary, [role="button"]):focus-visible { outline:2px solid var(--rs-accent, #6db8ff) !important; outline-offset:2px !important; box-shadow:0 0 0 4px var(--rs-chip, rgba(109,184,255,.12)), 0 0 22px var(--rs-glow1, rgba(84,139,255,.16)); }
       .rs-overlay :is(input, textarea, select):focus-visible { outline:2px solid var(--rs-accent, #6db8ff) !important; outline-offset:2px !important; }
       .rs-idea-board-shell { padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-task-board-shell:focus-within, .rs-idea-board-shell:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 18px 44px var(--rs-glow1, rgba(84,139,255,.14)); }
       .rs-idea-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); align-items:start; gap:12px; margin-top:14px; }
       .rs-idea-card { min-width:0; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-bg, rgba(127,127,127,.05)); transition:transform .18s ease, box-shadow .18s ease; }
       .rs-idea-card:hover { transform:translateY(-2px); box-shadow:0 10px 28px var(--rs-shadow, rgba(0,0,0,.16)); }
