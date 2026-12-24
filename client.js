@@ -722,6 +722,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-clean-result { border-left-color:var(--rs-accent2, #7be6ce); }
       .rs-stats-result > strong, .rs-profile-result > strong, .rs-clean-result > strong { display:block; margin-bottom:5px; color:var(--rs-accent, #6db8ff); font-size:12px; }
       .rs-profile-result > strong, .rs-clean-result > strong { color:var(--rs-accent2, #7be6ce); }
+      .rs-snapshot-preview { border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(150deg, var(--rs-surface, rgba(127,127,127,.05)), var(--rs-chip, rgba(109,184,255,.06)) 130%); }
+      .rs-snapshot-preview > h2 { color:var(--rs-accent2, #7be6ce); }
+      .rs-snapshot-counts { border:1px solid var(--rs-border, rgba(127,127,127,.22)); }
+      .rs-snapshot-delta { padding:7px 9px; border-left:3px solid var(--rs-borderStrong, rgba(127,127,127,.4)); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-snapshot-delta.is-positive { border-left-color:var(--rs-accent2, #7be6ce); background:linear-gradient(120deg, var(--rs-chip, rgba(109,184,255,.1)), transparent); }
+      .rs-snapshot-delta.is-negative { border-left-color:#f0b35e; background:rgba(240,179,94,.07); }
+      .rs-snapshot-delta.is-equal { border-left-color:var(--rs-border, rgba(127,127,127,.24)); }
+      .rs-snapshot-delta:hover { transform:translateX(2px); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.07)); }
+      @media (prefers-reduced-motion:reduce) { .rs-snapshot-delta:hover { transform:none; } }
       .rs-data-profile-columns { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:6px; margin-top:8px; }
       .rs-data-profile-columns .rs-writing-check { padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .28s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
       .rs-data-profile-columns .rs-writing-check:nth-child(2) { animation-delay:.04s; }
@@ -5885,11 +5894,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ['home', L('总览', 'Overview')], ['library', L('文献与阅读', 'Literature & reading')], ['data', L('数据与实验', 'Data & experiments')], ['writing', L('写作与投稿', 'Writing & submission')],
         ['projects', L('项目与证据', 'Projects & evidence')], ['communication', L('汇报与申报', 'Talks & proposals')], ['integrity', L('科研规范', 'Integrity')],
       ];
-      const snapshotPreviewPanel = snapshotPreview ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('快照预览', 'Snapshot preview') },
+      const snapshotPreviewPanel = snapshotPreview ? h('section', { className: 'rs-writing-workbench rs-snapshot-preview', 'aria-label': L('快照预览', 'Snapshot preview') },
         h('h2', null, `${L('快照预览', 'Snapshot preview')}：${snapshotPreview.name}`),
         h('p', null, `${L('导出时间', 'Exported')}: ${snapshotPreview.exportedAt || '—'} · ${L('格式', 'Format')}: ${snapshotPreview.format || '—'} · ${L('记录总数', 'Total records')}: ${snapshotPreview.total}。${L('仅预览，不会修改当前工作区。', 'Preview only; the current workspace is not modified.')}`),
-        h('div', { className: 'rs-writing-checks' },
-          ...Object.entries(snapshotPreview.counts).filter(([, count]) => count > 0).map(([key, count]) => { const currentCount = Array.isArray(records?.[key]) ? records[key].length : 0; const delta = count - currentCount; return h('div', { className: 'rs-writing-check', key: `snapshot-count-${key}` }, `${key}: ${count} ${L('快照', 'snapshot')} / ${currentCount} ${L('当前', 'current')}${delta ? ` (${delta > 0 ? '+' : ''}${delta})` : ''}`); }),
+        h('div', { className: 'rs-writing-checks rs-snapshot-counts' },
+          ...Object.entries(snapshotPreview.counts).filter(([, count]) => count > 0).map(([key, count]) => { const currentCount = Array.isArray(records?.[key]) ? records[key].length : 0; const delta = count - currentCount; return h('div', { className: `rs-writing-check rs-snapshot-delta ${delta > 0 ? 'is-positive' : delta < 0 ? 'is-negative' : 'is-equal'}`, key: `snapshot-count-${key}` }, `${key}: ${count} ${L('快照', 'snapshot')} / ${currentCount} ${L('当前', 'current')}${delta ? ` (${delta > 0 ? '+' : ''}${delta})` : ''}`); }),
           h('div', { className: 'rs-writing-check' }, L('仅比较数量，不会修改当前工作区。', 'Counts are compared only; the current workspace is not modified.')),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => setSnapshotPreview(null) }, L('清除预览', 'Clear preview'))))) : snapshotError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, snapshotError) : null;
       const homeView = h(React.Fragment, null, hero, dashboardView, snapshotPreviewPanel, layout);
