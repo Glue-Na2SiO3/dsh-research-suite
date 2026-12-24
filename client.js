@@ -486,6 +486,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-overlay input, .rs-overlay textarea { caret-color:var(--rs-accent, #6db8ff); }
       .rs-overlay input::placeholder, .rs-overlay textarea::placeholder { color:var(--rs-muted, #aab4c0); opacity:.72; }
       .rs-overlay input[type="checkbox"], .rs-overlay input[type="radio"] { accent-color:var(--rs-accent, #6db8ff); }
+      .rs-overlay :where(p, li, strong, em, code, pre, h1, h2, h3, blockquote)::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
       @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rs-overlay .rs-card, .rs-overlay .rs-palette-panel, .rs-overlay .rs-chart-panel, .rs-overlay .rs-dashboard-card { background:var(--rs-surface, #18202b); } }
       @keyframes rs-toast-in { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
       .rs-toast { position:fixed; right:26px; bottom:26px; z-index:60; display:flex; align-items:flex-start; gap:9px; max-width:min(360px, calc(100vw - 40px)); padding:11px 15px 13px; overflow:hidden; border:1px solid var(--rs-accent, #7d9fc4); border-radius:12px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 16px 40px var(--rs-shadow, rgba(0,0,0,.28)), 0 0 28px var(--rs-glow1, rgba(84,139,255,.1)); backdrop-filter:blur(16px); font-size:12px; line-height:1.55; animation:rs-toast-in .24s ease both; }
