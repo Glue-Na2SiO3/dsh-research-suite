@@ -586,8 +586,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-web-status { margin-top:7px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; }
       .rs-web-error { color:var(--rs-state-error, #ff8eaa); }
       .rs-web-results { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:310px; overflow:auto; }
-      .rs-web-result { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
-      .rs-web-result-title { color:var(--rs-text, inherit); font-size:11px; font-weight:600; line-height:1.45; }
+      .rs-web-result { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); animation:rs-rise .25s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-web-result:hover { transform:translateY(-1px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 18px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-web-result-title { color:var(--rs-text, inherit); font-size:11px; font-weight:600; line-height:1.45; transition:color .18s ease; }
+      .rs-web-result:hover .rs-web-result-title { color:var(--rs-accent, #6db8ff); }
       .rs-web-result-meta, .rs-web-result-snippet { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; }
       .rs-web-result-snippet { font-size:10px; }
       .rs-web-result-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
@@ -722,11 +724,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (prefers-reduced-motion:reduce) { .rs-data-profile-columns .rs-writing-check:hover { transform:none; } }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
-      .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
+      .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); animation:rs-rise .25s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-disc-card.is-downloadable { border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(120deg, var(--rs-chip, rgba(109,184,255,.08)), var(--rs-surface, rgba(127,127,127,.05)) 52%); }
+      .rs-disc-card.is-metadata-only { border-left:3px solid var(--rs-border, rgba(127,127,127,.24)); }
+      .rs-disc-card:hover { transform:translateY(-1px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 18px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-disc-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; flex-wrap:wrap; }
-      .rs-disc-title { color:var(--rs-text, inherit); font-size:11px; font-weight:650; line-height:1.45; }
+      .rs-disc-title { color:var(--rs-text, inherit); font-size:11px; font-weight:650; line-height:1.45; transition:color .18s ease; }
+      .rs-disc-card:hover .rs-disc-title { color:var(--rs-accent, #6db8ff); }
       .rs-disc-badge { flex:0 0 auto; padding:2px 6px; border:1px solid rgba(137,184,176,.45); border-radius:999px; color:var(--rs-accent2, #89b8b0); font-size:8px; white-space:nowrap; }
       .rs-disc-badge.is-muted { border-color:var(--rs-border, rgba(127,127,127,.22)); color:var(--rs-muted, #aab4c0); }
+      .rs-disc-badge:not(.is-muted) { background:var(--rs-chip, rgba(109,184,255,.08)); box-shadow:0 0 12px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-disc-meta { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; }
       .rs-disc-abstract { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
       .rs-disc-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
@@ -735,6 +742,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px; }
       .rs-disc-actions .rs-web-link { flex:0 1 auto; min-height:26px; padding:4px 8px; font-size:9px; }
       .rs-disc-actions .rs-disc-acquire { min-height:26px; padding:4px 9px; font-size:9px; }
+      @media (prefers-reduced-motion:reduce) { .rs-web-result:hover, .rs-disc-card:hover { transform:none; } }
       .rs-file-btn { position:relative; }
       .rs-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
       .rs-rating-row { display:flex; align-items:center; gap:3px; margin-top:8px; }
@@ -3926,7 +3934,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const key = item.id || item.title || `discover-${index}`;
         const categoryName = item.classification && item.classification.primary ? item.classification.primary.name : '';
         const sources = Array.isArray(item.sources) ? item.sources.slice(0, 3) : [];
-        return h('article', { className: 'rs-disc-card', key },
+        return h('article', { className: `rs-disc-card ${item.pdfAvailable ? 'is-downloadable' : 'is-metadata-only'}`, key },
           h('div', { className: 'rs-disc-card-top' }, h('span', { className: 'rs-disc-title' }, item.title || L('未命名结果', 'Untitled result')), h('span', { className: `rs-disc-badge${item.pdfAvailable ? '' : ' is-muted'}` }, item.pdfAvailable ? L('PDF 可下载', 'PDF available') : L('仅题录', 'Metadata only'))),
           h('div', { className: 'rs-disc-meta' }, [item.year, (item.authors || []).slice(0, 3).join(', '), item.venue].filter(Boolean).join(' · ') || L('元数据待核验', 'Verify metadata')),
           item.abstract ? h('div', { className: 'rs-disc-abstract' }, clip(item.abstract, 280)) : null,
