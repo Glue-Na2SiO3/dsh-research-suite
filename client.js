@@ -2675,12 +2675,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!paper || !paper.title || paperIdeaBusy) return;
         const title = `${L('阅读延伸', 'Reading lead')}: ${String(paper.title).trim()}`.slice(0, 500);
         const duplicate = ideaList.find(idea => String(idea.title || '').trim().toLowerCase() === title.toLowerCase());
-        if (duplicate) { const message = L('Idea 候选看板中已存在同名条目，未重复创建。', 'An idea candidate with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
+        if (duplicate) { setIdeaScoreId(duplicate.id || ''); const message = L('Idea 候选看板中已存在同名条目，未重复创建。', 'An idea candidate with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
         const paperTitle = String(paper.title).trim();
         const question = L(`从《${paperTitle}》出发，有哪些可验证的延伸、改进或反驳？`, `Starting from “${paperTitle}”, what testable extension, improvement or challenge follows?`).slice(0, 1800);
         setPaperIdeaBusy(true);
         try {
-          await callBridge('workspace.ideaAdd', { title, question, hypothesis: '', method: '' });
+          const created = await callBridge('workspace.ideaAdd', { title, question, hypothesis: '', method: '' });
+          if (created && created.idea && created.idea.id) setIdeaScoreId(created.idea.id);
           const message = L('已将这篇论文转为 Idea 候选，可到 Idea 看板评分与跟进。', 'Converted this paper into an idea candidate; score and track it in the Idea board.');
           setIdeaNotice(message); showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-idea', detail: title }, ...previous].slice(0, 80));
