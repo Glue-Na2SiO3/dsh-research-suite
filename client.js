@@ -492,7 +492,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-overlay :where(p, li, strong, em, code, pre, h1, h2, h3, blockquote)::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
       @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rs-overlay .rs-card, .rs-overlay .rs-palette-panel, .rs-overlay .rs-chart-panel, .rs-overlay .rs-dashboard-card { background:var(--rs-surface, #18202b); } }
       @keyframes rs-toast-in { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
-      .rs-toast { position:fixed; right:26px; bottom:26px; z-index:60; display:flex; align-items:flex-start; gap:9px; max-width:min(360px, calc(100vw - 40px)); padding:11px 15px 13px; overflow:hidden; border:1px solid var(--rs-accent, #7d9fc4); border-radius:12px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 16px 40px var(--rs-shadow, rgba(0,0,0,.28)), 0 0 28px var(--rs-glow1, rgba(84,139,255,.1)); backdrop-filter:blur(16px); font-size:12px; line-height:1.55; animation:rs-toast-in .24s ease both; }
+      .rs-toast { position:fixed; right:26px; bottom:26px; z-index:60; display:flex; align-items:flex-start; gap:9px; max-width:min(360px, calc(100vw - 40px)); padding:11px 15px 13px; overflow:hidden; border:1px solid var(--rs-accent, #7d9fc4); border-radius:12px; background:var(--rs-surface, #18202b); color:var(--rs-text, #edf2f7); box-shadow:0 16px 40px var(--rs-shadow, rgba(0,0,0,.28)), 0 0 28px var(--rs-glow1, rgba(84,139,255,.1)); backdrop-filter:blur(16px); font-size:12px; line-height:1.55; cursor:pointer; transition:filter .18s ease, border-color .18s ease; animation:rs-toast-in .24s ease both; }
+      .rs-toast:hover { filter:brightness(1.05); }
       .rs-toast::before { content:""; flex:0 0 auto; width:8px; height:8px; margin-top:5px; border-radius:50%; background:linear-gradient(135deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); box-shadow:0 0 0 4px var(--rs-chip, rgba(109,184,255,.12)), 0 0 16px var(--rs-glow1, rgba(84,139,255,.28)); animation:rs-toast-pulse 2.4s ease-in-out infinite; }
       .rs-toast::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:2px; transform-origin:0 50%; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); opacity:.85; animation:rs-toast-life 3.2s linear both; }
       .rs-toast[data-tone="error"] { border-color:#e37272; color:#ffd6d6; box-shadow:0 16px 40px var(--rs-shadow, rgba(0,0,0,.28)), 0 0 28px rgba(227,114,114,.16); }
@@ -1553,13 +1554,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (quickNavOpen) setQuickNavOpen(false);
           else if (paletteOpen) setPaletteOpen(false);
           else if (settingsOpen) setSettingsOpen(false);
+          else if (toast) setToast(null);
           else store.set(false);
         }
         };
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store]);
+      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -6057,7 +6059,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views'), onKeyDown: onViewTabKeyDown },
         ...viewTabs.map(item => h('button', { key: item[0], type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
-      const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone }, toast.message) : null;
+      const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'data-tone': toast.tone, title: L('点击关闭通知', 'Click to dismiss'), onClick: () => setToast(null) }, toast.message) : null;
       return h('div', { className: compactMode ? 'rs-overlay rs-compact' : 'rs-overlay', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onMouseMove: event => { if (prefersReducedMotion()) return; const root = rootRef.current; if (!root) return; root.style.setProperty('--rs-pointer-x', `${event.clientX}px`); root.style.setProperty('--rs-pointer-y', `${event.clientY}px`); }, onMouseLeave: () => { const root = rootRef.current; if (!root) return; root.style.removeProperty('--rs-pointer-x'); root.style.removeProperty('--rs-pointer-y'); }, onScroll: event => { const root = event.currentTarget; const next = root.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); const scrollable = root.scrollHeight - root.clientHeight; root.style.setProperty('--rs-scroll-progress', String(scrollable > 0 ? Math.min(1, root.scrollTop / scrollable) : 0)); } },
         h('style', null, STYLE, COCKPIT_STYLE),
         h('div', { className: 'rs-scroll-progress', 'aria-hidden': 'true' }),
