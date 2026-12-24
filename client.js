@@ -3162,7 +3162,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const activityViewLabel = { home: L('总览', 'Overview'), library: L('文献与阅读', 'Literature & reading'), data: L('数据与实验', 'Data & experiments'), writing: L('写作与投稿', 'Writing & submission'), projects: L('项目与证据', 'Projects & evidence'), communication: L('汇报与申报', 'Talks & proposals'), integrity: L('科研规范', 'Integrity') };
       const activityKindLabel = {
         view: L('视图', 'View'), task: L('任务', 'Task'), 'task-edit': L('编辑任务', 'Edit task'), 'task-status': L('任务状态', 'Task status'), 'task-bulk': L('批量任务', 'Bulk tasks'), 'task-export': L('导出任务', 'Export tasks'),
-        idea: L('Idea', 'Idea'), 'idea-edit': L('编辑 Idea', 'Edit idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'idea-experiment': L('Idea → 实验', 'Idea → experiment'), 'paper-task': L('论文 → 任务', 'Paper → task'), 'paper-idea': L('论文 → Idea', 'Paper → idea'),
+        idea: L('Idea', 'Idea'), 'idea-edit': L('编辑 Idea', 'Edit idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'idea-experiment': L('Idea → 实验', 'Idea → experiment'), 'idea-knowledge': L('Idea → 知识卡', 'Idea → knowledge card'), 'paper-task': L('论文 → 任务', 'Paper → task'), 'paper-idea': L('论文 → Idea', 'Paper → idea'),
         chart: L('图表', 'Chart'), bulk_status: L('批量状态', 'Bulk status'), 'bulk-status': L('批量状态', 'Bulk status'), note: L('笔记', 'Note'), result: L('结果', 'Result'), evidence: L('证据', 'Evidence'), knowledge: L('知识卡', 'Knowledge card'), compare: L('对比', 'Compare'), correlate: L('相关性', 'Correlation'), power: L('功效分析', 'Power analysis'), weekly: L('周报', 'Weekly report'),
         'config-export': L('导出配置', 'Export config'), 'config-import': L('导入配置', 'Import config'), 'activity-export': L('导出动态', 'Export activity')
       };
@@ -3932,6 +3932,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         await callBridge('knowledge.add', { title: title.slice(0, 500), type: 'question', summary, body, question: String(idea.question || '').slice(0, 5000), answer: String(idea.hypothesis || idea.method || '').slice(0, 20000), tags, paperIds: [] });
         if (knowledgeCards !== null || knowledgeGraph !== null) await fetchKnowledgeList();
         const message = L(`已将 Idea 保存为知识卡：${title}`, `Idea saved as a knowledge card: ${title}`);
+        setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea-knowledge', detail: title }, ...previous].slice(0, 80));
         setKnowledgeNotice(message); setIdeaNotice(message); showToast(message);
       });
       const exportKnowledgeNow = (format) => runKnowledgeTask(async () => {
@@ -6661,7 +6662,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           if (input) input.focus({ preventScroll: true });
         }, 420);
       };
-      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'idea-experiment', 'paper-task', 'idea', 'idea-edit', 'idea-score', 'paper-idea'];
+      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'idea-experiment', 'idea-knowledge', 'paper-task', 'idea', 'idea-edit', 'idea-score', 'paper-idea'];
       const openActivityTarget = (item) => {
         if (!item) return;
         const rawDetail = String(item.detail || '').trim();
@@ -6686,6 +6687,11 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             const input = root && root.querySelector('.rs-record-filter');
             if (input) input.focus({ preventScroll: true });
           }, 180);
+          return;
+        }
+        if (item.kind === 'idea-knowledge') {
+          setView('projects'); setKnowledgeTypeFilter(''); setKnowledgeQuery(detail.slice(0, 120));
+          focusQuickWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph'));
           return;
         }
         if (item.kind === 'idea' || item.kind === 'idea-edit' || item.kind === 'idea-score' || item.kind === 'paper-idea') {
