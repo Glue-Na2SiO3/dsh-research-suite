@@ -79,6 +79,15 @@
 - Added broadened touch-mode hover transform resets, reduced-transparency
   fallback, visible keyboard shortcut legends/keycaps, scroll-anchor offsets,
   press feedback and finer active-view/library/dashboard motion.
+- Added `aria-busy` semantics across all research workbenches, task/idea
+  boards, chart/figure panels, library/reader panes and the annotation
+  sidebar, plus `role="status"` + `aria-live` feedback for reader loading.
+- Added a focus-visible skip link to the research main content, labelled main
+  and pane landmarks, ARIA tab ids/aria-controls, and tabpanel
+  aria-labelledby linkage.
+- Added clear-search controls and Escape clearing for library and knowledge
+  searches, copyable selected-paper abstracts, mobile-safe active press
+  feedback, and broader reduced-motion hover resets.
 
 ## 0.57.0 — 2026-12-23
 
