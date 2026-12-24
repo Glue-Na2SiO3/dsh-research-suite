@@ -1180,6 +1180,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [draft, setDraft] = React.useState('');
       const [noteColor, setNoteColor] = React.useState(NOTE_COLORS[0].hex);
       const [view, setView] = React.useState('home');
+      const previousViewRef = React.useRef(view);
+      React.useEffect(() => {
+        if (previousViewRef.current === view) return;
+        previousViewRef.current = view;
+        if (prefersReducedMotion()) return;
+        const main = rootRef.current && typeof rootRef.current.querySelector === 'function' ? rootRef.current.querySelector('main') : null;
+        if (main && typeof main.animate === 'function') main.animate([{ opacity:.55, transform:'translateY(6px)' }, { opacity:1, transform:'translateY(0)' }], { duration:260, easing:'cubic-bezier(.22,.8,.3,1)' });
+      }, [view]);
       const [libQuery, setLibQuery] = React.useState('');
       const [libStatusFilter, setLibStatusFilter] = React.useState('');
       const [libCollectionFilter, setLibCollectionFilter] = React.useState('');
