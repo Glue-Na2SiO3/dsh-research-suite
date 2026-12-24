@@ -374,6 +374,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-design { position:relative; overflow:hidden; padding-bottom:12px; }
       .rs-design::after { content:""; position:absolute; left:0; bottom:0; width:var(--rs-design-progress, 0%); height:3px; max-width:100%; pointer-events:none; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 0 12px var(--rs-glow1, rgba(84,139,255,.18)); transition:width .35s ease; animation:rs-title-flow 6s linear infinite; }
       @media (prefers-reduced-motion:reduce) { .rs-design::after { animation:none !important; transition:none !important; } }
+      .rs-project { border-left-width:3px; }
+      .rs-project-planning { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-project-active { border-left-color:var(--rs-accent, #6db8ff); }
+      .rs-project-paused { border-left-color:#f0b35e; }
+      .rs-project-completed { border-left-color:#6fc69d; }
+      .rs-project-archived { border-left-color:var(--rs-borderStrong, rgba(127,127,127,.4)); border-left-style:dashed; }
+      .rs-project-active .rs-entity-meta { color:var(--rs-accent, #6db8ff); }
+      .rs-project-paused .rs-entity-meta { color:#f0b35e; }
+      .rs-project-completed .rs-entity-meta { color:#6fc69d; }
       .rs-entity.rs-deadline-overdue { border-left:3px solid #e37272; background:linear-gradient(120deg, rgba(227,114,114,.09), transparent 78%); }
       .rs-entity.rs-deadline-today { border-left:3px solid #f0b35e; background:linear-gradient(120deg, rgba(240,179,94,.1), transparent 78%); }
       .rs-entity.rs-deadline-soon { border-left:3px solid #f0b35e; }
@@ -5293,7 +5302,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (diff >= 0 && diff <= 7) return { tone: 'soon', label: `${L('即将截止', 'Due soon')} ${diff}${L('天', 'd')}` };
         return null;
       };
-      const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}${projectDeadlineBadge(item) ? ` · ${projectDeadlineBadge(item).label}` : ''}`, item.question ? clip(item.question, 240) : clip(item.description, 200), null, `rs-deadline-${projectDeadlineBadge(item)?.tone || 'normal'}`), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
+      const projectModule = moduleCard('projects', L('科研项目', 'Projects'), projectList.length, entityList(projectList, (item, index) => entity(`project-${item.id || index}`, item.title, `${item.status || ''} · ${item.targetVenue || L('目标期刊未填', 'venue unset')} · ${item.deadline || L('截止日期未填', 'deadline unset')}${projectDeadlineBadge(item) ? ` · ${projectDeadlineBadge(item).label}` : ''}`, item.question ? clip(item.question, 240) : clip(item.description, 200), null, `rs-project rs-project-${String(item.status || 'planning').replace(/[^a-z_]/gi, '').toLowerCase() || 'planning'} rs-deadline-${projectDeadlineBadge(item)?.tone || 'normal'}`), L('还没有项目。在对话里用 research_project create 开始一个科研项目。', 'No projects yet. Use research_project create in the conversation.')));
       const logModule = moduleCard('logs', L('项目日志', 'Project logs'), logList.length, entityList(logList, (item, index) => entity(`log-${item.id || index}`, item.title || item.kind, `${item.kind || 'note'} · ${shortDate(item.createdAt || item.at)}`, clip(item.content, 220)), L('还没有日志。在对话里用 research_log add 记录阅读、决策、实验与失败。', 'No logs yet. Use research_log add in the conversation.')));
       const claimEvidenceSummary = (claim) => {
         const linked = rawEvidenceList.filter(item => item.claimId === claim.id);
