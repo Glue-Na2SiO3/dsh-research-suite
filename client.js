@@ -5904,7 +5904,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-export', detail: format }, ...previous].slice(0, 80));
       };
       const taskQueryNorm = taskQuery.trim().toLowerCase();
-      const visibleTaskList = taskList.filter(task => (!taskProjectFilter || task.projectId === taskProjectFilter) && (!taskQueryNorm || [task.title, task.owner, task.notes, task.priority, task.status, task.due].join(' ').toLowerCase().includes(taskQueryNorm)));
+      const visibleTaskList = taskList.filter(task => (!taskProjectFilter || task.projectId === taskProjectFilter) && (!taskQueryNorm || [task.title, task.owner, task.notes, task.priority, task.status, task.due, task.projectId ? (rawProjectList.find(item => item.id === task.projectId)?.title || task.projectId) : ''].join(' ').toLowerCase().includes(taskQueryNorm)));
       const visibleTaskDone = visibleTaskList.filter(task => task.status === 'done').length;
       const visibleTaskPct = visibleTaskList.length ? Math.round(visibleTaskDone / visibleTaskList.length * 100) : 0;
       const onTaskComposerKeyDown = (event) => {
