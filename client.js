@@ -4393,7 +4393,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('button', { type: 'button', className: 'rs-btn', onClick: toggleFigureGallery, 'aria-expanded': figurePanelOpen }, L('图库', 'Figure gallery')),
           h('button', { type: 'button', className: 'rs-btn', onClick: openChartWorkbench, 'aria-expanded': chartPanelOpen }, L('图表工作台', 'Chart workbench'))));
       const libraryErrorView = libError ? h('div', { className: 'rs-cockpit-empty', style: { marginTop: '12px', color: 'var(--rs-state-error, var(--rs-accent))' } }, `${L('本地库暂时打不开：', 'Could not load the library: ')}${libError}`) : null;
-      const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery') },
+      const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery'), 'aria-busy': figuresStatus === 'loading' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: downloadFigureManifest }, L('下载 manifest', 'Download manifest')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close')))),
         figuresStatus === 'loading' ? h('div', { className: 'rs-cockpit-empty' }, L('正在载入图库…', 'Loading gallery…')) : null,
         figuresError ? h('div', { className: 'rs-cockpit-empty' }, `${L('图库加载失败：', 'Gallery failed: ')}${figuresError}`) : null,
@@ -4431,7 +4431,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         setChartNotice(L('已应用图表预设；可继续调整变量后生成。', 'Chart preset applied; adjust variables and generate.'));
       };
       const activeChartSource = chartSources.find(item => item.path === chartPath);
-      const chartPanel = chartPanelOpen ? h('section', { className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench') },
+      const chartPanel = chartPanelOpen ? h('section', { className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench'), 'aria-busy': chartBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
         chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running') }, h('span', { className: 'rs-progress-bar' })) : null,
