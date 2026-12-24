@@ -494,6 +494,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-btn:disabled { opacity:.48; cursor:not-allowed; filter:saturate(.65); }
       .rs-overlay button:disabled { cursor:not-allowed; }
       .rs-overlay button:disabled:hover { transform:none !important; }
+      .rs-overlay button { -webkit-user-select:none; user-select:none; touch-action:manipulation; }
       .rs-card:hover, .rs-module-card:hover, .rs-idea-card:hover, .rs-dashboard-card:hover, .rs-gallery-showcase:hover { transform:translateY(-2px); border-color:var(--rs-borderStrong, rgba(138,163,190,.4)); box-shadow:0 16px 34px var(--rs-shadow, rgba(0,0,0,.24)); }
       .rs-btn:focus-visible, .rs-viewtab:focus-visible, .rs-card:focus-visible, .rs-chip-link:focus-visible, .rs-chip-btn:focus-visible, .rs-task-input:focus-visible, .rs-chart-field select:focus-visible, .rs-chart-field input:focus-visible, .rs-note-input:focus-visible, .rs-note-delete:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4); outline-offset:2px; }
       .rs-settings-panel { width:min(430px, calc(100vw - 36px)); max-height:min(74vh, 720px); overflow:auto; right:0; }
