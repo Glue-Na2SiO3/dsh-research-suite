@@ -4253,7 +4253,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('summary', null, L('粘贴题录导入（BibTeX / RIS / RefWorks）', 'Paste records (BibTeX / RIS / RefWorks)')),
         h('textarea', { className: 'rs-task-input', rows: 3, value: recordText, maxLength: 200000, placeholder: L('粘贴题录文本后点击导入；自动解析、入库并分类。', 'Paste record text, then import: parsed, added and auto-classified.'), 'aria-label': L('粘贴题录文本', 'Record text'), onChange: event => setRecordText(event.target.value) }),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bridgeBusy || !recordText.trim(), onClick: importRecordText }, L('导入题录并自动分类', 'Import & auto-classify'))));
-      const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane' },
+      const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane', 'aria-label': L('文献库', 'Paper library'), 'aria-busy': libStatus === 'loading' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
         h('div', { className: 'rs-lib-search-row' },
           h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value) }),
@@ -4344,7 +4344,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           readerFormat === 'text' ? h('span', { className: 'rs-reader-font', role: 'group', 'aria-label': L('正文字号', 'Text size') }, h('span', null, L('字号', 'Text size')), h('button', { type: 'button', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'), h('b', null, String(readerFontSize)), h('button', { type: 'button', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
-      const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane' },
+      const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane', 'aria-label': L('论文阅读器', 'Paper reader'), 'aria-busy': readerLoading || pdfStatus === 'loading' || pdfPageStatus === 'loading' || bridgeBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
         readerHead || h('div', { className: 'rs-reader-head' }, h('h2', null, L('选择一篇论文开始阅读', 'Pick a paper to start reading'))),
         readerStatus,
