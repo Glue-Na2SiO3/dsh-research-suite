@@ -2490,9 +2490,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!selectedId) return;
         const result = await callBridge('library.citation', { paperId: selectedId, style: readerCiteStyle });
         const citation = result.citation || '';
-        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(citation);
-        else triggerDownload('citation.txt', citation, 'text/plain');
-        const message = L(`已复制 ${result.style} 引用。`, `Copied ${result.style} citation.`);
+        const copied = await copyTextOrDownload(citation, 'citation.txt', 'text/plain;charset=utf-8');
+        const message = copied ? L(`已复制 ${result.style} 引用。`, `Copied ${result.style} citation.`) : L(`已下载 citation.txt（${result.style} 引用）。`, `Downloaded citation.txt (${result.style} citation).`);
         setLibExportNotice(message); showToast(message);
       });
       const copySelectedIdentifier = (kind) => withBridge(async () => {
@@ -2500,9 +2499,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const label = kind === 'doi' ? 'DOI' : kind === 'arxiv' ? 'arXiv ID' : 'OA PDF URL';
         const text = String(field || '').trim();
         if (!text) { const message = L(`当前论文没有 ${label}。`, `Current paper has no ${label}.`); showToast(message, 'error'); return; }
-        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
-        else triggerDownload(`${kind}.txt`, text + '\n', 'text/plain');
-        const message = L(`已复制 ${label}。`, `Copied ${label}.`);
+        const copied = await copyTextOrDownload(text, `${kind}.txt`, 'text/plain;charset=utf-8');
+        const message = copied ? L(`已复制 ${label}。`, `Copied ${label}.`) : L(`已下载 ${kind}.txt。`, `Downloaded ${kind}.txt.`);
         setLibExportNotice(message); showToast(message);
       });
       const importRecordText = () => withBridge(async () => {
@@ -2858,6 +2856,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const anchor = document.createElement('a');
         anchor.href = url; anchor.download = filename; anchor.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      const copyTextOrDownload = async (text, filename, mime = 'text/plain;charset=utf-8') => {
+        const value = String(text ?? '');
+        let copied = false;
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(value);
+            copied = true;
+          }
+        } catch (error) { copied = false; }
+        if (!copied) triggerDownload(filename, value.endsWith('\n') ? value : `${value}\n`, mime);
+        return copied;
       };
       const exportCockpitConfig = () => {
         triggerDownload(`research-suite-config-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent: quickNavRecent.slice(0, 6), notes: notes.slice(0, 80) }, null, 2), 'application/json');
