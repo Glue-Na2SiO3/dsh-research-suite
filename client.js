@@ -3184,7 +3184,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           webQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除联网检索词', 'Clear online query'), title: L('清除联网检索词', 'Clear online query'), onClick: () => setWebQuery('') }, '×') : null,
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: webBusy || !webQuery.trim(), onClick: runWebSearch }, webBusy && webStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索', 'Search'))),
         h('div', { className: 'rs-web-status' }, L('谷歌学术无官方免费 API；SerpAPI 需配置 key；网页/镜像与知网可能要求验证码，绝不绕过；也可用上方链接自行检索后导入。', 'Google Scholar has no official free API; SerpAPI needs a key; web/mirror and CNKI may require verification and are never bypassed. You can also open the links above and import.')),
-        webStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status' }, L('联网检索中…', 'Searching online…')) : null,
+        webStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status', role: 'status', 'aria-live': 'polite' }, L('联网检索中…', 'Searching online…')) : null,
         webError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, webError) : null,
         webStatus === 'ready' && !webResults.length ? h('div', { className: 'rs-web-status' }, L('没有结果；试试直接打开链接或更换来源。', 'No results; try opening a link directly or switching source.')) : null,
         webResults.length ? h('div', { className: 'rs-web-results' }, ...webResultCards) : null) : null;
@@ -4246,7 +4246,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         discoverRetryPaperId ? h('button', { type: 'button', className: 'rs-btn rs-disc-retry', disabled: discoverBusy, onClick: retryDiscoveryPdf }, discoverBusy ? L('重试中…', 'Retrying…') : L('重试 PDF 下载', 'Retry PDF download')) : null,
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
         discoverStatus === 'ready' && discoverResults.length ? h('div', { className: 'rs-web-status' }, `${L('显示', 'Showing')} ${visibleDiscoverResults.length} / ${discoverResults.length} ${L('条结果', 'results')} · ${L('排序', 'Sort')}：${discoverSortLabels[discoverSort] || discoverSort}`) : null,
-        discoverStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
+        discoverStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status', role: 'status', 'aria-live': 'polite' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
         discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可调整年份范围、来源筛选，或关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Adjust the year range/source filter or turn off the open-access-only option and retry.')) : null,
         discoverStatus === 'ready' && discoverResults.length && !visibleDiscoverResults.length ? h('div', { className: 'rs-web-status' }, L('当前来源筛选没有结果；切换为“全部来源”。', 'No results in this source; switch to “All sources”.')) : null,
         discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null,
