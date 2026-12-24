@@ -6242,13 +6242,25 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           if (input) input.focus({ preventScroll: true });
         }, 420);
       };
-      const openableActivityKinds = ['view', 'task', 'task-edit', 'idea-task', 'paper-task', 'idea'];
+      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'paper-task', 'idea', 'idea-score'];
       const openActivityTarget = (item) => {
         if (!item) return;
-        const detail = String(item.detail || '').trim();
+        const rawDetail = String(item.detail || '').trim();
         if (item.kind === 'view') { setView(item.detail); return; }
-        if (!detail && item.kind !== 'view') return;
-        if (item.kind === 'idea') {
+        if (!rawDetail) return;
+        let detail = rawDetail;
+        if (item.kind === 'idea-score') {
+          const idea = ideaList.find(candidate => candidate.id === rawDetail.split(/\s+/)[0]);
+          if (!idea) return;
+          detail = String(idea.title || idea.question || '').trim();
+        }
+        if (item.kind === 'task-status') {
+          const task = taskList.find(candidate => candidate.id === rawDetail.split(/\s+/)[0]);
+          if (!task) return;
+          detail = String(task.title || '').trim();
+        }
+        if (!detail) return;
+        if (item.kind === 'idea' || item.kind === 'idea-score') {
           setView('projects'); setIdeaQuery(detail.slice(0, 120));
           focusQuickWorkbench(L('Idea 候选看板', 'Idea candidates'));
           window.setTimeout(() => {
@@ -6258,7 +6270,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           }, 420);
           return;
         }
-        if (['task', 'task-edit', 'idea-task', 'paper-task'].includes(item.kind)) {
+        if (['task', 'task-edit', 'task-status', 'idea-task', 'paper-task'].includes(item.kind)) {
           setView('projects'); setTaskProjectFilter(''); setTaskProjectId(''); setTaskQuery(detail.slice(0, 120));
           focusQuickWorkbench(L('任务看板', 'Task board'));
           window.setTimeout(() => {
