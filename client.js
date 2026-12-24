@@ -5479,6 +5479,25 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         { id: 'done', label: L('完成', 'Done'), action: L('完成', 'Done') },
       ];
       const taskPriorityOptions = [['normal', L('普通', 'Normal')], ['high', L('高', 'High')], ['urgent', L('紧急', 'Urgent')], ['low', L('低', 'Low')]];
+      const copyWorkspaceTask = async (task) => {
+        if (!task) return;
+        const statusText = (taskStatusOptions.find(option => option.id === (task.status || 'todo')) || taskStatusOptions[0]).label;
+        const priorityText = (taskPriorityOptions.find(option => option[0] === (task.priority || 'normal')) || taskPriorityOptions[0])[1];
+        const lines = [
+          `# ${task.title || L('未命名任务', 'Untitled task')}`,
+          `${L('状态', 'Status')}: ${statusText}`,
+          `${L('优先级', 'Priority')}: ${priorityText}`,
+          task.owner ? `${L('负责人', 'Owner')}: ${task.owner}` : '',
+          task.due ? `${L('截止', 'Due')}: ${task.due}` : '',
+          task.notes ? `${L('备注', 'Notes')}: ${task.notes}` : ''
+        ].filter(Boolean);
+        const text = lines.join('\n');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
+          else triggerDownload('task-card.md', text + '\n', 'text/markdown;charset=utf-8');
+          showToast(L('已复制任务卡片。', 'Task card copied.'));
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const exportTaskBoard = (format) => {
         const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
         const mdCell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
@@ -5539,7 +5558,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
               h('div', { className: 'rs-task-card-meta' }, h('span', null, task.owner || L('未指派', 'Unassigned')), task.due ? (() => { const badge = taskDueBadge(task); return h('span', { className: `rs-task-due${badge ? ` rs-task-due-${badge.tone}` : ''}` }, badge ? badge.label : task.due); })() : null, h('span', { className: `rs-task-priority rs-task-priority-${String(task.priority || 'normal').toLowerCase()}` }, task.priority || 'normal')),
               task.notes ? h('div', { className: 'rs-task-card-notes' }, clip(task.notes, 180)) : null,
-              h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, taskQuery.trim() ? L('没有匹配任务', 'No matching tasks') : L('暂无任务', 'No tasks'))]));
+        h('div', { className: 'rs-task-card-actions' }, h('button', { type: 'button', className: 'rs-task-move', 'aria-label': `${L('复制', 'Copy')}: ${task.title}`, title: L('复制任务标题、状态、优先级、负责人、截止日与备注', 'Copy title, status, priority, owner, due date and notes'), onClick: () => copyWorkspaceTask(task) }, L('复制', 'Copy')), h('button', { type: 'button', className: 'rs-task-move', disabled: taskBusy, 'aria-label': `${L('编辑', 'Edit')}: ${task.title}`, onClick: () => startEditingTask(task) }, L('编辑', 'Edit')), ...taskStatusOptions.filter(option => option.id !== (task.status || 'todo')).map(option => h('button', { type: 'button', key: option.id, className: `rs-task-move rs-task-move-${option.id}`, disabled: taskBusy, 'aria-label': `${option.action}: ${task.title}`, onClick: () => setWorkspaceTaskStatus(task.id, option.id) }, option.action))))) : [h('div', { className: 'rs-task-empty', key: 'empty' }, taskQuery.trim() ? L('没有匹配任务', 'No matching tasks') : L('暂无任务', 'No tasks'))]));
         })));
       const ideaMetricDefs = [['novelty', L('新颖性', 'Novelty')], ['impact', L('影响力', 'Impact')], ['feasibility', L('可行性', 'Feasibility')], ['dataReadiness', L('数据就绪', 'Data readiness')], ['risk', L('风险', 'Risk')]];
       const recommendationLabel = { prioritize: L('优先推进', 'Prioritize'), explore: L('值得探索', 'Explore'), park: L('暂缓', 'Park'), 'park-or-de-risk': L('暂缓或先降低风险', 'Park or de-risk'), unscored: L('未评分', 'Unscored') };
