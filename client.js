@@ -3174,11 +3174,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           item.url ? h('a', { className: 'rs-web-link', href: item.url, target: '_blank', rel: 'noreferrer noopener' }, L('打开来源 ↗', 'Open source ↗')) : null,
           item.pdfUrl ? h('a', { className: 'rs-web-link', href: item.pdfUrl, target: '_blank', rel: 'noreferrer noopener' }, 'PDF ↗') : null,
           h('button', { type: 'button', className: 'rs-web-link', disabled: webBusy, onClick: () => importWebResult(item) }, webImportId === (item.id || item.title) ? L('导入中…', 'Importing…') : L('加入文库', 'Add to library')))));
-      const webPanel = webPanelOpen ? h('div', { className: 'rs-web-panel' },
+      const webPanel = webPanelOpen ? h('div', { className: 'rs-web-panel', role: 'region', 'aria-label': L('联网检索', 'Online literature search'), 'aria-busy': webBusy },
         h('div', { className: 'rs-web-controls' },
           h('select', { className: 'rs-filter-select', value: webProvider, 'aria-label': L('联网检索来源', 'Online source'), onChange: event => { setWebProvider(event.target.value); setWebError(''); setWebResults([]); setWebStatus('idle'); } },
             ...webProviderOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
-        h('div', { className: 'rs-web-search' },
+        h('div', { className: 'rs-web-search', role: 'search', 'aria-label': L('联网检索搜索', 'Online search') },
           h('input', { type: 'search', value: webQuery, placeholder: L('输入联网检索词…', 'Enter an online query…'), 'aria-label': L('联网检索词', 'Online query'), onChange: event => setWebQuery(event.target.value), onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); runWebSearch(); } } }),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: webBusy || !webQuery.trim(), onClick: runWebSearch }, webBusy && webStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索', 'Search'))),
         h('div', { className: 'rs-web-status' }, L('谷歌学术无官方免费 API；SerpAPI 需配置 key；网页/镜像与知网可能要求验证码，绝不绕过；也可用上方链接自行检索后导入。', 'Google Scholar has no official free API; SerpAPI needs a key; web/mirror and CNKI may require verification and are never bypassed. You can also open the links above and import.')),
@@ -4226,9 +4226,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-disc-acquire', disabled: discoverBusy, onClick: () => acquireDiscoveryResult(item) }, discoverAcquiringId === key ? L('下载并入库中…', 'Downloading…') : (item.pdfAvailable ? L('下载 PDF 并入库', 'Download PDF & add') : L('加入文献库', 'Add metadata')))));
       });
       const failedDiscoverSources = discoverSources.filter(source => source.status === 'error').map(source => source.name).join(', ');
-      const discoverPanel = h('section', { className: 'rs-discover', 'aria-label': L('文献发现与一键下载', 'Literature discovery and one-click download') },
+      const discoverPanel = h('section', { className: 'rs-discover', 'aria-label': L('文献发现与一键下载', 'Literature discovery and one-click download'), 'aria-busy': discoverBusy },
         h('div', { className: 'rs-discover-title' }, L('文献发现 · 搜索并直接下载 PDF', 'Discover · search and download PDFs')),
-        h('div', { className: 'rs-discover-search' },
+        h('div', { className: 'rs-discover-search', role: 'search', 'aria-label': L('文献发现搜索', 'Literature discovery search') },
           h('input', { type: 'search', value: discoverQuery, maxLength: 500, placeholder: L('输入主题、题名或关键词，回车检索…', 'Enter a topic, title or keywords, then press Enter…'), 'aria-label': L('文献发现检索词', 'Discovery query'), onChange: event => { setDiscoverQuery(event.target.value); setDiscoverLimit(10); setDiscoverSourceFilter(''); }, onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); runDiscovery(); } } }),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: discoverBusy || discoverQuery.trim().length < 2, onClick: () => runDiscovery() }, discoverBusy && discoverStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature'))),
         h('div', { className: 'rs-disc-controls' },
