@@ -531,7 +531,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
     `;
 
     const COCKPIT_STYLE = `
-      .rs-viewtabs { display:inline-flex; gap:4px; margin-top:16px; padding:4px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; background:var(--rs-surface, rgba(127,127,127,.08)); }
+      .rs-viewtabs { position:sticky; top:8px; z-index:15; display:inline-flex; max-width:100%; box-sizing:border-box; gap:4px; margin-top:16px; padding:4px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; background:var(--rs-surface, rgba(127,127,127,.08)); backdrop-filter:blur(14px); box-shadow:0 8px 26px var(--rs-shadow, rgba(0,0,0,.14)); }
       .rs-viewtab { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:999px; padding:8px 17px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:12px; cursor:pointer; transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease; }
       .rs-viewtab:hover { color:var(--rs-text, inherit); background:var(--rs-chip, rgba(109,184,255,.08)); transform:translateY(-1px); }
       .rs-viewtab[aria-selected="true"] { color:#fff; background:linear-gradient(120deg,var(--rs-accent, #6db8ff),var(--rs-accent2, #7be6ce),var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 6px 20px var(--rs-glow1, rgba(109,184,255,.2)); animation:rs-title-flow 9s ease-in-out infinite alternate; }
