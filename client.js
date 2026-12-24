@@ -622,6 +622,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-record-card p { font-size:10px; }
       .rs-record-card .rs-writing-form-grid { grid-template-columns:1fr; }
       .rs-record-card textarea { min-height:76px; }
+      .rs-stats-result, .rs-profile-result, .rs-clean-result { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.1)), transparent 82%); box-shadow:0 8px 24px var(--rs-glow1, rgba(84,139,255,.08)); animation:rs-rise .28s ease backwards; }
+      .rs-profile-result { border-left-color:var(--rs-accent2, #7be6ce); }
+      .rs-clean-result { border-left-color:var(--rs-accent2, #7be6ce); }
+      .rs-stats-result > strong, .rs-profile-result > strong, .rs-clean-result > strong { display:block; margin-bottom:5px; color:var(--rs-accent, #6db8ff); font-size:12px; }
+      .rs-profile-result > strong, .rs-clean-result > strong { color:var(--rs-accent2, #7be6ce); }
+      .rs-data-profile-columns { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:6px; margin-top:8px; }
+      .rs-data-profile-columns .rs-writing-check { padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .28s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-data-profile-columns .rs-writing-check:nth-child(2) { animation-delay:.04s; }
+      .rs-data-profile-columns .rs-writing-check:nth-child(3) { animation-delay:.08s; }
+      .rs-data-profile-columns .rs-writing-check:nth-child(4) { animation-delay:.12s; }
+      .rs-data-profile-columns .rs-writing-check:hover { transform:translateY(-1px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.1)); }
+      @media (prefers-reduced-motion:reduce) { .rs-data-profile-columns .rs-writing-check:hover { transform:none; } }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); }
@@ -4605,7 +4617,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('alpha', 'Alpha')), h('input', { type: 'number', step: 'any', value: statsForm.alpha, onChange: event => setStatsField('alpha', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('目标 power', 'Desired power')), h('input', { type: 'number', step: 'any', value: statsForm.desiredPower, onChange: event => setStatsField('desiredPower', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runPowerCalc }, L('计算功效/样本量', 'Calculate power / n'))))),
-        statsResult ? h('div', { className: 'rs-writing-checks' },
+        statsResult ? h('div', { className: 'rs-writing-checks rs-stats-result' },
           h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsResult.kind}`),
           h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2)),
           h('div', { className: 'rs-writing-actions' },
@@ -4780,7 +4792,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: profileBusy || !profilePath.trim(), onClick: runDataProfileNow }, profileBusy ? L('画像中…', 'Profiling…') : L('运行数据画像', 'Run data profile')),
           h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !statsForm.path.trim(), onClick: () => setProfilePath(statsForm.path) }, L('使用统计工作台路径', 'Use stats path'))),
-        profileResult ? h('div', { className: 'rs-writing-checks' },
+        profileResult ? h('div', { className: 'rs-writing-checks rs-profile-result' },
           h('strong', null, `${L('数据画像', 'Data profile')}: ${profileResult.path || profilePath}`),
           h('div', { className: 'rs-writing-check' }, `${L('行', 'Rows')}: ${profileResult.rows ?? 0} · ${L('列', 'Columns')}: ${profileResult.columns ?? 0} · ${L('重复行', 'Duplicate rows')}: ${profileResult.duplicateRows ?? 0} · ${L('内存', 'Memory')}: ${((Number(profileResult.memoryBytes) || 0) / 1024 / 1024).toFixed(2)} MB`),
           (profileResult.columnProfiles || []).length ? h('div', { className: 'rs-data-profile-columns' }, ...profileResult.columnProfiles.map(column => {
@@ -4809,7 +4821,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: cleanBusy || !cleanForm.path.trim(), onClick: runCleanNow }, cleanBusy ? L('清洗中…', 'Cleaning…') : L('运行数据清洗', 'Run data cleaning')),
           h('button', { type: 'button', className: 'rs-btn', disabled: cleanBusy || !profilePath.trim(), onClick: () => setCleanField('path', profilePath) }, L('使用画像路径', 'Use profile path')),
           h('button', { type: 'button', className: 'rs-btn', disabled: cleanBusy || !statsForm.path.trim(), onClick: () => setCleanField('path', statsForm.path) }, L('使用统计路径', 'Use stats path'))),
-        cleanResult ? h('div', { className: 'rs-writing-checks' },
+        cleanResult ? h('div', { className: 'rs-writing-checks rs-clean-result' },
           h('strong', null, L('清洗结果', 'Cleaning result')),
           h('div', { className: 'rs-writing-check' }, `${cleanResult.inputRows ?? '—'}×${cleanResult.inputColumns ?? '—'} → ${cleanResult.outputRows ?? '—'}×${cleanResult.outputColumns ?? '—'} · ${L('输出', 'Output')}: ${cleanResult.outputPath || ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('操作统计', 'Operations')}: ${Object.entries(cleanResult.operations || {}).map(([key, value]) => `${key}=${value}`).join(' · ') || '—'}`),
