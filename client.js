@@ -2718,7 +2718,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             Array.isArray(paper.tags) && paper.tags.length ? `${L('标签', 'Tags')}: ${paper.tags.map(tag => String(tag || '').trim()).filter(Boolean).join(', ').slice(0, 1000)}` : '',
             abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
           ].filter(Boolean);
-          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n').slice(0, 9800) });
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n').slice(0, 9800), ...(idea.projectId ? { projectId: idea.projectId } : {}) });
           const message = L('已将这篇论文加入任务看板。', 'Added this paper to the task board.');
           showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-task', detail: title }, ...previous].slice(0, 80));
@@ -2898,7 +2898,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           await runDataFormTask(async () => {
             try {
-              const result = await callBridge('data.experimentAdd', { title, hypothesis, design, status: 'planned', variables: [], metrics: [] });
+              const result = await callBridge('data.experimentAdd', { title, hypothesis, design, status: 'planned', variables: [], metrics: [], ...(idea.projectId ? { projectId: idea.projectId } : {}) });
               openExperimentEditor(result);
               const message = L(`已基于 Idea 创建实验计划：${title}`, `Created a planned experiment from idea: ${title}`);
               setIdeaNotice(message); setDataFormNotice(message); showToast(message);
