@@ -42,7 +42,10 @@
   BibTeX, evidence quotes, claim text, saved search queries, dataset paths,
   figure spec paths, manuscript/proposal abstracts and sections, protocol
   steps, experiment results, project questions/summaries, project logs, PDF
-  annotation quotes, and reading notes.
+  annotation quotes, reading notes, figure titles, manuscript/proposal
+  preflight summaries, dataset/project quality summaries, submission
+  checklists, reviewer comments and responses, task/idea board summaries, and
+  idea candidates.
 - Added sticky view navigation with scroll padding and smooth main-content
   transitions on view changes.
 - Toasts now have countdown/pulse feedback, can be dismissed by click, and are
@@ -59,6 +62,12 @@
 - Added additional lifecycle visuals for projects, proposals, manuscripts,
   submission chips and task move actions, with deadline urgency taking
   precedence over lifecycle colors.
+- Added Idea candidate lifecycle colors across status pills and card borders,
+  tiered score colors, recommendation callouts, gradient metric bars, richer
+  hover states and copyable candidate Markdown.
+- Added animated task-column light strips, breathing active-view/library
+  highlights, scroll-safe programmatic anchors, button touch/selection
+  polish, mini-badge hover feedback, and global overlay scroll containment.
 
 ## 0.57.0 — 2026-12-23
 
