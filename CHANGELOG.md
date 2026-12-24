@@ -39,7 +39,10 @@
 
 - Added one-click copy actions with clipboard fallback to download for reports,
   statistics JSON, citation Mermaid diagrams, knowledge cards, bibliography
-  BibTeX, evidence quotes, and claim text.
+  BibTeX, evidence quotes, claim text, saved search queries, dataset paths,
+  figure spec paths, manuscript/proposal abstracts and sections, protocol
+  steps, experiment results, project questions/summaries, project logs, PDF
+  annotation quotes, and reading notes.
 - Added sticky view navigation with scroll padding and smooth main-content
   transitions on view changes.
 - Toasts now have countdown/pulse feedback, can be dismissed by click, and are
@@ -47,6 +50,15 @@
 - Disabled buttons no longer show misleading hover feedback or cursor states.
 - Copy/notification actions provide visible success/error feedback without
   changing existing research workflows.
+- Added keyboard-visible focus aura, workbench focus-within highlighting,
+  scrolled sticky-navigation reinforcement, mobile swipeable view tabs, and
+  `prefers-contrast: more` border strengthening.
+- Added animated loading states for library, gallery, reader and PDF loading;
+  colored quality-check/lifecycle badges; task target-state colors; settings
+  section markers; and improved report/JSON/Mermaid/settings monospace previews.
+- Added additional lifecycle visuals for projects, proposals, manuscripts,
+  submission chips and task move actions, with deadline urgency taking
+  precedence over lifecycle colors.
 
 ## 0.57.0 — 2026-12-23
 
