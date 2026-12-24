@@ -2756,7 +2756,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setIdeaEditStatus('seed');
           setIdeaEditTags('');
           if (!editing) setIdeaStatusFilter('');
-          const message = editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.');
+          const message = editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加到候选看板；可在下方评分面板评分。', 'Idea added to candidates; use the scoring panel below to rate it.');
           setIdeaNotice(message);
           showToast(editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加。', 'Idea added.'));
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: editing ? 'idea-edit' : 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
@@ -5788,7 +5788,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
           idea.recommendation && idea.recommendation !== 'unscored' ? h('div', { className: `rs-idea-recommend rs-idea-recommend-${String(idea.recommendation).replace(/[^a-z-]/gi, '').toLowerCase()}` }, `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}`) : null,
-          (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, ideaList.length ? L('没有匹配的 Idea。', 'No matching ideas.') : L('还没有 Idea。在对话里用 research_idea create 保存问题、假设、方法、所需数据与风险，再用 research_idea score 评分。', 'No ideas yet. Use research_idea create in the conversation, then score with research_idea score.')));
+          (idea.tags || []).length ? h('div', { className: 'rs-idea-tags' }, ...(idea.tags || []).slice(0, 6).map(tag => h('span', { key: tag }, `#${tag}`))) : null); })) : h('div', { className: 'rs-entity-empty' }, ideaList.length ? L('没有匹配的 Idea。', 'No matching ideas.') : L('还没有 Idea。用上方的快速记录表单直接创建，或在对话里用 research_idea create 保存更多字段。', 'No ideas yet. Create one with the quick capture form above, or use research_idea create in the conversation for more fields.')));
       const logKindOptions = ['note', 'decision', 'experiment', 'reading', 'meeting', 'idea', 'todo', 'result', 'error'];
       const claimStatusOptions = ['hypothesis', 'supported', 'contested', 'refuted'];
       const evidenceRelationOptions = ['supports', 'contradicts', 'neutral', 'unclear'];
