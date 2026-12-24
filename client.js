@@ -2499,8 +2499,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!selectedId) return;
         const result = await callBridge('library.citation', { paperId: selectedId, style: readerCiteStyle });
         const citation = result.citation || '';
-        const copied = await copyTextOrDownload(citation, 'citation.txt', 'text/plain;charset=utf-8');
-        const message = copied ? L(`已复制 ${result.style} 引用。`, `Copied ${result.style} citation.`) : L(`已下载 citation.txt（${result.style} 引用）。`, `Downloaded citation.txt (${result.style} citation).`);
+        const styleName = result.style || readerCiteStyle;
+        const safeStyle = String(styleName).toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'citation';
+        const ext = safeStyle === 'bibtex' ? 'bib' : safeStyle === 'ris' ? 'ris' : safeStyle === 'csljson' ? 'json' : 'txt';
+        const filename = `citation-${safeStyle}.${ext}`;
+        const copied = await copyTextOrDownload(citation, filename, safeStyle === 'csljson' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8');
+        const message = copied ? L(`已复制 ${styleName} 引用。`, `Copied ${styleName} citation.`) : L(`已下载 ${filename}（${styleName} 引用）。`, `Downloaded ${filename} (${styleName} citation).`);
         setLibExportNotice(message); showToast(message);
       });
       const copySelectedIdentifier = (kind) => withBridge(async () => {
