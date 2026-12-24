@@ -2520,6 +2520,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           selectedPaper.doi ? `DOI: ${selectedPaper.doi}` : '',
           selectedPaper.arxivId ? `arXiv: ${selectedPaper.arxivId}` : '',
           selectedPaper.url ? `URL: ${selectedPaper.url}` : '',
+          selectedPaper.status ? `${L('阅读状态', 'Reading status')}: ${statusLabel[selectedPaper.status] || selectedPaper.status}` : '',
+          selectedPaper.rating ? `${L('评分', 'Rating')}: ${selectedPaper.rating}/5` : '',
+          selectedPaper.favorite ? L('已收藏', 'Favorited') : '',
           (selectedPaper.tags || []).length ? `${L('标签', 'Tags')}: ${(selectedPaper.tags || []).map(tag => `#${tag}`).join(' ')}` : '',
           abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
         ].filter(Boolean);
