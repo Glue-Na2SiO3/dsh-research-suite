@@ -1624,6 +1624,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [ideaExperimentBusyId, setIdeaExperimentBusyId] = React.useState('');
       const [editingIdeaId, setEditingIdeaId] = React.useState('');
       const [ideaEditStatus, setIdeaEditStatus] = React.useState('seed');
+      const [ideaEditTags, setIdeaEditTags] = React.useState('');
       const [ideaTitle, setIdeaTitle] = React.useState('');
       const [ideaQuery, setIdeaQuery] = React.useState('');
       const [ideaQuestion, setIdeaQuestion] = React.useState('');
@@ -2743,12 +2744,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setIdeaBusy(true); setIdeaError(''); setIdeaNotice('');
         try {
           const created = editing
-            ? await callBridge('workspace.ideaUpdate', { ideaId: editingIdeaId, patch: { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim(), status: ideaEditStatus } })
+            ? await callBridge('workspace.ideaUpdate', { ideaId: editingIdeaId, patch: { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim(), status: ideaEditStatus, tags: ideaEditTags.split(/[,，\n]/).map(tag => tag.trim()).filter(Boolean) } })
             : await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
           setIdeaScoreId(created && created.idea ? created.idea.id : '');
           setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
           setEditingIdeaId('');
           setIdeaEditStatus('seed');
+          setIdeaEditTags('');
           const message = editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.');
           setIdeaNotice(message);
           showToast(editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加。', 'Idea added.'));
@@ -2762,6 +2764,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setEditingIdeaId(idea.id);
         setIdeaTitle(idea.title || ''); setIdeaQuestion(idea.question || ''); setIdeaHypothesis(idea.hypothesis || ''); setIdeaMethod(idea.method || '');
         setIdeaEditStatus(idea.status || 'seed');
+        setIdeaEditTags((idea.tags || []).join(', '));
         setIdeaError(''); setIdeaNotice(L('正在编辑 Idea，修改后点击“保存修改”。', 'Editing idea — change fields then click Save changes.'));
         setTimeout(() => {
           const composer = rootRef.current && rootRef.current.querySelector('.rs-idea-composer:not(.rs-idea-score-panel)');
@@ -2774,6 +2777,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const cancelEditingIdea = () => {
         setEditingIdeaId(''); setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
         setIdeaEditStatus('seed');
+        setIdeaEditTags('');
         setIdeaError(''); setIdeaNotice('');
       };
       const convertIdeaToTask = async (idea) => {
@@ -5758,6 +5762,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('label', { className: 'rs-task-field' }, h('span', null, L('假设', 'Hypothesis')), h('input', { type: 'text', className: 'rs-task-input', value: ideaHypothesis, maxLength: 5000, placeholder: L('可检验的猜测', 'Testable claim'), onChange: event => setIdeaHypothesis(event.target.value) })),
             h('label', { className: 'rs-task-field' }, h('span', null, L('方法', 'Method')), h('input', { type: 'text', className: 'rs-task-input', value: ideaMethod, maxLength: 5000, placeholder: L('打算怎么做？', 'How to test it?'), onChange: event => setIdeaMethod(event.target.value) })),
             editingIdeaId ? h('label', { className: 'rs-task-field' }, h('span', null, L('状态', 'Status')), h('select', { className: 'rs-task-input', value: ideaEditStatus, onChange: event => setIdeaEditStatus(event.target.value) }, ...ideaStatusOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))) : null,
+            editingIdeaId ? h('label', { className: 'rs-task-field', style: { gridColumn: '1 / -1' } }, h('span', null, L('标签（逗号或换行分隔）', 'Tags (comma or newline separated)')), h('input', { type: 'text', className: 'rs-task-input', value: ideaEditTags, maxLength: 1000, placeholder: L('例如：可复现性, 因果推断, 方法学', 'e.g. reproducibility, causal inference, methodology'), onChange: event => setIdeaEditTags(event.target.value) })) : null,
             h('div', { className: 'rs-idea-composer-actions' }, editingIdeaId ? h('button', { type: 'button', className: 'rs-btn', disabled: ideaBusy, onClick: cancelEditingIdea }, L('取消编辑', 'Cancel edit')) : null, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : editingIdeaId ? L('保存修改', 'Save changes') : L('＋ 添加 Idea', '＋ Add idea')))),
           ideaError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaError) : null,
         ideaNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status', 'aria-live': 'polite' }, ideaNotice) : null),
