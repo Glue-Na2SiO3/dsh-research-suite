@@ -472,7 +472,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-metrics { display:flex; flex-direction:column; gap:5px; margin-top:10px; }
       .rs-idea-metric { display:grid; grid-template-columns:64px 1fr 18px; align-items:center; gap:6px; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-idea-metric-track { height:5px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); overflow:hidden; }
-      .rs-idea-metric-fill { height:100%; border-radius:inherit; background:#b69cff; }
+      .rs-idea-metric-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg, #b69cff, var(--rs-accent2, #7be6ce)); box-shadow:0 0 10px rgba(182,156,255,.18); transition:width .32s ease; }
       .rs-idea-metric b { text-align:right; color:var(--rs-text, inherit); }
       .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
       .rs-idea-recommend-prioritize { color:#6fc69d; }
