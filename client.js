@@ -1142,6 +1142,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-doc { margin-top:14px; padding:20px 22px; min-height:380px; max-height:610px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-text, inherit); font-family:ui-serif, Georgia, "Noto Serif SC", "Songti SC", serif; font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word; user-select:text; }
       .rs-doc::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
+      .rs-doc-loading { position:relative; overflow:hidden; }
+      .rs-doc-loading::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg, transparent 24%, var(--rs-chip, rgba(109,184,255,.1)) 50%, transparent 76%); background-size:200% 100%; opacity:.65; animation:rs-loading-sweep 2.4s linear infinite; }
+      @media (prefers-reduced-motion:reduce) { .rs-doc-loading::before { animation:none !important; opacity:0; } }
       .rs-pdf-frame { display:block; width:100%; height:610px; margin-top:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04); }
       .rs-pdf-interactive { margin-top:14px; max-height:680px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; padding:8px; }
       .rs-pdf-toolbar { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 6px 10px; background:rgba(255,255,255,.92); color:#334155; border-bottom:1px solid #e2e8f0; border-radius:8px 8px 0 0; box-shadow:0 6px 18px rgba(15,23,42,.06); backdrop-filter:blur(12px); }
@@ -4206,7 +4209,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         filterControls,
         h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
       const textReader = readerLoading
-        ? h('div', { className: 'rs-doc-empty' }, L('正在打开全文…', 'Opening full text…'))
+        ? h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在打开全文…', 'Opening full text…'))
         : readerError
           ? h('div', { className: 'rs-doc-empty' }, `${L('阅读失败：', 'Read failed: ')}${readerError}`)
           : !selectedPaper
@@ -4218,7 +4221,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ? pdfPageStatus === 'error'
           ? h('div', { className: 'rs-doc-empty' }, `${L('无法加载可交互 PDF 页面：', 'Could not load the interactive PDF page: ')}${pdfPageError}`)
           : !pdfPageData
-            ? h('div', { className: 'rs-doc-empty' }, L('正在渲染 PDF 页面与文字层…', 'Rendering PDF page and text layer…'))
+            ? h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在渲染 PDF 页面与文字层…', 'Rendering PDF page and text layer…'))
             : h('div', { className: 'rs-pdf-interactive' },
               h('div', { className: 'rs-pdf-toolbar' },
                 h('button', { type: 'button', className: 'rs-btn', disabled: pdfPageNumber <= 1, onClick: () => goToPdfPage(pdfPageNumber - 1) }, `← ${L('上一页', 'Previous')}`),
@@ -4237,7 +4240,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ? h('iframe', { className: 'rs-pdf-frame', src: pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
           : pdfStatus === 'error'
             ? h('div', { className: 'rs-doc-empty' }, `${L('无法打开原始 PDF：', 'Could not open the original PDF: ')}${pdfError}`)
-            : h('div', { className: 'rs-doc-empty' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
+            : h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
         : readerFormat === 'pdf-interactive'
           ? interactivePdfView
           : textReader;
