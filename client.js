@@ -2230,7 +2230,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           : L('没有需要分类的未分类文献。', 'No unclassified papers need classification.');
         setLibExportNotice(message); showToast(message); refreshLibrary();
       });
-      const libraryFilterPayload = () => ({ query: libQuery.trim() || undefined, tag: libTagFilter || undefined, collection: libCollectionFilter || undefined, status: libStatusFilter || undefined, favorite: libFavoriteFilter ? true : undefined });
+      const libraryFilterPayload = () => ({ query: libQuery.trim() || undefined, tag: libTagFilter || undefined, collection: libCollectionFilter || undefined, status: libStatusFilter || undefined, favorite: libFavoriteFilter ? true : undefined, sort: libSortMode !== 'default' ? libSortMode : undefined });
       const reviewFormFromDetail = (review) => ({
         title: review.title || '', question: review.question || '', protocol: review.protocol || '',
         includeCriteria: (review.criteria?.include || []).join('\n'), excludeCriteria: (review.criteria?.exclude || []).join('\n'),
