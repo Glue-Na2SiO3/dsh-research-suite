@@ -2615,6 +2615,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const addSelectedPaperToTaskBoard = async (paper) => {
         if (!paper || !paper.title || paperTaskBusy) return;
         const title = `${L('精读', 'Read closely')}: ${String(paper.title).trim()}`.slice(0, 500);
+        const duplicate = taskList.find(task => String(task.title || '').trim() === title && (task.status || 'todo') !== 'done');
+        if (duplicate) { showToast(L('任务看板中已存在同名未完成任务，未重复创建。', 'An open task with this title already exists; no duplicate was created.')); return; }
         const authors = Array.isArray(paper.authors) ? paper.authors.filter(Boolean).join(', ') : String(paper.authors || '').trim();
         const abstract = String(paper.abstract || paper.summary || '').trim().slice(0, 4000);
         setPaperTaskBusy(true);
@@ -2695,6 +2697,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!idea || !idea.id || ideaTaskBusyId || taskBusy) return;
         const title = String(idea.title || idea.question || idea.hypothesis || idea.method || '').trim().slice(0, 500);
         if (!title) { showToast(L('这个 Idea 还没有可用的标题或研究问题。', 'This idea has no title or research question to use.'), 'error'); return; }
+        const duplicate = taskList.find(task => String(task.title || '').trim() === title && (task.status || 'todo') !== 'done');
+        if (duplicate) { const message = L('任务看板中已存在同名未完成任务，未重复创建。', 'An open task with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
         setIdeaTaskBusyId(idea.id); setIdeaError(''); setIdeaNotice('');
         try {
           const noteLines = [
