@@ -2374,9 +2374,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const result = await callBridge('bibliography.export', { format: 'bibtex' });
           const text = result.content || '';
           if (!text.trim()) throw new Error(L('书目为空，无法复制 BibTeX。', 'Bibliography is empty; cannot copy BibTeX.'));
-          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
-          else triggerDownload(`research-bibliography-${new Date().toISOString().slice(0, 10)}.bib`, text, 'text/plain;charset=utf-8');
-          const message = L(`已复制 BibTeX（${result.count} 条）。`, `BibTeX copied (${result.count} entries).`);
+          const filename = `research-bibliography-${new Date().toISOString().slice(0, 10)}.bib`;
+          const copied = await copyTextOrDownload(text, filename, 'text/plain;charset=utf-8');
+          const message = copied ? L(`已复制 BibTeX（${result.count} 条）。`, `BibTeX copied (${result.count} entries).`) : L(`已下载 ${filename}。`, `Downloaded ${filename}.`);
           setBibNotice(message); showToast(message);
         } catch (error) { setBibError(error.message || String(error)); }
         finally { setBibBusy(false); }
@@ -3590,9 +3590,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const copyKnowledgeCard = async (card) => {
         const text = [`# ${card.title || L('未命名卡片', 'Untitled card')}`, `Type: ${card.type || 'concept'}`, card.summary || '', card.body || '', card.question ? `Q: ${card.question}` : '', card.answer ? `A: ${card.answer}` : '', card.sourceQuote ? `> ${card.sourceQuote}` : '', (card.tags || []).map(tag => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
         try {
-          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
-          else triggerDownload(`knowledge-card-${card.id || Date.now()}.md`, text + '\n', 'text/markdown;charset=utf-8');
-          const message = L('已复制知识卡片 Markdown。', 'Knowledge card Markdown copied.');
+          const filename = `knowledge-card-${card.id || Date.now()}.md`;
+          const copied = await copyTextOrDownload(text, filename, 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制知识卡片 Markdown。', 'Knowledge card Markdown copied.') : L(`已下载 ${filename}。`, `Downloaded ${filename}.`);
           setKnowledgeNotice(message); showToast(message);
         } catch (error) { setKnowledgeError(error?.message || String(error)); }
       };
