@@ -292,6 +292,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-card-head { display:flex; align-items:center; gap:9px; font-weight:620; font-size:14px; }
       .rs-card-icon { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--rs-chip, rgba(127,127,127,.16)); color:var(--rs-accent, #7fb8d6); font-size:12px; font-weight:700; transition:transform .22s ease, background .22s ease; }
       .rs-card:hover .rs-card-icon { transform:scale(1.08) rotate(-3deg); background:var(--rs-chip, rgba(109,184,255,.16)); }
+      .rs-task-board-shell, .rs-idea-board-shell, .rs-gallery-showcase, .rs-figure-panel, .rs-chart-panel { position:relative; overflow:hidden; }
+      .rs-task-board-shell::before, .rs-idea-board-shell::before, .rs-gallery-showcase::before, .rs-figure-panel::before, .rs-chart-panel::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; z-index:1; pointer-events:none; background:linear-gradient(90deg, transparent, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), transparent); background-size:200% auto; opacity:.8; animation:rs-title-flow 8s linear infinite; }
+      @media (prefers-reduced-motion:reduce) { .rs-task-board-shell::before, .rs-idea-board-shell::before, .rs-gallery-showcase::before, .rs-figure-panel::before, .rs-chart-panel::before { animation:none !important; } }
       .rs-card p { margin:9px 0 0 37px; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.65; }
       .rs-card-action { display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }
       .rs-card-action:focus-visible { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
