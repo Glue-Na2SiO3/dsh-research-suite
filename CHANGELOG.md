@@ -153,6 +153,19 @@
   and reflected in copied summaries), active filter breathing glow with reduced
   motion support, and current-view summaries. Submission cards gained direct view
   actions and status/deadline styling.
+- Task board now derives view stats, export counts and bulk labels from the active
+  query/project filter, sorts columns by due date or priority, marks filtered and
+  sorted export filenames, and shows clickable project chips plus project-card
+  shortcuts to the project's filtered tasks and ideas.
+- Local library gained client-side year/title sorting with active breathing glow;
+  sorting is also honored by library exports and reading matrices, and the reset
+  control now clears both filters and ordering (restored after an accidental `+`).
+- Reader text view gained an explicitly labeled current-window search with
+  case-insensitive highlights, match counts, previous/next navigation and a
+  stronger current-match highlight; no full-text-search claim is made.
+- Paper comparison now uses an unfiltered comparison pool so it remains available
+  while library filters are active, adds favorite + notes/annotations counts, and
+  loads full paper details for real abstract comparison with clickable links.
 
 ## 0.57.0 — 2026-12-23
 
