@@ -45,7 +45,8 @@
   annotation quotes, reading notes, figure titles, manuscript/proposal
   preflight summaries, dataset/project quality summaries, submission
   checklists, reviewer comments and responses, task/idea board summaries, and
-  idea candidates.
+  idea candidates, data-profile/data-cleaning JSON, research overview,
+  recent activity, and next-action checklists.
 - Added sticky view navigation with scroll padding and smooth main-content
   transitions on view changes.
 - Toasts now have countdown/pulse feedback, can be dismissed by click, and are
@@ -68,6 +69,16 @@
 - Added animated task-column light strips, breathing active-view/library
   highlights, scroll-safe programmatic anchors, button touch/selection
   polish, mini-badge hover feedback, and global overlay scroll containment.
+- Added dashboard overview/activity/next-action copy and checklist actions,
+  data profile/cleaning JSON copy, Idea candidate score/recommendation detail,
+  and recent activity + preflight/quality/submission/reviewer summary copy.
+- Added focus-within reinforcement across workbenches, chart/figure/annotation
+  panels, dashboard/module/record/entity/task/idea cards, palettes, quick
+  navigation, settings and composer forms, plus a global focus-visible ring
+  for form controls.
+- Added broadened touch-mode hover transform resets, reduced-transparency
+  fallback, visible keyboard shortcut legends/keycaps, scroll-anchor offsets,
+  press feedback and finer active-view/library/dashboard motion.
 
 ## 0.57.0 — 2026-12-23
 
