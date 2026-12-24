@@ -4447,7 +4447,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const chartPanel = chartPanelOpen ? h('section', { className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench'), 'aria-busy': chartBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
-        chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running') }, h('span', { className: 'rs-progress-bar' })) : null,
+      chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running'), 'aria-valuetext': L('进行中', 'In progress') }, h('span', { className: 'rs-progress-bar' })) : null,
         h('div', { className: 'rs-chart-source' },
           h('select', { className: 'rs-filter-select', value: chartSources.some(item => item.path === chartPath) ? chartPath : '', 'aria-label': L('选择已登记数据集', 'Choose registered dataset'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } },
             h('option', { value: '' }, L('选择已登记数据集…', 'Choose a registered dataset…')),
