@@ -1611,6 +1611,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeCards, setKnowledgeCards] = React.useState(null);
       const [knowledgeGraph, setKnowledgeGraph] = React.useState(null);
       const [knowledgeQuery, setKnowledgeQuery] = React.useState('');
+      const [knowledgeListLoading, setKnowledgeListLoading] = React.useState(false);
       const [knowledgeTypeFilter, setKnowledgeTypeFilter] = React.useState('');
       const [knowledgeBusy, setKnowledgeBusy] = React.useState(false);
       const [knowledgeError, setKnowledgeError] = React.useState('');
@@ -3826,10 +3827,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!mode) return;
         if (knowledgeCards === null && !knowledgeQuery.trim() && !knowledgeTypeFilter) return;
         let alive = true;
+        setKnowledgeListLoading(true);
+        setKnowledgeError('');
         callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 })
           .then(result => { if (!alive) return; setKnowledgeCards(result.cards || []); setKnowledgeGraph(result.graph || null); })
-          .catch(error => { if (alive) setKnowledgeError(error.message || String(error)); });
-        return () => { alive = false; };
+          .catch(error => { if (alive) setKnowledgeError(error.message || String(error)); })
+          .finally(() => { if (alive) setKnowledgeListLoading(false); });
+        return () => { alive = false; setKnowledgeListLoading(false); };
       }, [mode, knowledgeQuery, knowledgeTypeFilter]);
       const loadKnowledge = () => runKnowledgeTask(async () => {
         await fetchKnowledgeList();
@@ -6065,7 +6069,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const knowledgeTypeOptions = ['concept', 'method', 'dataset', 'metric', 'question', 'finding', 'term', 'note'];
       const knowledgeTypeLabels = { concept: L('概念', 'Concept'), method: L('方法', 'Method'), dataset: L('数据集', 'Dataset'), metric: L('指标', 'Metric'), question: L('问题', 'Question'), finding: L('发现', 'Finding'), term: L('术语', 'Term'), note: L('笔记', 'Note') };
       const knowledgeTypeLabel = type => knowledgeTypeLabels[type] || type;
-      const knowledgeWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('知识卡片与概念图', 'Knowledge cards & concept graph'), 'aria-busy': knowledgeBusy },
+      const knowledgeWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('知识卡片与概念图', 'Knowledge cards & concept graph'), 'aria-busy': knowledgeBusy || knowledgeListLoading },
         h('h2', null, L('知识卡片与概念图', 'Knowledge cards & concept graph')),
         h('p', null, L('把方法、概念、数据集、指标、问题、发现等沉淀为知识卡；可关联论文、标签，生成概念图并导出 Markdown/JSON/Mermaid，问题卡可进入复习队列。', 'Capture concepts, methods, datasets, metrics, questions, findings and terms as cards; link papers/tags, build a concept graph, export Markdown/JSON/Mermaid and review question cards.')),
         h('div', { className: 'rs-writing-actions', role: 'search', 'aria-label': L('搜索与筛选知识卡片', 'Search and filter knowledge cards') },
@@ -6075,7 +6079,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy, onClick: loadKnowledge }, L('加载知识卡片', 'Load knowledge cards'))),
         knowledgeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, knowledgeError) : null,
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
-        h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeCards ? `${knowledgeCards.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
+        h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : knowledgeCards ? `${knowledgeCards.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
         h('details', { className: 'rs-writing-checks' },
           h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
           h('div', { className: 'rs-writing-form-grid' },
