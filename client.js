@@ -457,6 +457,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); align-items:start; gap:12px; margin-top:14px; }
       .rs-idea-card { min-width:0; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-bg, rgba(127,127,127,.05)); transition:transform .18s ease, box-shadow .18s ease; }
       .rs-idea-card:hover { transform:translateY(-2px); box-shadow:0 10px 28px var(--rs-shadow, rgba(0,0,0,.16)); }
+      .rs-idea-card:focus-within { box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 10px 28px var(--rs-glow1, rgba(84,139,255,.16)); }
       @media (prefers-reduced-motion:reduce) { .rs-idea-card:hover { transform:none; } }
       .rs-idea-card-seed { border-left:3px solid var(--rs-accent, #6db8ff); }
       .rs-idea-card-exploring { border-left:3px solid #57c7d4; }
