@@ -3854,7 +3854,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setKnowledgeError(''); setKnowledgeNotice(L('正在编辑知识卡片，修改后保存。', 'Editing knowledge card; save changes below.'));
       };
       const copyKnowledgeCard = async (card) => {
-        const text = [`# ${card.title || L('未命名卡片', 'Untitled card')}`, `Type: ${card.type || 'concept'}`, card.summary || '', card.body || '', card.question ? `Q: ${card.question}` : '', card.answer ? `A: ${card.answer}` : '', card.sourceQuote ? `> ${card.sourceQuote}` : '', (card.tags || []).map(tag => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
+        const text = [`# ${card.title || L('未命名卡片', 'Untitled card')}`, `${L('类型', 'Type')}: ${knowledgeTypeLabel(card.type || 'concept')}`, card.summary || '', card.body || '', card.question ? `Q: ${card.question}` : '', card.answer ? `A: ${card.answer}` : '', card.sourceQuote ? `> ${card.sourceQuote}` : '', (card.tags || []).map(tag => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
         try {
           const filename = `knowledge-card-${card.id || Date.now()}.md`;
           const copied = await copyTextOrDownload(text, filename, 'text/markdown;charset=utf-8');
@@ -6063,13 +6063,15 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const evidenceStrengthOptions = ['low', 'moderate', 'high'];
       const projectPicker = (value, onChange) => h('select', { value, onChange: event => onChange(event.target.value) }, h('option', { value: '' }, L('不绑定项目', 'No project')), ...projectList.map(project => h('option', { key: project.id, value: project.id }, project.title)));
       const knowledgeTypeOptions = ['concept', 'method', 'dataset', 'metric', 'question', 'finding', 'term', 'note'];
+      const knowledgeTypeLabels = { concept: L('概念', 'Concept'), method: L('方法', 'Method'), dataset: L('数据集', 'Dataset'), metric: L('指标', 'Metric'), question: L('问题', 'Question'), finding: L('发现', 'Finding'), term: L('术语', 'Term'), note: L('笔记', 'Note') };
+      const knowledgeTypeLabel = type => knowledgeTypeLabels[type] || type;
       const knowledgeWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('知识卡片与概念图', 'Knowledge cards & concept graph'), 'aria-busy': knowledgeBusy },
         h('h2', null, L('知识卡片与概念图', 'Knowledge cards & concept graph')),
         h('p', null, L('把方法、概念、数据集、指标、问题、发现等沉淀为知识卡；可关联论文、标签，生成概念图并导出 Markdown/JSON/Mermaid，问题卡可进入复习队列。', 'Capture concepts, methods, datasets, metrics, questions, findings and terms as cards; link papers/tags, build a concept graph, export Markdown/JSON/Mermaid and review question cards.')),
         h('div', { className: 'rs-writing-actions', role: 'search', 'aria-label': L('搜索与筛选知识卡片', 'Search and filter knowledge cards') },
           h('input', { type: 'text', className: 'rs-task-input', style: { flex: '1 1 180px', minWidth: 0 }, value: knowledgeQuery, placeholder: L('搜索知识卡片…', 'Search knowledge cards…'), 'aria-label': L('搜索知识卡片', 'Search knowledge cards'), onChange: event => setKnowledgeQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setKnowledgeQuery(''); } }),
           knowledgeQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除知识卡片搜索', 'Clear knowledge card search'), title: L('清除知识卡片搜索', 'Clear knowledge card search'), onClick: () => setKnowledgeQuery('') }, '×') : null,
-          h('select', { className: 'rs-task-input', value: knowledgeTypeFilter, 'aria-label': L('按类型筛选知识卡', 'Filter card type'), onChange: event => setKnowledgeTypeFilter(event.target.value) }, h('option', { value: '' }, L('全部类型', 'All types')), ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, type))),
+          h('select', { className: 'rs-task-input', value: knowledgeTypeFilter, 'aria-label': L('按类型筛选知识卡', 'Filter card type'), onChange: event => setKnowledgeTypeFilter(event.target.value) }, h('option', { value: '' }, L('全部类型', 'All types')), ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, knowledgeTypeLabel(type)))),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy, onClick: loadKnowledge }, L('加载知识卡片', 'Load knowledge cards'))),
         knowledgeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, knowledgeError) : null,
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
@@ -6078,7 +6080,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
           h('div', { className: 'rs-writing-form-grid' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片标题 *', 'Card title *')), h('input', { type: 'text', value: knowledgeForm.title, maxLength: 500, onChange: event => setKnowledgeField('title', event.target.value) })),
-            h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片类型', 'Card type')), h('select', { value: knowledgeForm.type, onChange: event => setKnowledgeField('type', event.target.value) }, ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, type)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片类型', 'Card type')), h('select', { value: knowledgeForm.type, onChange: event => setKnowledgeField('type', event.target.value) }, ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, knowledgeTypeLabel(type))))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('摘要', 'Summary')), h('textarea', { rows: 2, value: knowledgeForm.summary, maxLength: 5000, onChange: event => setKnowledgeField('summary', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('正文/说明', 'Body')), h('textarea', { rows: 3, value: knowledgeForm.body, maxLength: 30000, onChange: event => setKnowledgeField('body', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('问题（问题卡用）', 'Question (for question cards)')), h('textarea', { rows: 2, value: knowledgeForm.question, maxLength: 5000, onChange: event => setKnowledgeField('question', event.target.value) })),
@@ -6101,7 +6103,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('div', null, `A: ${clip(card.answer || card.question || '', 280)}`),
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => markKnowledgeReviewed(card.id) }, L('标记已复习', 'Mark reviewed')))))) : null,
           knowledgeCards.length ? h('div', { className: 'rs-record-grid' }, ...knowledgeCards.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
-            h('h3', null, `${card.title || L('未命名卡片', 'Untitled card')} · ${card.type || 'concept'}`),
+          h('h3', null, `${card.title || L('未命名卡片', 'Untitled card')} · ${knowledgeTypeLabel(card.type || 'concept')}`),
             h('p', null, `${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`),
             card.summary ? h('p', null, clip(card.summary, 200)) : null,
             card.question ? h('p', null, `Q: ${clip(card.question, 180)}`) : null,
