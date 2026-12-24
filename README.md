@@ -69,7 +69,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 按 [docs/FEATURES.md](docs/FEATURES.md) 继续实现：
 
-1. ~~`research_idea`：Idea 工作台、可行性/风险、novelty 检索~~ **已完成**；继续补 Idea → 实验计划自动关联（P1）。
+1. ~~`research_idea`：Idea 工作台、可行性/风险、novelty 检索~~ **已完成**；~~Idea → 实验计划自动关联（P1）~~ **已完成**：Idea 卡片可一键创建 planned 实验计划，并写入问题、假设、方法、评分、建议与来源 Idea。
 2. ~~`research_repro`：复现信息卡、项目脚手架、运行/环境记录、原论文结果对照~~ **已完成首版**；继续补复现包导出/自动环境锁定（P1）。
 3. ~~`research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib/seaborn 出图到 `figures/`~~ **已完成首版**；继续补诊断图（QQ/残差）与更多图型（P1）。
 4. ~~`research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出~~ **已完成首版**；继续补表格/图注/交叉引用与更细粒度修订（P1）。
