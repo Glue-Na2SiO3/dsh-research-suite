@@ -2678,9 +2678,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             paper.doi ? `DOI: ${paper.doi}` : '',
             paper.arxivId ? `arXiv: ${paper.arxivId}` : '',
             paper.url ? `URL: ${paper.url}` : '',
+            paper.openAccessUrl ? `OA PDF: ${paper.openAccessUrl}` : '',
+            Array.isArray(paper.tags) && paper.tags.length ? `${L('标签', 'Tags')}: ${paper.tags.map(tag => String(tag || '').trim()).filter(Boolean).join(', ').slice(0, 1000)}` : '',
             abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
           ].filter(Boolean);
-          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n') });
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n').slice(0, 9800) });
           const message = L('已将这篇论文加入任务看板。', 'Added this paper to the task board.');
           showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-task', detail: title }, ...previous].slice(0, 80));
