@@ -469,8 +469,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-card-validated { border-left:3px solid #6fc69d; }
       .rs-idea-card-parked { border-left:3px solid #f0b35e; }
       .rs-idea-card-rejected { border-left:3px solid #e37272; }
-      .rs-idea-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-      .rs-idea-top-actions { display:flex; align-items:center; gap:6px; }
+      .rs-idea-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+      .rs-idea-top-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
       .rs-idea-score-link { padding:2px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; background:transparent; color:var(--rs-accent, #7d9fc4); font:inherit; font-size:9px; cursor:pointer; transition:border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease; }
       .rs-idea-score-link:hover:not(:disabled) { border-color:var(--rs-accent, #7d9fc4); background:var(--rs-chip, rgba(109,184,255,.1)); transform:translateY(-1px); box-shadow:0 4px 10px var(--rs-glow1, rgba(84,139,255,.1)); }
       @media (prefers-reduced-motion:reduce) { .rs-idea-score-link:hover:not(:disabled) { transform:none; } }
@@ -1610,6 +1610,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
       const [editingTaskId, setEditingTaskId] = React.useState('');
+      const [ideaTaskBusyId, setIdeaTaskBusyId] = React.useState('');
       const [ideaTitle, setIdeaTitle] = React.useState('');
       const [ideaQuery, setIdeaQuery] = React.useState('');
       const [ideaQuestion, setIdeaQuestion] = React.useState('');
@@ -2665,6 +2666,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setLibRefresh(value => value + 1);
         } catch (error) { setIdeaError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       finally { setIdeaBusy(false); }
+      };
+      const convertIdeaToTask = async (idea) => {
+        if (!idea || !idea.id || ideaTaskBusyId || taskBusy) return;
+        const title = String(idea.title || idea.question || idea.hypothesis || idea.method || '').trim().slice(0, 500);
+        if (!title) { showToast(L('这个 Idea 还没有可用的标题或研究问题。', 'This idea has no title or research question to use.'), 'error'); return; }
+        setIdeaTaskBusyId(idea.id); setIdeaError(''); setIdeaNotice('');
+        try {
+          const noteLines = [
+            `${L('来源 Idea', 'Source idea')}: ${idea.title || idea.id}`,
+            idea.question ? `${L('研究问题', 'Question')}: ${idea.question}` : '',
+            idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '',
+            idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '',
+            idea.status ? `${L('Idea 状态', 'Idea status')}: ${idea.status}` : ''
+          ].filter(Boolean);
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n') });
+          const message = L(`已从 Idea「${title}」创建任务，可在任务看板中跟进。`, `Created a task from idea “${title}”; track it on the task board.`);
+          setIdeaNotice(message); showToast(message);
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea-task', detail: title }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { setIdeaError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
+        finally { setIdeaTaskBusyId(''); }
       };
       const scoreWorkspaceIdea = async () => {
         if (!ideaScoreId || ideaScoreBusy) return;
@@ -5546,7 +5568,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
           ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, ideaScoreNotice) : null) : null,
         visibleIdeaList.length ? h('div', { className: 'rs-idea-grid' }, ...visibleIdeaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: `rs-idea-card rs-idea-card-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}`, key: idea.id },
-          h('div', { className: 'rs-idea-top' }, h('span', { className: `rs-idea-status rs-idea-status-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}` }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: `rs-idea-score${score === null ? '' : score >= 70 ? ' rs-idea-score-high' : score >= 45 ? ' rs-idea-score-mid' : ' rs-idea-score-low'}` }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('复制', 'Copy')}: ${idea.title}`, onClick: async () => { const metricsText = ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? `${item[1]}: ${metrics[item[0]]}/5` : '').filter(Boolean).join(' · '); const lines = [`# ${idea.title || L('未命名 Idea', 'Untitled idea')}`, `${L('状态', 'Status')}: ${idea.status || 'seed'}`, score === null ? '' : `${L('评分', 'Score')}: ${score}/100`, idea.question ? `${L('问题', 'Question')}: ${idea.question}` : '', idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '', idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '', metricsText ? `${L('指标', 'Metrics')}: ${metricsText}` : '', idea.recommendation && idea.recommendation !== 'unscored' ? `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '', (idea.tags || []).length ? `${L('标签', 'Tags')}: ${(idea.tags || []).map(tag => `#${tag}`).join(' ')}` : ''].filter(Boolean); const text = lines.join('\n'); try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('idea-candidate.md', text + '\n', 'text/markdown;charset=utf-8'); showToast(L('已复制 Idea 候选卡片。', 'Idea candidate copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制', 'Copy')), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')))),
+          h('div', { className: 'rs-idea-top' }, h('span', { className: `rs-idea-status rs-idea-status-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}` }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: `rs-idea-score${score === null ? '' : score >= 70 ? ' rs-idea-score-high' : score >= 45 ? ' rs-idea-score-mid' : ' rs-idea-score-low'}` }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('复制', 'Copy')}: ${idea.title}`, onClick: async () => { const metricsText = ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? `${item[1]}: ${metrics[item[0]]}/5` : '').filter(Boolean).join(' · '); const lines = [`# ${idea.title || L('未命名 Idea', 'Untitled idea')}`, `${L('状态', 'Status')}: ${idea.status || 'seed'}`, score === null ? '' : `${L('评分', 'Score')}: ${score}/100`, idea.question ? `${L('问题', 'Question')}: ${idea.question}` : '', idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '', idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '', metricsText ? `${L('指标', 'Metrics')}: ${metricsText}` : '', idea.recommendation && idea.recommendation !== 'unscored' ? `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '', (idea.tags || []).length ? `${L('标签', 'Tags')}: ${(idea.tags || []).map(tag => `#${tag}`).join(' ')}` : ''].filter(Boolean); const text = lines.join('\n'); try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('idea-candidate.md', text + '\n', 'text/markdown;charset=utf-8'); showToast(L('已复制 Idea 候选卡片。', 'Idea candidate copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制', 'Copy')), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')), h('button', { type: 'button', className: 'rs-idea-score-link', disabled: taskBusy || Boolean(ideaTaskBusyId), 'aria-label': `${L('转为任务', 'Convert to task')}: ${idea.title}`, title: L('将 Idea 转为待办任务，并将问题、假设与方法写入任务说明', 'Create a todo task and copy the question, hypothesis and method into its notes'), onClick: () => convertIdeaToTask(idea) }, ideaTaskBusyId === idea.id ? L('创建中…', 'Creating…') : L('转为任务', 'To task')))),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
