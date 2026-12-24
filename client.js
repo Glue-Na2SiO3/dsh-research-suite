@@ -1235,6 +1235,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-reader-find-count { color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-reader-find .rs-btn { min-height:28px; padding:5px 8px; font-size:10px; }
       .rs-reader-match { padding:0 .12em; border-radius:2px; background:rgba(244,211,94,.42); color:inherit; box-shadow:0 0 0 1px rgba(244,211,94,.32); }
+      .rs-reader-match.is-current { background:rgba(244,211,94,.8); box-shadow:0 0 0 2px rgba(244,211,94,.55), 0 0 12px rgba(244,211,94,.3); }
       .rs-paper-compare { margin-top:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; padding:10px 12px; background:var(--rs-surface, rgba(127,127,127,.045)); animation:rs-rise .26s ease both; transition:border-color .2s ease, box-shadow .2s ease; }
       .rs-paper-compare:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.1)), 0 10px 26px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-paper-compare-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px; }
@@ -1709,6 +1710,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [readerError, setReaderError] = React.useState('');
       const [readerFormat, setReaderFormat] = React.useState('text');
       const [readerSearch, setReaderSearch] = React.useState('');
+      const [readerMatchCursor, setReaderMatchCursor] = React.useState(0);
       const [readerFontSize, setReaderFontSize] = React.useState(() => { const value = Number(readStored(FONT_KEY, '15')); return Number.isFinite(value) ? Math.min(22, Math.max(12, Math.round(value))) : 15; });
       const [pdfUrl, setPdfUrl] = React.useState('');
       const [pdfStatus, setPdfStatus] = React.useState('idle');
@@ -4580,13 +4582,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           matchFrom = found + readerSearchLower.length;
         }
       }
+      const activeReaderMatchIndex = readerSearchMatches.length ? Math.min(readerMatchCursor, readerSearchMatches.length - 1) : 0;
+      const jumpReaderMatch = (direction) => {
+        if (!readerSearchMatches.length) return;
+        const next = (activeReaderMatchIndex + direction + readerSearchMatches.length) % readerSearchMatches.length;
+        setReaderMatchCursor(next);
+        setTimeout(() => {
+          const mark = rootRef.current && rootRef.current.querySelector(`[data-rs-match-index="${next}"]`);
+          if (mark && mark.scrollIntoView) mark.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        }, 0);
+      };
       const readerTextContent = reader && reader.hasText
         ? (!readerSearchLower ? reader.text : (() => {
           const sourceText = String(reader.text || '');
           const parts = []; let cursor = 0;
           readerSearchMatches.forEach((position, index) => {
             if (position > cursor) parts.push(sourceText.slice(cursor, position));
-            parts.push(h('mark', { key: `reader-match-${index}`, className: 'rs-reader-match' }, sourceText.slice(position, position + readerSearchLower.length)));
+            parts.push(h('mark', { key: `reader-match-${index}`, className: `rs-reader-match${index === activeReaderMatchIndex ? ' is-current' : ''}`, 'data-rs-match-index': index }, sourceText.slice(position, position + readerSearchLower.length)));
             cursor = position + readerSearchLower.length;
           });
           if (cursor < sourceText.length) parts.push(sourceText.slice(cursor));
@@ -4703,9 +4715,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         comparedPaper ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: paperCompareLoading, onClick: async () => { try { const copied = await copyTextOrDownload(compareMarkdown, 'paper-comparison.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制论文对比表。', 'Paper comparison copied.') : L('已下载 paper-comparison.md。', 'Downloaded paper-comparison.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制对比表', 'Copy comparison'))) : null
       ) : null;
       const readerFindBar = selectedPaper && readerFormat === 'text' && reader && reader.hasText ? h('div', { className: 'rs-reader-find', role: 'search', 'aria-label': L('当前文本窗口查找', 'Search loaded text window') },
-        h('input', { type: 'search', className: 'rs-task-search', value: readerSearch, placeholder: L('在当前窗口查找…', 'Find in current window…'), 'aria-label': L('在当前文本窗口查找', 'Find in loaded text window'), onChange: event => setReaderSearch(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setReaderSearch(''); } }),
-        h('span', { className: 'rs-reader-find-count', role: 'status', 'aria-live': 'polite' }, readerSearchLower ? `${readerSearchMatches.length} ${L('处匹配', 'matches')} · ${L('本窗口', 'this window')}` : L('在当前已加载文本中查找', 'Search the loaded text window')),
-        readerSearch ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderSearch('') }, L('清除', 'Clear')) : null
+        h('input', { type: 'search', className: 'rs-task-search', value: readerSearch, placeholder: L('在当前窗口查找…', 'Find in current window…'), 'aria-label': L('在当前文本窗口查找', 'Find in loaded text window'), onChange: event => { setReaderSearch(event.target.value); setReaderMatchCursor(0); }, onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { setReaderSearch(''); setReaderMatchCursor(0); } } }),
+        h('span', { className: 'rs-reader-find-count', role: 'status', 'aria-live': 'polite' }, readerSearchLower ? `${readerSearchMatches.length ? activeReaderMatchIndex + 1 : 0} / ${readerSearchMatches.length} ${L('处匹配', 'matches')} · ${L('本窗口', 'this window')}` : L('在当前已加载文本中查找', 'Search the loaded text window')),
+        readerSearchLower && readerSearchMatches.length ? h('button', { type: 'button', className: 'rs-btn', disabled: readerSearchMatches.length < 2, 'aria-label': L('上一处匹配', 'Previous match'), title: L('上一处匹配', 'Previous match'), onClick: () => jumpReaderMatch(-1) }, L('上一处', 'Prev')) : null,
+        readerSearchLower && readerSearchMatches.length ? h('button', { type: 'button', className: 'rs-btn', disabled: readerSearchMatches.length < 2, 'aria-label': L('下一处匹配', 'Next match'), title: L('下一处匹配', 'Next match'), onClick: () => jumpReaderMatch(1) }, L('下一处', 'Next')) : null,
+        readerSearch ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setReaderSearch(''); setReaderMatchCursor(0); } }, L('清除', 'Clear')) : null
       ) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane', 'aria-label': L('论文阅读器', 'Paper reader'), 'aria-busy': readerLoading || pdfStatus === 'loading' || pdfPageStatus === 'loading' || bridgeBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
