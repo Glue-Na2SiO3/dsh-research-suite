@@ -4570,6 +4570,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('span', null, `${record.name} · ${record.query} · ${L('上次运行', 'Last run')} ${record.lastRunAt ? String(record.lastRunAt).slice(0, 10) : '—'} · ${L('结果', 'results')} ${record.lastResultCount ?? '—'}`),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: loadRecord }, L('加载', 'Load')),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => runSearchQueryNow(record.id) }, L('运行', 'Run')),
+              h('button', { type: 'button', className: 'rs-chip-btn', onClick: async () => { const text = record.query || ''; try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('research-query.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制检索式。', 'Search query copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制', 'Copy')),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => removeSavedQueryNow(record.id) }, L('删除', 'Remove')));
           })) : (savedQueryStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有已保存检索式。填写名称和检索条件后保存。', 'No saved queries yet. Enter a name and query terms then save.')) : null)),
         queryResult ? h('div', { className: 'rs-writing-checks rs-query-results' },
