@@ -618,6 +618,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @keyframes rs-topline-drift { 0%,100% { transform:translateX(-15%); opacity:.2; } 50% { transform:translateX(240%); opacity:.8; } }
       .rs-area-stat, .rs-area-stat b, .rs-dashboard-total, .rs-task-col-count, .rs-showcase-count, .rs-lib-stat b, .rs-asset-value, .rs-task-donut-hole b { font-variant-numeric:tabular-nums; }
       .rs-title, .rs-area-page-head h1, .rs-dashboard-head h2, .rs-writing-workbench h2, .rs-showcase-head h2 { text-wrap:balance; }
+      .rs-overlay p, .rs-overlay li { text-wrap:pretty; }
       @keyframes rs-bar-grow { 0% { transform:scaleX(.15); opacity:.3; } 100% { transform:scaleX(1); opacity:1; } }
       @keyframes rs-bar-shimmer { 0%, 52% { transform:translateX(-120%); } 86%, 100% { transform:translateX(220%); } }
       @keyframes rs-donut-breathe { 0% { box-shadow:0 0 18px rgba(109,184,255,.1); } 100% { box-shadow:0 0 42px rgba(109,184,255,.28); } }
