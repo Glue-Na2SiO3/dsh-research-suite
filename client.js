@@ -3822,6 +3822,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 });
         setKnowledgeCards(result.cards || []); setKnowledgeGraph(result.graph || null);
       };
+      React.useEffect(() => {
+        if (!mode) return;
+        if (knowledgeCards === null && !knowledgeQuery.trim() && !knowledgeTypeFilter) return;
+        let alive = true;
+        callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 })
+          .then(result => { if (!alive) return; setKnowledgeCards(result.cards || []); setKnowledgeGraph(result.graph || null); })
+          .catch(error => { if (alive) setKnowledgeError(error.message || String(error)); });
+        return () => { alive = false; };
+      }, [mode, knowledgeQuery, knowledgeTypeFilter]);
       const loadKnowledge = () => runKnowledgeTask(async () => {
         await fetchKnowledgeList();
         setKnowledgeNotice(L('知识卡片与概念图已加载。', 'Knowledge cards and graph loaded.'));
