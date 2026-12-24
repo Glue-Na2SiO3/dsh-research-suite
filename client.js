@@ -1178,8 +1178,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-priority-high, .rs-task-priority-urgent, .rs-task-priority-critical { background:rgba(227,114,114,.15); color:#ff9a9a; font-weight:600; }
       .rs-task-priority-low { background:transparent; opacity:.78; }
       .rs-task-card-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
-      .rs-task-move { padding:4px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:9px; cursor:pointer; }
-      .rs-task-move:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-task-move { padding:4px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:9px; cursor:pointer; transition:color .16s ease, border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
+      .rs-task-move:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); box-shadow:0 3px 10px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-task-move:disabled { opacity:.5; cursor:wait; }
       .rs-task-move-todo { color:var(--rs-accent, #6db8ff); border-color:rgba(109,184,255,.35); }
       .rs-task-move-doing { color:#f0b35e; border-color:rgba(240,179,94,.42); }
