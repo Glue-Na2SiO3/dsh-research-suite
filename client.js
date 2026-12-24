@@ -5898,7 +5898,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
         const mdCell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
         const rows = visibleTaskList.map(task => ({ id: task.id || '', title: task.title || '', project: rawProjectList.find(item => item.id === task.projectId)?.title || task.projectId || '', status: task.status || 'todo', owner: task.owner || '', due: task.due || '', priority: task.priority || 'normal', notes: task.notes || '' }));
         const stamp = new Date().toISOString().slice(0, 10);
-        const scope = taskQuery.trim() || taskProjectFilter ? 'filtered-' : taskSortMode !== 'default' ? 'sorted-' : '';
+        const scopeParts = [];
+        if (taskQuery.trim() || taskProjectFilter) scopeParts.push('filtered');
+        if (taskSortMode !== 'default') scopeParts.push('sorted');
+        const scope = scopeParts.length ? `${scopeParts.join('-')}-` : '';
         if (format === 'csv') {
           const keys = ['id', 'title', 'project', 'status', 'owner', 'due', 'priority', 'notes'];
           triggerDownload(`research-task-board-${scope}${stamp}.csv`, '\uFEFF' + [keys.join(','), ...rows.map(row => keys.map(key => csvCell(row[key])).join(','))].join('\n') + '\n', 'text/csv;charset=utf-8');
