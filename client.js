@@ -657,6 +657,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-record-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; margin-top:10px; align-items:start; }
       .rs-record-card { padding:10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:11px; background:var(--rs-bg, transparent); min-width:0; transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
       .rs-record-card:hover { transform:translateY(-2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 8px 24px var(--rs-glow1, rgba(84,139,255,.07)); }
+      .rs-knowledge-card { --rs-knowledge-accent:var(--rs-accent, #6db8ff); border-left:3px solid var(--rs-knowledge-accent); animation:rs-rise .28s ease backwards; }
+      .rs-knowledge-concept { --rs-knowledge-accent:#6db8ff; }
+      .rs-knowledge-method { --rs-knowledge-accent:#b69cff; }
+      .rs-knowledge-question { --rs-knowledge-accent:#f0b35e; }
+      .rs-knowledge-finding { --rs-knowledge-accent:#6fc69d; }
+      .rs-knowledge-metric { --rs-knowledge-accent:#57c7d4; }
+      .rs-knowledge-dataset { --rs-knowledge-accent:#7be6ce; }
+      .rs-knowledge-term { --rs-knowledge-accent:#f28ab2; }
+      .rs-knowledge-note { --rs-knowledge-accent:var(--rs-muted, #aab4c0); }
+      .rs-knowledge-card h3 { transition:color .18s ease; }
+      .rs-knowledge-card:hover h3 { color:var(--rs-knowledge-accent); }
+      .rs-knowledge-graph { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 82%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-knowledge-graph .rs-writing-check { transition:transform .18s ease, color .18s ease; }
+      .rs-knowledge-graph .rs-writing-check:hover { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
+      @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
       .rs-record-card h3 { margin:0 0 4px; font-size:12px; }
       .rs-record-card p { font-size:10px; }
       .rs-record-card .rs-writing-form-grid { grid-template-columns:1fr; }
@@ -5234,14 +5249,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('div', null, `Q: ${card.title || card.question || ''}`),
               h('div', null, `A: ${clip(card.answer || card.question || '', 280)}`),
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => markKnowledgeReviewed(card.id) }, L('标记已复习', 'Mark reviewed')))))) : null,
-          knowledgeCards.length ? h('div', { className: 'rs-record-grid' }, ...knowledgeCards.map(card => h('article', { className: 'rs-record-card', key: card.id },
+          knowledgeCards.length ? h('div', { className: 'rs-record-grid' }, ...knowledgeCards.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
             h('h3', null, `${card.title || L('未命名卡片', 'Untitled card')} · ${card.type || 'concept'}`),
             h('p', null, `${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`),
             card.summary ? h('p', null, clip(card.summary, 200)) : null,
             card.question ? h('p', null, `Q: ${clip(card.question, 180)}`) : null,
             card.answer ? h('p', null, `A: ${clip(card.answer, 180)}`) : null,
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => editKnowledgeCard(card) }, L('编辑卡片', 'Edit card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
-          knowledgeGraph ? h('div', { className: 'rs-writing-checks' },
+          knowledgeGraph ? h('div', { className: 'rs-writing-checks rs-knowledge-graph' },
             h('strong', null, L('概念图概览', 'Concept graph summary')),
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
             ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind || 'link'}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
