@@ -842,18 +842,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
       .rs-pdf-frame { display:block; width:100%; height:610px; margin-top:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; box-shadow:inset 0 0 0 1px rgba(0,0,0,.04); }
       .rs-pdf-interactive { margin-top:14px; max-height:680px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:#fff; padding:8px; }
-      .rs-pdf-toolbar { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 6px 10px; background:rgba(255,255,255,.95); color:#334155; border-bottom:1px solid #e2e8f0; }
-      .rs-pdf-toolbar .rs-btn { min-height:28px; padding:4px 8px; font-size:10px; }
+      .rs-pdf-toolbar { position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 6px 10px; background:rgba(255,255,255,.92); color:#334155; border-bottom:1px solid #e2e8f0; border-radius:8px 8px 0 0; box-shadow:0 6px 18px rgba(15,23,42,.06); backdrop-filter:blur(12px); }
+      .rs-pdf-toolbar .rs-btn { min-height:28px; padding:4px 8px; font-size:10px; background:#fff; color:#334155; border-color:#cbd5e1; }
+      .rs-pdf-toolbar .rs-btn:hover:not(:disabled) { background:#f1f5f9; color:#0f172a; border-color:#94a3b8; box-shadow:0 2px 8px rgba(15,23,42,.08); }
       .rs-pdf-page-picker { display:inline-flex; align-items:center; gap:4px; font-size:10px; }
-      .rs-pdf-page-picker input { width:48px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; text-align:center; background:#fff; color:#0f172a; }
+      .rs-pdf-page-picker input { width:48px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:5px; font:inherit; text-align:center; background:#fff; color:#0f172a; transition:border-color .18s ease, box-shadow .18s ease; }
+      .rs-pdf-page-picker input:focus { outline:none; border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,.16); }
       .rs-pdf-hint { flex:1 1 250px; color:#64748b; font-size:9px; line-height:1.45; }
       .rs-pdf-count { color:#64748b; font-size:9px; }
-      .rs-pdf-page-wrap { position:relative; width:min(100%, 860px); margin:10px auto 0; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.12); overflow:hidden; }
+      .rs-pdf-page-wrap { position:relative; width:min(100%, 860px); margin:10px auto 0; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.12); overflow:hidden; animation:rs-rise .26s ease backwards; }
       .rs-pdf-page-img { display:block; width:100%; height:100%; object-fit:contain; user-select:none; pointer-events:none; }
       .rs-pdf-text-layer { position:absolute; inset:0; z-index:2; user-select:text; }
       .rs-pdf-word { position:absolute; display:block; overflow:hidden; white-space:pre; line-height:1; color:transparent; background:transparent; cursor:text; user-select:text; }
       .rs-pdf-word::selection { color:transparent; background:rgba(109,184,255,.4); }
-      .rs-pdf-highlight { position:absolute; z-index:1; border-radius:2px; pointer-events:none; mix-blend-mode:multiply; }
+      .rs-pdf-highlight { position:absolute; z-index:1; border-radius:2px; pointer-events:none; mix-blend-mode:multiply; animation:rs-pdf-highlight-in .35s ease backwards; }
+      @keyframes rs-pdf-highlight-in { from { opacity:0; } to { opacity:1; } }
       .rs-reader-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-reader-progress-track { position:relative; height:5px; margin:10px 0 2px; border-radius:999px; overflow:hidden; background:var(--rs-chip, rgba(127,127,127,.14)); box-shadow:inset 0 0 0 1px var(--rs-border, rgba(127,127,127,.18)); }
       .rs-reader-progress-fill { position:relative; height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 0 14px var(--rs-glow1, rgba(84,139,255,.2)); transition:width .45s cubic-bezier(.22,.8,.3,1); animation:rs-title-flow 4s linear infinite; }
@@ -3884,7 +3887,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                 h('button', { type: 'button', className: 'rs-btn', disabled: pdfPageNumber >= pdfPageData.pageCount, onClick: () => goToPdfPage(pdfPageNumber + 1) }, `${L('下一页', 'Next')} →`),
                 h('span', { className: 'rs-pdf-hint' }, L('在页面上拖选文字 → 右侧批注面板填评论/选色 → 保存批注；已有批注会高亮回显。', 'Drag-select text on the page → add a comment/color in the right annotation panel → save. Existing annotations are highlighted.')),
                 h('span', { className: 'rs-pdf-count' }, `${pdfPageData.highlights.length} ${L('处高亮', 'highlights')} · ${pdfPageData.wordCount} ${L('词', 'words')}`)),
-              h('div', { className: 'rs-pdf-page-wrap', 'data-rs-pdf-page': String(pdfPageNumber), style: { aspectRatio: `${pdfPageData.width} / ${pdfPageData.height}` } },
+              h('div', { key: `pdf-page-${pdfPageNumber}`, className: 'rs-pdf-page-wrap', 'data-rs-pdf-page': String(pdfPageNumber), style: { aspectRatio: `${pdfPageData.width} / ${pdfPageData.height}` } },
                 h('img', { className: 'rs-pdf-page-img', src: `data:${pdfPageData.mime};base64,${pdfPageData.imageBase64}`, alt: L(`PDF 第 ${pdfPageNumber} 页`, `PDF page ${pdfPageNumber}`), draggable: false }),
                 ...pdfPageData.highlights.flatMap(highlight => (highlight.boxes || []).map((box, index) => h('div', { key: `highlight-${highlight.id}-${index}`, className: 'rs-pdf-highlight', title: highlight.comment || highlight.quote, style: { left: `${(box.x0 / pdfPageData.width * 100).toFixed(3)}%`, top: `${(box.top / pdfPageData.height * 100).toFixed(3)}%`, width: `${((box.x1 - box.x0) / pdfPageData.width * 100).toFixed(3)}%`, height: `${((box.bottom - box.top) / pdfPageData.height * 100).toFixed(3)}%`, backgroundColor: `${highlight.color}66` } }))),
                 h('div', { className: 'rs-pdf-text-layer', 'aria-label': L('PDF 页面文字层，可拖选文字', 'PDF page text layer; drag to select text') },
