@@ -2727,7 +2727,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             Array.isArray(paper.tags) && paper.tags.length ? `${L('标签', 'Tags')}: ${paper.tags.map(tag => String(tag || '').trim()).filter(Boolean).join(', ').slice(0, 1000)}` : '',
             abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
           ].filter(Boolean);
-          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n').slice(0, 9800), ...(idea.projectId ? { projectId: idea.projectId } : {}) });
+          await callBridge('workspace.taskAdd', { title, status: 'todo', priority: taskPriority, notes: noteLines.join('\n').slice(0, 9800), ...(idea.projectId ? { projectId: idea.projectId } : {}) });
           const message = L('已将这篇论文加入任务看板。', 'Added this paper to the task board.');
           showToast(message);
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-task', detail: title }, ...previous].slice(0, 80));
@@ -2861,6 +2861,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const duplicate = taskList.find(task => String(task.title || '').trim().toLowerCase() === title.toLowerCase() && (task.status || 'todo') !== 'done');
         if (duplicate) { const message = L('任务看板中已存在同名未完成任务，未重复创建。', 'An open task with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
         const ideaListText = (values) => (Array.isArray(values) ? values : []).map(value => String(value || '').trim()).filter(Boolean).join('；');
+        const taskPriority = idea.recommendation === 'prioritize' ? 'high' : ['park', 'park-or-de-risk'].includes(idea.recommendation) ? 'low' : 'normal';
         setIdeaTaskBusyId(idea.id); setIdeaError(''); setIdeaNotice('');
         try {
           const noteLines = [
