@@ -2816,13 +2816,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const duplicate = rawExperimentList.find(experiment => String(experiment.title || '').trim().toLowerCase() === title.toLowerCase());
         if (duplicate) { const message = L('实验台账中已存在同名实验，未重复创建。', 'An experiment with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
         const hypothesis = String(idea.hypothesis || idea.question || '').trim();
+        const ideaListText = (values) => (Array.isArray(values) ? values : []).map(value => String(value || '').trim()).filter(Boolean).join('；');
         const design = [
           idea.question ? `${L('研究问题', 'Question')}: ${idea.question}` : '',
           idea.method ? `${L('方法提案', 'Proposed method')}: ${idea.method}` : '',
+          idea.motivation ? `${L('研究动机', 'Motivation')}: ${String(idea.motivation).slice(0, 3000)}` : '',
+          idea.alternativeApproach ? `${L('替代方法', 'Alternative approach')}: ${String(idea.alternativeApproach).slice(0, 3000)}` : '',
+          idea.requiredData ? `${L('所需数据', 'Required data')}: ${String(idea.requiredData).slice(0, 3000)}` : '',
+          idea.requiredResources ? `${L('所需资源', 'Required resources')}: ${String(idea.requiredResources).slice(0, 2000)}` : '',
+          ideaListText(idea.risks) ? `${L('风险与限制', 'Risks and limitations')}: ${ideaListText(idea.risks).slice(0, 2500)}` : '',
+          ideaListText(idea.competingHypotheses) ? `${L('竞争假设', 'Competing hypotheses')}: ${ideaListText(idea.competingHypotheses).slice(0, 2500)}` : '',
           typeof idea.score === 'number' ? `${L('Idea 评分', 'Idea score')}: ${Math.round(idea.score)}/100` : '',
           idea.recommendation && idea.recommendation !== 'unscored' ? `${L('Idea 建议', 'Idea recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '',
           `${L('来源 Idea', 'Source idea')}: ${idea.title || idea.id}`
-        ].filter(Boolean).join('\n\n');
+        ].filter(Boolean).join('\n\n').slice(0, 19800);
         setIdeaExperimentBusyId(idea.id); setIdeaError(''); setIdeaNotice('');
         try {
           await runDataFormTask(async () => {
