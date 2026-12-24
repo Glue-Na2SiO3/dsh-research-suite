@@ -1233,6 +1233,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-paper-compare th, .rs-paper-compare td { padding:6px 8px; border-bottom:1px solid var(--rs-border, rgba(127,127,127,.18)); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
       .rs-paper-compare tbody th { color:var(--rs-muted, #aab4c0); font-weight:600; white-space:nowrap; }
       .rs-paper-compare thead th { color:var(--rs-accent, #6db8ff); font-weight:650; }
+      .rs-paper-compare a { color:var(--rs-accent, #6db8ff); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
       .rs-paper-compare-abstracts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
       .rs-paper-compare-abstracts section { border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; padding:8px 10px; }
       .rs-paper-compare-abstracts h4 { margin:0 0 5px; font-size:11px; color:var(--rs-text, inherit); }
@@ -4597,11 +4598,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const comparedPaper = selectedPaper && paperCompareId && paperCompareId !== selectedId ? (paperCompareDetail && paperCompareDetail.id === paperCompareId ? { ...(papers.find(item => item.id === paperCompareId) || {}), ...paperCompareDetail } : (papers.find(item => item.id === paperCompareId) || null)) : null;
       const compareValue = (value) => Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value || '').trim();
       const compareRow = (label, a, b) => [label, a || '—', b || '—'];
+      const compareLink = (paper) => { const doi = String(paper.doi || '').trim(); return paper.url || paper.openAccessUrl || (doi ? (/^https?:\/\//i.test(doi) ? doi : 'https://doi.org/' + doi) : ''); };
       const compareRows = selectedPaper && comparedPaper ? [
         compareRow(L('作者', 'Authors'), compareValue(selectedPaper.authors), compareValue(comparedPaper.authors)),
         compareRow(L('年份', 'Year'), selectedPaper.year, comparedPaper.year),
         compareRow(L('期刊 / 会议', 'Venue'), selectedPaper.venue || selectedPaper.journal, comparedPaper.venue || comparedPaper.journal),
         compareRow('DOI', selectedPaper.doi, comparedPaper.doi),
+        compareRow(L('链接', 'Links'), compareLink(selectedPaper), compareLink(comparedPaper)),
         compareRow(L('阅读状态', 'Reading status'), statusLabel[selectedPaper.status] || selectedPaper.status, statusLabel[comparedPaper.status] || comparedPaper.status),
         compareRow(L('评分', 'Rating'), selectedPaper.rating === undefined || selectedPaper.rating === null ? '' : `${selectedPaper.rating}/5`, comparedPaper.rating === undefined || comparedPaper.rating === null ? '' : `${comparedPaper.rating}/5`),
         compareRow(L('标签', 'Tags'), compareValue(selectedPaper.tags), compareValue(comparedPaper.tags))
@@ -4651,7 +4654,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-paper-compare-head' }, h('strong', null, L('并排对比', 'Side-by-side comparison')), h('select', { className: 'rs-filter-select', value: comparedPaper ? comparedPaper.id : '', 'aria-label': L('选择对比论文', 'Choose paper to compare'), onChange: event => setPaperCompareId(event.target.value) }, h('option', { value: '' }, L('选择另一篇论文…', 'Choose another paper…')), ...papers.filter(item => item.id !== selectedId).map(item => h('option', { key: item.id, value: item.id }, item.title)))),
         comparedPaper ? h('div', { style: { overflowX: 'auto' } }, h('table', null,
           h('thead', null, h('tr', null, h('th', { scope: 'col' }, L('维度', 'Field')), h('th', { scope: 'col' }, selectedPaper.title), h('th', { scope: 'col' }, comparedPaper.title))),
-          h('tbody', null, ...compareRows.map(row => h('tr', { key: row[0] }, ...row.map((cell, index) => index === 0 ? h('th', { key: index, scope: 'row' }, cell) : h('td', { key: index }, cell))))))) : h('div', { className: 'rs-cockpit-empty' }, L('选择另一篇本地论文开始并排对比。', 'Choose another local paper to compare side by side.')),
+          h('tbody', null, ...compareRows.map(row => h('tr', { key: row[0] }, ...row.map((cell, index) => index === 0 ? h('th', { key: index, scope: 'row' }, cell) : h('td', { key: index }, index > 0 && /^https?:\/\//i.test(cell) ? h('a', { href: cell, target: '_blank', rel: 'noreferrer noopener' }, cell) : cell))))))) : h('div', { className: 'rs-cockpit-empty' }, L('选择另一篇本地论文开始并排对比。', 'Choose another local paper to compare side by side.')),
         comparedPaper ? h('div', { className: 'rs-paper-compare-abstracts' },
           h('section', null, h('h4', null, selectedPaper.title), h('p', null, compareAbstract(selectedPaper) || L('无摘要。', 'No abstract.'))),
           h('section', null, h('h4', null, comparedPaper.title), h('p', null, paperCompareLoading ? L('正在加载摘要…', 'Loading abstract…') : (compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.'))))) : null,
