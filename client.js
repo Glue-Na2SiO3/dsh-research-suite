@@ -5534,6 +5534,25 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           showToast(L('已复制任务卡片。', 'Task card copied.'));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
+      const activityResolvedDetail = (item) => {
+        if (!item) return '';
+        const raw = String(item.detail || '').trim();
+        if (item.kind === 'view') return activityViewLabel[raw] || raw;
+        if (item.kind === 'task-status') {
+          const parts = raw.split(/\s+/);
+          const task = taskList.find(candidate => candidate.id === parts[0]);
+          if (task) {
+            const statusText = (taskStatusOptions.find(option => option.id === parts[parts.length - 1]) || {}).label || parts[parts.length - 1];
+            return `${task.title || task.id} → ${statusText}`;
+          }
+        }
+        if (item.kind === 'idea-score') {
+          const parts = raw.split(/\s+/);
+          const idea = ideaList.find(candidate => candidate.id === parts[0]);
+          if (idea) return `${idea.title || idea.id}${parts[1] ? ` · ${parts[1]}/100` : ''}`;
+        }
+        return raw;
+      };
       const exportTaskBoard = (format) => {
         const csvCell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
         const mdCell = value => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
@@ -6292,9 +6311,9 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('下一步建议', 'Next actions')), h('p', null, L('根据当前工作区的真实进展动态生成 · 点击直接前往处理', 'Dynamically generated from real progress in this workspace · click to go there'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: exportNextActionsMarkdown }, L('导出建议 MD', 'Export actions MD')), h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const lines = [`# ${L('科研下一步建议', 'Research next actions')}`, '']; if (!suggestionItems.length) lines.push(`- ${L('当前没有需要主动推进的事项。', 'No proactive actions right now.')}`); else for (const item of suggestionItems) lines.push(`- [ ] **${item.label}** (${item.count}) — ${item.detail}`); const text = `${lines.join('\n')}\n`; try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('research-next-actions.md', text, 'text/markdown;charset=utf-8'); showToast(L('已复制下一步建议清单。', 'Next-action checklist copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制建议', 'Copy actions')), h('span', { className: 'rs-dashboard-total' }, `${suggestionItems.length} ${L('项建议', 'suggestions')}`))),
           suggestionItems.length ? h('div', { className: 'rs-dashboard-suggestions' }, ...suggestionItems.slice(0, 8).map(item => h('button', { type: 'button', className: 'rs-dashboard-suggestion', key: `suggestion-${item.key}`, style: { borderLeftColor: item.accent }, onClick: () => setView(item.view) }, h('span', { className: 'rs-dashboard-suggestion-count' }, String(item.count)), h('span', { className: 'rs-dashboard-suggestion-copy' }, h('strong', null, item.label), h('span', null, item.detail)), h('span', { className: 'rs-dashboard-suggestion-go', 'aria-hidden': 'true' }, '→')))) : h('div', { className: 'rs-dashboard-empty' }, L('目前没有需要主动推进的事项。可以到文献与阅读或数据与实验开始新的科研记录。', 'No proactive actions right now. Start a new record in literature or data & experiments.'), h('button', { type: 'button', onClick: () => setView('library') }, L('去文献与阅读 →', 'Go to literature & reading →')))),
         h('div', { className: 'rs-dashboard-card rs-dashboard-recent' },
-          h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('近期动态', 'Recent activity')), h('p', null, L('点击视图事件回到页面，点击任务或 Idea 事件定位到对应看板', 'Click a view event to go back, or a task/idea event to locate it on the relevant board'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: !activityLog.length, onClick: async () => { const lines = activityLog.slice(0, 30).map(item => { const label = item.kind === 'view' ? (activityViewLabel[item.detail] || item.detail) : (item.detail || ''); const time = String(item.at || '').replace('T', ' ').slice(5, 16); return `${time} [${activityKindText(item.kind)}] ${label}`; }); const text = lines.join('\n'); try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('research-activity.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制近期科研动态。', 'Recent research activity copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制动态', 'Copy activity')), h('span', { className: 'rs-dashboard-total' }, `${activityLog.length} ${L('条记录', 'events')}`))),
+          h('div', { className: 'rs-dashboard-head' }, h('div', null, h('h2', null, L('近期动态', 'Recent activity')), h('p', null, L('点击视图事件回到页面，点击任务或 Idea 事件定位到对应看板', 'Click a view event to go back, or a task/idea event to locate it on the relevant board'))), h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: !activityLog.length, onClick: async () => { const lines = activityLog.slice(0, 30).map(item => { const label = activityResolvedDetail(item); const time = String(item.at || '').replace('T', ' ').slice(5, 16); return `${time} [${activityKindText(item.kind)}] ${label}`; }); const text = lines.join('\n'); try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('research-activity.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制近期科研动态。', 'Recent research activity copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制动态', 'Copy activity')), h('span', { className: 'rs-dashboard-total' }, `${activityLog.length} ${L('条记录', 'events')}`))),
           activityLog.length ? h('div', { className: 'rs-dashboard-recent-list' }, ...activityLog.slice(0, 10).map((item, index) => {
-            const label = item.kind === 'view' ? (activityViewLabel[item.detail] || item.detail) : (item.detail || '');
+            const label = activityResolvedDetail(item);
             const time = String(item.at || '').replace('T', ' ').slice(5, 16);
             const parts = [h('span', { key: 'time', className: 'rs-dashboard-recent-time' }, time), h('span', { key: 'kind', className: 'rs-dashboard-recent-kind' }, activityKindText(item.kind)), h('span', { key: 'detail', className: 'rs-dashboard-recent-detail' }, label)];
             const canOpen = openableActivityKinds.includes(item.kind) && Boolean(String(item.detail || '').trim());
