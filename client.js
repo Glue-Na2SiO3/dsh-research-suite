@@ -732,6 +732,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-bibliography-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
       .rs-bibliography-item:hover { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.08)); }
       @media (prefers-reduced-motion:reduce) { .rs-bibliography-item:hover { transform:none; } }
+      .rs-query-preview, .rs-saved-queries-panel, .rs-query-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-query-preview { border-left:3px solid var(--rs-accent2, #7be6ce); }
+      .rs-saved-queries-panel { border-left:3px solid var(--rs-accent, #6db8ff); }
+      .rs-query-results { border-left:3px solid var(--rs-accent2, #7be6ce); }
+      .rs-saved-queries-panel > strong:first-child, .rs-query-results > strong:first-child { color:var(--rs-accent, #6db8ff); }
+      .rs-saved-query-list { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+      .rs-saved-query-item { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-saved-query-item > span { flex:1 1 180px; min-width:0; }
+      .rs-saved-query-item:hover { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-saved-query-item:hover { transform:none; } }
       .rs-reference-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-similarity-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-ref-status { padding:3px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; font-size:9px; line-height:1.4; }
@@ -4471,21 +4481,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', disabled: queryBusy, onClick: previewSearchQueryNow }, L('预览检索式', 'Preview query')),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: queryBusy || !searchQueryForm.name.trim(), onClick: saveSearchQueryNow }, L('保存检索式', 'Save query')),
           h('button', { type: 'button', className: 'rs-btn', disabled: queryBusy, onClick: () => runSearchQueryNow('') }, queryBusy ? L('运行中…', 'Running…') : L('运行当前检索式', 'Run current query'))),
-        queryPreview ? h('div', { className: 'rs-writing-checks' },
+        queryPreview ? h('div', { className: 'rs-writing-checks rs-query-preview' },
           h('strong', null, L('检索式预览', 'Query preview')),
           h('pre', { className: 'rs-writing-report-content' }, queryPreview.query || ''),
           queryPreview.note ? h('div', { className: 'rs-writing-check' }, queryPreview.note) : null) : null,
-        h('div', { className: 'rs-writing-checks' },
+        h('div', { className: 'rs-writing-checks rs-saved-queries-panel' },
           h('strong', null, `${L('已保存检索式', 'Saved queries')}: ${savedQueryList.length}`),
           savedQueryList.length ? h('div', { className: 'rs-saved-query-list' }, ...savedQueryList.map(record => {
             const loadRecord = () => loadSavedQueryIntoForm(record);
-            return h('div', { key: `saved-query-${record.id}`, className: 'rs-writing-check' },
+            return h('div', { key: `saved-query-${record.id}`, className: 'rs-writing-check rs-saved-query-item' },
               h('span', null, `${record.name} · ${record.query} · ${L('上次运行', 'Last run')} ${record.lastRunAt ? String(record.lastRunAt).slice(0, 10) : '—'} · ${L('结果', 'results')} ${record.lastResultCount ?? '—'}`),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: loadRecord }, L('加载', 'Load')),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => runSearchQueryNow(record.id) }, L('运行', 'Run')),
               h('button', { type: 'button', className: 'rs-chip-btn', disabled: queryBusy, onClick: () => removeSavedQueryNow(record.id) }, L('删除', 'Remove')));
           })) : (savedQueryStatus === 'ready' ? h('div', { className: 'rs-module-hint' }, L('还没有已保存检索式。填写名称和检索条件后保存。', 'No saved queries yet. Enter a name and query terms then save.')) : null)),
-        queryResult ? h('div', { className: 'rs-writing-checks' },
+        queryResult ? h('div', { className: 'rs-writing-checks rs-query-results' },
           h('strong', null, `${L('候选结果', 'Candidate results')}: ${queryResult.name || queryResult.query} · ${L('返回', 'returned')} ${queryResult.count ?? 0}${queryResult.returnedBeforePostFilters !== undefined ? ` (${L('过滤前', 'before post-filters')} ${queryResult.returnedBeforePostFilters})` : ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('检索式', 'Query')}: ${queryResult.query || ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(queryResult.sources || []).map(source => `${source.name}:${source.status}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
