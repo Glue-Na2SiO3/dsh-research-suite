@@ -481,14 +481,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-metric { display:grid; grid-template-columns:64px 1fr 18px; align-items:center; gap:6px; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-idea-metric-track { height:5px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); overflow:hidden; }
       .rs-idea-metric-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg, #b69cff, var(--rs-accent2, #7be6ce)); box-shadow:0 0 10px rgba(182,156,255,.18); transition:width .32s ease; }
-      .rs-idea-metric b { text-align:right; color:var(--rs-text, inherit); }
+      .rs-idea-metric b { text-align:right; color:var(--rs-text, inherit); font-variant-numeric:tabular-nums; }
       .rs-idea-recommend { margin-top:10px; color:var(--rs-accent, #6db8ff); font-size:10px; line-height:1.5; }
       .rs-idea-recommend-prioritize { color:#6fc69d; }
       .rs-idea-recommend-explore { color:#57c7d4; }
       .rs-idea-recommend-park { color:#f0b35e; }
       .rs-idea-recommend-park-or-de-risk { color:#ff9e9e; }
       .rs-idea-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
-      .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; }
+      .rs-idea-tags span { padding:2px 6px; border-radius:999px; background:var(--rs-chip, rgba(127,127,127,.14)); color:var(--rs-muted, #aab4c0); font-size:9px; transition:background .16s ease, color .16s ease, box-shadow .16s ease; }
+      .rs-idea-tags span:hover { color:var(--rs-accent, #6db8ff); background:var(--rs-surfaceHover, rgba(127,127,127,.14)); box-shadow:0 0 10px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-idea-composer { margin-top:12px; padding:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-bg, rgba(127,127,127,.05)); }
       .rs-idea-score-panel { border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), var(--rs-bg, rgba(127,127,127,.05)) 78%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.07)); animation:rs-rise .28s ease backwards; }
       .rs-idea-score-panel .rs-idea-composer-title { color:var(--rs-accent, #6db8ff); }
