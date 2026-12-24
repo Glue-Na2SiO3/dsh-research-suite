@@ -1225,7 +1225,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-reader-meta { margin-top:7px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
       .rs-reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
       .rs-reader-actions .rs-btn { min-height:31px; padding:6px 11px; font-size:11px; }
-      .rs-paper-compare { margin-top:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; padding:10px 12px; background:var(--rs-surface, rgba(127,127,127,.045)); }
+      .rs-paper-compare { margin-top:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; padding:10px 12px; background:var(--rs-surface, rgba(127,127,127,.045)); animation:rs-rise .26s ease both; transition:border-color .2s ease, box-shadow .2s ease; }
+      .rs-paper-compare:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.1)), 0 10px 26px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-paper-compare-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px; }
       .rs-paper-compare-head strong { color:var(--rs-accent, #6db8ff); font-size:11px; }
       .rs-paper-compare-head .rs-filter-select { flex:1 1 240px; width:auto; min-width:0; }
@@ -1234,6 +1235,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-paper-compare tbody th { color:var(--rs-muted, #aab4c0); font-weight:600; white-space:nowrap; }
       .rs-paper-compare thead th { color:var(--rs-accent, #6db8ff); font-weight:650; }
       .rs-paper-compare a { color:var(--rs-accent, #6db8ff); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
+      .rs-paper-compare tbody tr { transition:background .15s ease; }
+      .rs-paper-compare tbody tr:hover { background:var(--rs-chip, rgba(109,184,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-paper-compare { animation:none !important; transition:none !important; } }
       .rs-paper-compare-abstracts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
       .rs-paper-compare-abstracts section { border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; padding:8px 10px; }
       .rs-paper-compare-abstracts h4 { margin:0 0 5px; font-size:11px; color:var(--rs-text, inherit); }
