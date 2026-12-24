@@ -27,7 +27,7 @@ function makeCtx(root) {
 
 test('all exposed RPC endpoints reject non-owner callers with FORBIDDEN', async () => {
   const endpoints = await endpointNames();
-  assert.equal(endpoints.length, 155);
+  assert.equal(endpoints.length, 156);
   await withTempDir(async root => {
     const handler = createResearchUiRpcHandler(makeCtx(root));
     for (const endpoint of endpoints) {

@@ -510,6 +510,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-idea-composer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; }
       .rs-idea-composer-grid .rs-task-field-title { grid-column:1 / -1; }
       .rs-idea-composer-grid .rs-task-add-btn { grid-column:1 / -1; justify-self:start; }
+      .rs-idea-composer-actions { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
       .rs-idea-score-grid { display:grid; grid-template-columns:minmax(170px,1.5fr) repeat(5, minmax(78px, .55fr)); gap:8px; align-items:end; }
       .rs-idea-score-grid .rs-idea-rationale-field { grid-column:1 / -2; }
       .rs-idea-score-grid .rs-task-add-btn { align-self:end; white-space:nowrap; }
@@ -1621,6 +1622,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [editingTaskId, setEditingTaskId] = React.useState('');
       const [ideaTaskBusyId, setIdeaTaskBusyId] = React.useState('');
       const [ideaExperimentBusyId, setIdeaExperimentBusyId] = React.useState('');
+      const [editingIdeaId, setEditingIdeaId] = React.useState('');
       const [ideaTitle, setIdeaTitle] = React.useState('');
       const [ideaQuery, setIdeaQuery] = React.useState('');
       const [ideaQuestion, setIdeaQuestion] = React.useState('');
@@ -2736,17 +2738,39 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const addWorkspaceIdea = async () => {
         if (!ideaTitle.trim() || ideaBusy) return;
+        const editing = Boolean(editingIdeaId);
         setIdeaBusy(true); setIdeaError(''); setIdeaNotice('');
         try {
-          const created = await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
+          const created = editing
+            ? await callBridge('workspace.ideaUpdate', { ideaId: editingIdeaId, patch: { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() } })
+            : await callBridge('workspace.ideaAdd', { title: ideaTitle.trim(), question: ideaQuestion.trim(), hypothesis: ideaHypothesis.trim(), method: ideaMethod.trim() });
           setIdeaScoreId(created && created.idea ? created.idea.id : '');
           setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
-          setIdeaNotice(L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.'));
-          showToast(L('Idea 已添加。', 'Idea added.'));
-          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
+          setEditingIdeaId('');
+          const message = editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加到候选看板；可在对话里用 research_idea score 评分。', 'Idea added to candidates; score it with research_idea score in the conversation.');
+          setIdeaNotice(message);
+          showToast(editing ? L('Idea 已更新。', 'Idea updated.') : L('Idea 已添加。', 'Idea added.'));
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: editing ? 'idea-edit' : 'idea', detail: ideaTitle.trim() }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { setIdeaError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       finally { setIdeaBusy(false); }
+      };
+      const startEditingIdea = (idea) => {
+        if (!idea || !idea.id) return;
+        setEditingIdeaId(idea.id);
+        setIdeaTitle(idea.title || ''); setIdeaQuestion(idea.question || ''); setIdeaHypothesis(idea.hypothesis || ''); setIdeaMethod(idea.method || '');
+        setIdeaError(''); setIdeaNotice(L('正在编辑 Idea，修改后点击“保存修改”。', 'Editing idea — change fields then click Save changes.'));
+        setTimeout(() => {
+          const composer = rootRef.current && rootRef.current.querySelector('.rs-idea-composer:not(.rs-idea-score-panel)');
+          if (!composer) return;
+          if (composer.scrollIntoView) composer.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+          const titleInput = composer.querySelector('.rs-task-field-title input');
+          if (titleInput) titleInput.focus({ preventScroll: true });
+        }, 0);
+      };
+      const cancelEditingIdea = () => {
+        setEditingIdeaId(''); setIdeaTitle(''); setIdeaQuestion(''); setIdeaHypothesis(''); setIdeaMethod('');
+        setIdeaError(''); setIdeaNotice('');
       };
       const convertIdeaToTask = async (idea) => {
         if (!idea || !idea.id || ideaTaskBusyId || taskBusy) return;
@@ -2993,7 +3017,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const activityViewLabel = { home: L('总览', 'Overview'), library: L('文献与阅读', 'Literature & reading'), data: L('数据与实验', 'Data & experiments'), writing: L('写作与投稿', 'Writing & submission'), projects: L('项目与证据', 'Projects & evidence'), communication: L('汇报与申报', 'Talks & proposals'), integrity: L('科研规范', 'Integrity') };
       const activityKindLabel = {
         view: L('视图', 'View'), task: L('任务', 'Task'), 'task-edit': L('编辑任务', 'Edit task'), 'task-status': L('任务状态', 'Task status'), 'task-bulk': L('批量任务', 'Bulk tasks'), 'task-export': L('导出任务', 'Export tasks'),
-        idea: L('Idea', 'Idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'idea-experiment': L('Idea → 实验', 'Idea → experiment'), 'paper-task': L('论文 → 任务', 'Paper → task'), 'paper-idea': L('论文 → Idea', 'Paper → idea'),
+        idea: L('Idea', 'Idea'), 'idea-edit': L('编辑 Idea', 'Edit idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'idea-experiment': L('Idea → 实验', 'Idea → experiment'), 'paper-task': L('论文 → 任务', 'Paper → task'), 'paper-idea': L('论文 → Idea', 'Paper → idea'),
         chart: L('图表', 'Chart'), bulk_status: L('批量状态', 'Bulk status'), 'bulk-status': L('批量状态', 'Bulk status'), note: L('笔记', 'Note'), result: L('结果', 'Result'), evidence: L('证据', 'Evidence'), knowledge: L('知识卡', 'Knowledge card'), compare: L('对比', 'Compare'), correlate: L('相关性', 'Correlation'), power: L('功效分析', 'Power analysis'), weekly: L('周报', 'Weekly report'),
         'config-export': L('导出配置', 'Export config'), 'config-import': L('导入配置', 'Import config'), 'activity-export': L('导出动态', 'Export activity')
       };
@@ -5721,13 +5745,13 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const ideaBoard = h('section', { className: 'rs-idea-board-shell', 'aria-label': L('Idea 候选看板', 'Idea candidates'), 'aria-busy': ideaBusy || ideaScoreBusy },
         h('div', { className: 'rs-task-board-head' }, h('div', null, h('h2', null, L('Idea 候选看板', 'Idea candidates')), h('p', null, L('把研究问题、假设、方法、所需数据与风险摆在一起；评分为研究者自评，仅用于排序，不代表新颖性已被证明。', 'See the question, hypothesis, method, data needs and risks together; self-entered scores only help ranking, not proof of novelty.'))), h('div', { className: 'rs-task-board-tools', role: 'search', 'aria-label': L('搜索与筛选 Idea', 'Search and filter ideas') }, h('input', { type: 'search', className: 'rs-task-search', value: ideaQuery, placeholder: L('筛选 Idea…', 'Filter ideas…'), 'aria-label': L('筛选 Idea', 'Filter ideas'), onChange: event => setIdeaQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setIdeaQuery(''); } }), ideaQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除 Idea 筛选', 'Clear idea filter'), onClick: () => setIdeaQuery('') }, '×') : null, h('span', { className: 'rs-task-board-summary', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${visibleIdeaList.length} / ${ideaList.length} ${L('个想法', 'ideas')}`), h('button', { type: 'button', className: 'rs-btn', disabled: !ideaList.length, onClick: async () => { const statuses = ['seed', 'exploring', 'validated', 'parked', 'rejected']; const counts = statuses.map(status => `${status}: ${ideaList.filter(idea => (idea.status || 'seed') === status).length}`); const ranked = [...ideaList].filter(idea => typeof idea.score === 'number').sort((a, b) => b.score - a.score).slice(0, 5).map((idea, index) => `${index + 1}. ${idea.title} — ${Math.round(idea.score)}/100`); const lines = [`${L('Idea 候选数', 'Ideas')}: ${ideaList.length}`, ...counts]; if (ranked.length) lines.push('', L('高分候选', 'Top scored'), ...ranked); const text = lines.join('\n'); try { const copied = await copyTextOrDownload(text, 'idea-board-summary.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制 Idea 看板摘要。', 'Idea board summary copied.') : L('已下载 idea-board-summary.txt。', 'Downloaded idea-board-summary.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制摘要', 'Copy summary')))),
         h('div', { className: 'rs-idea-composer', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && event.target && event.target.tagName === 'INPUT') { event.preventDefault(); addWorkspaceIdea(); } } },
-          h('div', { className: 'rs-idea-composer-title' }, L('快速记录 Idea', 'Quick idea capture')),
+          h('div', { className: 'rs-idea-composer-title' }, editingIdeaId ? L('编辑 Idea', 'Edit idea') : L('快速记录 Idea', 'Quick idea capture')),
           h('div', { className: 'rs-idea-composer-grid' },
             h('label', { className: 'rs-task-field rs-task-field-title' }, h('span', null, L('标题 *', 'Title *')), h('input', { type: 'text', className: 'rs-task-input', value: ideaTitle, maxLength: 500, placeholder: L('一句话的想法标题', 'One-line idea title'), onChange: event => setIdeaTitle(event.target.value) })),
             h('label', { className: 'rs-task-field' }, h('span', null, L('研究问题', 'Question')), h('input', { type: 'text', className: 'rs-task-input', value: ideaQuestion, maxLength: 5000, placeholder: L('想回答什么问题？', 'What question?'), onChange: event => setIdeaQuestion(event.target.value) })),
             h('label', { className: 'rs-task-field' }, h('span', null, L('假设', 'Hypothesis')), h('input', { type: 'text', className: 'rs-task-input', value: ideaHypothesis, maxLength: 5000, placeholder: L('可检验的猜测', 'Testable claim'), onChange: event => setIdeaHypothesis(event.target.value) })),
             h('label', { className: 'rs-task-field' }, h('span', null, L('方法', 'Method')), h('input', { type: 'text', className: 'rs-task-input', value: ideaMethod, maxLength: 5000, placeholder: L('打算怎么做？', 'How to test it?'), onChange: event => setIdeaMethod(event.target.value) })),
-            h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-task-add-btn', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : L('＋ 添加 Idea', '＋ Add idea'))),
+            h('div', { className: 'rs-idea-composer-actions' }, editingIdeaId ? h('button', { type: 'button', className: 'rs-btn', disabled: ideaBusy, onClick: cancelEditingIdea }, L('取消编辑', 'Cancel edit')) : null, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: ideaBusy || !ideaTitle.trim(), onClick: addWorkspaceIdea }, ideaBusy ? L('保存中…', 'Saving…') : editingIdeaId ? L('保存修改', 'Save changes') : L('＋ 添加 Idea', '＋ Add idea')))),
           ideaError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaError) : null,
         ideaNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status', 'aria-live': 'polite' }, ideaNotice) : null),
         ideaList.length ? h('div', { className: 'rs-idea-composer rs-idea-score-panel' },
@@ -5741,7 +5765,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           ideaScoreError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, ideaScoreError) : null,
         ideaScoreNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status', 'aria-live': 'polite' }, ideaScoreNotice) : null) : null,
         visibleIdeaList.length ? h('div', { className: 'rs-idea-grid' }, ...visibleIdeaList.map(idea => { const score = typeof idea.score === 'number' ? Math.round(idea.score) : null; const metrics = idea.metrics || {}; return h('article', { className: `rs-idea-card rs-idea-card-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}`, key: idea.id },
-          h('div', { className: 'rs-idea-top' }, h('span', { className: `rs-idea-status rs-idea-status-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}` }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: `rs-idea-score${score === null ? '' : score >= 70 ? ' rs-idea-score-high' : score >= 45 ? ' rs-idea-score-mid' : ' rs-idea-score-low'}` }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('复制', 'Copy')}: ${idea.title}`, title: L('复制 Idea 候选卡片为 Markdown', 'Copy this idea candidate as Markdown'), onClick: async () => { const metricsText = ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? `${item[1]}: ${metrics[item[0]]}/5` : '').filter(Boolean).join(' · '); const lines = [`# ${idea.title || L('未命名 Idea', 'Untitled idea')}`, `${L('状态', 'Status')}: ${idea.status || 'seed'}`, score === null ? '' : `${L('评分', 'Score')}: ${score}/100`, idea.question ? `${L('问题', 'Question')}: ${idea.question}` : '', idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '', idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '', metricsText ? `${L('指标', 'Metrics')}: ${metricsText}` : '', idea.recommendation && idea.recommendation !== 'unscored' ? `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '', (idea.tags || []).length ? `${L('标签', 'Tags')}: ${(idea.tags || []).map(tag => `#${tag}`).join(' ')}` : ''].filter(Boolean); const text = lines.join('\n'); try { const copied = await copyTextOrDownload(text, 'idea-candidate.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制 Idea 候选卡片。', 'Idea candidate copied.') : L('已下载 idea-candidate.md。', 'Downloaded idea-candidate.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制', 'Copy')), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, title: L('打开该 Idea 的评分面板', 'Open the scoring panel for this idea'), onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')), h('button', { type: 'button', className: 'rs-idea-score-link', disabled: taskBusy || Boolean(ideaTaskBusyId), 'aria-label': `${L('转为任务', 'Convert to task')}: ${idea.title}`, title: L('将 Idea 转为待办任务，并将问题、假设与方法写入任务说明', 'Create a todo task and copy the question, hypothesis and method into its notes'), onClick: () => convertIdeaToTask(idea) }, ideaTaskBusyId === idea.id ? L('创建中…', 'Creating…') : L('转为任务', 'To task')), h('button', { type: 'button', className: 'rs-idea-score-link', disabled: Boolean(ideaExperimentBusyId) || dataFormBusy, 'aria-label': `${L('转为实验计划', 'Convert to experiment plan')}: ${idea.title}`, title: L('基于 Idea 创建 planned 实验，并将问题、假设、方法与来源 Idea 写入设计说明', 'Create a planned experiment from this idea with the question, hypothesis, method and source idea in its design notes'), onClick: () => createExperimentFromIdea(idea) }, ideaExperimentBusyId === idea.id ? L('创建中…', 'Creating…') : L('转为实验计划', 'To experiment')))),
+          h('div', { className: 'rs-idea-top' }, h('span', { className: `rs-idea-status rs-idea-status-${String(idea.status || 'seed').replace(/[^a-z_]/gi, '').toLowerCase() || 'seed'}` }, idea.status || 'seed'), h('div', { className: 'rs-idea-top-actions' }, h('span', { className: `rs-idea-score${score === null ? '' : score >= 70 ? ' rs-idea-score-high' : score >= 45 ? ' rs-idea-score-mid' : ' rs-idea-score-low'}` }, score === null ? L('未评分', 'Unscored') : `${score}/100`), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('复制', 'Copy')}: ${idea.title}`, title: L('复制 Idea 候选卡片为 Markdown', 'Copy this idea candidate as Markdown'), onClick: async () => { const metricsText = ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? `${item[1]}: ${metrics[item[0]]}/5` : '').filter(Boolean).join(' · '); const lines = [`# ${idea.title || L('未命名 Idea', 'Untitled idea')}`, `${L('状态', 'Status')}: ${idea.status || 'seed'}`, score === null ? '' : `${L('评分', 'Score')}: ${score}/100`, idea.question ? `${L('问题', 'Question')}: ${idea.question}` : '', idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '', idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '', metricsText ? `${L('指标', 'Metrics')}: ${metricsText}` : '', idea.recommendation && idea.recommendation !== 'unscored' ? `${L('建议', 'Recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '', (idea.tags || []).length ? `${L('标签', 'Tags')}: ${(idea.tags || []).map(tag => `#${tag}`).join(' ')}` : ''].filter(Boolean); const text = lines.join('\n'); try { const copied = await copyTextOrDownload(text, 'idea-candidate.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制 Idea 候选卡片。', 'Idea candidate copied.') : L('已下载 idea-candidate.md。', 'Downloaded idea-candidate.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制', 'Copy')), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('编辑', 'Edit')}: ${idea.title}`, title: L('在快速记录表单中编辑 Idea 的标题、问题、假设与方法', 'Edit this idea in the capture form'), disabled: ideaBusy, onClick: () => startEditingIdea(idea) }, L('编辑', 'Edit')), h('button', { type: 'button', className: 'rs-idea-score-link', 'aria-label': `${L('评分', 'Score')}: ${idea.title}`, title: L('打开该 Idea 的评分面板', 'Open the scoring panel for this idea'), onClick: () => { setIdeaScoreId(idea.id); setTimeout(() => { const panel = rootRef.current && rootRef.current.querySelector('.rs-idea-score-panel'); if (panel) { if (panel.scrollIntoView) panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); const ideaSelect = panel.querySelector('select'); if (ideaSelect) ideaSelect.focus({ preventScroll: true }); } }, 0); } }, L('评分', 'Score')), h('button', { type: 'button', className: 'rs-idea-score-link', disabled: taskBusy || Boolean(ideaTaskBusyId), 'aria-label': `${L('转为任务', 'Convert to task')}: ${idea.title}`, title: L('将 Idea 转为待办任务，并将问题、假设与方法写入任务说明', 'Create a todo task and copy the question, hypothesis and method into its notes'), onClick: () => convertIdeaToTask(idea) }, ideaTaskBusyId === idea.id ? L('创建中…', 'Creating…') : L('转为任务', 'To task')), h('button', { type: 'button', className: 'rs-idea-score-link', disabled: Boolean(ideaExperimentBusyId) || dataFormBusy, 'aria-label': `${L('转为实验计划', 'Convert to experiment plan')}: ${idea.title}`, title: L('基于 Idea 创建 planned 实验，并将问题、假设、方法与来源 Idea 写入设计说明', 'Create a planned experiment from this idea with the question, hypothesis, method and source idea in its design notes'), onClick: () => createExperimentFromIdea(idea) }, ideaExperimentBusyId === idea.id ? L('创建中…', 'Creating…') : L('转为实验计划', 'To experiment')))),
           h('h3', null, idea.title), h('p', { className: 'rs-idea-question' }, clip(idea.question || idea.hypothesis || L('尚未填写研究问题', 'No research question yet'), 280)),
           score !== null ? h('div', { className: 'rs-idea-score-track' }, h('div', { className: 'rs-idea-score-fill', style: { width: `${Math.max(2, score)}%` } })) : null,
           h('div', { className: 'rs-idea-metrics' }, ...ideaMetricDefs.map(item => metrics[item[0]] !== undefined && metrics[item[0]] !== null ? h('div', { className: 'rs-idea-metric', key: item[0] }, h('span', null, item[1]), h('div', { className: 'rs-idea-metric-track' }, h('div', { className: 'rs-idea-metric-fill', style: { width: `${Number(metrics[item[0]]) / 5 * 100}%` } })), h('b', null, String(metrics[item[0]]))) : null)),
@@ -6360,7 +6384,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           if (input) input.focus({ preventScroll: true });
         }, 420);
       };
-      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'idea-experiment', 'paper-task', 'idea', 'idea-score', 'paper-idea'];
+      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'idea-experiment', 'paper-task', 'idea', 'idea-edit', 'idea-score', 'paper-idea'];
       const openActivityTarget = (item) => {
         if (!item) return;
         const rawDetail = String(item.detail || '').trim();
@@ -6387,7 +6411,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           }, 180);
           return;
         }
-        if (item.kind === 'idea' || item.kind === 'idea-score' || item.kind === 'paper-idea') {
+        if (item.kind === 'idea' || item.kind === 'idea-edit' || item.kind === 'idea-score' || item.kind === 'paper-idea') {
           setView('projects'); setIdeaQuery(detail.slice(0, 120));
           focusQuickWorkbench(L('Idea 候选看板', 'Idea candidates'));
           window.setTimeout(() => {
