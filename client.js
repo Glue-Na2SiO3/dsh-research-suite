@@ -678,8 +678,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-disc-retry { margin-top:6px; min-height:29px; padding:5px 9px; font-size:10px; }
       .rs-writing-workbench { margin-top:16px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:14px; background:var(--rs-surface, rgba(127,127,127,.05)); box-shadow:inset 0 1px 0 rgba(255,255,255,.035); transition:border-color .22s ease, box-shadow .22s ease; animation:rs-rise .38s ease backwards; }
       .rs-writing-workbench:hover { border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px var(--rs-glow1, rgba(84,139,255,.08)); }
+      .rs-writing-workbench:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 12px 32px var(--rs-glow1, rgba(84,139,255,.12)); }
       .rs-writing-workbench h2 { display:flex; align-items:center; gap:8px; margin:0 0 4px; font-size:15px; letter-spacing:.005em; }
-      .rs-writing-workbench > h2::before { content:""; flex:0 0 auto; width:4px; height:1.05em; border-radius:999px; background:linear-gradient(180deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); box-shadow:0 0 12px var(--rs-glow1, rgba(84,139,255,.24)); }
+      .rs-writing-workbench > h2::before { content:""; flex:0 0 auto; width:4px; height:1.05em; border-radius:999px; background:linear-gradient(180deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); box-shadow:0 0 12px var(--rs-glow1, rgba(84,139,255,.24)); transition:height .2s ease, box-shadow .2s ease; }
+      .rs-writing-workbench:focus-within > h2::before { height:1.25em; box-shadow:0 0 18px var(--rs-glow1, rgba(84,139,255,.3)); }
       .rs-writing-workbench p { margin:0; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.65; }
       .rs-writing-workbench.rs-workbench-focus { animation:rs-workbench-focus 1.4s ease both; }
       @keyframes rs-workbench-focus { 0% { box-shadow:0 0 0 0 var(--rs-glow1, rgba(109,184,255,.2)); } 35% { box-shadow:0 0 0 4px var(--rs-chip, rgba(109,184,255,.16)); } 100% { box-shadow:0 0 0 0 transparent; } }
