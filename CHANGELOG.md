@@ -110,6 +110,19 @@
   Mermaid copies download a file with accurate feedback when clipboard writes
   are unavailable or rejected; added localized overlay language and task-row
   screen-reader descriptions.
+- Completed clipboard fallback coverage: every remaining copy entry (BibTeX,
+  knowledge cards, quality/preflight/submission/reviewer summaries, dataset/
+  evidence/project/claim/query/log/report text, dashboard summaries, task and
+  idea cards, tasks/protocol/experiment/statistics JSON and section Markdown)
+  now goes through the centralized writer, with only that helper calling the
+  clipboard API directly.
+- Added a selected-paper Markdown card copy action with title, authors, year,
+  venue, DOI/arXiv/URL, reading status, rating, favorite state, tags and a
+  length-capped abstract; added case-insensitive duplicate-open-task guards
+  for Idea → task and paper → close-reading task creation.
+- Added disabled/transition/hover-glow polish for idea and task actions,
+  a CSS chevron affordance for actionable recent activity (touch and reduced-
+  motion safe), dashboard loading pulse, and richer paper-card copy tooltips.
 
 ## 0.57.0 — 2026-12-23
 
