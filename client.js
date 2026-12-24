@@ -336,6 +336,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-entity-list { display:flex; flex-direction:column; gap:7px; max-height:330px; overflow:auto; }
       .rs-entity { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.05)); transition:transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
       .rs-entity:hover { transform:translateY(-1px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); background:var(--rs-surfaceHover, rgba(127,127,127,.1)); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.07)); }
+      .rs-entity.rs-evidence { border-left-width:3px; }
+      .rs-evidence.is-supporting { border-left-color:#6fc69d; }
+      .rs-evidence.is-contradicting { border-left-color:#e37272; }
+      .rs-evidence.is-ai-distilled .rs-entity-meta { font-style:italic; }
+      .rs-evidence.is-verified { background:linear-gradient(120deg, var(--rs-chip, rgba(109,184,255,.1)), transparent 78%); }
+      .rs-evidence.is-verified .rs-entity-meta { color:var(--rs-accent2, #7be6ce); }
       .rs-entity-title { color:var(--rs-text, inherit); font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-entity-meta, .rs-entity-notes { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-line; }
       .rs-entity-empty { padding:10px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
@@ -4341,7 +4347,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const rec = records || {};
       const shortDate = value => value ? String(value).slice(0, 10) : '—';
       const clip = (value, max = 180) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
-      const entity = (key, title, meta, notes, actions = null) => h('article', { className: 'rs-entity', key },
+      const entity = (key, title, meta, notes, actions = null, extraClass = '') => h('article', { className: `rs-entity${extraClass ? ` ${extraClass}` : ''}`, key },
         h('div', { className: 'rs-entity-title' }, title || L('未命名', 'Untitled')),
         meta ? h('div', { className: 'rs-entity-meta' }, meta) : null,
         notes ? h('div', { className: 'rs-entity-notes' }, notes) : null,
@@ -4472,7 +4478,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const renderEvidence = (item, index) => entity(`evidence-${item.id || index}`, item.source || item.paperId || L('来源未记录', 'Source not recorded'),
         `${item.relation || 'unclear'} · ${item.strength || 'moderate'} · ${item.verified ? L('本地核验 ✓', 'locally verified ✓') : L('未核验', 'unverified')}${item.aiDistilled ? L(' · AI 蒸馏', ' · AI-distilled') : ''}${item.page !== null && item.page !== undefined ? ` · p. ${item.page}` : ''}${item.locator ? ` · ${item.locator}` : ''}`,
         `“${clip(item.quote, 260)}”${item.limitations ? `\n${L('限制', 'Limitations')}: ${clip(item.limitations, 240)}` : ''}`,
-        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => editEvidenceRecord(item) }, L('编辑证据', 'Edit evidence')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))));
+        h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => verifyEvidenceRecord(item.id) }, L('核验本地全文', 'Verify local text')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: knowledgeBusy || !item.id, onClick: () => evidenceToKnowledgeCard(item) }, L('转为知识卡', 'Turn into knowledge card')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => editEvidenceRecord(item) }, L('编辑证据', 'Edit evidence')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: recordBusy || !item.id, onClick: () => deleteEvidenceRecord(item.id) }, L('删除证据', 'Delete evidence'))), `rs-evidence${item.verified ? ' is-verified' : ''}${item.aiDistilled ? ' is-ai-distilled' : ''}${item.relation === 'supports' ? ' is-supporting' : item.relation === 'contradicts' ? ' is-contradicting' : ''}`);
       const datasetModule = moduleCard('datasets', L('数据集', 'Datasets'), datasetList.length,
         entityList(datasetList, (dataset, index) => entity(`dataset-${dataset.id || index}`, dataset.title || dataset.path, `${dataset.path || ''} · ${dataset.format || ''} · ${dataset.columnCount ?? 0} ${L('列', 'columns')} · ${dataset.provenanceCount ?? 0} ${L('来源事件', 'provenance events')}`, null,
           h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => openDatasetInChart(dataset) }, L('在图表工作台打开', 'Open in chart workbench')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: dataFormBusy || !dataset.id, onClick: () => verifyDatasetRecord(dataset.id) }, L('验证文件', 'Verify file')))), L('还没有登记数据。在对话里说“用 research_dataset register 登记 data/xxx.csv”，然后回到这里在图表工作台打开。', 'No datasets registered yet. Ask the Agent to register a CSV/TSV/JSON/XLSX with research_dataset register, then return here.')),
