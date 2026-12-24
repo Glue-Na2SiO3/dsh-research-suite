@@ -947,6 +947,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-figure-card:hover .rs-figure-title { color:var(--rs-accent, #6db8ff); }
       .rs-figure-meta { margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.55; overflow-wrap:anywhere; }
       .rs-chart-panel { margin-top:14px; padding:14px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:16px; background:var(--rs-surface, rgba(127,127,127,.06)); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); backdrop-filter:blur(16px); animation:rs-rise .4s ease backwards; }
+      .rs-chart-panel:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 18px 44px var(--rs-glow1, rgba(84,139,255,.14)); }
       .rs-chart-panel.is-busy { border-color:var(--rs-accent, #6db8ff); }
       .rs-chart-panel.is-busy::before { animation-duration:1.2s; opacity:1; }
       .rs-chart-panel.is-busy .rs-progress-bar { background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce), var(--rs-accent, #6db8ff)); background-size:200% auto; box-shadow:0 0 14px var(--rs-glow1, rgba(84,139,255,.2)); animation:rs-progress-slide 1.05s ease-in-out infinite, rs-title-flow 1.8s linear infinite; }
