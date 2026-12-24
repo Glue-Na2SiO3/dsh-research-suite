@@ -372,6 +372,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-chip-btn.rs-deadline-overdue { border-color:#e37272; background:rgba(227,114,114,.08); color:#ff9e9e; }
       .rs-chip-btn.rs-deadline-today { border-color:#f0b35e; background:rgba(240,179,94,.1); color:#ffd28f; }
       .rs-chip-btn.rs-deadline-soon { border-color:#f0b35e; color:#ffd28f; }
+      .rs-report-actions .rs-btn:not(.rs-btn-primary) { border-left-width:3px; }
+      .rs-report-actions .rs-btn:nth-of-type(1) { border-left-color:#6db8ff; }
+      .rs-report-actions .rs-btn:nth-of-type(2) { border-left-color:#b69cff; }
+      .rs-report-actions .rs-btn:nth-of-type(3) { border-left-color:#f0b35e; }
+      .rs-report-actions .rs-btn:nth-of-type(4) { border-left-color:#57c7d4; }
+      .rs-report-actions .rs-btn:nth-of-type(5) { border-left-color:#f28ab2; }
+      .rs-report-detail { --rs-report-accent:var(--rs-accent, #6db8ff); border-left:3px solid var(--rs-report-accent); }
+      .rs-report-weekly { --rs-report-accent:#6db8ff; }
+      .rs-report-group_meeting { --rs-report-accent:#b69cff; }
+      .rs-report-poster { --rs-report-accent:#f0b35e; }
+      .rs-report-slides { --rs-report-accent:#57c7d4; }
+      .rs-report-defense { --rs-report-accent:#f28ab2; }
       .rs-entity-title { color:var(--rs-text, inherit); font-size:12px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
       .rs-entity-meta, .rs-entity-notes { margin-top:3px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-line; }
       .rs-entity-empty { padding:10px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
@@ -5767,8 +5779,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('亮点（每行一条）', 'Highlights (one per line)')), h('textarea', { rows: 3, value: reportForm.highlights, maxLength: 20000, onChange: event => setReportField('highlights', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('下一步（每行一条）', 'Next steps (one per line)')), h('textarea', { rows: 3, value: reportForm.nextSteps, maxLength: 20000, onChange: event => setReportField('nextSteps', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 3, value: reportForm.notes, maxLength: 20000, onChange: event => setReportField('notes', event.target.value) }))),
-        h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('模板', 'Templates')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('weekly') }, L('周报', 'Weekly')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('group_meeting') }, L('组会', 'Group meeting')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('poster') }, L('海报', 'Poster')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('slides') }, L('幻灯片', 'Slides')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('defense') }, L('答辩', 'Defense')), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: generateReportFromForm }, L('生成报告 Markdown', 'Generate report Markdown'))));
-      const reportDetailWorkbench = reportDetail ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告内容', 'Report content') },
+        h('div', { className: 'rs-writing-actions rs-report-actions' }, h('span', { className: 'rs-pane-kicker' }, L('模板', 'Templates')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('weekly') }, L('周报', 'Weekly')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('group_meeting') }, L('组会', 'Group meeting')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('poster') }, L('海报', 'Poster')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('slides') }, L('幻灯片', 'Slides')), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => applyReportTemplate('defense') }, L('答辩', 'Defense')), h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy, onClick: generateReportFromForm }, L('生成报告 Markdown', 'Generate report Markdown'))));
+      const reportDetailWorkbench = reportDetail ? h('section', { className: `rs-writing-workbench rs-report-detail rs-report-${String(reportDetail.report?.kind || 'weekly').replace(/[^a-z_]/gi, '').toLowerCase() || 'weekly'}`, 'aria-label': L('报告内容', 'Report content') },
         h('h2', null, reportDetail.report?.title || L('报告内容', 'Report content')),
         h('p', null, `${reportDetail.report?.kind || ''} · ${reportDetail.report?.markdownFile || ''}`),
         h('pre', { className: 'rs-writing-report-content' }, reportDetail.content || L('无法读取报告内容。', 'Could not read report content.')),
