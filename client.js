@@ -724,6 +724,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-knowledge-graph .rs-writing-check { transition:transform .18s ease, color .18s ease; }
       .rs-knowledge-graph .rs-writing-check:hover { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
       @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
+      .rs-citation-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-citation-results > strong:first-child { color:var(--rs-accent, #6db8ff); }
       .rs-reference-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-similarity-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-ref-status { padding:3px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; font-size:9px; line-height:1.4; }
@@ -4408,7 +4410,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('种子标题', 'Seed title')), h('input', { type: 'text', value: citationTraceForm.title, maxLength: 500, onChange: event => setCitationTraceField('title', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('参考文献/被引数量上限（1–25）', 'Reference/citation limit (1–25)')), h('input', { type: 'number', min: 1, max: 25, value: citationTraceForm.limit, onChange: event => setCitationTraceField('limit', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: citationTraceBusy || (!citationTraceForm.doi.trim() && !citationTraceForm.title.trim()), onClick: () => runCitationTrace(false) }, L('按 DOI / 标题追踪', 'Trace by DOI / title'))),
-        citationTrace ? h('div', { className: 'rs-writing-checks' },
+        citationTrace ? h('div', { className: 'rs-writing-checks rs-citation-results' },
           h('strong', null, L('追踪种子', 'Trace seed')),
           h('div', { className: 'rs-writing-check' }, `${citationTrace.seed?.title || ''}${citationTrace.seed?.year ? ` · ${citationTrace.seed.year}` : ''}${citationTrace.seed?.doi ? ` · DOI ${citationTrace.seed.doi}` : ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? (citationTrace.references || []).length} (${L('可用', 'available')} ${citationTrace.counts?.referencesAvailable ?? '—'}) · ${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? (citationTrace.citations || []).length} · ${L('来源', 'Source')}: ${citationTrace.source || 'openalex'}`),
