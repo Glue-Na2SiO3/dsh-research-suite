@@ -1678,6 +1678,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [selectedPaper, setSelectedPaper] = React.useState(null);
       const [paperCompareOpen, setPaperCompareOpen] = React.useState(false);
       const [paperCompareId, setPaperCompareId] = React.useState('');
+      const [paperCompareDetail, setPaperCompareDetail] = React.useState(null);
+      const [paperCompareLoading, setPaperCompareLoading] = React.useState(false);
       const [reader, setReader] = React.useState(null);
       const [readerStart, setReaderStart] = React.useState(0);
       const [readerLoading, setReaderLoading] = React.useState(false);
@@ -1839,6 +1841,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         })();
         return () => { alive = false; };
       }, [mode, view, selectedId, readerStart, libRefresh]);
+      React.useEffect(() => {
+        if (!mode || view !== 'library' || !paperCompareOpen || !paperCompareId || paperCompareId === selectedId) { setPaperCompareDetail(null); setPaperCompareLoading(false); return; }
+        let alive = true;
+        setPaperCompareLoading(true);
+        (async () => {
+          try {
+            const response = await callBridge('paper', { paperId: paperCompareId, start: 0, maxChars: 200 });
+            if (!alive) return;
+            setPaperCompareDetail(response.paper || null);
+          } catch {
+            if (alive) setPaperCompareDetail(null);
+          } finally {
+            if (alive) setPaperCompareLoading(false);
+          }
+        })();
+        return () => { alive = false; };
+      }, [mode, view, paperCompareOpen, paperCompareId, selectedId, libRefresh]);
       React.useEffect(() => {
         if (!mode || view !== 'library') return;
         let alive = true;
@@ -4564,7 +4583,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         selectedPaper.arxivId ? ['arXiv ↗', `https://arxiv.org/abs/${selectedPaper.arxivId}`] : null,
         selectedPaper.openAccessUrl ? [L('开放获取 PDF ↗', 'Open-access PDF ↗'), selectedPaper.openAccessUrl] : null,
       ].filter((item, index, all) => item && all.findIndex(other => other && other[1] === item[1]) === index) : [];
-      const comparedPaper = selectedPaper ? papers.find(item => item.id !== selectedId && item.id === paperCompareId) || null : null;
+      const comparedPaper = selectedPaper && paperCompareId && paperCompareId !== selectedId ? (paperCompareDetail && paperCompareDetail.id === paperCompareId ? { ...(papers.find(item => item.id === paperCompareId) || {}), ...paperCompareDetail } : (papers.find(item => item.id === paperCompareId) || null)) : null;
       const compareValue = (value) => Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value || '').trim();
       const compareRow = (label, a, b) => [label, a || '—', b || '—'];
       const compareRows = selectedPaper && comparedPaper ? [
@@ -4624,8 +4643,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('tbody', null, ...compareRows.map(row => h('tr', { key: row[0] }, ...row.map((cell, index) => index === 0 ? h('th', { key: index, scope: 'row' }, cell) : h('td', { key: index }, cell))))))) : h('div', { className: 'rs-cockpit-empty' }, L('选择另一篇本地论文开始并排对比。', 'Choose another local paper to compare side by side.')),
         comparedPaper ? h('div', { className: 'rs-paper-compare-abstracts' },
           h('section', null, h('h4', null, selectedPaper.title), h('p', null, compareAbstract(selectedPaper) || L('无摘要。', 'No abstract.'))),
-          h('section', null, h('h4', null, comparedPaper.title), h('p', null, compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.')))) : null,
-        comparedPaper ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: async () => { try { const copied = await copyTextOrDownload(compareMarkdown, 'paper-comparison.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制论文对比表。', 'Paper comparison copied.') : L('已下载 paper-comparison.md。', 'Downloaded paper-comparison.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制对比表', 'Copy comparison'))) : null
+          h('section', null, h('h4', null, comparedPaper.title), h('p', null, paperCompareLoading ? L('正在加载摘要…', 'Loading abstract…') : (compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.'))))) : null,
+        comparedPaper ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: paperCompareLoading, onClick: async () => { try { const copied = await copyTextOrDownload(compareMarkdown, 'paper-comparison.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制论文对比表。', 'Paper comparison copied.') : L('已下载 paper-comparison.md。', 'Downloaded paper-comparison.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制对比表', 'Copy comparison'))) : null
       ) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane', 'aria-label': L('论文阅读器', 'Paper reader'), 'aria-busy': readerLoading || pdfStatus === 'loading' || pdfPageStatus === 'loading' || bridgeBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
