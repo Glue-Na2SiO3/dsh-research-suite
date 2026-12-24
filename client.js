@@ -5613,8 +5613,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         if (!task) return;
         const statusText = (taskStatusOptions.find(option => option.id === (task.status || 'todo')) || taskStatusOptions[0]).label;
         const priorityText = (taskPriorityOptions.find(option => option[0] === (task.priority || 'normal')) || taskPriorityOptions[0])[1];
+        const project = task.projectId ? rawProjectList.find(item => item.id === task.projectId) : null;
         const lines = [
           `# ${task.title || L('未命名任务', 'Untitled task')}`,
+          task.projectId ? `${L('项目', 'Project')}: ${(project && project.title) || task.projectId}` : '',
           `${L('状态', 'Status')}: ${statusText}`,
           `${L('优先级', 'Priority')}: ${priorityText}`,
           task.owner ? `${L('负责人', 'Owner')}: ${task.owner}` : '',
