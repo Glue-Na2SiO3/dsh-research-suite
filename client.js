@@ -574,6 +574,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-note-time { display:block; margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; opacity:.76; }
       .rs-note-delete { position:absolute; top:6px; right:6px; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--rs-muted, #aab4c0); cursor:pointer; font-size:14px; line-height:1; }
       .rs-note-delete:hover { background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-accent, inherit); }
+      .rs-note-copy-btn { margin-top:5px; }
       .rs-footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
       @keyframes rs-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
       @keyframes rs-title-flow { 0% { background-position:0% 50%; } 100% { background-position:100% 50%; } }
@@ -4308,8 +4309,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           return h('article', { key: annotation.id, className: 'rs-note-item', style: { '--rs-note-color': color, '--rs-note-soft': rgba(color, '.10') } },
             h('div', { className: 'rs-note-quote' }, annotation.quote),
             annotation.comment ? h('div', { className: 'rs-note-comment' }, annotation.comment) : null,
-            h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
-            h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
+h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
+h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('annotation-quote.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制批注引句。', 'Annotation quote copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote')),
+h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有批注。选中正文或粘贴一句话开始标注。', 'No annotations yet. Select text or paste a passage to begin.'));
       const noteForm = h('div', null,
