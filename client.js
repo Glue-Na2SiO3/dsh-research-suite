@@ -726,6 +726,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
       .rs-citation-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-citation-results > strong:first-child { color:var(--rs-accent, #6db8ff); }
+      .rs-bibliography-panel { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid #6db8ff; background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-bibliography-panel > strong:first-child { color:var(--rs-accent, #6db8ff); }
+      .rs-bibliography-list { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+      .rs-bibliography-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-bibliography-item:hover { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-bibliography-item:hover { transform:none; } }
       .rs-reference-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-similarity-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-ref-status { padding:3px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; font-size:9px; line-height:1.4; }
@@ -4377,7 +4383,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const bibliographyWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地书目库', 'Local bibliography') },
         h('h2', null, L('本地书目库', 'Local bibliography')),
         h('p', null, L('管理可导出的本地书目：从当前阅读论文添加条目、导入 BibTeX 或 JSON、去重、移除，并导出 BibTeX、JSON 或 CSL JSON。', 'Manage exportable local bibliography entries: add the current paper, import BibTeX or JSON, deduplicate, remove and export BibTeX, JSON or CSL JSON.')),
-        bibStatus === 'loading' ? h('div', { className: 'rs-module-hint' }, L('正在读取书目库…', 'Loading bibliography…')) : null,
+        bibStatus === 'loading' ? h('div', { className: 'rs-module-hint rs-loading-status' }, L('正在读取书目库…', 'Loading bibliography…')) : null,
         bibError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, bibError) : null,
         bibNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, bibNotice) : null,
         h('div', { className: 'rs-writing-actions' },
@@ -4387,9 +4393,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('bibtex') }, 'BibTeX'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('json') }, 'JSON'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('csljson') }, 'CSL JSON')),
-        h('div', { className: 'rs-writing-checks' },
+        h('div', { className: 'rs-writing-checks rs-bibliography-panel' },
           h('strong', null, `${L('书目条目', 'Bibliography entries')}: ${bibEntries.length}`),
-          bibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...bibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check' },
+          bibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...bibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check rs-bibliography-item' },
             h('span', null, `${entry.key} · ${entry.type || 'misc'} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
         h('div', { className: 'rs-writing-form-grid' },
