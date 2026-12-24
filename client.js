@@ -2219,6 +2219,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setBibError(error.message || String(error)); }
         finally { setBibBusy(false); }
       };
+      const copyBibliographyNow = async () => {
+        if (bibBusy) return;
+        setBibBusy(true); setBibError(''); setBibNotice('');
+        try {
+          const result = await callBridge('bibliography.export', { format: 'bibtex' });
+          const text = result.content || '';
+          if (!text.trim()) throw new Error(L('书目为空，无法复制 BibTeX。', 'Bibliography is empty; cannot copy BibTeX.'));
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
+          else triggerDownload(`research-bibliography-${new Date().toISOString().slice(0, 10)}.bib`, text, 'text/plain;charset=utf-8');
+          const message = L(`已复制 BibTeX（${result.count} 条）。`, `BibTeX copied (${result.count} entries).`);
+          setBibNotice(message); showToast(message);
+        } catch (error) { setBibError(error.message || String(error)); }
+        finally { setBibBusy(false); }
+      };
       const setCitationTraceField = (key, value) => setCitationTraceForm(previous => ({ ...previous, [key]: value }));
       const setCitationLandscapeField = (key, value) => setCitationLandscapeForm(previous => ({ ...previous, [key]: value }));
       const runCitationTrace = async (useSelectedPaper = false) => {
@@ -4400,6 +4414,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy, onClick: refreshBibliography }, L('刷新书目', 'Refresh bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !selectedPaper, onClick: addSelectedPaperToBibliography }, selectedPaper ? L('将当前论文加入书目', 'Add current paper') : L('先选择一篇论文', 'Select a paper first')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: dedupeBibliographyNow }, L('去重书目', 'Deduplicate bibliography')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: copyBibliographyNow }, L('复制 BibTeX', 'Copy BibTeX')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('bibtex') }, 'BibTeX'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('json') }, 'JSON'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('csljson') }, 'CSL JSON')),
