@@ -126,6 +126,19 @@
 - Final polish: smooth box-shadow transitions for research buttons and
   color transitions for chip actions, plus explicit polite live-region
   announcements for reader export/copy feedback and task/idea board notices.
+- Added paper → idea candidate conversion (with score/recommendation carry-over
+  and scoring-target preselection), plus idea → planned-experiment creation
+  with question/hypothesis/method/score design notes and duplicate guards.
+- Added direct editor buttons on experiment, protocol, dataset, reproduction,
+  study-design, project, manuscript and proposal ledger cards; copied task
+  cards now include the resolved project title.
+- Added full idea editing (title, question, hypothesis, method, status, tags)
+  through a new owner-only `workspace.ideaUpdate` bridge endpoint, localized
+  idea statuses, status filter, score/recent-update sorting, active filter
+  styling and navigation/creation compatibility resets.
+- Reader citation export now offers BibTeX, RIS and CSL JSON with friendly
+  labels and format-specific fallback filenames; CI contract assertions were
+  adjusted for richer inputs and the new owner-only endpoint (now 156).
 
 ## 0.57.0 — 2026-12-23
 
