@@ -305,6 +305,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-area-head h2 { margin:0; font-size:15px; }
       .rs-area-summary { margin:6px 0 0; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.6; }
       .rs-area-status { margin-top:8px; color:var(--rs-muted, #aab4c0); font-size:11px; }
+      .rs-loading-status { display:flex; align-items:center; gap:7px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:linear-gradient(90deg, transparent, var(--rs-chip, rgba(109,184,255,.1)), transparent); background-size:200% 100%; animation:rs-loading-sweep 2.2s linear infinite; }
+      .rs-loading-status::before { content:""; flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:var(--rs-accent, #6db8ff); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.12)), 0 0 12px var(--rs-glow1, rgba(84,139,255,.24)); animation:rs-toast-pulse 1.4s ease-in-out infinite; }
+      @keyframes rs-loading-sweep { from { background-position:200% 0; } to { background-position:-200% 0; } }
+      @media (prefers-reduced-motion:reduce) { .rs-loading-status::before { animation:none !important; } }
       .rs-area-metrics { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
       .rs-area-metric { display:inline-flex; align-items:baseline; gap:5px; padding:4px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:999px; color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-area-metric b { color:var(--rs-text, inherit); font-size:12px; }
@@ -2807,7 +2811,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('p', null, card[2])));
       const areaPanelView = activeArea ? h('section', { className: 'rs-area-panel', 'aria-label': activeArea.title },
         h('div', { className: 'rs-area-head' }, h('div', null, h('h2', null, activeArea.title), h('p', { className: 'rs-area-summary' }, activeArea.summary)), h('button', { type: 'button', className: 'rs-btn', onClick: () => setAreaPanel('') }, L('收起', 'Close'))),
-        overviewStatus === 'loading' ? h('div', { className: 'rs-area-status' }, L('正在读取本地记录…', 'Loading local records…')) : null,
+        overviewStatus === 'loading' ? h('div', { className: 'rs-area-status rs-loading-status' }, L('正在读取本地记录…', 'Loading local records…')) : null,
         overviewError ? h('div', { className: 'rs-area-status rs-web-error' }, `${L('无法读取本地统计：', 'Could not read local counts: ')}${overviewError}`) : null,
         areaMetrics.length ? h('div', { className: 'rs-area-metrics' }, ...areaMetrics.map(item => h('span', { className: 'rs-area-metric', key: item[0] }, h('b', null, String(item[1])), item[0]))) : null,
         h('div', { className: 'rs-area-body' },
@@ -2933,7 +2937,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('input', { type: 'search', value: webQuery, placeholder: L('输入联网检索词…', 'Enter an online query…'), 'aria-label': L('联网检索词', 'Online query'), onChange: event => setWebQuery(event.target.value), onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); runWebSearch(); } } }),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: webBusy || !webQuery.trim(), onClick: runWebSearch }, webBusy && webStatus === 'loading' ? L('检索中…', 'Searching…') : L('检索', 'Search'))),
         h('div', { className: 'rs-web-status' }, L('谷歌学术无官方免费 API；SerpAPI 需配置 key；网页/镜像与知网可能要求验证码，绝不绕过；也可用上方链接自行检索后导入。', 'Google Scholar has no official free API; SerpAPI needs a key; web/mirror and CNKI may require verification and are never bypassed. You can also open the links above and import.')),
-        webStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('联网检索中…', 'Searching online…')) : null,
+        webStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status' }, L('联网检索中…', 'Searching online…')) : null,
         webError ? h('div', { className: 'rs-web-status rs-web-error', role: 'alert' }, webError) : null,
         webStatus === 'ready' && !webResults.length ? h('div', { className: 'rs-web-status' }, L('没有结果；试试直接打开链接或更换来源。', 'No results; try opening a link directly or switching source.')) : null,
         webResults.length ? h('div', { className: 'rs-web-results' }, ...webResultCards) : null) : null;
@@ -3985,7 +3989,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         discoverRetryPaperId ? h('button', { type: 'button', className: 'rs-btn rs-disc-retry', disabled: discoverBusy, onClick: retryDiscoveryPdf }, discoverBusy ? L('重试中…', 'Retrying…') : L('重试 PDF 下载', 'Retry PDF download')) : null,
         failedDiscoverSources ? h('div', { className: 'rs-web-status' }, L(`部分来源暂不可用：${failedDiscoverSources}（已展示其余来源的结果）。`, `Some sources are unavailable: ${failedDiscoverSources} (results from other sources are shown).`)) : null,
         discoverStatus === 'ready' && discoverResults.length ? h('div', { className: 'rs-web-status' }, `${L('显示', 'Showing')} ${visibleDiscoverResults.length} / ${discoverResults.length} ${L('条结果', 'results')} · ${L('排序', 'Sort')}：${discoverSortLabels[discoverSort] || discoverSort}`) : null,
-        discoverStatus === 'loading' ? h('div', { className: 'rs-web-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
+        discoverStatus === 'loading' ? h('div', { className: 'rs-web-status rs-loading-status' }, L('正在聚合开放文献并筛选可下载 PDF…', 'Aggregating open literature and checking PDF availability…')) : null,
         discoverStatus === 'ready' && !discoverResults.length ? h('div', { className: 'rs-web-status' }, L('没有找到匹配结果。可调整年份范围、来源筛选，或关闭“仅显示带开放获取 PDF”后重试。', 'No matching results. Adjust the year range/source filter or turn off the open-access-only option and retry.')) : null,
         discoverStatus === 'ready' && discoverResults.length && !visibleDiscoverResults.length ? h('div', { className: 'rs-web-status' }, L('当前来源筛选没有结果；切换为“全部来源”。', 'No results in this source; switch to “All sources”.')) : null,
         discoverCards.length ? h('div', { className: 'rs-discover-list' }, ...discoverCards) : null,
@@ -4190,7 +4194,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             ...chartSources.map(dataset => h('option', { key: dataset.id, value: dataset.path }, `${dataset.title} · ${dataset.path}`))),
           h('input', { className: 'rs-chart-path', type: 'text', value: chartPath, placeholder: L('或输入工作区数据路径，如 data/demo.csv', 'Or enter a workspace data path, e.g. data/demo.csv'), 'aria-label': L('数据文件路径', 'Data file path'), onChange: event => { setChartPath(event.target.value); setChartMeta(null); setChartError(''); setChartNotice(''); } }),
           h('button', { type: 'button', className: 'rs-btn', onClick: inspectChartDataset, disabled: chartBusy || !chartPath.trim() }, chartBusy && chartMetaStatus === 'loading' ? L('读取中…', 'Inspecting…') : L('读取列', 'Inspect columns'))),
-        chartSourceStatus === 'loading' ? h('div', { className: 'rs-chart-status' }, L('正在读取已登记数据集…', 'Loading registered datasets…')) : null,
+        chartSourceStatus === 'loading' ? h('div', { className: 'rs-chart-status rs-loading-status' }, L('正在读取已登记数据集…', 'Loading registered datasets…')) : null,
         h('div', { className: 'rs-chart-source-context' },
           activeChartSource ? h('span', { className: 'rs-chart-source-badge' }, `${L('已登记数据集', 'Registered dataset')} · ${activeChartSource.title || activeChartSource.id}`) : (chartPath.trim() ? h('span', { className: 'rs-chart-source-badge is-custom' }, L('手动工作区路径', 'Manual workspace path')) : null),
           chartPath.trim() ? h('span', { className: 'rs-chart-source-hint' }, chartMeta ? L('列画像已就绪；切换路径后请重新读取列。', 'Column profile ready; inspect again after changing the path.') : L('选择数据源后点击“读取列”获取列画像。', 'After choosing a data source, click “Inspect columns” to load the column profile.')) : null),
