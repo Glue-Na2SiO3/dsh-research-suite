@@ -98,6 +98,18 @@
   abstract copying, mobile scroll-snap tabs, paragraph `text-wrap: pretty`,
   PDF tabular count numbers, and detailed asset/task-chart screen-reader
   descriptions.
+- Added Idea → task and selected-paper → close-reading task workflows,
+  dashboard task deep links to the filtered task board, per-task Markdown
+  copy, and task-card notes that preserve idea scores/recommendations or
+  paper metadata and abstracts.
+- Made recent activity actionable: localized activity kinds, resolved task/
+  idea titles and scores, and click-to-locate navigation from recent task,
+  status, idea and view events to the relevant board with query/focus.
+- Added a shared clipboard fallback helper so citation, identifier, abstract,
+  note, annotation, manuscript, proposal, data, figure, evidence, quality and
+  Mermaid copies download a file with accurate feedback when clipboard writes
+  are unavailable or rejected; added localized overlay language and task-row
+  screen-reader descriptions.
 
 ## 0.57.0 — 2026-12-23
 
