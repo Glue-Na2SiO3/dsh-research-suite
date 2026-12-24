@@ -3022,6 +3022,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-note-quote' }, note.quote),
             note.comment ? h('div', { className: 'rs-note-comment' }, note.comment) : null,
             h('span', { className: 'rs-note-time' }, formatNoteTime(note.createdAt)),
+            h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = [note.quote, note.comment].filter(Boolean).join('\n\n'); if (!text.trim()) { showToast(L('该笔记没有可复制的内容。', 'This note has no content to copy.'), 'error'); return; } try { if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text); else triggerDownload('reading-note.txt', text + '\n', 'text/plain;charset=utf-8'); showToast(L('已复制阅读笔记。', 'Reading note copied.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制笔记', 'Copy note')),
             h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': t('notesDelete'), title: t('notesDelete'), onClick: () => setNotes(previous => previous.filter(item => item.id !== note.id)) }, '×'));
         });
       const notesPanel = h('aside', { className: 'rs-annotations', 'aria-label': t('notesTitle') },
