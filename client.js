@@ -1750,6 +1750,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       if (hasCustomAccent) vars.accent = customAccent;
       const rootStyle = {};
       for (const [key, value] of Object.entries(vars)) rootStyle[`--rs-${key}`] = value;
+      if (themeId === 'paper' || themeId === 'sakura') rootStyle.colorScheme = 'light';
+      else if (themeId !== 'auto') rootStyle.colorScheme = 'dark';
       const chooseTheme = (id) => { setThemeId(id); setCustomAccent(''); };
       const captureSelection = () => {
         try {
