@@ -3445,10 +3445,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           paper.attachments ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `PDF ${paper.attachments}`) : null)));
       const collectionOptions = Array.isArray(libStats?.collections) ? libStats.collections : [];
       const tagOptions = Array.isArray(libStats?.tags) ? libStats.tags : [];
-      const hasActiveLibraryFilter = Boolean(libQuery || libStatusFilter || libCollectionFilter || libTagFilter || libFavoriteFilter);
+      const hasActiveLibraryFilter = Boolean(libQuery || libStatusFilter || libCollectionFilter || libTagFilter || libFavoriteFilter || libSortMode !== 'default');
       const changeFilter = (setter, value) => { setter(value); setReaderStart(0); setLibExportNotice(''); };
       const clearLibraryFilters = () => {
-        setLibQuery(''); setLibStatusFilter(''); setLibCollectionFilter(''); setLibTagFilter(''); setLibFavoriteFilter(false);
+        setLibQuery(''); setLibStatusFilter(''); setLibCollectionFilter(''); setLibTagFilter(''); setLibFavoriteFilter(false); setLibSortMode('default');
         setReaderStart(0); setLibExportNotice('');
       };
       const statusOptions = [
@@ -3472,7 +3472,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('option', { value: '' }, L('全部标签', 'All tags')),
             ...tagOptions.map(item => h('option', { key: item.tag, value: item.tag }, `${item.tag} (${item.count})`)))),
         h('label', { className: 'rs-filter-field rs-filter-wide' }, h('span', { className: 'rs-filter-label' }, L('排序方式', 'Sort by')), h('select', { className: `rs-filter-select${libSortMode !== 'default' ? ' is-active' : ''}`, value: libSortMode, 'aria-label': L('排序文献', 'Sort papers'), onChange: event => setLibSortMode(event.target.value) }, ...[['default', L('默认顺序', 'Default order')], ['year-desc', L('年份新到旧', 'Newest year first')], ['title', L('标题 A–Z', 'Title A–Z')]].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
-+        hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('清除全部筛选', 'Clear all filters')) : null);
+        hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('重置筛选/排序', 'Reset filters & sort')) : null);
       const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(libQuery || '')}`;
       const cnkiUrl = `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(libQuery || '')}`;
       const webProviderOptions = [
