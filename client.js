@@ -1218,6 +1218,19 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-reader-meta { margin-top:7px; color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; }
       .rs-reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
       .rs-reader-actions .rs-btn { min-height:31px; padding:6px 11px; font-size:11px; }
+      .rs-paper-compare { margin-top:12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; padding:10px 12px; background:var(--rs-surface, rgba(127,127,127,.045)); }
+      .rs-paper-compare-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:9px; }
+      .rs-paper-compare-head strong { color:var(--rs-accent, #6db8ff); font-size:11px; }
+      .rs-paper-compare-head .rs-filter-select { flex:1 1 240px; width:auto; min-width:0; }
+      .rs-paper-compare table { width:100%; border-collapse:collapse; font-size:10px; }
+      .rs-paper-compare th, .rs-paper-compare td { padding:6px 8px; border-bottom:1px solid var(--rs-border, rgba(127,127,127,.18)); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+      .rs-paper-compare tbody th { color:var(--rs-muted, #aab4c0); font-weight:600; white-space:nowrap; }
+      .rs-paper-compare thead th { color:var(--rs-accent, #6db8ff); font-weight:650; }
+      .rs-paper-compare-abstracts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+      .rs-paper-compare-abstracts section { border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; padding:8px 10px; }
+      .rs-paper-compare-abstracts h4 { margin:0 0 5px; font-size:11px; color:var(--rs-text, inherit); }
+      .rs-paper-compare-abstracts p { margin:0; max-height:180px; overflow:auto; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.7; white-space:pre-wrap; }
+      @media (max-width:700px) { .rs-paper-compare-abstracts { grid-template-columns:1fr; } }
       .rs-doc { margin-top:14px; padding:20px 22px; min-height:380px; max-height:610px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-text, inherit); font-family:ui-serif, Georgia, "Noto Serif SC", "Songti SC", serif; font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word; user-select:text; }
       .rs-doc::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
       .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
@@ -1661,6 +1674,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libError, setLibError] = React.useState('');
       const [selectedId, setSelectedId] = React.useState('');
       const [selectedPaper, setSelectedPaper] = React.useState(null);
+      const [paperCompareOpen, setPaperCompareOpen] = React.useState(false);
+      const [paperCompareId, setPaperCompareId] = React.useState('');
       const [reader, setReader] = React.useState(null);
       const [readerStart, setReaderStart] = React.useState(0);
       const [readerLoading, setReaderLoading] = React.useState(false);
@@ -4547,6 +4562,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         selectedPaper.arxivId ? ['arXiv ↗', `https://arxiv.org/abs/${selectedPaper.arxivId}`] : null,
         selectedPaper.openAccessUrl ? [L('开放获取 PDF ↗', 'Open-access PDF ↗'), selectedPaper.openAccessUrl] : null,
       ].filter((item, index, all) => item && all.findIndex(other => other && other[1] === item[1]) === index) : [];
+      const comparedPaper = selectedPaper ? papers.find(item => item.id !== selectedId && item.id === paperCompareId) || null : null;
+      const compareValue = (value) => Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value || '').trim();
+      const compareRow = (label, a, b) => [label, a || '—', b || '—'];
+      const compareRows = selectedPaper && comparedPaper ? [
+        compareRow(L('作者', 'Authors'), compareValue(selectedPaper.authors), compareValue(comparedPaper.authors)),
+        compareRow(L('年份', 'Year'), selectedPaper.year, comparedPaper.year),
+        compareRow(L('期刊 / 会议', 'Venue'), selectedPaper.venue || selectedPaper.journal, comparedPaper.venue || comparedPaper.journal),
+        compareRow('DOI', selectedPaper.doi, comparedPaper.doi),
+        compareRow(L('阅读状态', 'Reading status'), statusLabel[selectedPaper.status] || selectedPaper.status, statusLabel[comparedPaper.status] || comparedPaper.status),
+        compareRow(L('评分', 'Rating'), selectedPaper.rating === undefined || selectedPaper.rating === null ? '' : `${selectedPaper.rating}/5`, comparedPaper.rating === undefined || comparedPaper.rating === null ? '' : `${comparedPaper.rating}/5`),
+        compareRow(L('标签', 'Tags'), compareValue(selectedPaper.tags), compareValue(comparedPaper.tags))
+      ] : [];
+      const compareAbstract = (paper) => String(paper && (paper.abstract || paper.summary) || '').trim();
+      const mdCompareCell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').slice(0, 1200);
+      const compareMarkdown = compareRows.length ? [`# ${L('论文对比', 'Paper comparison')}`, '', `| ${L('维度', 'Field')} | ${mdCompareCell(selectedPaper.title)} | ${mdCompareCell(comparedPaper.title)} |`, '| --- | --- | --- |', ...compareRows.map(row => `| ${row.map(mdCompareCell).join(' | ')} |`), '', `## ${L('摘要', 'Abstract')}`, '', `### ${selectedPaper.title}`, compareAbstract(selectedPaper) || L('无摘要。', 'No abstract.'), '', `### ${comparedPaper.title}`, compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.')].join('\n') : '';
       const readerHead = selectedPaper ? h('div', { className: 'rs-reader-head' },
         h('h2', null, selectedPaper.title),
         h('div', { className: 'rs-reader-meta' }, readerMeta),
@@ -4564,6 +4594,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, 'aria-pressed': Boolean(selectedPaper.favorite), onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperIdeaBusy || !selectedPaper.title, title: L('基于当前论文创建阅读延伸 Idea 候选，随后可在 Idea 看板评分', 'Create a reading-lead idea candidate from this paper, then score it in the Idea board'), onClick: () => addSelectedPaperToIdeaBoard(selectedPaper) }, paperIdeaBusy ? L('生成中…', 'Creating…') : L('转为 Idea 候选', 'To idea candidate')),
+        h('button', { type: 'button', className: paperCompareOpen ? 'rs-btn rs-btn-primary' : 'rs-btn', disabled: papers.length < 2, 'aria-pressed': paperCompareOpen, title: L('选择另一篇本地论文并排比较元数据与摘要', 'Compare metadata and abstracts with another local paper'), onClick: () => { const next = !paperCompareOpen; setPaperCompareOpen(next); if (next && !comparedPaper) { const other = papers.find(item => item.id !== selectedId); if (other) setPaperCompareId(other.id); } } }, L('论文对比', 'Compare')),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...[['apa', 'APA'], ['ieee', 'IEEE'], ['gbt7714', 'GB/T 7714'], ['mla', 'MLA'], ['chicago', 'Chicago'], ['bibtex', 'BibTeX'], ['ris', 'RIS'], ['csljson', 'CSL JSON']].map(item => h('option', { key: item[0], value: item[0] }, item[1]))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
         h('button', { type: 'button', className: 'rs-btn', title: L('复制为 Markdown 论文卡片，包含阅读状态、评分、标签与摘要', 'Copy as a Markdown paper card with reading state, rating, tags and abstract'), onClick: copySelectedPaperCard }, L('复制论文卡片', 'Copy paper card')),
@@ -4584,9 +4615,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           readerFormat === 'text' ? h('span', { className: 'rs-reader-font', role: 'group', 'aria-label': L('正文字号', 'Text size') }, h('span', null, L('字号', 'Text size')), h('button', { type: 'button', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'), h('b', null, String(readerFontSize)), h('button', { type: 'button', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
           reader && reader.isTruncated ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(reader.nextStart || 0) }, L('继续阅读 →', 'Continue →')) : null,
           reader && reader.start > 0 ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setReaderStart(0) }, L('重新开始', 'Start over')) : null)) : null;
+      const paperComparePanel = selectedPaper && paperCompareOpen ? h('section', { className: 'rs-paper-compare', 'aria-label': L('论文对比', 'Paper comparison') },
+        h('div', { className: 'rs-paper-compare-head' }, h('strong', null, L('并排对比', 'Side-by-side comparison')), h('select', { className: 'rs-filter-select', value: comparedPaper ? comparedPaper.id : '', 'aria-label': L('选择对比论文', 'Choose paper to compare'), onChange: event => setPaperCompareId(event.target.value) }, h('option', { value: '' }, L('选择另一篇论文…', 'Choose another paper…')), ...papers.filter(item => item.id !== selectedId).map(item => h('option', { key: item.id, value: item.id }, item.title)))),
+        comparedPaper ? h('div', { style: { overflowX: 'auto' } }, h('table', null,
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, L('维度', 'Field')), h('th', { scope: 'col' }, selectedPaper.title), h('th', { scope: 'col' }, comparedPaper.title))),
+          h('tbody', null, ...compareRows.map(row => h('tr', { key: row[0] }, ...row.map((cell, index) => index === 0 ? h('th', { key: index, scope: 'row' }, cell) : h('td', { key: index }, cell))))))) : h('div', { className: 'rs-cockpit-empty' }, L('选择另一篇本地论文开始并排对比。', 'Choose another local paper to compare side by side.')),
+        comparedPaper ? h('div', { className: 'rs-paper-compare-abstracts' },
+          h('section', null, h('h4', null, selectedPaper.title), h('p', null, compareAbstract(selectedPaper) || L('无摘要。', 'No abstract.'))),
+          h('section', null, h('h4', null, comparedPaper.title), h('p', null, compareAbstract(comparedPaper) || L('无摘要。', 'No abstract.')))) : null,
+        comparedPaper ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: async () => { try { const copied = await copyTextOrDownload(compareMarkdown, 'paper-comparison.md', 'text/markdown;charset=utf-8'); showToast(copied ? L('已复制论文对比表。', 'Paper comparison copied.') : L('已下载 paper-comparison.md。', 'Downloaded paper-comparison.md.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制对比表', 'Copy comparison'))) : null
+      ) : null;
       const readerPane = h('section', { className: 'rs-cockpit-pane rs-reader-pane', 'aria-label': L('论文阅读器', 'Paper reader'), 'aria-busy': readerLoading || pdfStatus === 'loading' || pdfPageStatus === 'loading' || bridgeBusy },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('精读工作区', 'Reading desk')), h('span', { className: 'rs-pane-kicker' }, L('本地全文索引', 'Local full-text index'))),
         readerHead || h('div', { className: 'rs-reader-head' }, h('h2', null, L('选择一篇论文开始阅读', 'Pick a paper to start reading'))),
+        paperComparePanel,
         readerStatus,
         readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null,
         libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status', 'aria-live': 'polite' }, libExportNotice) : null,
