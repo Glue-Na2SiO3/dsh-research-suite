@@ -244,6 +244,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-quicknav-shortcuts span { display:inline-flex; align-items:center; gap:4px; }
       .rs-quicknav-shortcuts kbd { padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; }
       .rs-shortcut-key { margin-left:5px; padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); font:inherit; font-size:8px; line-height:1.25; letter-spacing:.02em; white-space:nowrap; }
+      @media (max-width:420px) { .rs-shortcut-key { display:none; } }
       .rs-quicknav-search { width:100%; box-sizing:border-box; margin-bottom:10px; padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; transition:border-color .18s ease, box-shadow .18s ease, background .18s ease; }
       .rs-quicknav-search:focus { border-color:var(--rs-accent, #6db8ff); background:var(--rs-surface, var(--rs-bg, transparent)); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.12)), 0 0 18px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-quicknav-recent { margin-bottom:10px; padding-bottom:9px; border-bottom:1px solid var(--rs-border, rgba(127,127,127,.2)); }
@@ -2946,7 +2947,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
+          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen, 'aria-keyshortcuts': 'Control+K Meta+K' }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
           h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
