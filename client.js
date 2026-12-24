@@ -4204,7 +4204,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         webPanel,
         fileImportRow,
         filterControls,
-        h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: 'rs-cockpit-empty' }, emptyList)])));
+        h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
       const textReader = readerLoading
         ? h('div', { className: 'rs-doc-empty' }, L('正在打开全文…', 'Opening full text…'))
         : readerError
@@ -4784,7 +4784,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-showcase-grid' }, ...figures.slice(0, 4).map(figure => h('figure', { className: 'rs-showcase-card', key: figure.id },
           figure.preview ? h('img', { className: 'rs-showcase-img', src: figure.preview, alt: figure.title || figure.type || 'figure' }) : h('div', { className: 'rs-showcase-empty' }, L('无预览', 'No preview')),
           h('figcaption', null, h('strong', null, figure.title || figure.type || 'Untitled figure'), h('span', null, `${figure.type || ''} · ${shortDate(figure.createdAt)}`))))))
-        : figuresStatus === 'loading' ? h('div', { className: 'rs-area-page-note' }, L('正在载入图表缩略图…', 'Loading figure thumbnails…')) : null;
+        : figuresStatus === 'loading' ? h('div', { className: 'rs-area-page-note rs-loading-status' }, L('正在载入图表缩略图…', 'Loading figure thumbnails…')) : null;
       const protocolStatusOptions = ['draft', 'active', 'completed', 'archived'];
       const experimentStatusOptions = ['planned', 'running', 'completed', 'failed', 'abandoned'];
       const dataProjectPicker = (value, onChange) => h('select', { value, onChange: event => onChange(event.target.value) }, h('option', { value: '' }, L('不绑定项目', 'No project')), ...projectList.map(project => h('option', { key: project.id, value: project.id }, project.title)));
