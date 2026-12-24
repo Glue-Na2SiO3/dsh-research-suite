@@ -3374,6 +3374,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setKnowledgeForm({ title: card.title || '', type: card.type || 'concept', summary: card.summary || '', body: card.body || '', question: card.question || '', answer: card.answer || '', sourceQuote: card.sourceQuote || '', paperId: (card.paperIds || [])[0] || '', tags: (card.tags || []).join(', ') });
         setKnowledgeError(''); setKnowledgeNotice(L('正在编辑知识卡片，修改后保存。', 'Editing knowledge card; save changes below.'));
       };
+      const copyKnowledgeCard = async (card) => {
+        const text = [`# ${card.title || L('未命名卡片', 'Untitled card')}`, `Type: ${card.type || 'concept'}`, card.summary || '', card.body || '', card.question ? `Q: ${card.question}` : '', card.answer ? `A: ${card.answer}` : '', card.sourceQuote ? `> ${card.sourceQuote}` : '', (card.tags || []).map(tag => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(text);
+          else triggerDownload(`knowledge-card-${card.id || Date.now()}.md`, text + '\n', 'text/markdown;charset=utf-8');
+          const message = L('已复制知识卡片 Markdown。', 'Knowledge card Markdown copied.');
+          setKnowledgeNotice(message); showToast(message);
+        } catch (error) { setKnowledgeError(error?.message || String(error)); }
+      };
       const loadKnowledgeReviewQueue = () => runKnowledgeTask(async () => {
         const result = await callBridge('knowledge.reviewQueue', {});
         setKnowledgeReviewQueue(result.cards || []);
@@ -5434,7 +5443,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             card.summary ? h('p', null, clip(card.summary, 200)) : null,
             card.question ? h('p', null, `Q: ${clip(card.question, 180)}`) : null,
             card.answer ? h('p', null, `A: ${clip(card.answer, 180)}`) : null,
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => editKnowledgeCard(card) }, L('编辑卡片', 'Edit card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => copyKnowledgeCard(card) }, L('复制卡片', 'Copy card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => editKnowledgeCard(card) }, L('编辑卡片', 'Edit card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
           knowledgeGraph ? h('div', { className: 'rs-writing-checks rs-knowledge-graph' },
             h('strong', null, L('概念图概览', 'Concept graph summary')),
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
