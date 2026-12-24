@@ -520,8 +520,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
       @keyframes rs-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
       @keyframes rs-title-flow { 0% { background-position:0% 50%; } 100% { background-position:100% 50%; } }
-      @keyframes rs-mark-float { 0% { transform:translateY(0) rotate(-1deg); } 100% { transform:translateY(-3px) rotate(1.5deg); } }
+      @keyframes rs-mark-float { 0% { transform:translateY(0) rotate(-1deg); box-shadow:0 8px 24px var(--rs-glow1, rgba(84,139,255,.2)); } 100% { transform:translateY(-3px) rotate(1.5deg); box-shadow:0 12px 32px var(--rs-glow1, rgba(84,139,255,.28)), 0 0 0 5px var(--rs-chip, rgba(109,184,255,.1)); } }
       @keyframes rs-topline-drift { 0%,100% { transform:translateX(-15%); opacity:.2; } 50% { transform:translateX(240%); opacity:.8; } }
+      .rs-area-stat, .rs-area-stat b, .rs-dashboard-total, .rs-task-col-count, .rs-showcase-count, .rs-lib-stat b, .rs-asset-value, .rs-task-donut-hole b { font-variant-numeric:tabular-nums; }
+      .rs-title, .rs-area-page-head h1, .rs-dashboard-head h2, .rs-writing-workbench h2, .rs-showcase-head h2 { text-wrap:balance; }
       @keyframes rs-bar-grow { 0% { transform:scaleX(.15); opacity:.3; } 100% { transform:scaleX(1); opacity:1; } }
       @keyframes rs-bar-shimmer { 0%, 52% { transform:translateX(-120%); } 86%, 100% { transform:translateX(220%); } }
       @keyframes rs-donut-breathe { 0% { box-shadow:0 0 18px rgba(109,184,255,.1); } 100% { box-shadow:0 0 42px rgba(109,184,255,.28); } }
