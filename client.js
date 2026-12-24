@@ -739,6 +739,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-similarity-match.is-low, .rs-similarity-passage.is-low { border-left-color:#6fc69d; }
       .rs-similarity-match:hover, .rs-similarity-passage:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
       @media (prefers-reduced-motion:reduce) { .rs-ref-item:hover, .rs-similarity-match:hover, .rs-similarity-passage:hover { transform:none; } }
+      .rs-venue-results-panel { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid #57c7d4; background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
+      .rs-venue-results { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+      .rs-venue-item { display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-venue-journal { border-left-color:#6db8ff; }
+      .rs-venue-conference { border-left-color:#b69cff; }
+      .rs-venue-repository { border-left-color:#7be6ce; }
+      .rs-venue-item:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
+      @media (prefers-reduced-motion:reduce) { .rs-venue-item:hover { transform:none; } }
       .rs-module-grid > .rs-module-card:nth-child(2) { animation-delay:.04s; }
       .rs-module-grid > .rs-module-card:nth-child(3) { animation-delay:.08s; }
       .rs-module-grid > .rs-module-card:nth-child(4) { animation-delay:.12s; }
@@ -5185,10 +5193,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('label', { className: 'rs-writing-field' }, h('span', null, L('场所类型', 'Venue type')), h('select', { value: venueSearchType, onChange: event => setVenueSearchType(event.target.value) }, ...['all', 'journal', 'conference', 'repository'].map(type => h('option', { key: type, value: type }, type)))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('候选数量（1–20）', 'Candidate count (1–20)')), h('input', { type: 'number', min: 1, max: 20, value: venueSearchLimit, onChange: event => setVenueSearchLimit(event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: venueSearchBusy || venueSearchQuery.trim().length < 2, onClick: runVenueSearchNow }, venueSearchBusy ? L('检索中…', 'Searching…') : L('检索期刊/会议', 'Search venues'))),
-        venueSearchResult ? h('div', { className: 'rs-writing-checks' },
+        venueSearchResult ? h('div', { className: 'rs-writing-checks rs-venue-results-panel' },
           h('strong', null, `${L('场所检索结果', 'Venue results')}: ${venueSearchResult.query || ''} · ${venueSearchResult.type || ''} · ${venueSearchResult.count ?? 0}`),
           venueSearchResult.note ? h('div', { className: 'rs-writing-check' }, venueSearchResult.note) : null,
-          (venueSearchResult.results || []).length ? h('div', { className: 'rs-venue-results' }, ...venueSearchResult.results.map(venue => h('div', { key: `venue-${venue.id}`, className: 'rs-writing-check' },
+          (venueSearchResult.results || []).length ? h('div', { className: 'rs-venue-results' }, ...venueSearchResult.results.map(venue => h('div', { key: `venue-${venue.id}`, className: `rs-writing-check rs-venue-item rs-venue-${String(venue.type || 'journal').replace(/[^a-z_]/gi, '').toLowerCase() || 'journal'}` },
             h('span', null, `${venue.name || ''} · ${venue.type || ''}${venue.publisher ? ` · ${venue.publisher}` : ''}${venue.issnL ? ` · ISSN ${venue.issnL}` : ''}${venue.worksCount !== undefined ? ` · ${L('作品', 'works')} ${venue.worksCount}` : ''}${venue.citedByCount !== undefined ? ` · ${L('被引', 'citations')} ${venue.citedByCount}` : ''}${venue.hIndex !== undefined ? ` · h-index ${venue.hIndex}` : ''}${venue.isOpenAccess ? ' · OA' : ''}${venue.countryCode ? ` · ${venue.countryCode}` : ''}`),
             venue.homepageUrl ? h('a', { className: 'rs-chip-link', href: venue.homepageUrl, target: '_blank', rel: 'noreferrer noopener' }, L('官网 ↗', 'Website ↗')) : (venue.id ? h('a', { className: 'rs-chip-link', href: String(venue.id).replace('https://openalex.org/', 'https://openalex.org/'), target: '_blank', rel: 'noreferrer noopener' }, 'OpenAlex ↗') : null)))) : h('div', { className: 'rs-module-hint' }, L('没有返回候选场所。', 'No candidate venues were returned.'))) : null);
       const writingWorkbenchBundle = h(React.Fragment, null, manuscriptWorkbench, submissionQuickWorkbench, submissionDetailWorkbench, referenceCheckWorkbench, similarityCheckWorkbench, venueSearchWorkbench, bulkStatusPanel(['manuscript', 'submission', 'proposal']));
