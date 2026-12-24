@@ -615,7 +615,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-submission-checklist .rs-submission-item.is-done { border-left-color:var(--rs-accent2, #7be6ce); background:linear-gradient(120deg, var(--rs-chip, rgba(109,184,255,.1)), transparent); color:var(--rs-text, inherit); }
       .rs-submission-checklist .rs-submission-item:hover { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-submission-checklist input { accent-color:var(--rs-accent2, #7be6ce); }
-      @media (prefers-reduced-motion:reduce) { .rs-submission-progress-fill, .rs-submission-progress-fill::after { animation:none !important; transition:none !important; } .rs-submission-progress-fill::after { opacity:0; } .rs-submission-checklist .rs-submission-item:hover { transform:none; } }
+      .rs-reviewer-comments { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.07)); }
+      .rs-reviewer-comment { padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid #e2b45f; border-radius:9px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .27s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .rs-reviewer-comment.is-responded { border-left-color:var(--rs-accent2, #7be6ce); background:linear-gradient(120deg, var(--rs-chip, rgba(109,184,255,.1)), transparent); }
+      .rs-reviewer-comment:hover { transform:translateX(3px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 18px var(--rs-glow1, rgba(84,139,255,.1)); }
+      .rs-reviewer-comment > div:first-child { color:var(--rs-text, inherit); font-weight:600; }
+      .rs-reviewer-response { margin-top:5px; padding:6px 8px; border-left:2px solid var(--rs-accent2, #7be6ce); border-radius:5px; background:var(--rs-chip, rgba(109,184,255,.08)); color:var(--rs-text, inherit); line-height:1.55; }
+      @media (prefers-reduced-motion:reduce) { .rs-submission-progress-fill, .rs-submission-progress-fill::after { animation:none !important; transition:none !important; } .rs-submission-progress-fill::after { opacity:0; } .rs-submission-checklist .rs-submission-item:hover, .rs-reviewer-comment:hover { transform:none; } }
       .rs-review-screening-list, .rs-review-matrix-list, .rs-review-bias-list, .rs-review-export-list { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
       .rs-review-screening-list .rs-writing-check, .rs-review-matrix-list .rs-writing-check, .rs-review-bias-list .rs-writing-check, .rs-review-export-list .rs-writing-check { padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.2)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .28s ease backwards; transition:transform .18s ease, border-color .18s ease, background .18s ease; }
       .rs-review-export-list .rs-writing-check { border-left-color:var(--rs-accent2, #7be6ce); }
@@ -4956,12 +4962,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
               h('label', { className: 'rs-writing-field' }, h('span', null, L('负责人（可选）', 'Owner (optional)')), h('input', { type: 'text', value: submissionChecklistForm.owner, maxLength: 300, onChange: event => setSubmissionChecklistField('owner', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('input', { type: 'text', value: submissionChecklistForm.notes, maxLength: 5000, onChange: event => setSubmissionChecklistField('notes', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: writingAuxBusy || !submissionChecklistForm.label.trim(), onClick: addSubmissionChecklistItem }, L('添加清单项', 'Add checklist item')))),
-          h('div', { className: 'rs-writing-checks' },
+          h('div', { className: 'rs-writing-checks rs-reviewer-comments' },
             h('strong', null, L('审稿意见与回复', 'Reviewer comments & responses')),
-            ...((submissionDetail.reviewerComments || []).length ? submissionDetail.reviewerComments.map(comment => h('div', { className: 'rs-writing-check', key: comment.id },
+            ...((submissionDetail.reviewerComments || []).length ? submissionDetail.reviewerComments.map(comment => h('div', { className: `rs-writing-check rs-reviewer-comment${comment.status === 'responded' ? ' is-responded' : ''}`, key: comment.id },
               h('div', null, `${comment.reviewer || L('未署名审稿人', 'Anonymous reviewer')} · ${L('第', 'round')} ${comment.round} · ${comment.status}`),
               h('div', null, `“${clip(comment.comment, 360)}”`),
-              comment.response ? h('div', null, `↳ ${clip(comment.response, 240)}`) : null,
+              comment.response ? h('div', { className: 'rs-reviewer-response' }, `↳ ${clip(comment.response, 240)}`) : null,
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy, onClick: () => startReviewerEdit(comment) }, L('编辑回复', 'Edit response'))))) : [h('div', { className: 'rs-writing-check', key: 'no-reviewer-comments' }, L('还没有审稿意见。', 'No reviewer comments yet.'))])),
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, reviewerEditingId ? L('编辑审稿回复', 'Edit reviewer response') : L('新增审稿意见', 'Add reviewer comment')),
