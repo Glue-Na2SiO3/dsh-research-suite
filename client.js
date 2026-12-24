@@ -3816,7 +3816,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const runKnowledgeTask = async (operation) => {
         if (knowledgeBusy) return;
         setKnowledgeBusy(true); setKnowledgeError(''); setKnowledgeNotice('');
-        try { await operation(); } catch (error) { setKnowledgeError(error.message || String(error)); } finally { setKnowledgeBusy(false); }
+        try { await operation(); } catch (error) { const message = error.message || String(error); setKnowledgeError(message); showToast(message, 'error'); } finally { setKnowledgeBusy(false); }
       };
       const fetchKnowledgeList = async () => {
         const result = await callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 });
