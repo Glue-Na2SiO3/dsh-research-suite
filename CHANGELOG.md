@@ -88,6 +88,16 @@
 - Added clear-search controls and Escape clearing for library and knowledge
   searches, copyable selected-paper abstracts, mobile-safe active press
   feedback, and broader reduced-motion hover resets.
+- Completed accessible busy semantics across research workbenches, boards,
+  library/reader panes, discovery/online panels and the dashboard; added
+  `role="status"` + `aria-live` for search/loading states.
+- Added the skip-to-research-content link, main/pane labels, ARIA tabs →
+  main tabpanel linkage, horizontal tablist orientation, skip-link focus ring,
+  search landmarks, readable progress values, and forced-colors styling.
+- Added clear actions for discovery and online literature search, paper
+  abstract copying, mobile scroll-snap tabs, paragraph `text-wrap: pretty`,
+  PDF tabular count numbers, and detailed asset/task-chart screen-reader
+  descriptions.
 
 ## 0.57.0 — 2026-12-23
 
