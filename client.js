@@ -1615,6 +1615,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [taskProjectId, setTaskProjectId] = React.useState('');
       const [taskBusy, setTaskBusy] = React.useState(false);
       const [paperTaskBusy, setPaperTaskBusy] = React.useState(false);
+      const [paperIdeaBusy, setPaperIdeaBusy] = React.useState(false);
       const [taskError, setTaskError] = React.useState('');
       const [taskNotice, setTaskNotice] = React.useState('');
       const [editingTaskId, setEditingTaskId] = React.useState('');
@@ -2670,6 +2671,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { showToast(error?.message || String(error), 'error'); }
         finally { setPaperTaskBusy(false); }
       };
+      const addSelectedPaperToIdeaBoard = async (paper) => {
+        if (!paper || !paper.title || paperIdeaBusy) return;
+        const title = `${L('阅读延伸', 'Reading lead')}: ${String(paper.title).trim()}`.slice(0, 500);
+        const duplicate = ideaList.find(idea => String(idea.title || '').trim().toLowerCase() === title.toLowerCase());
+        if (duplicate) { const message = L('Idea 候选看板中已存在同名条目，未重复创建。', 'An idea candidate with this title already exists; no duplicate was created.'); setIdeaNotice(message); showToast(message); return; }
+        const paperTitle = String(paper.title).trim();
+        const question = L(`从《${paperTitle}》出发，有哪些可验证的延伸、改进或反驳？`, `Starting from “${paperTitle}”, what testable extension, improvement or challenge follows?`).slice(0, 1800);
+        setPaperIdeaBusy(true);
+        try {
+          await callBridge('workspace.ideaAdd', { title, question, hypothesis: '', method: '' });
+          const message = L('已将这篇论文转为 Idea 候选，可到 Idea 看板评分与跟进。', 'Converted this paper into an idea candidate; score and track it in the Idea board.');
+          setIdeaNotice(message); showToast(message);
+          setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-idea', detail: title }, ...previous].slice(0, 80));
+          setLibRefresh(value => value + 1);
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+        finally { setPaperIdeaBusy(false); }
+      };
       const startEditingTask = (task) => {
         setEditingTaskId(task.id);
         setTaskTitle(task.title || ''); setTaskOwner(task.owner || ''); setTaskProjectId(task.projectId || ''); setTaskDue(task.due || ''); setTaskPriority(task.priority || 'normal'); setTaskStatus(task.status || 'todo'); setTaskNotes(task.notes || '');
@@ -2942,7 +2960,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const activityViewLabel = { home: L('总览', 'Overview'), library: L('文献与阅读', 'Literature & reading'), data: L('数据与实验', 'Data & experiments'), writing: L('写作与投稿', 'Writing & submission'), projects: L('项目与证据', 'Projects & evidence'), communication: L('汇报与申报', 'Talks & proposals'), integrity: L('科研规范', 'Integrity') };
       const activityKindLabel = {
         view: L('视图', 'View'), task: L('任务', 'Task'), 'task-edit': L('编辑任务', 'Edit task'), 'task-status': L('任务状态', 'Task status'), 'task-bulk': L('批量任务', 'Bulk tasks'), 'task-export': L('导出任务', 'Export tasks'),
-        idea: L('Idea', 'Idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'paper-task': L('论文 → 任务', 'Paper → task'),
+        idea: L('Idea', 'Idea'), 'idea-score': L('Idea 评分', 'Idea score'), 'idea-task': L('Idea → 任务', 'Idea → task'), 'paper-task': L('论文 → 任务', 'Paper → task'), 'paper-idea': L('论文 → Idea', 'Paper → idea'),
         chart: L('图表', 'Chart'), bulk_status: L('批量状态', 'Bulk status'), 'bulk-status': L('批量状态', 'Bulk status'), note: L('笔记', 'Note'), result: L('结果', 'Result'), evidence: L('证据', 'Evidence'), knowledge: L('知识卡', 'Knowledge card'), compare: L('对比', 'Compare'), correlate: L('相关性', 'Correlation'), power: L('功效分析', 'Power analysis'), weekly: L('周报', 'Weekly report'),
         'config-export': L('导出配置', 'Export config'), 'config-import': L('导入配置', 'Import config'), 'activity-export': L('导出动态', 'Export activity')
       };
@@ -4440,6 +4458,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, 'aria-pressed': Boolean(selectedPaper.favorite), onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
+        h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperIdeaBusy || !selectedPaper.title, title: L('基于当前论文创建阅读延伸 Idea 候选，随后可在 Idea 看板评分', 'Create a reading-lead idea candidate from this paper, then score it in the Idea board'), onClick: () => addSelectedPaperToIdeaBoard(selectedPaper) }, paperIdeaBusy ? L('生成中…', 'Creating…') : L('转为 Idea 候选', 'To idea candidate')),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
         h('button', { type: 'button', className: 'rs-btn', title: L('复制为 Markdown 论文卡片，包含阅读状态、评分、标签与摘要', 'Copy as a Markdown paper card with reading state, rating, tags and abstract'), onClick: copySelectedPaperCard }, L('复制论文卡片', 'Copy paper card')),
@@ -6306,7 +6325,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           if (input) input.focus({ preventScroll: true });
         }, 420);
       };
-      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'paper-task', 'idea', 'idea-score'];
+      const openableActivityKinds = ['view', 'task', 'task-edit', 'task-status', 'idea-task', 'paper-task', 'idea', 'idea-score', 'paper-idea'];
       const openActivityTarget = (item) => {
         if (!item) return;
         const rawDetail = String(item.detail || '').trim();
@@ -6324,7 +6343,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           detail = String(task.title || '').trim();
         }
         if (!detail) return;
-        if (item.kind === 'idea' || item.kind === 'idea-score') {
+        if (item.kind === 'idea' || item.kind === 'idea-score' || item.kind === 'paper-idea') {
           setView('projects'); setIdeaQuery(detail.slice(0, 120));
           focusQuickWorkbench(L('Idea 候选看板', 'Idea candidates'));
           window.setTimeout(() => {
