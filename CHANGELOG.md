@@ -1,5 +1,53 @@
 # Changelog
 
+## Unreleased — Research visual & interaction overhaul
+
+### Visual system
+
+- Added animated ambient layers to the research overlay: drifting aurora glow,
+  panning dot grid, pointer-following spotlight, scroll progress rail, and a
+  subtle reading-depth ring on the back-to-top control.
+- Added a slow-moving hero orbit, module header aura, drifting headline
+  underline, flowing title gradients, brand mark glow, and balanced heading
+  wrapping with tabular numerals for research counters.
+- Added consistent card entrance cascades, hover lift/sheen, focus-visible
+  auras, themed scrollbars, themed text selection, and theme-aware
+  `color-scheme` for native form controls.
+- Added reduced-motion fallbacks for every new animation and decorative layer.
+
+### Research workbenches
+
+- Literature: richer search/discovery cards, bibliography panels, saved-query
+  panels, citation trace results, venue result type colors, themed library
+  rows, and loading shimmer.
+- Reading & PDF: animated reading progress bar, page transitions, highlight
+  fade, toolbar glass treatment, and higher-contrast PDF controls.
+- Data & experiments: state-colored protocol/reproduction/design/experiment
+  rows, design completion bars, statistical/profile/clean result cards,
+  profile-column grid, snapshot delta cards, and task board lifecycle colors
+  plus live completion progress.
+- Writing & submission: stateful preflight result cards, animated checklist
+  completion, submission lifecycle chips, reviewer response cards, report type
+  accents, version snapshot cards, and export record cards.
+- Projects & evidence: evidence relation/verification styling, claim status
+  and conflict highlighting, project/proposal lifecycle colors, deadline
+  urgency priority, and knowledge card type colors.
+- Communication & integrity: result panels for references, similarity risk,
+  venue search, citations, and stateful feedback cards.
+
+### Interaction additions
+
+- Added one-click copy actions with clipboard fallback to download for reports,
+  statistics JSON, citation Mermaid diagrams, knowledge cards, bibliography
+  BibTeX, evidence quotes, and claim text.
+- Added sticky view navigation with scroll padding and smooth main-content
+  transitions on view changes.
+- Toasts now have countdown/pulse feedback, can be dismissed by click, and are
+  closed by Escape before leaving the research mode.
+- Disabled buttons no longer show misleading hover feedback or cursor states.
+- Copy/notification actions provide visible success/error feedback without
+  changing existing research workflows.
+
 ## 0.57.0 — 2026-12-23
 
 ### Added
