@@ -2678,6 +2678,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             idea.question ? `${L('研究问题', 'Question')}: ${idea.question}` : '',
             idea.hypothesis ? `${L('假设', 'Hypothesis')}: ${idea.hypothesis}` : '',
             idea.method ? `${L('方法', 'Method')}: ${idea.method}` : '',
+            typeof idea.score === 'number' ? `${L('Idea 评分', 'Idea score')}: ${Math.round(idea.score)}/100` : '',
+            idea.recommendation && idea.recommendation !== 'unscored' ? `${L('Idea 建议', 'Idea recommendation')}: ${recommendationLabel[idea.recommendation] || idea.recommendation}` : '',
             idea.status ? `${L('Idea 状态', 'Idea status')}: ${idea.status}` : ''
           ].filter(Boolean);
           await callBridge('workspace.taskAdd', { title, status: 'todo', priority: 'normal', notes: noteLines.join('\n') });
