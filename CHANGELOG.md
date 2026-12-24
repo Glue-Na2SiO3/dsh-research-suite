@@ -139,6 +139,20 @@
 - Reader citation export now offers BibTeX, RIS and CSL JSON with friendly
   labels and format-specific fallback filenames; CI contract assertions were
   adjusted for richer inputs and the new owner-only endpoint (now 156).
+- Reader now compares two local papers side by side: author/year/venue/DOI,
+  status, rating, tags, clickable source links and a real two-column abstract
+  comparison (full paper detail is loaded on demand); copy the table as Markdown.
+- Idea form now supports status, tags, linked research projects and a collapsible
+  advanced section for motivation, alternative approach, required data/resources,
+  risks and competing hypotheses. These fields flow into generated tasks and
+  planned experiments, which also inherit the idea project id.
+- Paper → idea conversion preserves source title/authors/year/venue/DOI/abstract
+  and tags; paper → reading tasks now keep OA links and tags too. Project cards
+  show linked idea counts and jump directly to the project-filtered idea board.
+- Idea board filters now support exact tag and project chips (toggleable, removable
+  and reflected in copied summaries), active filter breathing glow with reduced
+  motion support, and current-view summaries. Submission cards gained direct view
+  actions and status/deadline styling.
 
 ## 0.57.0 — 2026-12-23
 
