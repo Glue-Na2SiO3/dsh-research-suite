@@ -992,8 +992,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-asset-fill::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.35) 46%, transparent 68%); transform:translateX(-120%); animation:rs-bar-shimmer 5.2s ease-in-out infinite; }
       .rs-asset-value { text-align:right; color:var(--rs-text, inherit); }
       .rs-dashboard-links { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
-      .rs-dashboard-links button { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:11px; padding:6px 9px; cursor:pointer; transition:background .2s ease; }
-      .rs-dashboard-links button:hover { background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-dashboard-links button { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:8px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:11px; padding:6px 9px; cursor:pointer; transition:background .2s ease, border-color .2s ease, transform .18s ease, box-shadow .18s ease; }
+      .rs-dashboard-links button:hover { background:var(--rs-chip, rgba(109,184,255,.1)); border-color:var(--rs-accent, #6db8ff); transform:translateY(-1px); box-shadow:0 5px 14px var(--rs-glow1, rgba(84,139,255,.1)); }
+      @media (hover:none) { .rs-dashboard-links button:hover { transform:none; } }
+      @media (prefers-reduced-motion:reduce) { .rs-dashboard-links button:hover { transform:none; } }
       .rs-dashboard-next { grid-column:1 / -1; }
       .rs-dashboard-suggestions { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:9px; }
       .rs-dashboard-suggestion { display:flex; align-items:center; gap:10px; min-width:0; padding:11px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:11px; background:var(--rs-surface, transparent); color:var(--rs-text, inherit); font:inherit; text-align:left; cursor:pointer; animation:rs-rise .34s ease backwards; transition:transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
