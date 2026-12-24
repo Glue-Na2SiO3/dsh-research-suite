@@ -2508,6 +2508,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const message = copied ? L(`已复制 ${label}。`, `Copied ${label}.`) : L(`已下载 ${kind}.txt。`, `Downloaded ${kind}.txt.`);
         setLibExportNotice(message); showToast(message);
       });
+      const copySelectedPaperCard = async () => {
+        if (!selectedPaper) return;
+        const authors = Array.isArray(selectedPaper.authors) ? selectedPaper.authors.filter(Boolean).join(', ') : String(selectedPaper.authors || '').trim();
+        const abstract = String(selectedPaper.abstract || selectedPaper.summary || '').trim().slice(0, 4000);
+        const lines = [
+          `# ${selectedPaper.title || L('未命名论文', 'Untitled paper')}`,
+          authors ? `${L('作者', 'Authors')}: ${authors}` : '',
+          selectedPaper.year ? `${L('年份', 'Year')}: ${selectedPaper.year}` : '',
+          selectedPaper.venue ? `${L('期刊 / 会议', 'Venue')}: ${selectedPaper.venue}` : '',
+          selectedPaper.doi ? `DOI: ${selectedPaper.doi}` : '',
+          selectedPaper.arxivId ? `arXiv: ${selectedPaper.arxivId}` : '',
+          selectedPaper.url ? `URL: ${selectedPaper.url}` : '',
+          (selectedPaper.tags || []).length ? `${L('标签', 'Tags')}: ${(selectedPaper.tags || []).map(tag => `#${tag}`).join(' ')}` : '',
+          abstract ? `${L('摘要', 'Abstract')}: ${abstract}` : ''
+        ].filter(Boolean);
+        try {
+          const copied = await copyTextOrDownload(lines.join('\n'), 'paper-card.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制论文卡片 Markdown。', 'Paper card Markdown copied.') : L('已下载 paper-card.md。', 'Downloaded paper-card.md.');
+          setLibExportNotice(message); showToast(message);
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const importRecordText = () => withBridge(async () => {
         const content = recordText.trim();
         if (!content) { setLibError(L('请粘贴 BibTeX、RIS 或 RefWorks 题录。', 'Paste BibTeX, RIS or RefWorks records first.')); return; }
@@ -4416,6 +4437,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
+        h('button', { type: 'button', className: 'rs-btn', onClick: copySelectedPaperCard }, L('复制论文卡片', 'Copy paper card')),
         (selectedPaper.abstract || selectedPaper.summary) ? h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = String(selectedPaper.abstract || selectedPaper.summary || '').trim(); if (!text) { showToast(L('该文献没有可复制的摘要。', 'This paper has no abstract to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'paper-abstract.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制论文摘要。', 'Paper abstract copied.') : L('已下载 paper-abstract.txt。', 'Downloaded paper-abstract.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制摘要', 'Copy abstract')) : null,
         selectedPaper.doi ? h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: () => copySelectedIdentifier('doi') }, L('复制 DOI', 'Copy DOI')) : null,
         selectedPaper.arxivId ? h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: () => copySelectedIdentifier('arxiv') }, 'arXiv') : null,
