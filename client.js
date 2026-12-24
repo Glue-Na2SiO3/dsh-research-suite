@@ -1115,6 +1115,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-move { padding:4px 7px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:9px; cursor:pointer; }
       .rs-task-move:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-task-move:disabled { opacity:.5; cursor:wait; }
+      .rs-task-move-todo { color:var(--rs-accent, #6db8ff); border-color:rgba(109,184,255,.35); }
+      .rs-task-move-doing { color:#f0b35e; border-color:rgba(240,179,94,.42); }
+      .rs-task-move-blocked { color:#ff9e9e; border-color:rgba(227,114,114,.42); }
+      .rs-task-move-done { color:#6fc69d; border-color:rgba(111,198,157,.42); }
+      .rs-task-move-doing:hover:not(:disabled), .rs-task-move-blocked:hover:not(:disabled), .rs-task-move-done:hover:not(:disabled), .rs-task-move-todo:hover:not(:disabled) { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-task-cancel { border-color:rgba(227,114,114,.3); color:#ff9e9e; }
+      .rs-task-cancel:hover:not(:disabled) { border-color:#e37272; background:rgba(227,114,114,.09); color:#ffd0d0; }
       .rs-task-empty { margin-top:8px; padding:10px; border:1px dashed var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:10px; }
       @media (max-width:980px) { .rs-dashboard { grid-template-columns:1fr; } .rs-task-board { grid-template-columns:repeat(2,minmax(0,1fr)); } .rs-task-composer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .rs-task-field-title { grid-column:1 / -1; } }
       @media (max-width:620px) { .rs-task-board { grid-template-columns:1fr; } .rs-task-composer-grid { grid-template-columns:1fr; } .rs-asset-row { grid-template-columns:66px minmax(60px,1fr) 28px; } .rs-showcase-img, .rs-showcase-empty { height:120px; } }
