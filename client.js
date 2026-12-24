@@ -3164,7 +3164,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ['cnki', L('知网 CNKI', 'CNKI')],
       ];
       const webSearchRow = h('div', { className: 'rs-web-row' },
-        h('button', { type: 'button', className: 'rs-web-link rs-web-toggle', 'aria-expanded': webPanelOpen, onClick: () => { setWebPanelOpen(open => !open); if (!webQuery) setWebQuery(libQuery); setWebError(''); } }, L('联网检索', 'Online search')),
+        h('button', { type: 'button', className: 'rs-web-link rs-web-toggle', 'aria-expanded': webPanelOpen, 'aria-controls': 'rs-web-search-panel', onClick: () => { setWebPanelOpen(open => !open); if (!webQuery) setWebQuery(libQuery); setWebError(''); } }, L('联网检索', 'Online search')),
         h('a', { className: 'rs-web-link', href: scholarUrl, target: '_blank', rel: 'noreferrer noopener' }, 'Google 学术 ↗'),
         h('a', { className: 'rs-web-link', href: cnkiUrl, target: '_blank', rel: 'noreferrer noopener' }, '知网 ↗'));
       const webResultCards = webResults.map((item, index) => h('article', { className: 'rs-web-result', key: item.id || `web-${index}` },
@@ -3175,7 +3175,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           item.url ? h('a', { className: 'rs-web-link', href: item.url, target: '_blank', rel: 'noreferrer noopener' }, L('打开来源 ↗', 'Open source ↗')) : null,
           item.pdfUrl ? h('a', { className: 'rs-web-link', href: item.pdfUrl, target: '_blank', rel: 'noreferrer noopener' }, 'PDF ↗') : null,
           h('button', { type: 'button', className: 'rs-web-link', disabled: webBusy, onClick: () => importWebResult(item) }, webImportId === (item.id || item.title) ? L('导入中…', 'Importing…') : L('加入文库', 'Add to library')))));
-      const webPanel = webPanelOpen ? h('div', { className: 'rs-web-panel', role: 'region', 'aria-label': L('联网检索', 'Online literature search'), 'aria-busy': webBusy },
+      const webPanel = webPanelOpen ? h('div', { id: 'rs-web-search-panel', className: 'rs-web-panel', role: 'region', 'aria-label': L('联网检索', 'Online literature search'), 'aria-busy': webBusy },
         h('div', { className: 'rs-web-controls' },
           h('select', { className: 'rs-filter-select', value: webProvider, 'aria-label': L('联网检索来源', 'Online source'), onChange: event => { setWebProvider(event.target.value); setWebError(''); setWebResults([]); setWebStatus('idle'); } },
             ...webProviderOptions.map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
