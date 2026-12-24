@@ -4265,9 +4265,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         webPanel,
         fileImportRow,
         filterControls,
-        h('div', { className: 'rs-lib-list' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
+        h('div', { className: 'rs-lib-list', 'aria-busy': libStatus === 'loading' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
       const textReader = readerLoading
-        ? h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在打开全文…', 'Opening full text…'))
+        ? h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite' }, L('正在打开全文…', 'Opening full text…'))
         : readerError
           ? h('div', { className: 'rs-doc-empty' }, `${L('阅读失败：', 'Read failed: ')}${readerError}`)
           : !selectedPaper
@@ -4279,7 +4279,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ? pdfPageStatus === 'error'
           ? h('div', { className: 'rs-doc-empty' }, `${L('无法加载可交互 PDF 页面：', 'Could not load the interactive PDF page: ')}${pdfPageError}`)
           : !pdfPageData
-            ? h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在渲染 PDF 页面与文字层…', 'Rendering PDF page and text layer…'))
+            ? h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite' }, L('正在渲染 PDF 页面与文字层…', 'Rendering PDF page and text layer…'))
             : h('div', { className: 'rs-pdf-interactive' },
               h('div', { className: 'rs-pdf-toolbar' },
                 h('button', { type: 'button', className: 'rs-btn', disabled: pdfPageNumber <= 1, onClick: () => goToPdfPage(pdfPageNumber - 1) }, `← ${L('上一页', 'Previous')}`),
@@ -4298,7 +4298,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           ? h('iframe', { className: 'rs-pdf-frame', src: pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
           : pdfStatus === 'error'
             ? h('div', { className: 'rs-doc-empty' }, `${L('无法打开原始 PDF：', 'Could not open the original PDF: ')}${pdfError}`)
-            : h('div', { className: 'rs-doc-empty rs-doc-loading' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
+            : h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
         : readerFormat === 'pdf-interactive'
           ? interactivePdfView
           : textReader;
