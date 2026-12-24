@@ -979,6 +979,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-chart-actions .rs-btn:nth-of-type(5) { border-left-color:#57c7d4; }
       .rs-dashboard { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:14px; margin-top:16px; }
       .rs-dashboard-card { position:relative; overflow:hidden; isolation:isolate; padding:18px 20px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:18px; background:linear-gradient(150deg, var(--rs-surface, rgba(127,127,127,.06)), var(--rs-bg, rgba(127,127,127,.04))); box-shadow:0 18px 50px var(--rs-shadow, rgba(0,0,0,.16)); animation:rs-rise .5s ease backwards; }
+      .rs-dashboard-card:focus-within { border-color:var(--rs-accent, #6db8ff); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 18px 44px var(--rs-glow1, rgba(84,139,255,.14)); }
       .rs-dashboard-card::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(30rem 16rem at 0% 0%, var(--rs-chip, rgba(109,184,255,.1)), transparent 70%); opacity:.55; animation:rs-head-aura 8s ease-in-out infinite alternate; }
       .rs-dashboard > .rs-dashboard-card:nth-child(2)::before { animation-delay:-2s; }
       .rs-dashboard > .rs-dashboard-card:nth-child(3)::before { animation-delay:-4s; }
