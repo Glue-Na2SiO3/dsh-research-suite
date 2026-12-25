@@ -5307,6 +5307,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (start < raw.length) parts.push(raw.slice(start));
         return parts.length ? parts : raw;
       };
+      const copyVisibleReadingItems = async () => {
+        const isNotes = sideTab === 'notes';
+        const items = isNotes ? visibleNotes : visibleAnnotations;
+        if (!items.length) { showToast(L('当前筛选下没有可复制的阅读条目。', 'No reading items to copy under the current filter.'), 'error'); return; }
+        const total = isNotes ? selectedPaper?.notes?.length || 0 : selectedPaper?.annotations?.length || 0;
+        const lines = [`# ${isNotes ? L('阅读笔记', 'Reading notes') : L('阅读批注', 'Reading annotations')}`, '', `${L('论文', 'Paper')}: ${selectedPaper?.title || selectedPaper?.id || '—'}`, `${L('显示', 'Showing')}: ${items.length} / ${total}`, noteQuery.trim() ? `${L('筛选词', 'Filter')}: ${noteQuery.trim()}` : '', ''];
+        if (isNotes) {
+          items.forEach((note, index) => { lines.push(`## ${index + 1}. ${formatNoteTime(note.createdAt)}`, '', note.text || '', ''); });
+        } else {
+          items.forEach((annotation, index) => {
+            lines.push(`## ${index + 1}. ${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`, '');
+            if (annotation.quote) lines.push(`> ${String(annotation.quote).replace(/\r?\n/g, '\n> ')}`, '');
+            if (annotation.comment) lines.push(annotation.comment, '');
+          });
+        }
+        try {
+          const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, isNotes ? 'reading-notes-filtered.md' : 'reading-annotations-filtered.md', 'text/markdown;charset=utf-8');
+          showToast(copied ? L('已复制当前可见的阅读条目。', 'Visible reading items copied.') : L('已下载当前可见的阅读条目。', 'Visible reading items downloaded.'));
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const notesView = visibleNotes.length
         ? visibleNotes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
           h('div', { className: 'rs-note-quote' }, highlightNoteMatch(note.text)),
@@ -5399,6 +5419,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-note-query' },
           h('input', { type: 'search', className: `rs-task-input${noteQuery ? ' is-active' : ''}`, value: noteQuery, placeholder: L('筛选当前论文的笔记与批注…', 'Filter notes and annotations for this paper…'), 'aria-label': L('筛选当前论文的笔记与批注', 'Filter notes and annotations for this paper'), onChange: event => setNoteQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setNoteQuery(''); } } }),
           noteQuery ? h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => setNoteQuery('') }, L('清除', 'Clear')) : null,
+          h('button', { type: 'button', className: 'rs-chip-btn', disabled: bridgeBusy || !(sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length), title: L('复制当前标签页筛选后可见的笔记或批注 Markdown', 'Copy the visible notes or annotations on this tab as Markdown'), onClick: copyVisibleReadingItems }, L('复制可见', 'Copy visible')),
           h('span', { className: 'rs-note-query-count', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, noteQuery ? `${L('显示', 'Showing')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} / ${sideTab === 'notes' ? selectedPaper?.notes?.length || 0 : selectedPaper?.annotations?.length || 0}` : `${L('共', 'Total')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} ${L('条', 'items')}`)),
         sideTab === 'notes' ? noteForm : annotationForm);
       const cockpitHead = h('section', { className: 'rs-cockpit-top' },
