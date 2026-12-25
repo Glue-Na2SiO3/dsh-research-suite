@@ -3324,6 +3324,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const figureTypeLabel = value => figureTypeLabels[value] || value || '';
       const chartThemeLabels = { colorblind: L('色觉友好', 'Colorblind-safe'), ocean: L('海洋', 'Ocean'), warm: L('暖色', 'Warm'), forest: L('森林', 'Forest') };
       const chartThemeLabel = value => chartThemeLabels[value] || value;
+      const citationStyleLabels = { apa: 'APA', ieee: 'IEEE', gbt7714: 'GB/T 7714', mla: 'MLA', chicago: 'Chicago' };
+      const citationStyleLabel = value => citationStyleLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -6150,13 +6152,13 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         manuscriptError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, manuscriptError) : null,
         manuscriptNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, manuscriptNotice) : null,
         manuscriptDraft ? h(React.Fragment, null,
-          h('div', { className: 'rs-writing-form-grid' },
+          h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); saveManuscriptMetadata(); } } },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('手稿标题 *', 'Manuscript title *')), h('input', { type: 'text', value: manuscriptMetaTitle, maxLength: 500, onChange: event => setManuscriptMetaTitle(event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议', 'Target venue')), h('input', { type: 'text', value: manuscriptMetaVenue, maxLength: 500, onChange: event => setManuscriptMetaVenue(event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('稿件状态', 'Status')), h('select', { value: manuscriptMetaStatus, onChange: event => setManuscriptMetaStatus(event.target.value) }, ...manuscriptStatusOptions.map(status => h('option', { key: status, value: status }, manuscriptStatusLabel(status))))),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('作者（逗号分隔）', 'Authors (comma separated)')), h('input', { type: 'text', value: manuscriptMetaAuthors, maxLength: 5000, onChange: event => setManuscriptMetaAuthors(event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关键词（逗号分隔）', 'Keywords (comma separated)')), h('input', { type: 'text', value: manuscriptMetaKeywords, maxLength: 5000, onChange: event => setManuscriptMetaKeywords(event.target.value) })),
-            h('label', { className: 'rs-writing-field' }, h('span', null, L('引用样式', 'Citation style')), h('select', { value: manuscriptMetaCitationStyle, onChange: event => setManuscriptMetaCitationStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, style)))),
+            h('label', { className: 'rs-writing-field' }, h('span', null, L('引用样式', 'Citation style')), h('select', { value: manuscriptMetaCitationStyle, onChange: event => setManuscriptMetaCitationStyle(event.target.value) }, ...['apa', 'ieee', 'gbt7714', 'mla', 'chicago'].map(style => h('option', { key: style, value: style }, citationStyleLabel(style))))),
             h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('摘要', 'Abstract')), h('textarea', { rows: 4, value: manuscriptMetaAbstract, maxLength: 50000, onChange: event => setManuscriptMetaAbstract(event.target.value), placeholder: L('研究问题、方法、主要发现与意义…', 'Question, methods, key findings and significance…') }))),
           h('div', { className: 'rs-writing-actions' },
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy, onClick: saveManuscriptMetadata }, L('保存手稿元数据', 'Save metadata')),
@@ -6179,7 +6181,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           (manuscriptDraft.exports || []).length ? h('details', { className: 'rs-writing-checks' },
             h('summary', null, `${L('最近导出', 'Recent exports')} (${manuscriptDraft.exports.length})`),
             ...[...manuscriptDraft.exports].reverse().slice(0, 5).map(record => h('div', { className: 'rs-writing-check rs-export-record', key: `ms-export-${record.id || record.createdAt}` },
-              h('div', null, `${shortDate(record.createdAt)} · ${record.citationStyle || ''} · ${(record.format || []).join(', ')}`),
+              h('div', null, `${shortDate(record.createdAt)} · ${citationStyleLabel(record.citationStyle)} · ${(record.format || []).join(', ')}`),
               ...(record.files || []).map((file, index) => h('div', { className: 'rs-writing-actions', key: `ms-export-file-${record.id || record.createdAt}-${index}` },
                 h('span', null, String(file.path || '').split('/').pop()),
                 h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy, onClick: () => downloadManuscriptExportFile(file) }, L('下载', 'Download'))))))) : null,
