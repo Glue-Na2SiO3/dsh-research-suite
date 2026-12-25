@@ -407,6 +407,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-proposal-submitted .rs-entity-meta { color:var(--rs-accent, #6db8ff); }
       .rs-proposal-funded .rs-entity-meta { color:#6fc69d; }
       .rs-proposal-rejected .rs-entity-meta { color:#e37272; }
+      .rs-entity.rs-proposal-idea:hover, .rs-entity.rs-proposal-draft:hover { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-entity.rs-proposal-internal_review:hover { border-left-color:#f0b35e; }
+      .rs-entity.rs-proposal-submitted:hover { border-left-color:var(--rs-accent, #6db8ff); }
+      .rs-entity.rs-proposal-funded:hover { border-left-color:#6fc69d; }
+      .rs-entity.rs-proposal-rejected:hover { border-left-color:#e37272; }
+      .rs-entity.rs-proposal-archived:hover { border-left-color:var(--rs-borderStrong, rgba(127,127,127,.4)); }
       .rs-manuscript { border-left-width:3px; }
       .rs-manuscript-draft { border-left-color:var(--rs-muted, #aab4c0); }
       .rs-manuscript-revising { border-left-color:#f0b35e; }
