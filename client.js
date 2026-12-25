@@ -5208,6 +5208,20 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', null, selectedPaper.textChars ? `${selectedPaper.pageCount || '—'} ${L('页', 'pages')} · ${selectedPaper.textChars} ${L('字符已索引', 'chars indexed')}` : L('尚未索引文本', 'Not indexed yet')),
           readerFormat === 'text' && reader && reader.hasText ? h('span', null, `${L('窗口', 'Window')} ${reader.start}–${reader.end} / ${reader.totalChars}`) : null,
           readerFormat === 'text' && readerProgressPct !== null ? h('span', { className: 'rs-reader-progress' }, `${L('阅读进度', 'Reading progress')} ${readerProgressPct}%`) : null) : null);
+      const sendNoteToIdea = note => {
+        const text = String(note?.text || '').trim();
+        if (!text) { showToast(L('该笔记没有可转为 Idea 的内容。', 'This note has no content to use as an idea.'), 'error'); return; }
+        const firstLine = text.split(/\r?\n/).map(line => line.trim()).find(Boolean) || text;
+        setEditingIdeaId('');
+        setIdeaTitle(firstLine.slice(0, 500)); setIdeaQuestion(text.slice(0, 2000));
+        setIdeaHypothesis(''); setIdeaMethod('');
+        setIdeaEditStatus('seed'); setIdeaEditTags(''); setIdeaProjectId('');
+        setIdeaAdvanced({ motivation: '', alternativeApproach: '', requiredData: '', requiredResources: '', risks: '', competingHypotheses: '' });
+        setIdeaError(''); setIdeaNotice('');
+        setView('projects');
+        showToast(L('已将阅读笔记预填为 Idea 候选，请补充假设、方法与评分后保存。', 'Reading note prefilled as an idea candidate; add a hypothesis, method and score before saving.'));
+        window.setTimeout(() => focusQuickWorkbench(L('Idea 候选看板', 'Idea candidates')), 180);
+      };
       const sendNoteToKnowledge = note => {
         const text = String(note?.text || '').trim();
         if (!text) { showToast(L('该笔记没有可转为知识卡的内容。', 'This note has no content to use for a knowledge card.'), 'error'); return; }
@@ -5226,6 +5240,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', { className: 'rs-note-time' }, `${!note.kind || note.kind === 'note' ? L('笔记', 'note') : note.kind} · ${formatNoteTime(note.createdAt)}`),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(note.text || '').trim(); if (!text) { showToast(L('该笔记没有可复制的内容。', 'This note has no content to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'reading-note.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制阅读笔记。', 'Reading note copied.') : L('已下载 reading-note.txt。', 'Downloaded reading-note.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制笔记', 'Copy note')),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为知识卡，跳到知识工作台确认后保存', 'Prefill this reading note as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendNoteToKnowledge(note) }, L('转为知识卡', 'To knowledge card')),
+          h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为 Idea 候选，跳到 Idea 看板确认后保存', 'Prefill this reading note as an idea candidate and jump to the Idea board to confirm'), onClick: () => sendNoteToIdea(note) }, L('转为 Idea', 'To idea')),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
       const sendAnnotationToKnowledge = annotation => {
