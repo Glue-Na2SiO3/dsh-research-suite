@@ -1619,6 +1619,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [experimentEdit, setExperimentEdit] = React.useState({ title: '', status: 'planned', hypothesis: '', design: '', results: '', conclusion: '', variables: '', metrics: '' });
       const [experimentEditProjectId, setExperimentEditProjectId] = React.useState('');
       const [submissionForm, setSubmissionForm] = React.useState({ title: '', venue: '', manuscriptId: '', guideline: 'GENERIC', status: 'preparing', deadline: '', notes: '' });
+      const [submissionSortMode, setSubmissionSortMode] = React.useState('default');
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
       const [reportDetail, setReportDetail] = React.useState(null);
@@ -5279,6 +5280,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const manuscriptList = rawManuscriptList.filter(item => recordMatches(item.title, item.venue, item.status));
       const proposalList = rawProposalList.filter(item => recordMatches(item.title, item.funder, item.deadline, item.status, item.summary, item.type));
       const submissionList = rawSubmissionList.filter(item => recordMatches(item.title, item.venue, item.status, item.guideline, item.deadline));
+      if (submissionSortMode === 'deadline') submissionList.sort((a, b) => { const aDue = String(a.deadline || '').trim(), bDue = String(b.deadline || '').trim(); if (!aDue && !bDue) return 0; if (!aDue) return 1; if (!bDue) return -1; return aDue.localeCompare(bDue); });
+      else if (submissionSortMode === 'status') { const rank = { preparing: 1, ready: 2, revise: 3, submitted: 4, accepted: 5, rejected: 6, withdrawn: 7 }; submissionList.sort((a, b) => ((rank[a.status || 'preparing'] || 99) - (rank[b.status || 'preparing'] || 99)) || String(a.title || '').localeCompare(String(b.title || ''))); }
       const reportList = rawReportList.filter(item => recordMatches(item.title, item.kind, item.periodLabel));
       const projectList = rawProjectList.filter(item => recordMatches(item.title, item.question, item.description, item.field, item.targetVenue, item.status));
       const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, item.content));
@@ -5865,6 +5868,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const submissionDetailWorkbench = submissionList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('投稿清单与审稿回复', 'Submission checklist & reviewer replies')),
         h('p', null, L('选择投稿记录后更新状态、勾选报告清单、记录审稿意见与逐条回复，并可一键构建投稿包（需要该投稿关联最新手稿导出）。', 'Choose a submission to update status, tick reporting checklist items, record reviewer comments/replies and build a submission package (requires a linked manuscript export).')),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('投稿排序', 'Sort submissions')), h('select', { className: `rs-task-input${submissionSortMode !== 'default' ? ' is-active' : ''}`, value: submissionSortMode, 'aria-label': L('投稿记录排序', 'Sort submissions'), onChange: event => setSubmissionSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按投稿状态', 'By status'))))),
         h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => { const deadline = projectDeadlineBadge(item); return h('button', { type: 'button', key: item.id, className: `rs-chip-btn rs-submission-chip rs-submission-${String(item.status || 'preparing').replace(/[^a-z_]/gi, '').toLowerCase() || 'preparing'}${deadline ? ` rs-deadline-${deadline.tone}` : ''}`, disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${submissionStatusLabel(item.status || 'preparing')}${deadline ? ` · ${deadline.label}` : ''}`); })),
         submissionDetail ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-actions' },
