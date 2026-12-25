@@ -1612,6 +1612,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeGraph, setKnowledgeGraph] = React.useState(null);
       const [knowledgeQuery, setKnowledgeQuery] = React.useState('');
       const [knowledgeListLoading, setKnowledgeListLoading] = React.useState(false);
+      const [knowledgeSortMode, setKnowledgeSortMode] = React.useState('default');
       const [knowledgeTypeFilter, setKnowledgeTypeFilter] = React.useState('');
       const [knowledgeBusy, setKnowledgeBusy] = React.useState(false);
       const [knowledgeError, setKnowledgeError] = React.useState('');
@@ -6069,6 +6070,11 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const knowledgeTypeOptions = ['concept', 'method', 'dataset', 'metric', 'question', 'finding', 'term', 'note'];
       const knowledgeTypeLabels = { concept: L('概念', 'Concept'), method: L('方法', 'Method'), dataset: L('数据集', 'Dataset'), metric: L('指标', 'Metric'), question: L('问题', 'Question'), finding: L('发现', 'Finding'), term: L('术语', 'Term'), note: L('笔记', 'Note') };
       const knowledgeTypeLabel = type => knowledgeTypeLabels[type] || type;
+      const visibleKnowledgeList = !knowledgeCards ? knowledgeCards : [...knowledgeCards].sort((a, b) => {
+        if (knowledgeSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+        if (knowledgeSortMode === 'type') return knowledgeTypeLabel(a.type || 'concept').localeCompare(knowledgeTypeLabel(b.type || 'concept')) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      });
       const knowledgeWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('知识卡片与概念图', 'Knowledge cards & concept graph'), 'aria-busy': knowledgeBusy || knowledgeListLoading },
         h('h2', null, L('知识卡片与概念图', 'Knowledge cards & concept graph')),
         h('p', null, L('把方法、概念、数据集、指标、问题、发现等沉淀为知识卡；可关联论文、标签，生成概念图并导出 Markdown/JSON/Mermaid，问题卡可进入复习队列。', 'Capture concepts, methods, datasets, metrics, questions, findings and terms as cards; link papers/tags, build a concept graph, export Markdown/JSON/Mermaid and review question cards.')),
@@ -6076,10 +6082,11 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('input', { type: 'text', className: 'rs-task-input', style: { flex: '1 1 180px', minWidth: 0 }, value: knowledgeQuery, placeholder: L('搜索知识卡片…', 'Search knowledge cards…'), 'aria-label': L('搜索知识卡片', 'Search knowledge cards'), onChange: event => setKnowledgeQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setKnowledgeQuery(''); } }),
           knowledgeQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除知识卡片搜索', 'Clear knowledge card search'), title: L('清除知识卡片搜索', 'Clear knowledge card search'), onClick: () => setKnowledgeQuery('') }, '×') : null,
           h('select', { className: `rs-task-input${knowledgeTypeFilter ? ' is-active' : ''}`, value: knowledgeTypeFilter, 'aria-label': L('按类型筛选知识卡', 'Filter card type'), onChange: event => setKnowledgeTypeFilter(event.target.value) }, h('option', { value: '' }, L('全部类型', 'All types')), ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, knowledgeTypeLabel(type)))),
+          h('select', { className: `rs-task-input${knowledgeSortMode !== 'default' ? ' is-active' : ''}`, value: knowledgeSortMode, 'aria-label': L('知识卡排序方式', 'Sort knowledge cards'), onChange: event => setKnowledgeSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'type' }, L('按类型', 'By type'))),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy, onClick: loadKnowledge }, L('加载知识卡片', 'Load knowledge cards'))),
         knowledgeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, knowledgeError) : null,
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
-        h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : knowledgeCards ? `${knowledgeCards.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
+        h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : visibleKnowledgeList ? `${visibleKnowledgeList.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
         h('details', { className: 'rs-writing-checks' },
           h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
           h('div', { className: 'rs-writing-form-grid' },
@@ -6106,7 +6113,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('div', null, `Q: ${card.title || card.question || ''}`),
               h('div', null, `A: ${clip(card.answer || card.question || '', 280)}`),
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => markKnowledgeReviewed(card.id) }, L('标记已复习', 'Mark reviewed')))))) : null,
-          knowledgeCards.length ? h('div', { className: 'rs-record-grid' }, ...knowledgeCards.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
+          visibleKnowledgeList.length ? h('div', { className: 'rs-record-grid' }, ...visibleKnowledgeList.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
           h('h3', null, `${card.title || L('未命名卡片', 'Untitled card')} · ${knowledgeTypeLabel(card.type || 'concept')}`),
             h('p', null, `${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`),
             card.summary ? h('p', null, clip(card.summary, 200)) : null,
