@@ -2394,7 +2394,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'reviews-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的系统综述摘要。', 'Systematic review summary copied.') : L('已下载当前视图的系统综述摘要。', 'Systematic review summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleReviewList.length} 篇系统综述摘要。`, `Copied a summary of ${visibleReviewList.length} systematic reviews.`) : L(`已下载当前视图的 ${visibleReviewList.length} 篇系统综述摘要。`, `Downloaded a summary of ${visibleReviewList.length} systematic reviews.`);
           setReviewNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setReviewError(message); showToast(message, 'error'); }
       };
@@ -2871,7 +2871,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'figures-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的图表摘要。', 'Figure summary copied.') : L('已下载当前视图的图表摘要。', 'Figure summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${sortedFigures.length} 张图表摘要。`, `Copied a summary of ${sortedFigures.length} figures.`) : L(`已下载当前视图的 ${sortedFigures.length} 张图表摘要。`, `Downloaded a summary of ${sortedFigures.length} figures.`);
           setFiguresError(''); showToast(message);
         } catch (error) { const message = error?.message || String(error); setFiguresError(message); showToast(message, 'error'); }
       };
@@ -4406,7 +4406,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'protocols-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的协议摘要。', 'Protocol summary copied.') : L('已下载当前视图的协议摘要。', 'Protocol summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleProtocolList.length} 个协议摘要。`, `Copied a summary of ${visibleProtocolList.length} protocols.`) : L(`已下载当前视图的 ${visibleProtocolList.length} 个协议摘要。`, `Downloaded a summary of ${visibleProtocolList.length} protocols.`);
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
       };
@@ -4439,7 +4439,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'designs-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的研究设计摘要。', 'Study design summary copied.') : L('已下载当前视图的研究设计摘要。', 'Study design summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleDesignList.length} 个研究设计摘要。`, `Copied a summary of ${visibleDesignList.length} study designs.`) : L(`已下载当前视图的 ${visibleDesignList.length} 个研究设计摘要。`, `Downloaded a summary of ${visibleDesignList.length} study designs.`);
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
       };
@@ -4540,7 +4540,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'submissions-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的投稿记录摘要。', 'Submission record summary copied.') : L('已下载当前视图的投稿记录摘要。', 'Submission record summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${submissionList.length} 条投稿记录摘要。`, `Copied a summary of ${submissionList.length} submission records.`) : L(`已下载当前视图的 ${submissionList.length} 条投稿记录摘要。`, `Downloaded a summary of ${submissionList.length} submission records.`);
           setWritingAuxNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
       };
@@ -4615,7 +4615,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'proposals-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的申报书摘要。', 'Proposal summary copied.') : L('已下载当前视图的申报书摘要。', 'Proposal summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleProposalList.length} 份申报书摘要。`, `Copied a summary of ${visibleProposalList.length} proposals.`) : L(`已下载当前视图的 ${visibleProposalList.length} 份申报书摘要。`, `Downloaded a summary of ${visibleProposalList.length} proposals.`);
           setWritingAuxNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
       };
@@ -4718,7 +4718,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'reports-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的报告摘要。', 'Report summary copied.') : L('已下载当前视图的报告摘要。', 'Report summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleReportList.length} 份报告摘要。`, `Copied a summary of ${visibleReportList.length} reports.`) : L(`已下载当前视图的 ${visibleReportList.length} 份报告摘要。`, `Downloaded a summary of ${visibleReportList.length} reports.`);
           setWritingAuxNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
       };
@@ -4837,7 +4837,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'reproductions-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的复现实验摘要。', 'Reproduction summary copied.') : L('已下载当前视图的复现实验摘要。', 'Reproduction summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleReproList.length} 项复现实验摘要。`, `Copied a summary of ${visibleReproList.length} reproductions.`) : L(`已下载当前视图的 ${visibleReproList.length} 项复现实验摘要。`, `Downloaded a summary of ${visibleReproList.length} reproductions.`);
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
       };
@@ -5008,7 +5008,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'experiments-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的实验摘要。', 'Experiment summary copied.') : L('已下载当前视图的实验摘要。', 'Experiment summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleExperimentList.length} 项实验摘要。`, `Copied a summary of ${visibleExperimentList.length} experiments.`) : L(`已下载当前视图的 ${visibleExperimentList.length} 项实验摘要。`, `Downloaded a summary of ${visibleExperimentList.length} experiments.`);
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
       };
@@ -5666,7 +5666,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'bibliography-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的书目摘要。', 'Bibliography summary copied.') : L('已下载当前视图的书目摘要。', 'Bibliography summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleBibEntries.length} 条书目摘要。`, `Copied a summary of ${visibleBibEntries.length} bibliography entries.`) : L(`已下载当前视图的 ${visibleBibEntries.length} 条书目摘要。`, `Downloaded a summary of ${visibleBibEntries.length} bibliography entries.`);
           setBibNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setBibError(message); showToast(message, 'error'); }
       };
