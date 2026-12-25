@@ -4251,6 +4251,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!datasetPath) { setDataFormError(L('请填写工作区数据文件路径，例如 data/scores.csv。', 'Enter a workspace data file path such as data/scores.csv.')); return; }
         const result = await callBridge('data.datasetRegister', { title, path: datasetPath, description: datasetForm.description.trim(), profile: datasetForm.profile === true });
         setDatasetForm(prev => ({ ...prev, title: '', path: '', description: '' }));
+        setDatasetFormatFilter('');
         setDataFormNotice(L(`已登记数据集：${result.dataset.title}${datasetForm.profile ? '（含自动列画像）' : ''}`, `Dataset registered: ${result.dataset.title}${datasetForm.profile ? ' (with column profile)' : ''}`)); refreshLibrary();
       });
       const copyDatasetList = async () => {
