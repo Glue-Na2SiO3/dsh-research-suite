@@ -3935,7 +3935,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'projects-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的科研项目摘要。', 'Research project summary copied.') : L('已下载当前视图的科研项目摘要。', 'Research project summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleProjectList.length} 个科研项目摘要。`, `Copied a summary of ${visibleProjectList.length} research projects.`) : L(`已下载当前视图的 ${visibleProjectList.length} 个科研项目摘要。`, `Downloaded a summary of ${visibleProjectList.length} research projects.`);
           setRecordNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setRecordNotice(message); showToast(message, 'error'); }
       };
