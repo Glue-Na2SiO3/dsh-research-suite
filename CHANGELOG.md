@@ -347,6 +347,32 @@
   claim evidence digests, citation traces, data profiles and data-cleaning
   summaries, with localized counts/dimensions in both success and download
   fallback messages.
+- Expanded paper-to-workflow prefill from the reader. A paper can now seed a
+  research project (title, abstract/summary as question, target venue and
+  source metadata in the description) and a reproduction project (title,
+  paperId, status and an abstract/source-link notes draft) without auto-saving.
+  A paper can also seed an evidence record (paper link, source title,
+  abstract/summary quote, default support/moderate/pending verification,
+  paper tags and source metadata). Entering manuscript prefill from a project
+  now also seeds the abstract from question+description and keywords from
+  the field; stale paper prefill titles/venues are replaced by project values.
+- Local library export metadata now includes rating, favorite status,
+  #tags, arXiv IDs and URLs where present, in addition to existing reading
+  state, notes/annotations/PDF counts, authors, venue and DOI.
+- Search motion and active states were refined: hit marks use a subtle
+  0.22-second reveal animation; online/discovery search inputs gained
+  query-active styling; task, Idea and reader-window search inputs share a
+  theme border/surface/glow state; and search clear buttons mirror their
+  hover feedback on keyboard focus.
+- Keyboard focus feedback now covers library paper items, web results,
+  discovery cards, venue results, saved queries, manuscript versions,
+  reference-check results, web action links and the favorite-only filter.
+  Reduced-motion rules remove transforms while preserving border/ring/glow
+  and title/color feedback.
+- Assistive technology now receives live project and dataset visible/total
+  counts through visually hidden status regions when their filters or data
+  change, alongside existing evidence, claim, review, task, Idea, library
+  and knowledge counts.
 
 ## 0.57.0 — 2026-12-23
 
