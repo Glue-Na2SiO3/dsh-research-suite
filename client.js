@@ -3305,6 +3305,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const reviewDecisionLabel = value => reviewDecisionLabels[value] || value;
       const reviewBiasLabels = { low: L('低风险', 'Low'), some_concerns: L('有些担忧', 'Some concerns'), high: L('高风险', 'High'), unclear: L('不明确', 'Unclear') };
       const reviewBiasLabel = value => reviewBiasLabels[value] || value;
+      const datasetColumnKindLabels = { numeric: L('数值型', 'Numeric'), categorical: L('分类型', 'Categorical'), text: L('文本型', 'Text') };
+      const datasetColumnKindLabel = value => datasetColumnKindLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5222,7 +5224,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('span', null, label),
         h('select', { value, multiple, size: multiple ? Math.min(4, Math.max(2, columns.length)) : undefined, onChange: event => setValue(multiple ? Array.from(event.target.selectedOptions).map(option => option.value) : event.target.value) },
           allowEmpty ? h('option', { value: '' }, L('无', 'None')) : null,
-          ...columns.map(column => h('option', { key: column.name, value: column.name }, `${column.name} · ${column.kind}`))));
+          ...columns.map(column => h('option', { key: column.name, value: column.name }, `${column.name} · ${datasetColumnKindLabel(column.kind)}`))));
       const chartControls = chartType === 'bar' || chartType === 'line'
         ? [columnPicker(L('X 轴 / 分组列', 'X / category column'), chartX, setChartX, chartColumns),
           columnPicker(L('数值列（可多选）', 'Value columns (multi-select)'), chartValueColumns, setChartValueColumns, chartNumericColumns, { multiple: true }),
@@ -6073,7 +6075,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             const missingPct = profileResult.rows ? Math.round((Number(column.missing) || 0) / profileResult.rows * 1000) / 10 : 0;
             const flags = []; if (missingPct >= 20) flags.push(L('高缺失', 'high missing')); if ((Number(column.unique) || 0) <= 1) flags.push(L('常数列', 'constant')); if (column.kind === 'text') flags.push(L('高基数文本', 'high-cardinality text'));
             const numeric = column.kind === 'numeric' ? ` · mean ${column.mean ?? '—'} · std ${column.std ?? '—'} · min ${column.min ?? '—'} · median ${column.median ?? '—'} · max ${column.max ?? '—'}` : '';
-            return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${column.dtype || ''} · ${column.kind || ''} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
+            return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${column.dtype || ''} · ${datasetColumnKindLabel(column.kind)} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
           })) : null,
           (profileResult.preview || []).length ? h('div', { className: 'rs-writing-check' }, L('预览', 'Preview'), h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(profileResult.preview, null, 2))) : null) : h('div', { className: 'rs-module-hint' }, L('还没有数据画像。输入路径后运行。', 'No data profile yet. Enter a path and run.')));
       const dataCleanWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据清洗与派生数据集', 'Data cleaning & derived datasets'), 'aria-busy': cleanBusy },
