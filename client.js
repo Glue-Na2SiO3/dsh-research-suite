@@ -5294,18 +5294,18 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
       const ideaList = rec.ideas || [], paperList = rec.papers || [];
       const datasetList = rawDatasetList.filter(item => recordMatches(item.title, item.path, item.description, item.format, item.source));
       const figureList = rawFigureList.filter(item => recordMatches(item.title, item.type, item.createdAt));
-      const protocolList = rawProtocolList.filter(item => recordMatches(item.title, item.objective, item.hypothesis, item.status, item.materials, item.steps, item.notes));
-      const reproList = rawReproList.filter(item => recordMatches(item.title, item.status, item.paperTitle, item.codeUrl, item.dataUrl));
-      const designList = rawDesignList.filter(item => recordMatches(item.title, item.question, item.designType, item.hypothesis, item.primaryOutcome, item.analysisPlan, item.status));
-      const experimentList = rawExperimentList.filter(item => recordMatches(item.title, item.status, item.hypothesis, item.design, item.results, item.conclusion));
-      const manuscriptList = rawManuscriptList.filter(item => recordMatches(item.title, item.venue, item.status));
+      const protocolList = rawProtocolList.filter(item => recordMatches(item.title, item.objective, item.hypothesis, item.status, progressStatusLabel(item.status), item.materials, item.steps, item.notes));
+      const reproList = rawReproList.filter(item => recordMatches(item.title, item.status, progressStatusLabel(item.status), item.paperTitle, item.codeUrl, item.dataUrl));
+      const designList = rawDesignList.filter(item => recordMatches(item.title, item.question, item.designType, item.hypothesis, item.primaryOutcome, item.analysisPlan, item.status, progressStatusLabel(item.status)));
+      const experimentList = rawExperimentList.filter(item => recordMatches(item.title, item.status, progressStatusLabel(item.status), item.hypothesis, item.design, item.results, item.conclusion));
+      const manuscriptList = rawManuscriptList.filter(item => recordMatches(item.title, item.venue, item.status, manuscriptStatusLabel(item.status)));
       const manuscriptStatusRank = { draft: 1, revising: 2, in_review: 3, submitted: 4, accepted: 5, published: 6, archived: 7 };
       const visibleManuscriptList = [...manuscriptList].sort((a, b) => {
         if (manuscriptSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (manuscriptSortMode === 'status') return ((manuscriptStatusRank[a.status || 'draft'] || 99) - (manuscriptStatusRank[b.status || 'draft'] || 99)) || String(a.title || '').localeCompare(String(b.title || ''));
         return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
       });
-      const proposalList = rawProposalList.filter(item => recordMatches(item.title, item.funder, item.deadline, item.status, item.summary, item.type));
+      const proposalList = rawProposalList.filter(item => recordMatches(item.title, item.funder, item.deadline, item.status, proposalStatusLabel(item.status), item.summary, item.type, proposalTypeLabel(item.type)));
       const proposalStatusRank = { idea: 1, draft: 2, internal_review: 3, submitted: 4, funded: 5, rejected: 6, archived: 7 };
       const visibleProposalList = [...proposalList].sort((a, b) => {
         if (proposalSortMode === 'deadline') { const aDue = String(a.deadline || '').trim(), bDue = String(b.deadline || '').trim(); if (!aDue && !bDue) return 0; if (!aDue) return 1; if (!bDue) return -1; return aDue.localeCompare(bDue) || String(a.title || '').localeCompare(String(b.title || '')); }
@@ -5313,17 +5313,17 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
         if (proposalSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         return 0;
       });
-      const submissionList = rawSubmissionList.filter(item => recordMatches(item.title, item.venue, item.status, item.guideline, item.deadline));
+      const submissionList = rawSubmissionList.filter(item => recordMatches(item.title, item.venue, item.status, submissionStatusLabel(item.status), item.guideline, item.deadline));
       if (submissionSortMode === 'deadline') submissionList.sort((a, b) => { const aDue = String(a.deadline || '').trim(), bDue = String(b.deadline || '').trim(); if (!aDue && !bDue) return 0; if (!aDue) return 1; if (!bDue) return -1; return aDue.localeCompare(bDue); });
       else if (submissionSortMode === 'status') { const rank = { preparing: 1, ready: 2, revise: 3, submitted: 4, accepted: 5, rejected: 6, withdrawn: 7 }; submissionList.sort((a, b) => ((rank[a.status || 'preparing'] || 99) - (rank[b.status || 'preparing'] || 99)) || String(a.title || '').localeCompare(String(b.title || ''))); }
-      const reportList = rawReportList.filter(item => recordMatches(item.title, item.kind, item.periodLabel));
+      const reportList = rawReportList.filter(item => recordMatches(item.title, item.kind, reportKindLabel(item.kind), item.periodLabel));
       const reportKindRank = { weekly: 1, group_meeting: 2, poster: 3, slides: 4, defense: 5, report: 6 };
       const visibleReportList = [...reportList].sort((a, b) => {
         if (reportSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reportSortMode === 'kind') return ((reportKindRank[a.kind || 'report'] || 99) - (reportKindRank[b.kind || 'report'] || 99)) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
         return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       });
-      const projectList = rawProjectList.filter(item => recordMatches(item.title, item.question, item.description, item.field, item.targetVenue, item.status));
+      const projectList = rawProjectList.filter(item => recordMatches(item.title, item.question, item.description, item.field, item.targetVenue, item.status, progressStatusLabel(item.status)));
       const projectStatusRank = { planning: 1, active: 2, paused: 3, completed: 4, archived: 5 };
       const visibleProjectList = [...projectList].sort((a, b) => {
         if (projectSortMode === 'deadline') { const aDue = String(a.deadline || '').trim(), bDue = String(b.deadline || '').trim(); if (!aDue && !bDue) return 0; if (!aDue) return 1; if (!bDue) return -1; return aDue.localeCompare(bDue) || String(a.title || '').localeCompare(String(b.title || '')); }
@@ -5331,9 +5331,9 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
         if (projectSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         return 0;
       });
-      const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, item.content));
-      const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status));
-      const evidenceList = rawEvidenceList.filter(item => recordMatches(item.source, item.quote, item.relation, item.strength, item.limitations, item.locator, item.notes));
+      const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, logKindLabel(item.kind), item.content));
+      const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status, claimStatusLabel(item.status)));
+      const evidenceList = rawEvidenceList.filter(item => recordMatches(item.source, item.quote, item.relation, evidenceRelationLabel(item.relation), item.strength, evidenceStrengthLabel(item.strength), item.limitations, item.locator, item.notes));
       const exportActiveRecords = (format) => {
         const rows = [];
         const push = (type, items) => rows.push(...(items || []).map(item => ({
