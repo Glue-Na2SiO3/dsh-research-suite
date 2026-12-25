@@ -2871,6 +2871,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (editing) await callBridge('workspace.taskUpdate', { taskId: editingTaskId, patch: { title: taskTitle.trim(), projectId: taskProjectId, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() } });
         else await callBridge('workspace.taskAdd', { title: taskTitle.trim(), projectId: taskProjectId || undefined, owner: taskOwner.trim(), due: taskDue.trim(), priority: taskPriority, status: taskStatus, notes: taskNotes.trim() });
         setTaskTitle(''); setTaskOwner(''); setTaskDue(''); setTaskNotes(''); setTaskPriority('normal'); setTaskStatus('todo'); setTaskProjectId(taskProjectFilter || '');
+          if (!editing) { setTaskQuery(''); setTaskPriorityFilter(''); setTaskStatusFilter(''); }
           setEditingTaskId('');
           setTaskNotice(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
           showToast(editing ? L('任务已更新。', 'Task updated.') : L('任务已添加到看板。', 'Task added to the board.'));
