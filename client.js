@@ -244,6 +244,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-quicknav-shortcuts { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.22)); color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-quicknav-shortcuts span { display:inline-flex; align-items:center; gap:4px; }
       .rs-quicknav-shortcuts kbd { padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; }
+      .rs-footer-shortcuts { display:inline-flex; align-items:center; gap:5px; }
+      .rs-footer-shortcuts kbd { padding:1px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; }
       .rs-shortcut-key { margin-left:5px; padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); font:inherit; font-size:8px; line-height:1.25; letter-spacing:.02em; white-space:nowrap; }
       @media (max-width:420px) { .rs-shortcut-key { display:none; } }
       .rs-quicknav-search { width:100%; box-sizing:border-box; margin-bottom:10px; padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; transition:border-color .18s ease, box-shadow .18s ease, background .18s ease; }
@@ -3567,6 +3569,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('div', { className: 'rs-note' }, t('hint')));
       const footer = h('footer', { className: 'rs-footer' },
         h('span', null, `dsh-research-suite · ${appVersion ? `v${appVersion}` : '—'}`),
+        h('span', { className: 'rs-footer-shortcuts', title: L('在支持的新建或编辑表单中按 Ctrl/Cmd+Enter 快速提交', 'Press Ctrl/Cmd+Enter in supported new or edit forms to submit quickly') }, h('kbd', null, 'Ctrl/Cmd+Enter'), ` ${L('快捷保存表单', 'Quick-save forms')}`),
         h('span', null, `${themeLabel}${hasCustomAccent ? ' · ' + customAccent : ''}`));
       const statusLabel = { unread: L('待读', 'Unread'), reading: L('在读', 'Reading'), read: L('已读', 'Read'), archived: L('归档', 'Archived') };
       const statItems = [
