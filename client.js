@@ -948,7 +948,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-venue-conference { border-left-color:#b69cff; }
       .rs-venue-repository { border-left-color:#7be6ce; }
       .rs-venue-item:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
-      @media (prefers-reduced-motion:reduce) { .rs-venue-item:hover { transform:none; } }
+      .rs-venue-item:focus-within { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.14)), 0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
+      @media (prefers-reduced-motion:reduce) { .rs-venue-item:hover, .rs-venue-item:focus-within { transform:none; } }
       .rs-module-grid > .rs-module-card:nth-child(2) { animation-delay:.04s; }
       .rs-module-grid > .rs-module-card:nth-child(3) { animation-delay:.08s; }
       .rs-module-grid > .rs-module-card:nth-child(4) { animation-delay:.12s; }
