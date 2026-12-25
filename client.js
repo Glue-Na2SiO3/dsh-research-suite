@@ -5731,7 +5731,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('登记数据集', 'Register dataset')),
             h('p', null, L('从工作区数据文件登记 SHA-256；可自动生成列画像与数据字典。', 'Register a workspace data file with SHA-256; optionally profile columns and build a dictionary.')),
-            h('div', { className: 'rs-writing-form-grid' },
+            h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); registerDatasetFromForm(); } } },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集标题 *', 'Dataset title *')), h('input', { type: 'text', value: datasetForm.title, maxLength: 500, placeholder: L('例如：校准实验主数据', 'e.g. Calibration main data'), onChange: event => setDatasetField('title', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('工作区文件路径 *', 'Workspace file path *')), h('input', { type: 'text', value: datasetForm.path, maxLength: 2000, placeholder: 'data/scores.csv', onChange: event => setDatasetField('path', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('描述（可选）', 'Description (optional)')), h('textarea', { rows: 3, value: datasetForm.description, maxLength: 10000, placeholder: L('数据来源、变量与用途…', 'Data source, variables, intended use…'), onChange: event => setDatasetField('description', event.target.value) }))),
