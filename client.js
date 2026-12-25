@@ -1841,27 +1841,29 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         let alive = true;
         setLibStatus('loading');
         setLibError('');
-        (async () => {
-          try {
-            const response = await callBridge('library', {
-              query: libQuery, limit: 60,
-              status: libStatusFilter || undefined, collection: libCollectionFilter || undefined,
-              tag: libTagFilter || undefined, favorite: libFavoriteFilter ? true : undefined,
-            });
-            if (!alive) return;
-            const next = Array.isArray(response.papers) ? response.papers : [];
-            setPapers(next);
-            setLibStats(response.stats || null);
-            setLibStatus('ready');
-            setSelectedId(previous => next.some(item => item.id === previous) ? previous : ((next[0] && next[0].id) || ''));
-            if (!next.length) { setSelectedPaper(null); setReader(null); setReaderError(''); setReaderLoading(false); }
-          } catch (error) {
-            if (!alive) return;
-            setLibStatus('error');
-            setLibError(error.message || String(error));
-          }
-        })();
-        return () => { alive = false; };
+        const timer = window.setTimeout(() => {
+          (async () => {
+            try {
+              const response = await callBridge('library', {
+                query: libQuery, limit: 60,
+                status: libStatusFilter || undefined, collection: libCollectionFilter || undefined,
+                tag: libTagFilter || undefined, favorite: libFavoriteFilter ? true : undefined,
+              });
+              if (!alive) return;
+              const next = Array.isArray(response.papers) ? response.papers : [];
+              setPapers(next);
+              setLibStats(response.stats || null);
+              setLibStatus('ready');
+              setSelectedId(previous => next.some(item => item.id === previous) ? previous : ((next[0] && next[0].id) || ''));
+              if (!next.length) { setSelectedPaper(null); setReader(null); setReaderError(''); setReaderLoading(false); }
+            } catch (error) {
+              if (!alive) return;
+              setLibStatus('error');
+              setLibError(error.message || String(error));
+            }
+          })();
+        }, libQuery.trim() ? 200 : 0);
+        return () => { alive = false; window.clearTimeout(timer); };
       }, [mode, view, libQuery, libStatusFilter, libCollectionFilter, libTagFilter, libFavoriteFilter, libRefresh]);
       React.useEffect(() => {
         if (!mode || view !== 'library' || !selectedId) return;
