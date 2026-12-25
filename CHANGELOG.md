@@ -246,6 +246,30 @@
   raw kinds/details. Also added Escape-to-clear plus active feedback for the
   global record filter, and relaxed the aria-atomic test from exact count 2 to
   a robust lower bound of 2 when the review count live region was added.
+- Expanded the local bibliography into a sortable, searchable citation desk:
+  localized BibTeX entry types; filter by key/type/title/author/year/DOI with
+  Escape clear and an aria-live visible/total count; sort by default, key,
+  title or newest year; reset filters/sort; copy the filtered sorted view as
+  Markdown; copy `{{cite:key}}` per entry; Ctrl/Cmd+Enter import from the
+  textarea. The paper reader now matches the current paper by DOI/title and
+  offers the linked manuscript citation placeholder directly.
+- Added task board status filtering, integrated with matched/open summaries,
+  exports and scope filenames, bulk-completion labels, copied text, reset
+  paths and project/activity jumps. Only the selected status column is shown
+  while filtering, with status-colored border/title emphasis; filtered-empty
+  now says "no matching tasks" instead of an empty-board message. Task board
+  Markdown exports are localized while CSV stays raw.
+- Made data and statistics results portable and readable: Markdown summaries
+  for dataset profiles, data cleaning, and statistical results; localized
+  profile statistic labels, readable dtype labels with raw dtype retained,
+  cleaning operation labels, statistical kind/log labels, format labels and
+  byte units. Copy JSON/export paths and numeric values are unchanged.
+- Localized reproduction comparison verdicts (reproduced / not reproduced /
+  partial / insufficient data) across cards, copied summaries, notices and
+  comparison history, plus comparison counter wording. Localized citation
+  landscape source statuses and citing-count wording, and added a readable
+  Markdown summary for citation traces (seed, reference/citation lists and
+  warnings).
 
 ## 0.57.0 — 2026-12-23
 
