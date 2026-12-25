@@ -6107,7 +6107,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const manuscriptWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('手稿工作台', 'Manuscript workbench'), 'aria-busy': manuscriptBusy },
         h('h2', null, L('手稿工作台', 'Manuscript workbench')),
         h('p', null, L('在页面内新建手稿、编辑章节与摘要、保存元数据、预检引用/占位符并导出 Markdown/DOCX；修改会写入本地工作区。', 'Create a manuscript, edit sections and abstract, save metadata, preflight citations/placeholders and export Markdown/DOCX — all written locally.')),
-        h('div', { className: 'rs-writing-form-grid' },
+        h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); createNewManuscript(); } } },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('新稿件标题 *', 'New manuscript title *')), h('input', { type: 'text', value: newManuscriptTitle, maxLength: 500, placeholder: L('例如：面向可复现科研的文献工作流', 'e.g. A reproducible literature workflow'), onChange: event => setNewManuscriptTitle(event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议（可选）', 'Target venue (optional)')), h('input', { type: 'text', value: newManuscriptVenue, maxLength: 500, placeholder: L('期刊或会议名称', 'Journal or conference'), onChange: event => setNewManuscriptVenue(event.target.value) })),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy || !newManuscriptTitle.trim(), onClick: createNewManuscript }, manuscriptBusy ? L('处理中…', 'Working…') : L('＋ 新建手稿', '＋ New manuscript'))),
