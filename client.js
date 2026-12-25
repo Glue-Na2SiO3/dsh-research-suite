@@ -4036,6 +4036,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = editingEvidenceId ? await callBridge('evidence.update', { evidenceId: editingEvidenceId, patch: payload }) : await callBridge('evidence.add', payload);
         setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }));
         setEditingEvidenceId('');
+        if (!wasEditing) setEvidenceRelationFilter('');
         setRecordNotice(wasEditing ? L(`证据已更新：${result.evidence.id}`, `Evidence updated: ${result.evidence.id}`) : L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
       const editEvidenceRecord = (item) => {
