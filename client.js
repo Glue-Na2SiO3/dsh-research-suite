@@ -5669,6 +5669,21 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         if (bibSortMode === 'year') return ((Number.parseInt(b.fields?.year, 10) || 0) - (Number.parseInt(a.fields?.year, 10) || 0)) || aTitle.localeCompare(bTitle);
         return 0;
       });
+      const highlightBibMatch = text => {
+        const raw = String(text || '');
+        if (!bibNeedle) return raw;
+        const lower = raw.toLowerCase();
+        const parts = [];
+        let start = 0, index = lower.indexOf(bibNeedle);
+        while (index >= 0) {
+          if (index > start) parts.push(raw.slice(start, index));
+          parts.push(h('mark', { key: `bib-hit-${index}`, className: 'rs-note-hit' }, raw.slice(index, index + bibNeedle.length)));
+          start = index + bibNeedle.length;
+          index = lower.indexOf(bibNeedle, start);
+        }
+        if (start < raw.length) parts.push(raw.slice(start));
+        return parts.length ? parts : raw;
+      };
       const bibliographyWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地书目库', 'Local bibliography'), 'aria-busy': bibBusy },
         h('h2', null, L('本地书目库', 'Local bibliography')),
         h('p', null, L('管理可导出的本地书目：从当前阅读论文添加条目、导入 BibTeX 或 JSON、去重、移除，并导出 BibTeX、JSON 或 CSL JSON。', 'Manage exportable local bibliography entries: add the current paper, import BibTeX or JSON, deduplicate, remove and export BibTeX, JSON or CSL JSON.')),
@@ -5687,7 +5702,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-checks rs-bibliography-panel' },
           h('strong', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${L('书目条目', 'Bibliography entries')}: ${visibleBibEntries.length}${bibNeedle ? ` / ${bibEntries.length}` : ''}`),
           visibleBibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...visibleBibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check rs-bibliography-item' },
-            h('span', null, `${entry.key} · ${bibEntryTypeLabel(entry.type)} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
+            h('span', null, highlightBibMatch(`${entry.key} · ${bibEntryTypeLabel(entry.type)} · ${entry.fields?.title || ''}${entry.fields?.author ? ` · ${entry.fields.author}` : ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`)),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, title: L('复制用于手稿的 {{cite:key}} 引用占位符', 'Copy the {{cite:key}} citation placeholder for manuscripts'), onClick: async () => { const text = `{{cite:${entry.key}}}`; try { const copied = await copyTextOrDownload(text, 'bibliography-citation.txt', 'text/plain;charset=utf-8'); const message = copied ? L(`已复制引用占位符：${text}`, `Citation placeholder copied: ${text}`) : L('已下载引用占位符。', 'Citation placeholder downloaded.'); setBibNotice(message); showToast(message); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引用', 'Copy cite')), h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove')))))) : h('div', { className: 'rs-module-hint' }, bibEntries.length ? L('没有匹配的书目条目。', 'No bibliography entries match this filter.') : L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('导入 BibTeX 或 JSON', 'Import BibTeX or JSON')), h('textarea', { rows: 5, value: bibImportText, onChange: event => setBibImportText(event.target.value), placeholder: '@article{...}\n或 JSON 数组', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); importBibliographyNow(); } } })),
