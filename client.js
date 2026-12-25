@@ -6499,7 +6499,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           const keys = ['id', 'title', 'project', 'status', 'owner', 'due', 'priority', 'notes'];
           triggerDownload(`research-task-board-${scope}${stamp}.csv`, '\uFEFF' + [keys.join(','), ...rows.map(row => keys.map(key => csvCell(row[key])).join(','))].join('\n') + '\n', 'text/csv;charset=utf-8');
         } else {
-          const lines = ['# Research task board', '', '| Status | Title | Project | Owner | Due | Priority | Notes |', '| --- | --- | --- | --- | --- | --- | --- |', ...rows.map(row => `| ${mdCell(row.status)} | ${mdCell(row.title)} | ${mdCell(row.project)} | ${mdCell(row.owner)} | ${mdCell(row.due)} | ${mdCell(row.priority)} | ${mdCell(row.notes)} |`)];
+          const headers = [L('状态', 'Status'), L('标题', 'Title'), L('项目', 'Project'), L('负责人', 'Owner'), L('截止日', 'Due'), L('优先级', 'Priority'), L('备注', 'Notes')];
+          const lines = [`# ${L('任务看板', 'Research task board')}`, '', `| ${headers.join(' | ')} |`, `| ${headers.map(() => '---').join(' | ')} |`, ...rows.map(row => `| ${mdCell(taskStatusLabel(row.status))} | ${mdCell(row.title)} | ${mdCell(row.project)} | ${mdCell(row.owner)} | ${mdCell(row.due)} | ${mdCell(taskPriorityLabel(row.priority))} | ${mdCell(row.notes)} |`)];
           triggerDownload(`research-task-board-${scope}${stamp}.md`, lines.join('\n') + '\n', 'text/markdown');
         }
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-export', detail: format }, ...previous].slice(0, 80));
