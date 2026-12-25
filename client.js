@@ -3330,6 +3330,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const citationStyleLabel = value => citationStyleLabels[value] || value;
       const bibEntryTypeLabels = { article: L('期刊文章', 'Journal article'), inproceedings: L('会议论文', 'Conference paper'), book: L('图书', 'Book'), incollection: L('书籍章节', 'Book chapter'), phdthesis: L('博士论文', 'PhD thesis'), mastersthesis: L('硕士论文', 'Master thesis'), techreport: L('技术报告', 'Technical report'), preprint: L('预印本', 'Preprint'), misc: L('其他', 'Misc') };
       const bibEntryTypeLabel = value => bibEntryTypeLabels[String(value || 'misc').toLowerCase()] || value || 'misc';
+      const statsKindLabels = { compare: L('组间比较', 'Group comparison'), correlate: L('相关分析', 'Correlation'), power: L('功效/样本量', 'Power / sample size') };
+      const statsKindLabel = value => statsKindLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -4804,7 +4806,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const saveStatsResultToProjectLog = () => runRecordTask(async () => {
         if (!statsResult) return;
-        const kindLabel = { compare: L('组间比较', 'Group comparison'), correlate: L('相关分析', 'Correlation'), power: L('功效/样本量', 'Power / sample size') }[statsResult.kind] || statsResult.kind;
+        const kindLabel = statsKindLabel(statsResult.kind);
         const form = statsResult.form || statsForm;
         const details = statsResult.kind === 'compare'
           ? [['path', statsResult.path || form.path.trim()], ['valueColumn', form.valueColumn.trim()], ['groupColumn', form.groupColumn.trim()], ['test', form.test]]
@@ -5950,7 +5952,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field' }, h('span', null, L('目标 power', 'Desired power')), h('input', { type: 'number', step: 'any', value: statsForm.desiredPower, onChange: event => setStatsField('desiredPower', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: statsBusy, onClick: runPowerCalc }, L('计算功效/样本量', 'Calculate power / n'))))),
         statsResult ? h('div', { className: 'rs-writing-checks rs-stats-result' },
-          h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsResult.kind}`),
+          h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsKindLabel(statsResult.kind)}`),
           h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2)),
           h('div', { className: 'rs-writing-actions' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（写入日志用）', 'Project for log')), dataProjectPicker(statsForm.projectId, value => setStatsField('projectId', value))),
