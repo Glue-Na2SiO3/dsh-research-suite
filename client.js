@@ -3308,6 +3308,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const datasetColumnKindLabels = { numeric: L('数值型', 'Numeric'), categorical: L('分类型', 'Categorical'), text: L('文本型', 'Text') };
       const datasetColumnKindLabel = value => datasetColumnKindLabels[value] || value;
       const datasetDictionaryDescriptionLabel = value => value === 'Numeric column discovered by profile.' ? L('数值列（由数据画像自动识别）', 'Numeric column discovered by profile.') : value === 'Categorical/text column discovered by profile.' ? L('分类/文本列（由数据画像自动识别）', 'Categorical/text column discovered by profile.') : value || '—';
+      const datasetDtypeLabel = value => {
+        const raw = String(value || '');
+        if (!raw) return '—';
+        const lower = raw.toLowerCase();
+        if (lower.startsWith('int') || lower.startsWith('uint')) return L(`整数 (${raw})`, `Integer (${raw})`);
+        if (lower.startsWith('float') || lower === 'double') return L(`浮点数 (${raw})`, `Float (${raw})`);
+        if (lower === 'bool' || lower === 'boolean') return L(`布尔 (${raw})`, `Boolean (${raw})`);
+        if (lower.startsWith('datetime') || lower.startsWith('timestamp')) return L(`日期时间 (${raw})`, `Datetime (${raw})`);
+        if (lower === 'object' || lower === 'string' || lower === 'str') return L(`文本 (${raw})`, `Text (${raw})`);
+        if (lower === 'category') return L(`分类 (${raw})`, `Category (${raw})`);
+        return raw;
+      };
       const figureTypeLabels = { bar: L('柱状图', 'Bar'), line: L('折线图', 'Line'), scatter: L('散点图', 'Scatter'), box: L('箱线图', 'Box'), hist: L('直方图', 'Histogram'), heatmap: L('热图', 'Heatmap'), roc: L('ROC 曲线', 'ROC curve'), pr: L('PR 曲线', 'PR curve'), confusion: L('混淆矩阵', 'Confusion matrix') };
       const figureTypeLabel = value => figureTypeLabels[value] || value || '';
       const chartThemeLabels = { colorblind: L('色觉友好', 'Colorblind-safe'), ocean: L('海洋', 'Ocean'), warm: L('暖色', 'Warm'), forest: L('森林', 'Forest') };
@@ -5839,7 +5851,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           datasetExportFiles.length ? h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('最近导出文件', 'Recent export files')), ...datasetExportFiles.map((file, index) => h('span', { key: `dataset-export-file-${index}`, className: 'rs-writing-check' }, `${String(file.path || '').split('/').pop()} `, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: () => downloadDatasetExportFile(file) }, L('下载', 'Download'))))) : null,
           h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('数据字典', 'Data dictionary')),
-            ...(datasetDictionary.length ? datasetDictionary.map(column => h('div', { className: 'rs-writing-check', key: `dict-${column.name}` }, `${column.name} · ${column.type || '—'}${column.unit ? ` (${column.unit})` : ''} · ${datasetDictionaryDescriptionLabel(column.description)}`)) : [h('div', { className: 'rs-writing-check', key: 'dict-empty' }, L('尚未登记列说明。', 'No column descriptions yet.'))]),
+            ...(datasetDictionary.length ? datasetDictionary.map(column => h('div', { className: 'rs-writing-check', key: `dict-${column.name}` }, `${column.name} · ${datasetDtypeLabel(column.type)}${column.unit ? ` (${column.unit})` : ''} · ${datasetDictionaryDescriptionLabel(column.description)}`)) : [h('div', { className: 'rs-writing-check', key: 'dict-empty' }, L('尚未登记列说明。', 'No column descriptions yet.'))]),
             h('div', { className: 'rs-writing-form-grid' },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('列名 *', 'Column name *')), h('input', { type: 'text', value: datasetColumnForm.name, maxLength: 200, onChange: event => setDatasetColumnField('name', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('类型', 'Type')), h('input', { type: 'text', value: datasetColumnForm.type, maxLength: 200, placeholder: 'numeric / category', onChange: event => setDatasetColumnField('type', event.target.value) })),
@@ -6082,7 +6094,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             const missingPct = profileResult.rows ? Math.round((Number(column.missing) || 0) / profileResult.rows * 1000) / 10 : 0;
             const flags = []; if (missingPct >= 20) flags.push(L('高缺失', 'high missing')); if ((Number(column.unique) || 0) <= 1) flags.push(L('常数列', 'constant')); if (column.kind === 'text') flags.push(L('高基数文本', 'high-cardinality text'));
             const numeric = column.kind === 'numeric' ? ` · mean ${column.mean ?? '—'} · std ${column.std ?? '—'} · min ${column.min ?? '—'} · median ${column.median ?? '—'} · max ${column.max ?? '—'}` : '';
-            return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${column.dtype || ''} · ${datasetColumnKindLabel(column.kind)} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
+            return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${datasetDtypeLabel(column.dtype)} · ${datasetColumnKindLabel(column.kind)} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
           })) : null,
           (profileResult.preview || []).length ? h('div', { className: 'rs-writing-check' }, L('预览', 'Preview'), h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(profileResult.preview, null, 2))) : null) : h('div', { className: 'rs-module-hint' }, L('还没有数据画像。输入路径后运行。', 'No data profile yet. Enter a path and run.')));
       const dataCleanWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据清洗与派生数据集', 'Data cleaning & derived datasets'), 'aria-busy': cleanBusy },
