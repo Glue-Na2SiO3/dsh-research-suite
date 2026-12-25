@@ -317,6 +317,36 @@
   now announce changes through status live regions; reading notes and
   annotations highlight all matched terms in place; claim/evidence/list
   empty states distinguish filtered-empty from truly empty collections.
+- Research projects gained status filtering (planning/active/paused/completed/
+  archived) with a visible/total module count, accurate filtered-empty state,
+  per-status option counts, clear action, filter-aware Markdown copy/summary
+  and copy-button title. Creating a project clears the status filter so the
+  new record is visible; existing sort, deadline badges, linked ideas/tasks and
+  project editing are unchanged.
+- Filter option counts were extended across scientific modules: task project,
+  priority and status filters; Idea status; systematic review status; evidence
+  relation, strength and verification; claim status; and dataset format. Each
+  option count is derived from the appropriate pre-own-filter list so choosing
+  one value does not zero the others. Evidence/claim visible counts now also
+  announce through visually hidden live status regions.
+- Search feedback became richer: bibliography entries highlight matches in
+  key, localized type, title, author, year and DOI while showing authors in
+  the entry metadata; knowledge-card titles/types, summaries, questions,
+  answers and tag/review rows highlight query matches. Bibliography entries
+  mirror their hover slide/border/shadow on keyboard focus-within with
+  reduced-motion fallback.
+- The reading-to-manuscript path can now prefill a new manuscript from the
+  selected paper: title, venue, authors, abstract (or summary) and tags are
+  seeded with backend-compatible limits; a visible status in the new-manuscript
+  form shows the seeded author/abstract/tag summary and can clear it. The
+  pending seed is consumed on creation, cleared after creation and cleared by
+  project prefill; manuscript creation remains an explicit user action.
+- Copy feedback now states record counts across manuscripts, projects,
+  reviews, figures, protocols, study designs, submissions, proposals, reports,
+  reproductions, experiments, bibliography, tasks, Ideas, evidence/claim views,
+  claim evidence digests, citation traces, data profiles and data-cleaning
+  summaries, with localized counts/dimensions in both success and download
+  fallback messages.
 
 ## 0.57.0 — 2026-12-23
 
