@@ -3348,6 +3348,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const citationSourceStatusLabel = value => citationSourceStatusLabels[String(value || '').toLowerCase()] || value;
       const citationSourceLabels = { openalex: 'OpenAlex', crossref: 'Crossref', semantic_scholar: 'Semantic Scholar', pubmed: 'PubMed', arxiv: 'arXiv' };
       const citationSourceLabel = value => citationSourceLabels[String(value || '').toLowerCase()] || value;
+      const citationWarningRelationLabels = { reference: L('参考文献', 'reference'), citation: L('被引文献', 'citation') };
+      const citationWarningRelationLabel = value => citationWarningRelationLabels[String(value || '').toLowerCase()] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5557,7 +5559,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         }
         if (warnings.length) {
           lines.push(`## ${L('警告', 'Warnings')}`);
-          warnings.slice(0, 20).forEach(warning => lines.push(`- ${warning.relation || ''}: ${warning.error || ''}`));
+          warnings.slice(0, 20).forEach(warning => lines.push(`- ${citationWarningRelationLabel(warning.relation)}: ${warning.error || ''}`));
         }
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
@@ -5583,7 +5585,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('div', { className: 'rs-writing-check' }, `${citationTrace.seed?.title || ''}${citationTrace.seed?.year ? ` · ${citationTrace.seed.year}` : ''}${citationTrace.seed?.doi ? ` · DOI ${citationTrace.seed.doi}` : ''}`),
           h('div', { className: 'rs-writing-check' }, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? (citationTrace.references || []).length} (${L('可用', 'available')} ${citationTrace.counts?.referencesAvailable ?? '—'}) · ${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? (citationTrace.citations || []).length} · ${L('来源', 'Source')}: ${citationSourceLabel(citationTrace.source) || 'OpenAlex'}`),
           citationTrace.traceFile ? h('div', { className: 'rs-writing-check' }, `${L('保存到', 'Saved to')}: ${citationTrace.traceFile}`) : null,
-          (citationTrace.warnings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('警告', 'Warnings')}: ${citationTrace.warnings.length} · ${citationTrace.warnings.slice(0, 3).map(warning => `${warning.relation || ''}:${warning.error || ''}`).join(' | ')}`) : null,
+          (citationTrace.warnings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('警告', 'Warnings')}: ${citationTrace.warnings.length} · ${citationTrace.warnings.slice(0, 3).map(warning => `${citationWarningRelationLabel(warning.relation)}:${warning.error || ''}`).join(' | ')}`) : null,
           h('pre', { className: 'rs-writing-report-content' }, citationTrace.mermaid || ''),
           h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: citationTraceBusy, title: L('复制含种子、文献列表与警告的 Markdown 摘要', 'Copy a Markdown summary with seed, work lists and warnings'), onClick: copyCitationTraceSummary }, L('复制追踪摘要', 'Copy trace summary'))),
           citationTrace.mermaid ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = citationTrace.mermaid || ''; try { const copied = await copyTextOrDownload(text, 'citation-network.mmd', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制 Mermaid 引文图。', 'Mermaid citation graph copied.') : L('已下载 citation-network.mmd。', 'Downloaded citation-network.mmd.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 Mermaid 图', 'Copy Mermaid'))) : null,
