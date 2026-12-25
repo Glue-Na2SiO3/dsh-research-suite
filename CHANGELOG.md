@@ -203,6 +203,26 @@
 - Literature library search now debounces non-empty queries by 200ms, cancels
   obsolete timers on cleanup and ignores stale responses while retaining loading
   and selection handling.
+- Expanded sortable views across manuscripts (recent/title/status), proposals
+  (default/deadline/status/title), reports (recent/title/kind), projects
+  (default/deadline/status/title), experiments (recent/status/title), protocols
+  (recent/status/title), study designs (recent/status/title), datasets
+  (recent/name/columns), reproductions (recent/status/title) and figures
+  (recent/title/type). Sorting targets visible cards/selection lists without
+  changing backend dropdown inputs or export behavior.
+- Added "Copy current list" Markdown summaries for manuscript, proposal, report,
+  project, experiment, protocol, study design, dataset, reproduction and figure
+  views; summaries follow the active sort, use localized status/type labels,
+  cap large fields, and fall back to `*-view.md` downloads when clipboard writes
+  fail.
+- Fixed a runtime ReferenceError in the reproduction workbench caused by an
+  undefined `reproductionList` reference, replacing it with the sorted
+  `visibleReproList`; a targeted static scan for `*List` references found no
+  further high-signal undefined list variables.
+- Localized reviewer-comment statuses (open/responded/resolved) and systematic
+  review statuses (active/completed), matched localized labels in the global
+  research-record filter, removed the nonexistent report status from quick
+  navigation, and indexed report Markdown paths for quick search.
 
 ## 0.57.0 — 2026-12-23
 
