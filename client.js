@@ -1671,6 +1671,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [datasetSortMode, setDatasetSortMode] = React.useState('default');
       const [datasetFormatFilter, setDatasetFormatFilter] = React.useState('');
       const [evidenceRelationFilter, setEvidenceRelationFilter] = React.useState('');
+      const [evidenceStrengthFilter, setEvidenceStrengthFilter] = React.useState('');
       const [figureSortMode, setFigureSortMode] = React.useState('default');
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
@@ -4036,7 +4037,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = editingEvidenceId ? await callBridge('evidence.update', { evidenceId: editingEvidenceId, patch: payload }) : await callBridge('evidence.add', payload);
         setEvidenceForm(prev => ({ ...prev, quote: '', limitations: '', locator: '', page: '', aiDistilled: false, tags: '', notes: '' }));
         setEditingEvidenceId('');
-        if (!wasEditing) setEvidenceRelationFilter('');
+        if (!wasEditing) { setEvidenceRelationFilter(''); setEvidenceStrengthFilter(''); }
         setRecordNotice(wasEditing ? L(`证据已更新：${result.evidence.id}`, `Evidence updated: ${result.evidence.id}`) : L(`证据已保存${result.evidence.verified ? '并通过本地核验' : '（未通过/未执行本地核验）'}：${result.evidence.id}`, `Evidence saved${result.evidence.verified ? ' and verified locally' : ' (not locally verified)'}: ${result.evidence.id}`)); refreshLibrary();
       });
       const editEvidenceRecord = (item) => {
@@ -5901,7 +5902,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, logKindLabel(item.kind), item.content));
       const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status, claimStatusLabel(item.status)));
       const evidenceList = rawEvidenceList.filter(item => recordMatches(item.source, item.quote, item.relation, evidenceRelationLabel(item.relation), item.strength, evidenceStrengthLabel(item.strength), item.limitations, item.locator, item.notes));
-      const visibleEvidenceList = evidenceRelationFilter ? evidenceList.filter(item => item.relation === evidenceRelationFilter) : evidenceList;
+      const visibleEvidenceList = evidenceList.filter(item => (!evidenceRelationFilter || item.relation === evidenceRelationFilter) && (!evidenceStrengthFilter || item.strength === evidenceStrengthFilter));
       const exportActiveRecords = (format) => {
         const rows = [];
         const push = (type, items) => rows.push(...(items || []).map(item => ({
@@ -6690,7 +6691,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const copyEvidenceView = async () => {
         if (!visibleEvidenceList.length) return;
         const relationText = evidenceRelationFilter ? evidenceRelationLabel(evidenceRelationFilter) : L('全部关系', 'All relations');
-        const lines = [`# ${L('证据台账当前视图', 'Evidence ledger — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleEvidenceList.length}`, `${L('关系筛选', 'Relation filter')}: ${relationText}`, `${L('记录筛选', 'Record filter')}: ${recordFilterQuery.trim() || '—'}`, ''];
+        const strengthText = evidenceStrengthFilter ? evidenceStrengthLabel(evidenceStrengthFilter) : L('全部强度', 'All strengths');
+        const lines = [`# ${L('证据台账当前视图', 'Evidence ledger — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleEvidenceList.length}`, `${L('关系筛选', 'Relation filter')}: ${relationText}`, `${L('强度筛选', 'Strength filter')}: ${strengthText}`, `${L('记录筛选', 'Record filter')}: ${recordFilterQuery.trim() || '—'}`, ''];
         visibleEvidenceList.forEach((item, index) => {
           const linkedClaim = item.claimId ? rawClaimList.find(claim => claim.id === item.claimId) : null;
           lines.push(`## ${index + 1}. ${item.source || item.paperId || L('来源未记录', 'Source not recorded')}`);
@@ -6707,10 +6709,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           showToast(copied ? L('已复制当前证据台账视图。', 'Current evidence ledger view copied.') : L('已下载 evidence-view.md。', 'Downloaded evidence-view.md.'));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
-      const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), (evidenceRelationFilter || (recordFilterText && rawEvidenceList.length)) ? `${visibleEvidenceList.length}/${rawEvidenceList.length}` : visibleEvidenceList.length,
+      const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), (evidenceRelationFilter || evidenceStrengthFilter || (recordFilterText && rawEvidenceList.length)) ? `${visibleEvidenceList.length}/${rawEvidenceList.length}` : visibleEvidenceList.length,
         h(React.Fragment, null,
-          h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('按证据关系筛选', 'Filter by evidence relation')), h('select', { className: `rs-task-input${evidenceRelationFilter ? ' is-active' : ''}`, value: evidenceRelationFilter, 'aria-label': L('按证据关系筛选', 'Filter by evidence relation'), onChange: event => setEvidenceRelationFilter(event.target.value) }, h('option', { value: '' }, L('全部关系', 'All relations')), ...Object.keys(evidenceRelationLabels).map(key => h('option', { key, value: key }, evidenceRelationLabels[key])))), evidenceRelationFilter ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setEvidenceRelationFilter('') }, L('清除关系筛选', 'Clear relation filter')) : null, h('button', { type: 'button', className: 'rs-btn', disabled: !visibleEvidenceList.length, title: L('复制当前关系筛选下可见的证据台账 Markdown', 'Copy the visible evidence ledger under the current relation filter as Markdown'), onClick: copyEvidenceView }, L('复制当前列表', 'Copy current list'))),
-          entityList(visibleEvidenceList, renderEvidence, (evidenceRelationFilter && evidenceList.length) || (recordFilterText && rawEvidenceList.length) ? L('当前筛选下没有匹配的证据。', 'No evidence matches the current filters.') : L('还没有证据。可使用本页“新增证据台账”表单录入原文引句、来源、关系与限制，或在对话里用 research_evidence add（verify=true）。', 'No evidence records yet. Use the “New evidence record” form on this page to add a source quote, source, relation and limitations, or use research_evidence add with verify=true in the conversation.'))));
+          h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('按证据关系筛选', 'Filter by evidence relation')), h('select', { className: `rs-task-input${evidenceRelationFilter ? ' is-active' : ''}`, value: evidenceRelationFilter, 'aria-label': L('按证据关系筛选', 'Filter by evidence relation'), onChange: event => setEvidenceRelationFilter(event.target.value) }, h('option', { value: '' }, L('全部关系', 'All relations')), ...Object.keys(evidenceRelationLabels).map(key => h('option', { key, value: key }, evidenceRelationLabels[key])))), h('label', { className: 'rs-writing-field' }, h('span', null, L('按证据强度筛选', 'Filter by evidence strength')), h('select', { className: `rs-task-input${evidenceStrengthFilter ? ' is-active' : ''}`, value: evidenceStrengthFilter, 'aria-label': L('按证据强度筛选', 'Filter by evidence strength'), onChange: event => setEvidenceStrengthFilter(event.target.value) }, h('option', { value: '' }, L('全部强度', 'All strengths')), ...Object.keys(evidenceStrengthLabels).map(key => h('option', { key, value: key }, evidenceStrengthLabels[key])))), (evidenceRelationFilter || evidenceStrengthFilter) ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setEvidenceRelationFilter(''); setEvidenceStrengthFilter(''); } }, L('清除证据筛选', 'Clear evidence filters')) : null, h('button', { type: 'button', className: 'rs-btn', disabled: !visibleEvidenceList.length, title: L('复制当前关系筛选下可见的证据台账 Markdown', 'Copy the visible evidence ledger under the current relation filter as Markdown'), onClick: copyEvidenceView }, L('复制当前列表', 'Copy current list'))),
+          entityList(visibleEvidenceList, renderEvidence, ((evidenceRelationFilter || evidenceStrengthFilter) && evidenceList.length) || (recordFilterText && rawEvidenceList.length) ? L('当前筛选下没有匹配的证据。', 'No evidence matches the current filters.') : L('还没有证据。可使用本页“新增证据台账”表单录入原文引句、来源、关系与限制，或在对话里用 research_evidence add（verify=true）。', 'No evidence records yet. Use the “New evidence record” form on this page to add a source quote, source, relation and limitations, or use research_evidence add with verify=true in the conversation.'))));
       const taskModule = moduleCard('tasks', L('协作任务', 'Lab tasks'), taskList.length, entityList(taskList, (item, index) => entity(`task-${item.id || index}`, item.title, `${(taskStatusOptions.find(option => option.id === (item.status || 'todo')) || taskStatusOptions[0]).label} · ${item.owner || L('未指派', 'unassigned')} · ${item.due || L('无截止日', 'no due')} · ${(taskPriorityOptions.find(option => option[0] === (item.priority || 'normal')) || taskPriorityOptions[0])[1]}`, item.notes ? clip(item.notes, 200) : null), L('还没有任务。使用上方任务看板表单添加负责人、截止日、优先级与状态，或在对话里用 research_lab task_add。', 'No tasks yet. Add owner, due date, priority and status with the task board form above, or use research_lab task_add in the conversation.')));
       const copyWorkspaceTask = async (task) => {
         if (!task) return;
