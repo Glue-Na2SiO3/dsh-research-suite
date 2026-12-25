@@ -660,6 +660,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-note-quote { font-size:11px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
       .rs-note-comment { margin-top:4px; padding-top:4px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; white-space:pre-wrap; }
       .rs-note-hit { color:inherit; padding:0 2px; border-radius:3px; background:var(--rs-chip, rgba(109,184,255,.2)); box-shadow:inset 0 -1px 0 var(--rs-accent, #6db8ff); }
+      @keyframes rs-hit-reveal { from { background-color:transparent; opacity:.35; } to { background-color:var(--rs-chip, rgba(109,184,255,.2)); opacity:1; } }
+      .rs-note-hit { animation:rs-hit-reveal .22s ease-out; }
       .rs-sr-only { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
       .rs-note-time { display:block; margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; opacity:.76; }
       .rs-note-delete { position:absolute; top:6px; right:6px; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--rs-muted, #aab4c0); cursor:pointer; font-size:14px; line-height:1; }
