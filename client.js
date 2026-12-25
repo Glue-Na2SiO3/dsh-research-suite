@@ -1035,6 +1035,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-rating-row { display:flex; align-items:center; gap:3px; margin-top:8px; }
       .rs-star { border:0; padding:1px 2px; background:transparent; color:var(--rs-muted, #aab4c0); font-size:18px; line-height:1; cursor:pointer; transition:transform .15s ease,color .15s ease,text-shadow .15s ease; }
       .rs-star:hover { transform:scale(1.13); color:#f4c95d; }
+      .rs-star:focus-visible { transform:scale(1.13); color:#f4c95d; }
+      @media (prefers-reduced-motion:reduce) { .rs-star:focus-visible { transform:none; } }
       .rs-star:disabled { opacity:.55; cursor:default; transform:none; }
       .rs-star.is-on { color:#f4c95d; text-shadow:0 0 12px rgba(244,201,93,.38); }
       .rs-rating-value { margin-left:4px; color:var(--rs-muted, #aab4c0); font-size:10px; }
