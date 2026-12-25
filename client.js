@@ -3735,6 +3735,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProjectForm(prev => ({ ...prev, title: '', question: '', description: '', deadline: '' }));
         setRecordNotice(L(`已创建科研项目：${result.title}`, `Research project created: ${result.title}`)); refreshLibrary();
       });
+      const copyProjectList = async () => {
+        if (!visibleProjectList.length) return;
+        const sortText = projectSortMode === 'deadline' ? L('截止日期近到远', 'Due soonest') : projectSortMode === 'status' ? L('按项目状态', 'By project status') : projectSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('默认顺序', 'Default order');
+        const lines = [`# ${L('科研项目当前视图', 'Research projects — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleProjectList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleProjectList) {
+          lines.push(`## ${item.title || L('未命名项目', 'Untitled project')}`, `${L('状态', 'Status')}: ${progressStatusLabel(item.status || 'planning')}`, `${L('目标期刊/会议', 'Target venue')}: ${item.targetVenue || '—'}`, `${L('截止日期', 'Deadline')}: ${item.deadline || '—'}`, `${L('关联 Idea', 'Linked ideas')}: ${ideaList.filter(idea => idea.projectId === item.id).length}`, `${L('关联任务', 'Linked tasks')}: ${taskList.filter(task => task.projectId === item.id).length}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'projects-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的科研项目摘要。', 'Research project summary copied.') : L('已下载当前视图的科研项目摘要。', 'Research project summary downloaded.');
+          setRecordNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setRecordNotice(message); showToast(message, 'error'); }
+      };
       const openProjectEditor = (project) => {
         setProjectEditId(project.id || '');
         setProjectEdit({ title: project.title || '', question: project.question || '', description: project.description || '', field: project.field || '', targetVenue: project.targetVenue || '', deadline: project.deadline || '', status: project.status || 'planning' });
@@ -6605,7 +6621,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field' }, h('span', null, L('截止日期', 'Deadline')), h('input', { type: 'date', value: projectForm.deadline, onChange: event => setProjectField('deadline', event.target.value) })),
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('项目描述', 'Description')), h('textarea', { rows: 3, value: projectForm.description, maxLength: 10000, onChange: event => setProjectField('description', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy || projectForm.title.trim().length < 2, onClick: addProjectFromForm }, L('新建项目', 'Create project'))),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('项目排序', 'Sort projects')), h('select', { className: `rs-task-input${projectSortMode !== 'default' ? ' is-active' : ''}`, value: projectSortMode, 'aria-label': L('项目排序', 'Sort projects'), onChange: event => setProjectSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按项目状态', 'By project status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('项目排序', 'Sort projects')), h('select', { className: `rs-task-input${projectSortMode !== 'default' ? ' is-active' : ''}`, value: projectSortMode, 'aria-label': L('项目排序', 'Sort projects'), onChange: event => setProjectSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按项目状态', 'By project status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: recordBusy || !visibleProjectList.length, title: L('复制当前排序下的科研项目 Markdown 摘要', 'Copy a Markdown summary of research projects in the current sort order'), onClick: copyProjectList }, L('复制当前列表', 'Copy current list'))),
         visibleProjectList.length ? h('div', { className: 'rs-writing-section-list' }, ...visibleProjectList.map(project => { const deadline = projectDeadlineBadge(project); return h('button', { type: 'button', key: project.id, className: `rs-chip-btn${deadline ? ` rs-deadline-${deadline.tone}` : ''}`, disabled: recordBusy, onClick: () => openProjectEditor(project) }, `${project.title} · ${progressStatusLabel(project.status || 'planning')}${deadline ? ` · ${deadline.label}` : ''}`); })) : null,
         projectEditId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
