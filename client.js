@@ -430,6 +430,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-submission-accepted { border-left-color:#6fc69d; color:#6fc69d; }
       .rs-submission-rejected, .rs-submission-withdrawn { border-left-color:#e37272; color:#ff9e9e; }
       .rs-submission-revise { border-left-color:#f0b35e; color:#f0b35e; }
+      .rs-entity.rs-submission { border-left-width:3px; }
+      .rs-entity.rs-submission-preparing:hover, .rs-entity.rs-submission-ready:hover { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-entity.rs-submission-submitted:hover { border-left-color:var(--rs-accent, #6db8ff); }
+      .rs-entity.rs-submission-accepted:hover { border-left-color:#6fc69d; }
+      .rs-entity.rs-submission-rejected:hover, .rs-entity.rs-submission-withdrawn:hover { border-left-color:#e37272; }
+      .rs-entity.rs-submission-revise:hover { border-left-color:#f0b35e; }
       .rs-chip-btn.rs-deadline-overdue { border-color:#e37272; background:rgba(227,114,114,.08); color:#ff9e9e; }
       .rs-chip-btn.rs-deadline-today { border-color:#f0b35e; background:rgba(240,179,94,.1); color:#ffd28f; }
       .rs-chip-btn.rs-deadline-soon { border-color:#f0b35e; color:#ffd28f; }
