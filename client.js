@@ -3680,6 +3680,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         return parts.length ? parts : raw;
       };
       const sortedPapers = libSortMode === 'year-desc' ? [...papers].sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''))) : libSortMode === 'title' ? [...papers].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))) : papers;
+      const copyLibraryView = async () => {
+        if (!sortedPapers.length) return;
+        const statusText = libStatusFilter ? (statusLabel[libStatusFilter] || libStatusFilter) : L('全部状态', 'All statuses');
+        const sortText = libSortMode === 'year-desc' ? L('年份从新到旧', 'Newest year first') : libSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('默认顺序', 'Default order');
+        const lines = [`# ${L('本地文献库当前视图', 'Local paper library — current view')}`, '', `${L('论文数量', 'Papers')}: ${sortedPapers.length} / ${libStats?.total ?? '—'}`, `${L('搜索词', 'Query')}: ${libQuery.trim() || '—'}`, `${L('阅读状态', 'Reading status')}: ${statusText}`, `${L('集合', 'Collection')}: ${libCollectionFilter || '—'}`, `${L('标签', 'Tag')}: ${libTagFilter || '—'}`, `${L('收藏', 'Favorites')}: ${libFavoriteFilter ? L('仅收藏', 'Favorites only') : L('全部', 'All')}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        sortedPapers.forEach((paper, index) => {
+          const authors = Array.isArray(paper.authors) ? paper.authors.filter(Boolean).join(', ') : String(paper.authors || '');
+          const meta = [`${L('年份', 'Year')}: ${paper.year || '—'}`, authors ? `${L('作者', 'Authors')}: ${authors}` : '', paper.venue ? `${L('期刊/会议', 'Venue')}: ${paper.venue}` : '', paper.doi ? `DOI: ${paper.doi}` : ''].filter(Boolean).join(' · ');
+          lines.push(`## ${index + 1}. ${paper.title || L('未命名论文', 'Untitled paper')}`, meta, `${L('阅读状态', 'Reading status')}: ${statusLabel[paper.status] || paper.status || '—'}${paper.notes ? ` · ${L('笔记', 'Notes')}: ${paper.notes}` : ''}${paper.annotations ? ` · ${L('批注', 'Annotations')}: ${paper.annotations}` : ''}${paper.attachments ? ` · PDF: ${paper.attachments}` : ''}`, '');
+        });
+        try {
+          const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, 'library-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L(`已复制当前视图的 ${sortedPapers.length} 篇论文。`, `Copied ${sortedPapers.length} papers from the current view.`) : L(`已下载当前视图的 ${sortedPapers.length} 篇论文至 library-view.md。`, `Downloaded ${sortedPapers.length} papers from the current view to library-view.md.`);
+          setLibExportNotice(message); showToast(message);
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const paperItems = sortedPapers.map(paper => h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id) },
         h('div', { className: 'rs-lib-item-title' }, highlightLibraryMatch(paper.title)),
         h('div', { className: 'rs-lib-item-meta' }, highlightLibraryMatch(`${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`)),
@@ -5089,7 +5105,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('textarea', { className: 'rs-task-input', rows: 3, value: recordText, maxLength: 200000, placeholder: L('粘贴题录文本后点击导入；自动解析、入库并分类。', 'Paste record text, then import: parsed, added and auto-classified.'), 'aria-label': L('粘贴题录文本', 'Record text'), onChange: event => setRecordText(event.target.value) }),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bridgeBusy || !recordText.trim(), onClick: importRecordText }, L('导入题录并自动分类', 'Import & auto-classify'))));
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane', 'aria-label': L('文献库', 'Paper library'), 'aria-busy': libStatus === 'loading' },
-        h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`)),
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`), h('button', { type: 'button', className: 'rs-chip-btn', disabled: libStatus === 'loading' || !sortedPapers.length, title: L('复制当前筛选与排序下的本地论文列表 Markdown', 'Copy the local paper list under the current filters and sort as Markdown'), onClick: copyLibraryView }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-lib-search-row', role: 'search', 'aria-label': L('搜索文献库', 'Search paper library') },
           h('input', { className: 'rs-lib-search', type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setLibQuery(''); } }),
           libQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除文献库搜索', 'Clear library search'), title: L('清除文献库搜索', 'Clear library search'), onClick: () => setLibQuery('') }, '×') : null,
