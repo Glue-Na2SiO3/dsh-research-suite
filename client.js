@@ -3708,7 +3708,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         sortedPapers.forEach((paper, index) => {
           const authors = Array.isArray(paper.authors) ? paper.authors.filter(Boolean).join(', ') : String(paper.authors || '');
           const meta = [`${L('年份', 'Year')}: ${paper.year || '—'}`, authors ? `${L('作者', 'Authors')}: ${authors}` : '', paper.venue ? `${L('期刊/会议', 'Venue')}: ${paper.venue}` : '', paper.doi ? `DOI: ${paper.doi}` : ''].filter(Boolean).join(' · ');
-          lines.push(`## ${index + 1}. ${paper.title || L('未命名论文', 'Untitled paper')}`, meta, `${L('阅读状态', 'Reading status')}: ${statusLabel[paper.status] || paper.status || '—'}${paper.notes ? ` · ${L('笔记', 'Notes')}: ${paper.notes}` : ''}${paper.annotations ? ` · ${L('批注', 'Annotations')}: ${paper.annotations}` : ''}${paper.attachments ? ` · PDF: ${paper.attachments}` : ''}`, '');
+          const tags = (Array.isArray(paper.tags) ? paper.tags : []).filter(Boolean).map(tag => `#${String(tag)}`).join(' ');
+          const extras = [Number(paper.rating) > 0 ? `${L('评分', 'Rating')}: ${paper.rating}/5` : '', paper.favorite ? L('已收藏', 'Favorited') : '', tags ? `${L('标签', 'Tags')}: ${tags}` : ''].filter(Boolean).join(' · ');
+          lines.push(`## ${index + 1}. ${paper.title || L('未命名论文', 'Untitled paper')}`, meta, `${L('阅读状态', 'Reading status')}: ${statusLabel[paper.status] || paper.status || '—'}${paper.notes ? ` · ${L('笔记', 'Notes')}: ${paper.notes}` : ''}${paper.annotations ? ` · ${L('批注', 'Annotations')}: ${paper.annotations}` : ''}${paper.attachments ? ` · PDF: ${paper.attachments}` : ''}`);
+          if (extras) lines.push(extras);
+          lines.push('');
         });
         try {
           const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, 'library-view.md', 'text/markdown;charset=utf-8');
