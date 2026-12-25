@@ -6117,6 +6117,28 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field' }, h('span', null, L('注册 URL（可选）', 'Registration URL (optional)')), h('input', { type: 'text', value: designRegistration.url, maxLength: 2000, onChange: event => setDesignRegistrationField('url', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy, onClick: preregisterDesignNow }, L('生成本地预注册快照', 'Create local preregistration snapshot'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方设计开始编辑。', 'Choose a design above to start editing.'))) : null;
       const protocolExperimentWorkbench = h(React.Fragment, null, protocolEditorWorkbench, experimentEditorWorkbench, reproductionWorkbench, designEditorWorkbench);
+      const copyDataProfileSummary = async () => {
+        if (!profileResult) return;
+        const rows = Number(profileResult.rows) || 0;
+        const lines = [`# ${L('数据画像摘要', 'Data profile summary')}`, '', `${L('路径', 'Path')}: ${profileResult.path || profilePath}`, `${L('行', 'Rows')}: ${rows}`, `${L('列', 'Columns')}: ${profileResult.columns ?? 0}`, `${L('重复行', 'Duplicate rows')}: ${profileResult.duplicateRows ?? 0}`, `${L('内存', 'Memory')}: ${((Number(profileResult.memoryBytes) || 0) / 1024 / 1024).toFixed(2)} MB`, ''];
+        for (const column of profileResult.columnProfiles || []) {
+          const missingPct = rows ? Math.round((Number(column.missing) || 0) / rows * 1000) / 10 : 0;
+          const flags = [];
+          if (missingPct >= 20) flags.push(L('高缺失', 'high missing'));
+          if ((Number(column.unique) || 0) <= 1) flags.push(L('常数列', 'constant'));
+          if (column.kind === 'text') flags.push(L('高基数文本', 'high-cardinality text'));
+          let line = `- ${column.name} · ${datasetDtypeLabel(column.dtype)} · ${datasetColumnKindLabel(column.kind)} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}`;
+          if (column.kind === 'numeric') line += ` · ${L('均值', 'mean')} ${column.mean ?? '—'} · ${L('标准差', 'std')} ${column.std ?? '—'} · ${L('最小', 'min')} ${column.min ?? '—'} · ${L('中位数', 'median')} ${column.median ?? '—'} · ${L('最大', 'max')} ${column.max ?? '—'}`;
+          if ((column.examples || []).length) line += ` · ${L('示例', 'examples')}: ${column.examples.join(' | ').slice(0, 500)}`;
+          if (flags.length) line += ` · ⚠ ${flags.join(', ')}`;
+          lines.push(line);
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'data-profile.md', 'text/markdown;charset=utf-8');
+          showToast(copied ? L('已复制数据画像 Markdown 摘要。', 'Data profile Markdown summary copied.') : L('已下载 data-profile.md。', 'Downloaded data-profile.md.'));
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const dataProfileWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据画像与质量预览', 'Data profile & quality preview'), 'aria-busy': profileBusy },
         h('h2', null, L('数据画像与质量预览', 'Data profile & quality preview')),
         h('p', null, L('对本地 CSV/TSV/JSON/XLSX 运行数据画像：查看行数、列数、重复行、内存占用、每列类型与缺失/唯一值、数值统计和预览行；同时标出高缺失、常数列和高基数文本列。数据不离开本机。', 'Profile local CSV/TSV/JSON/XLSX data: row/column counts, duplicate rows, memory, per-column type/missing/unique, numeric statistics and preview rows; flags high-missing, constant and high-cardinality text columns. Data stays local.')),
@@ -6129,7 +6151,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: profileBusy || !profilePath.trim(), onClick: runDataProfileNow }, profileBusy ? L('画像中…', 'Profiling…') : L('运行数据画像', 'Run data profile')),
           h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !statsForm.path.trim(), onClick: () => setProfilePath(statsForm.path) }, L('使用统计工作台路径', 'Use stats path')),
-          h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !profileResult, onClick: async () => { if (!profileResult) return; const text = JSON.stringify(profileResult, null, 2); try { const copied = await copyTextOrDownload(text, 'data-profile.json', 'application/json;charset=utf-8'); showToast(copied ? L('已复制数据画像 JSON。', 'Data profile JSON copied.') : L('已下载 data-profile.json。', 'Downloaded data-profile.json.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 JSON', 'Copy JSON'))),
+          h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !profileResult, onClick: async () => { if (!profileResult) return; const text = JSON.stringify(profileResult, null, 2); try { const copied = await copyTextOrDownload(text, 'data-profile.json', 'application/json;charset=utf-8'); showToast(copied ? L('已复制数据画像 JSON。', 'Data profile JSON copied.') : L('已下载 data-profile.json。', 'Downloaded data-profile.json.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 JSON', 'Copy JSON')), h('button', { type: 'button', className: 'rs-btn', disabled: profileBusy || !profileResult, title: L('复制当前数据画像的可读 Markdown 摘要', 'Copy a readable Markdown summary of the current data profile'), onClick: copyDataProfileSummary }, L('复制摘要', 'Copy summary'))),
         profileResult ? h('div', { className: 'rs-writing-checks rs-profile-result' },
           h('strong', null, `${L('数据画像', 'Data profile')}: ${profileResult.path || profilePath}`),
           h('div', { className: 'rs-writing-check' }, `${L('行', 'Rows')}: ${profileResult.rows ?? 0} · ${L('列', 'Columns')}: ${profileResult.columns ?? 0} · ${L('重复行', 'Duplicate rows')}: ${profileResult.duplicateRows ?? 0} · ${L('内存', 'Memory')}: ${((Number(profileResult.memoryBytes) || 0) / 1024 / 1024).toFixed(2)} MB`),
