@@ -1539,6 +1539,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [recordsError, setRecordsError] = React.useState('');
       const [newManuscriptTitle, setNewManuscriptTitle] = React.useState('');
       const [newManuscriptVenue, setNewManuscriptVenue] = React.useState('');
+      const [pendingManuscriptSeed, setPendingManuscriptSeed] = React.useState(null);
       const [manuscriptId, setManuscriptId] = React.useState('');
       const [manuscriptDraft, setManuscriptDraft] = React.useState(null);
       const [manuscriptMetaTitle, setManuscriptMetaTitle] = React.useState('');
@@ -3798,8 +3799,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const createNewManuscript = () => runManuscriptTask(async () => {
         const title = newManuscriptTitle.trim(); if (!title) { setManuscriptError(L('手稿标题不能为空。', 'Manuscript title is required.')); return; }
-        const result = await callBridge('writing.manuscriptCreate', { title, venue: newManuscriptVenue.trim() });
+        const seed = pendingManuscriptSeed;
+        const result = await callBridge('writing.manuscriptCreate', { title, venue: newManuscriptVenue.trim(), ...(seed ? { authors: seed.authors, abstract: seed.abstract, keywords: seed.keywords } : {}) });
         loadManuscriptIntoDraft(result.manuscript);
+        setPendingManuscriptSeed(null);
         setNewManuscriptTitle(''); setNewManuscriptVenue('');
         setManuscriptNotice(L(`已创建手稿：${result.manuscript.title}`, `Manuscript created: ${result.manuscript.title}`)); refreshLibrary();
       });
@@ -3981,6 +3984,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!projectEditId) return;
         setNewManuscriptTitle(previous => previous.trim() ? previous : `${projectEdit.title || ''} · ${L('研究论文', 'Research manuscript')}`);
         setNewManuscriptVenue(previous => previous.trim() ? previous : (projectEdit.targetVenue || ''));
+        setPendingManuscriptSeed(null);
         setView('writing');
         setManuscriptNotice(L('已从当前项目预填新手稿标题与目标期刊/会议，请确认后创建。', 'New manuscript title and target venue prefilled from this project; review and create.'));
         window.setTimeout(() => {
@@ -5249,7 +5253,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, 'aria-pressed': Boolean(selectedPaper.favorite), onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperIdeaBusy || !selectedPaper.title, title: L('基于当前论文创建阅读延伸 Idea 候选，随后可在 Idea 看板评分', 'Create a reading-lead idea candidate from this paper, then score it in the Idea board'), onClick: () => addSelectedPaperToIdeaBoard(selectedPaper) }, paperIdeaBusy ? L('生成中…', 'Creating…') : L('转为 Idea 候选', 'To idea candidate')),
-        h('button', { type: 'button', className: 'rs-btn', title: L('将当前论文标题与期刊预填到新手稿表单，核对后点击“新建手稿”', 'Prefill the new manuscript form with this paper title and venue, then confirm with New manuscript'), onClick: () => { setNewManuscriptTitle(String(selectedPaper.title || '').slice(0, 500)); setNewManuscriptVenue(String(selectedPaper.venue || '').slice(0, 500)); setManuscriptError(''); setManuscriptNotice(''); setView('writing'); showToast(L('已将当前论文标题与期刊预填到新手稿表单，请核对后创建。', 'Paper title and venue prefilled into the new manuscript form; review and create.')); window.setTimeout(() => focusQuickWorkbench(L('手稿工作台', 'Manuscript workbench')), 180); } }, L('预填手稿', 'Prefill manuscript')),
+        h('button', { type: 'button', className: 'rs-btn', title: L('将当前论文标题与期刊预填到新手稿表单，核对后点击“新建手稿”', 'Prefill the new manuscript form with this paper title and venue, then confirm with New manuscript'), onClick: () => { setNewManuscriptTitle(String(selectedPaper.title || '').slice(0, 500)); setNewManuscriptVenue(String(selectedPaper.venue || '').slice(0, 500)); setPendingManuscriptSeed({ authors: (Array.isArray(selectedPaper.authors) ? selectedPaper.authors : []).filter(Boolean).map(author => String(author).slice(0, 300)).slice(0, 200), abstract: String(selectedPaper.abstract || selectedPaper.summary || '').slice(0, 50000), keywords: (Array.isArray(selectedPaper.tags) ? selectedPaper.tags : []).filter(Boolean).map(tag => String(tag).slice(0, 100)).slice(0, 100) }); setManuscriptError(''); setManuscriptNotice(''); setView('writing'); showToast(L('已将当前论文标题、期刊、作者、摘要与标签预填到新手稿表单，请核对后创建。', 'Paper title, venue, authors, abstract and tags prefilled into the new manuscript form; review and create.')); window.setTimeout(() => focusQuickWorkbench(L('手稿工作台', 'Manuscript workbench')), 180); } }, L('预填手稿', 'Prefill manuscript')),
         h('button', { type: 'button', className: paperCompareOpen ? 'rs-btn rs-btn-primary' : 'rs-btn', disabled: Number(libStats?.total || papers.length) < 2, 'aria-pressed': paperCompareOpen, title: L('选择另一篇本地论文并排比较元数据与摘要', 'Compare metadata and abstracts with another local paper'), onClick: () => { const next = !paperCompareOpen; setPaperCompareOpen(next); if (next && !comparedPaper) { const other = paperComparePool.find(item => item.id !== selectedId); if (other) setPaperCompareId(other.id); } } }, L('论文对比', 'Compare')),
         h('select', { className: 'rs-filter-select', value: readerCiteStyle, 'aria-label': L('引用格式', 'Citation style'), onChange: event => setReaderCiteStyle(event.target.value) }, ...[['apa', 'APA'], ['ieee', 'IEEE'], ['gbt7714', 'GB/T 7714'], ['mla', 'MLA'], ['chicago', 'Chicago'], ['bibtex', 'BibTeX'], ['ris', 'RIS'], ['csljson', 'CSL JSON']].map(item => h('option', { key: item[0], value: item[0] }, item[1]))),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || !selectedId, onClick: copySelectedCitation }, L('复制引用', 'Copy citation')),
