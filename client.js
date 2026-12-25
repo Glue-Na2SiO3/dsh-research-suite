@@ -6269,7 +6269,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'statistics-summary.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制统计结果 Markdown 摘要。', 'Statistical result Markdown summary copied.') : L('已下载 statistics-summary.md。', 'Downloaded statistics-summary.md.');
+          const message = copied ? L(`已复制统计结果 Markdown 摘要（${kind}）。`, `Copied statistical result summary (${kind}).`) : L(`已下载统计结果摘要（${kind}）至 statistics-summary.md。`, `Downloaded statistical result summary (${kind}) to statistics-summary.md.`);
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); showToast(message, 'error'); }
       };
