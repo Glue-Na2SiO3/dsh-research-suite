@@ -4436,7 +4436,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const updateSubmissionStatus = (status) => runWritingAuxTask(async () => {
         if (!submissionDetail) return;
         const result = await callBridge('writing.submissionUpdate', { submissionId: submissionDetail.id, patch: { status } });
-        setSubmissionDetail(result.submission); setWritingAuxNotice(L(`投稿状态已更新：${status}`, `Submission status updated: ${status}`)); refreshLibrary();
+        setSubmissionDetail(result.submission); setWritingAuxNotice(L(`投稿状态已更新：${submissionStatusLabel(status)}`, `Submission status updated: ${submissionStatusLabel(status)}`)); refreshLibrary();
       });
       const toggleChecklistItem = (item) => runWritingAuxTask(async () => {
         if (!submissionDetail) return;
