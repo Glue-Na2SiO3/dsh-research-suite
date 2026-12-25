@@ -3237,6 +3237,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const claimStatusLabel = value => claimStatusLabels[value] || value;
       const logKindLabels = { note: L('笔记', 'Note'), decision: L('决策', 'Decision'), experiment: L('实验', 'Experiment'), reading: L('阅读', 'Reading'), meeting: L('会议', 'Meeting'), idea: L('想法', 'Idea'), todo: L('待办', 'To do'), result: L('结果', 'Result'), error: L('错误', 'Error') };
       const logKindLabel = value => logKindLabels[value] || value;
+      const checklistStatusLabels = { todo: L('待办', 'To do'), in_progress: L('进行中', 'In progress'), done: L('已完成', 'Done'), not_applicable: L('不适用', 'Not applicable') };
+      const checklistStatusLabel = value => checklistStatusLabels[value] || value;
       const knowledgeTypeLabels = { concept: L('概念', 'Concept'), method: L('方法', 'Method'), dataset: L('数据集', 'Dataset'), metric: L('指标', 'Metric'), question: L('问题', 'Question'), finding: L('发现', 'Finding'), term: L('术语', 'Term'), note: L('笔记', 'Note') };
       const knowledgeTypeLabel = type => knowledgeTypeLabels[type] || type;
       const taskStatusOptions = [
@@ -5876,7 +5878,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('div', { className: 'rs-writing-checks' },
             h('div', { className: 'rs-writing-check' }, `${L('清单完成度', 'Checklist completion')}: ${submissionDetail.checklistSummary?.completionPercent ?? 0}% · ${submissionDetail.checklistSummary?.done ?? 0}/${submissionDetail.checklistSummary?.applicable ?? 0}`),
         h('div', { className: 'rs-submission-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Number(submissionDetail.checklistSummary?.completionPercent) || 0, 'aria-valuetext': `${Number(submissionDetail.checklistSummary?.completionPercent) || 0}% · ${submissionDetail.checklistSummary?.done ?? 0}/${submissionDetail.checklistSummary?.applicable ?? 0}`, 'aria-label': L('投稿清单完成度', 'Submission checklist completion') }, h('div', { className: 'rs-submission-progress-fill', style: { width: `${Math.max(0, Math.min(100, Number(submissionDetail.checklistSummary?.completionPercent) || 0))}%` } })),
-            h('div', { className: 'rs-submission-checklist' }, ...(submissionDetail.checklist || []).map(item => h('label', { className: `rs-discover-option rs-submission-item${item.status === 'done' ? ' is-done' : ''}`, key: item.id }, h('input', { type: 'checkbox', checked: item.status === 'done', disabled: writingAuxBusy, onChange: () => toggleChecklistItem(item) }), `[${item.status}] ${item.label}`)))),
+            h('div', { className: 'rs-submission-checklist' }, ...(submissionDetail.checklist || []).map(item => h('label', { className: `rs-discover-option rs-submission-item${item.status === 'done' ? ' is-done' : ''}`, key: item.id }, h('input', { type: 'checkbox', checked: item.status === 'done', disabled: writingAuxBusy, onChange: () => toggleChecklistItem(item) }), `[${checklistStatusLabel(item.status)}] ${item.label}`)))),
           h('details', { className: 'rs-writing-checks' },
             h('summary', null, L('添加自定义清单项', 'Add custom checklist item')),
             h('div', { className: 'rs-writing-form-grid' },
