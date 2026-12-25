@@ -5497,16 +5497,26 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-swatches', role: 'group', 'aria-label': L('标注颜色', 'Annotation color') }, ...NOTE_COLORS.map(item => h('button', { key: `lib-${item.id}`, type: 'button', className: 'rs-swatch', style: { background: item.hex }, title: lang === 'en' ? item.en : item.zh, 'aria-label': lang === 'en' ? item.en : item.zh, 'aria-pressed': annotationColor === item.hex, onClick: () => setAnnotationColor(item.hex) }))),
         h('div', { className: 'rs-ann-actions' }, libQuote ? h('button', { type: 'button', className: 'rs-btn', style: { minHeight: '30px', padding: '5px 10px', fontSize: '11px', marginRight: '7px' }, onClick: () => { setLibQuote(''); setSelectedQuote(''); } }, L('清除选文', 'Clear selection')) : null, h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-ann-add', disabled: bridgeBusy, onClick: saveLibraryAnnotation }, L('保存批注', 'Save annotation'))),
         h('div', { className: 'rs-notes-list' }, annotationsView));
+      const onReadingSideTabKeyDown = (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const current = event.currentTarget.getAttribute('data-side-tab');
+        const next = event.key === 'Home' ? 'notes' : event.key === 'End' ? 'annotations' : current === 'notes' ? 'annotations' : 'notes';
+        setSideTab(next);
+        const tablist = event.currentTarget.closest('[role="tablist"]');
+        const buttons = tablist ? tablist.querySelectorAll('[role="tab"]') : [];
+        for (const button of buttons) { if (button.getAttribute('data-side-tab') === next) { button.focus(); break; } }
+      };
       const sidePane = h('aside', { className: 'rs-cockpit-pane rs-cockpit-side' },
         h('div', { className: 'rs-side-tabs', role: 'tablist', 'aria-label': L('笔记和批注', 'Notes and annotations') },
-          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'notes', onClick: () => setSideTab('notes') }, `${L('笔记', 'Notes')} ${noteNeedle ? `${visibleNotes.length}/${selectedPaper?.notes?.length || 0}` : selectedPaper?.notes?.length || 0}`),
-          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'annotations', onClick: () => setSideTab('annotations') }, `${L('批注', 'Annotations')} ${noteNeedle ? `${visibleAnnotations.length}/${selectedPaper?.annotations?.length || 0}` : selectedPaper?.annotations?.length || 0}`)),
+          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', id: 'reader-notes-tab', 'aria-controls': 'reader-side-panel', 'aria-selected': sideTab === 'notes', tabIndex: sideTab === 'notes' ? 0 : -1, 'data-side-tab': 'notes', onKeyDown: onReadingSideTabKeyDown, onClick: () => setSideTab('notes') }, `${L('笔记', 'Notes')} ${noteNeedle ? `${visibleNotes.length}/${selectedPaper?.notes?.length || 0}` : selectedPaper?.notes?.length || 0}`),
+          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', id: 'reader-annotations-tab', 'aria-controls': 'reader-side-panel', 'aria-selected': sideTab === 'annotations', tabIndex: sideTab === 'annotations' ? 0 : -1, 'data-side-tab': 'annotations', onKeyDown: onReadingSideTabKeyDown, onClick: () => setSideTab('annotations') }, `${L('批注', 'Annotations')} ${noteNeedle ? `${visibleAnnotations.length}/${selectedPaper?.annotations?.length || 0}` : selectedPaper?.annotations?.length || 0}`)),
         h('div', { className: 'rs-note-query' },
           h('input', { type: 'search', className: `rs-task-input${noteQuery ? ' is-active' : ''}`, value: noteQuery, placeholder: L('筛选当前论文的笔记与批注…', 'Filter notes and annotations for this paper…'), 'aria-label': L('筛选当前论文的笔记与批注', 'Filter notes and annotations for this paper'), onChange: event => setNoteQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setNoteQuery(''); } } }),
           noteQuery ? h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => setNoteQuery('') }, L('清除', 'Clear')) : null,
           h('button', { type: 'button', className: 'rs-chip-btn', disabled: bridgeBusy || !(sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length), title: L('复制当前标签页筛选后可见的笔记或批注 Markdown', 'Copy the visible notes or annotations on this tab as Markdown'), onClick: copyVisibleReadingItems }, L('复制可见', 'Copy visible')),
           h('span', { className: 'rs-note-query-count', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, noteQuery ? `${L('显示', 'Showing')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} / ${sideTab === 'notes' ? selectedPaper?.notes?.length || 0 : selectedPaper?.annotations?.length || 0}` : `${L('共', 'Total')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} ${L('条', 'items')}`)),
-        sideTab === 'notes' ? noteForm : annotationForm);
+        h('div', { role: 'tabpanel', id: 'reader-side-panel', 'aria-labelledby': sideTab === 'notes' ? 'reader-notes-tab' : 'reader-annotations-tab' }, sideTab === 'notes' ? noteForm : annotationForm));
       const cockpitHead = h('section', { className: 'rs-cockpit-top' },
         h('div', null, h('h1', null, L('我的本地文献库', 'My local paper library')), h('p', null, L('检索、精读、笔记与批注都在工作区里；不依赖 Zotero 或任何外部文献软件。', 'Search, read, note and annotate — all in your workspace, with no external reference manager.')), statsView),
         h('div', { className: 'rs-reader-actions' },
