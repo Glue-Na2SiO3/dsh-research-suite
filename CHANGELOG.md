@@ -270,6 +270,25 @@
   landscape source statuses and citing-count wording, and added a readable
   Markdown summary for citation traces (seed, reference/citation lists and
   warnings).
+- Connected the reading desk to the rest of the workflow: Ctrl/Cmd+Enter
+  saves reading notes and annotations (IME guarded); each annotation can
+  prefill the evidence form or a knowledge card; each reading note can be
+  copied, or prefill a knowledge card, an idea candidate or a task. Prefills
+  reset stale edit/advanced fields, jump to the right workbench and wait for
+  confirmation. The knowledge card form now opens automatically when editing
+  or when prefilled from a note/annotation. Added localized copy-action
+  tooltips, wrapping `rs-note-actions` button rows and a group aria-label.
+- Localized the default reading note kind, citation warning relations
+  (`reference` / `citation`) and canonical data-source names (OpenAlex,
+  Crossref, Semantic Scholar, PubMed, arXiv). Citation tracing and landscape
+  forms now execute with Ctrl/Cmd+Enter after the same empty/busy checks as
+  their buttons. The bibliography gained author A–Z sorting (case-insensitive,
+  key fallback) with matching summary labels and a select option.
+- Extended keyboard focus feedback to reading notes/annotations, task, idea,
+  record, submission and reviewer cards, showcase/entity/figure cards and
+  knowledge cards using each card's accent color. `:focus-within` mirrors the
+  relevant hover lift, image scale, border/ring and shadow, and the
+  reduced-motion rules disable transforms/image scaling for focus as well.
 
 ## 0.57.0 — 2026-12-23
 
