@@ -2782,6 +2782,25 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           showToast(L('已下载图库 manifest。', 'Figure manifest downloaded.'));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
+      const copyFigureList = async () => {
+        if (!sortedFigures.length) return;
+        const sortText = figureSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : figureSortMode === 'type' ? L('按图类型', 'By figure type') : L('最近生成', 'Recently generated');
+        const lines = [`# ${L('图表库当前视图', 'Figures — current view')}`, '', `${L('记录数量', 'Records')}: ${sortedFigures.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of sortedFigures) {
+          lines.push(`## ${item.title || item.type || L('未命名图表', 'Untitled figure')}`, `${L('图类型', 'Type')}: ${item.type || '—'}`);
+          if (item.createdAt) lines.push(`${L('创建时间', 'Created')}: ${item.createdAt}`);
+          const filePaths = (Array.isArray(item.files) ? item.files : []).map(file => file?.path).filter(Boolean);
+          if (filePaths.length) lines.push(`${L('文件', 'Files')}: ${filePaths.join(', ')}`);
+          if (item.specFile) lines.push(`${L('Spec 路径', 'Spec path')}: ${item.specFile}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'figures-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的图表摘要。', 'Figure summary copied.') : L('已下载当前视图的图表摘要。', 'Figure summary downloaded.');
+          setFiguresError(''); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setFiguresError(message); showToast(message, 'error'); }
+      };
       const addWorkspaceTask = async () => {
         if (!taskTitle.trim() || taskBusy) return;
         setTaskBusy(true); setTaskError(''); setTaskNotice('');
@@ -5149,7 +5168,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       });
       const sortedFigures = orderFigureList(figures);
       const figurePanel = figurePanelOpen ? h('section', { className: 'rs-figure-panel', 'aria-label': L('科研图库', 'Figure gallery'), 'aria-busy': figuresStatus === 'loading' },
-        h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('图表排序', 'Sort figures')), h('select', { className: `rs-task-input${figureSortMode !== 'default' ? ' is-active' : ''}`, value: figureSortMode, 'aria-label': L('图表排序', 'Sort figures'), onChange: event => setFigureSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近生成', 'Recently generated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'type' }, L('按图类型', 'By figure type')))), h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: downloadFigureManifest }, L('下载 manifest', 'Download manifest')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close')))),
+        h('div', { className: 'rs-pane-title' }, h('span', null, L('科研图库', 'Figure gallery')), h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('图表排序', 'Sort figures')), h('select', { className: `rs-task-input${figureSortMode !== 'default' ? ' is-active' : ''}`, value: figureSortMode, 'aria-label': L('图表排序', 'Sort figures'), onChange: event => setFigureSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近生成', 'Recently generated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'type' }, L('按图类型', 'By figure type')))), h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading' || !sortedFigures.length, title: L('复制当前排序下的图表列表 Markdown 摘要', 'Copy a Markdown summary of figures in the current sort order'), onClick: copyFigureList }, L('复制当前列表', 'Copy current list')), h('button', { type: 'button', className: 'rs-btn', disabled: figuresStatus === 'loading', onClick: downloadFigureManifest }, L('下载 manifest', 'Download manifest')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setFigurePanelOpen(false) }, L('关闭', 'Close')))),
         figuresStatus === 'loading' ? h('div', { className: 'rs-cockpit-empty' }, L('正在载入图库…', 'Loading gallery…')) : null,
         figuresError ? h('div', { className: 'rs-cockpit-empty' }, `${L('图库加载失败：', 'Gallery failed: ')}${figuresError}`) : null,
         figuresStatus === 'ready' && !sortedFigures.length ? h('div', { className: 'rs-cockpit-empty' }, L('还没有图。让 Agent 用 research_plot 生成后在此查看。', 'No figures yet. Ask the Agent to create one with research_plot.')) : null,
