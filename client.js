@@ -4097,6 +4097,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (knowledgeEditingId) await callBridge('knowledge.update', { cardId: knowledgeEditingId, patch: payload });
         else await callBridge('knowledge.add', payload);
         setKnowledgeEditingId('');
+        if (!wasEditing) { setKnowledgeQuery(''); setKnowledgeTypeFilter(''); }
         setKnowledgeForm(prev => ({ ...prev, title: '', summary: '', body: '', question: '', answer: '', sourceQuote: '', tags: '' }));
         await fetchKnowledgeList();
         setKnowledgeNotice(wasEditing ? L('知识卡片已更新。', 'Knowledge card updated.') : L('知识卡片已保存。', 'Knowledge card saved.'));
