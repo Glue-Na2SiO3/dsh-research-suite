@@ -5414,8 +5414,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-notes-list' }, annotationsView));
       const sidePane = h('aside', { className: 'rs-cockpit-pane rs-cockpit-side' },
         h('div', { className: 'rs-side-tabs', role: 'tablist', 'aria-label': L('笔记和批注', 'Notes and annotations') },
-          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'notes', onClick: () => setSideTab('notes') }, `${L('笔记', 'Notes')} ${selectedPaper?.notes?.length || 0}`),
-          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'annotations', onClick: () => setSideTab('annotations') }, `${L('批注', 'Annotations')} ${selectedPaper?.annotations?.length || 0}`)),
+          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'notes', onClick: () => setSideTab('notes') }, `${L('笔记', 'Notes')} ${noteNeedle ? `${visibleNotes.length}/${selectedPaper?.notes?.length || 0}` : selectedPaper?.notes?.length || 0}`),
+          h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'annotations', onClick: () => setSideTab('annotations') }, `${L('批注', 'Annotations')} ${noteNeedle ? `${visibleAnnotations.length}/${selectedPaper?.annotations?.length || 0}` : selectedPaper?.annotations?.length || 0}`)),
         h('div', { className: 'rs-note-query' },
           h('input', { type: 'search', className: `rs-task-input${noteQuery ? ' is-active' : ''}`, value: noteQuery, placeholder: L('筛选当前论文的笔记与批注…', 'Filter notes and annotations for this paper…'), 'aria-label': L('筛选当前论文的笔记与批注', 'Filter notes and annotations for this paper'), onChange: event => setNoteQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setNoteQuery(''); } } }),
           noteQuery ? h('button', { type: 'button', className: 'rs-chip-btn', onClick: () => setNoteQuery('') }, L('清除', 'Clear')) : null,
