@@ -7020,7 +7020,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => markKnowledgeReviewed(card.id) }, L('标记已复习', 'Mark reviewed')))))) : null,
           visibleKnowledgeList.length ? h('div', { className: 'rs-record-grid' }, ...visibleKnowledgeList.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
           h('h3', null, highlightKnowledgeMatch(`${card.title || L('未命名卡片', 'Untitled card')} · ${knowledgeTypeLabel(card.type || 'concept')}`)),
-            h('p', null, `${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`),
+            h('p', null, highlightKnowledgeMatch(`${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`)),
             card.summary ? h('p', null, highlightKnowledgeMatch(clip(card.summary, 200))) : null,
             card.question ? h('p', null, highlightKnowledgeMatch(`Q: ${clip(card.question, 180)}`)) : null,
             card.answer ? h('p', null, highlightKnowledgeMatch(`A: ${clip(card.answer, 180)}`)) : null,
