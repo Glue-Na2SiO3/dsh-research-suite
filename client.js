@@ -6713,11 +6713,18 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         if (item.kind === 'task-status') {
           const parts = raw.split(/\s+/);
           const task = taskList.find(candidate => candidate.id === parts[0]);
+          const statusText = (taskStatusOptions.find(option => option.id === parts[parts.length - 1]) || {}).label || parts[parts.length - 1];
           if (task) {
-            const statusText = (taskStatusOptions.find(option => option.id === parts[parts.length - 1]) || {}).label || parts[parts.length - 1];
             return `${task.title || task.id} → ${statusText}`;
           }
+          return `${parts[0]} → ${statusText}`;
         }
+        if (item.kind === 'task-bulk') {
+          const parts = raw.split(/\s+/);
+          const statusText = (taskStatusOptions.find(option => option.id === parts[parts.length - 1]) || {}).label || parts[parts.length - 1];
+          if (/^\d+$/.test(parts[0])) return L(`批量更新 ${parts[0]} 个任务 → ${statusText}`, `Bulk update ${parts[0]} tasks → ${statusText}`);
+        }
+        if (item.kind === 'task-export') return formatDisplayLabel(raw);
         if (item.kind === 'idea-score') {
           const parts = raw.split(/\s+/);
           const idea = ideaList.find(candidate => candidate.id === parts[0]);
