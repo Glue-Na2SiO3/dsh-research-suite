@@ -1209,6 +1209,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-col-doing { --rs-col-accent:#f0b35e; }
       .rs-task-col-blocked { --rs-col-accent:#e37272; }
       .rs-task-col-done { --rs-col-accent:#6fc69d; }
+      .rs-task-col.is-filtered { border-color:var(--rs-col-accent); box-shadow:0 0 0 1px var(--rs-col-accent), 0 8px 24px var(--rs-glow1, rgba(84,139,255,.12)); }
+      .rs-task-col.is-filtered .rs-task-col-head { color:var(--rs-col-accent); }
       .rs-task-col-todo .rs-task-col-head { color:#6fb6ff; }
       .rs-task-col-doing .rs-task-col-head { color:#f0b35e; }
       .rs-task-col-blocked .rs-task-col-head { color:#e37272; }
@@ -6548,7 +6550,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         taskNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status', 'aria-live': 'polite' }, taskNotice) : null),
         h('div', { className: 'rs-task-board' }, ...visibleTaskStatusOptions.map(status => {
           const items = visibleTaskList.filter(item => (item.status || 'todo') === status.id);
-          return h('section', { className: `rs-task-col rs-task-col-${status.id}`, key: status.id, 'aria-label': status.label },
+          return h('section', { className: `rs-task-col rs-task-col-${status.id}${taskStatusFilter === status.id ? ' is-filtered' : ''}`, key: status.id, 'aria-label': status.label },
             h('div', { className: 'rs-task-col-head' }, h('span', null, status.label), h('div', { className: 'rs-task-col-tools' }, h('span', { className: 'rs-task-col-count' }, String(items.length)), status.id !== 'done' && items.length ? h('button', { type: 'button', className: 'rs-task-bulk', disabled: taskBusy, 'aria-label': (taskQueryNorm || taskProjectFilter || taskPriorityFilter || taskStatusFilter) ? `${L('完成当前筛选结果', 'Complete filtered tasks')}: ${status.label}` : `${L('完成本列全部任务', 'Complete all in column')}: ${status.label}`, onClick: () => bulkWorkspaceTaskStatus(items.map(item => item.id), 'done') }, (taskQueryNorm || taskProjectFilter || taskPriorityFilter || taskStatusFilter) ? L('完成可见', 'Complete shown') : L('完成本列', 'Complete all')) : null)),
             ...(items.length ? items.map(task => h('article', { className: 'rs-task-card', key: task.id },
               h('div', { className: 'rs-task-card-title' }, task.title || L('未命名任务', 'Untitled task')),
