@@ -5212,6 +5212,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', { className: 'rs-note-time' }, `${note.kind || 'note'} · ${formatNoteTime(note.createdAt)}`),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
+      const sendAnnotationToEvidence = annotation => {
+        const quote = String(annotation?.quote || '').trim();
+        if (!quote) { showToast(L('该批注没有可转为证据的引句。', 'This annotation has no quote to use as evidence.'), 'error'); return; }
+        setEditingEvidenceId('');
+        setEvidenceForm({ paperId: selectedPaper?.id || '', source: selectedPaper?.title || '', quote, relation: 'supports', strength: 'moderate', limitations: '', verify: true, claimId: '', projectId: '', locator: '', page: annotation.page !== undefined && annotation.page !== null ? annotation.page : '', aiDistilled: false, tags: '', notes: annotation.comment || '' });
+        setRecordError(''); setRecordNotice('');
+        setView('projects');
+        showToast(L('已将批注引句预填到证据表单，请核对来源与关系后保存。', 'Annotation quote prefilled in the evidence form; check the source and relation before saving.'));
+        window.setTimeout(() => focusQuickWorkbench(L('科研记录快速录入', 'Quick research records')), 180);
+      };
       const annotationsView = selectedPaper && selectedPaper.annotations && selectedPaper.annotations.length
         ? selectedPaper.annotations.map(annotation => {
           const color = /^#[0-9a-f]{6}$/i.test(annotation.color || '') ? annotation.color : NOTE_COLORS[0].hex;
@@ -5219,6 +5229,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-note-quote' }, annotation.quote),
             annotation.comment ? h('div', { className: 'rs-note-comment' }, annotation.comment) : null,
 h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
+ h('button', { type: 'button', className: 'rs-chip-btn', title: L('把这条批注引句预填为证据，跳到科研记录区确认后保存', 'Prefill this annotation quote as evidence and jump to the research records area'), onClick: () => sendAnnotationToEvidence(annotation) }, L('转为证据', 'To evidence')),
 h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote')),
 h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
