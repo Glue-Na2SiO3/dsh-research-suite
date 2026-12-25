@@ -5742,7 +5742,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'citation-trace-summary.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制引文追踪 Markdown 摘要。', 'Citation trace Markdown summary copied.') : L('已下载 citation-trace-summary.md。', 'Downloaded citation-trace-summary.md.'));
+          showToast(copied ? L(`已复制引文追踪 Markdown 摘要（参考文献 ${references.length} 条 / 被引文献 ${citations.length} 条）。`, `Copied citation trace summary (${references.length} references / ${citations.length} citing works).`) : L(`已下载引文追踪摘要（参考文献 ${references.length} 条 / 被引文献 ${citations.length} 条）至 citation-trace-summary.md。`, `Downloaded citation trace summary (${references.length} references / ${citations.length} citing works) to citation-trace-summary.md.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const citationNetworkWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('引文网络与领域脉络', 'Citation network & research landscape'), 'aria-busy': citationTraceBusy || citationLandscapeBusy },
