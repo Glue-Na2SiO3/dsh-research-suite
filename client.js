@@ -366,6 +366,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-claim.is-supported { border-left-color:#6fc69d; }
       .rs-claim.is-contested { border-left-color:#f0b35e; }
       .rs-claim.is-refuted { border-left-color:#e37272; }
+      .rs-claim.is-hypothesis:hover { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-claim.is-supported:hover { border-left-color:#6fc69d; }
+      .rs-claim.is-contested:hover { border-left-color:#f0b35e; }
+      .rs-claim.is-refuted:hover { border-left-color:#e37272; }
       .rs-claim.has-conflict { background:linear-gradient(120deg, rgba(240,179,94,.08), transparent 78%); }
       .rs-claim.is-supported .rs-entity-meta { color:#6fc69d; }
       .rs-claim.is-contested .rs-entity-meta { color:#f0b35e; }
