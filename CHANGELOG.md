@@ -166,6 +166,24 @@
 - Paper comparison now uses an unfiltered comparison pool so it remains available
   while library filters are active, adds favorite + notes/annotations counts, and
   loads full paper details for real abstract comparison with clickable links.
+- Task board gained a priority filter with active styling and a reset entry that
+  covers query, project, priority and sort; clickable priority chips, localized
+  priority/status search and full accessible names make the same filters reachable
+  from cards and screen readers. Navigation targets clear the priority filter.
+- Reader current-window search now supports Enter / Shift+Enter navigation; Idea
+  status badges are clickable filter chips with breathing active glow, localized
+  status search and explicit aria labels for status/project chips.
+- Ideas can be saved as structured `question` knowledge cards with hypothesis,
+  method, motivation, resources, risks, competing hypotheses, score and project
+  context; activity history tracks the conversion and the knowledge error toast is
+  visible outside the knowledge panel.
+- Knowledge card search/type filters now reload reactively with a 220ms debounce,
+  aria-busy loading text and stale-response protection; cards sort by recent
+  update, title or type, and localized type labels appear in forms, headings,
+  copied Markdown and quick-navigation search.
+- Empty states across datasets, protocols, reproduction, designs, experiments,
+  proposals, logs, claims, evidence, reports, submissions and tasks now point to
+  their in-app forms first while retaining conversation-tool entry points.
 
 ## 0.57.0 — 2026-12-23
 
