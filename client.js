@@ -740,6 +740,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-filter-favorite.is-active { color:var(--rs-text, inherit); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
       .rs-filter-clear { grid-column:1 / -1; padding:5px 7px; border:0; border-radius:7px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; cursor:pointer; transition:filter .18s ease, box-shadow .18s ease; }
       .rs-filter-clear:hover { filter:brightness(1.15); }
+      .rs-filter-clear:focus-visible { filter:brightness(1.15); }
       @media (prefers-reduced-motion:reduce) { .rs-filter-favorite:hover, .rs-filter-favorite:focus-visible { transform:none; } }
       .rs-web-row, .rs-import-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
       .rs-web-link { display:inline-flex; align-items:center; justify-content:center; gap:4px; flex:1 1 auto; min-height:28px; padding:5px 8px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:8px; background:transparent; color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; line-height:1.2; text-decoration:none; cursor:pointer; transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
