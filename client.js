@@ -3318,6 +3318,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const visibleReviewList = reviewStatusFilter ? orderedReviewList.filter(review => (review.status || 'active') === reviewStatusFilter) : orderedReviewList;
       const knowledgeTypeLabels = { concept: L('概念', 'Concept'), method: L('方法', 'Method'), dataset: L('数据集', 'Dataset'), metric: L('指标', 'Metric'), question: L('问题', 'Question'), finding: L('发现', 'Finding'), term: L('术语', 'Term'), note: L('笔记', 'Note') };
+      const knowledgeEdgeLabels = { tagged: L('标签', 'Tagged'), mentions: L('提及', 'Mentions'), related: L('相关', 'Related'), relates_to: L('关联概念', 'Relates to') };
+      const knowledgeEdgeLabel = value => knowledgeEdgeLabels[value] || value;
       const knowledgeTypeLabel = type => knowledgeTypeLabels[type] || type;
       const taskStatusOptions = [
         { id: 'todo', label: L('待办', 'To do'), action: L('待办', 'To do') },
@@ -6544,7 +6546,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           knowledgeGraph ? h('div', { className: 'rs-writing-checks rs-knowledge-graph' },
             h('strong', null, L('概念图概览', 'Concept graph summary')),
             h('div', { className: 'rs-writing-check' }, `${knowledgeGraph.nodes?.length ?? 0} ${L('节点', 'nodes')} · ${knowledgeGraph.edges?.length ?? 0} ${L('边', 'edges')}`),
-            ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind || 'link'}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
+            ...(knowledgeGraph.edges || []).slice(0, 40).map((edge, index) => h('div', { className: 'rs-writing-check', key: `edge-${index}` }, `${edge.kind ? knowledgeEdgeLabel(edge.kind) : L('链接', 'Link')}: ${edge.from} → ${edge.to}`))) : null) : h('div', { className: 'rs-module-hint' }, L('点击“加载知识卡片”查看已有卡片/概念图，或展开新增卡片。', 'Load knowledge cards to view existing cards/graph, or expand Add knowledge card.')));
       const projectStatusOptions = ['planning', 'active', 'paused', 'completed', 'archived'];
       const linkedProjectGroups = projectEditId ? [
         { key: 'logs', label: L('日志', 'Logs'), items: rawLogList.filter(item => item.projectId === projectEditId) },
