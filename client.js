@@ -2188,6 +2188,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!text || !selectedId) return;
         await callBridge('note.add', { paperId: selectedId, text, kind: 'note' });
         setNoteDraft('');
+        setNoteQuery('');
         refreshLibrary();
       });
       const removeLibraryNote = (noteId) => withBridge(async () => {
@@ -2204,6 +2205,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setLibQuote('');
         setLibQuotePage(undefined);
         setSelectedQuote('');
+        setNoteQuery('');
         refreshLibrary();
       });
       const removeLibraryAnnotation = (annotationId) => withBridge(async () => {
