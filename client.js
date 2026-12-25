@@ -643,6 +643,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-note-input { width:100%; box-sizing:border-box; resize:vertical; min-height:58px; margin-top:10px; padding:9px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:12px; line-height:1.55; transition:border-color .18s ease, box-shadow .18s ease, background .18s ease; }
       .rs-note-input:focus { border-color:var(--rs-accent, #6db8ff); background:var(--rs-surface, var(--rs-bg, transparent)); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.12)), 0 0 18px var(--rs-glow1, rgba(84,139,255,.08)); outline:none; }
       .rs-note-input::placeholder { color:var(--rs-muted, #aab4c0); opacity:.76; }
+      .rs-note-query { display:flex; align-items:center; gap:8px; margin-top:8px; }
+      .rs-note-query .rs-task-input { flex:1 1 auto; min-width:0; }
+      .rs-note-query-count { flex-shrink:0; color:var(--rs-muted, #aab4c0); font-size:10px; font-variant-numeric:tabular-nums; }
       .rs-swatches { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:10px; }
       .rs-swatch { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid transparent; cursor:pointer; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
       .rs-swatch[aria-pressed="true"] { border-color:var(--rs-text, #fff); box-shadow:0 0 0 2px var(--rs-chip, rgba(109,184,255,.16)); }
@@ -1813,6 +1816,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const pdfUrlRef = React.useRef('');
       const [sideTab, setSideTab] = React.useState('notes');
       const [noteDraft, setNoteDraft] = React.useState('');
+      const [noteQuery, setNoteQuery] = React.useState('');
       const [annotationDraft, setAnnotationDraft] = React.useState('');
       const [annotationColor, setAnnotationColor] = React.useState(NOTE_COLORS[0].hex);
       const [libQuote, setLibQuote] = React.useState('');
@@ -2168,6 +2172,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setLibQuotePage(undefined);
         setAnnotationDraft('');
         setNoteDraft('');
+        setNoteQuery('');
         setSideTab('notes');
       };
       const withBridge = async (operation) => {
@@ -5270,8 +5275,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         showToast(L('已将阅读笔记预填为知识卡，请核对标题、类型与标签后保存。', 'Reading note prefilled as a knowledge card; check the title, type and tags before saving.'));
         window.setTimeout(() => focusQuickWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph')), 180);
       };
-      const notesView = selectedPaper && selectedPaper.notes && selectedPaper.notes.length
-        ? selectedPaper.notes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
+      const noteNeedle = noteQuery.trim().toLowerCase();
+      const visibleNotes = (selectedPaper?.notes || []).filter(note => !noteNeedle || String(note.text || '').toLowerCase().includes(noteNeedle));
+      const visibleAnnotations = (selectedPaper?.annotations || []).filter(annotation => !noteNeedle || [annotation.quote, annotation.comment].filter(Boolean).join(' ').toLowerCase().includes(noteNeedle));
+      const notesView = visibleNotes.length
+        ? visibleNotes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
           h('div', { className: 'rs-note-quote' }, note.text),
           h('span', { className: 'rs-note-time' }, `${!note.kind || note.kind === 'note' ? L('笔记', 'note') : note.kind} · ${formatNoteTime(note.createdAt)}`),
           h('div', { className: 'rs-note-actions', role: 'group', 'aria-label': L('阅读操作', 'Reading actions') },
@@ -5280,7 +5288,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为 Idea 候选，跳到 Idea 看板确认后保存', 'Prefill this reading note as an idea candidate and jump to the Idea board to confirm'), onClick: () => sendNoteToIdea(note) }, L('转为 Idea', 'To idea')),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为任务，跳到任务看板确认后保存', 'Prefill this reading note as a task and jump to the Task board to confirm'), onClick: () => sendNoteToTask(note) }, L('转为任务', 'To task'))),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
-        : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
+        : h('div', { className: 'rs-cockpit-empty' }, noteNeedle ? L('没有匹配的阅读笔记。', 'No reading notes match.') : L('还没有阅读笔记。', 'No reading notes yet.'));
       const sendAnnotationToKnowledge = annotation => {
         const quote = String(annotation?.quote || '').trim();
         if (!quote) { showToast(L('该批注没有可转为知识卡的内容。', 'This annotation has no content to use for a knowledge card.'), 'error'); return; }
@@ -5302,8 +5310,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         showToast(L('已将批注引句预填到证据表单，请核对来源与关系后保存。', 'Annotation quote prefilled in the evidence form; check the source and relation before saving.'));
         window.setTimeout(() => focusQuickWorkbench(L('科研记录快速录入', 'Quick research records')), 180);
       };
-      const annotationsView = selectedPaper && selectedPaper.annotations && selectedPaper.annotations.length
-        ? selectedPaper.annotations.map(annotation => {
+      const annotationsView = visibleAnnotations.length
+        ? visibleAnnotations.map(annotation => {
           const color = /^#[0-9a-f]{6}$/i.test(annotation.color || '') ? annotation.color : NOTE_COLORS[0].hex;
           return h('article', { key: annotation.id, className: 'rs-note-item', style: { '--rs-note-color': color, '--rs-note-soft': rgba(color, '.10') } },
             h('div', { className: 'rs-note-quote' }, annotation.quote),
@@ -5315,7 +5323,7 @@ h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && ann
 h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('复制这条批注引句；剪贴板不可用时下载 annotation-quote.txt', 'Copy this annotation quote; download annotation-quote.txt when the clipboard is unavailable'), onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote'))),
 h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
-        : h('div', { className: 'rs-cockpit-empty' }, L('还没有批注。选中正文或粘贴一句话开始标注。', 'No annotations yet. Select text or paste a passage to begin.'));
+        : h('div', { className: 'rs-cockpit-empty' }, noteNeedle ? L('没有匹配的阅读批注。', 'No reading annotations match.') : L('还没有批注。选中正文或粘贴一句话开始标注。', 'No annotations yet. Select text or paste a passage to begin.'));
       const noteForm = h('div', null,
         h('textarea', { className: 'rs-note-input', value: noteDraft, placeholder: L('写下阅读笔记、问题、方法要点…', 'Write a reading note, question or method point…'), 'aria-label': L('阅读笔记', 'Reading note'), onChange: event => setNoteDraft(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); saveLibraryNote(); } } }),
         h('div', { className: 'rs-ann-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-ann-add', disabled: bridgeBusy, onClick: saveLibraryNote }, L('保存笔记', 'Save note'))),
@@ -5330,6 +5338,9 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-side-tabs', role: 'tablist', 'aria-label': L('笔记和批注', 'Notes and annotations') },
           h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'notes', onClick: () => setSideTab('notes') }, `${L('笔记', 'Notes')} ${selectedPaper?.notes?.length || 0}`),
           h('button', { type: 'button', className: 'rs-side-tab', role: 'tab', 'aria-selected': sideTab === 'annotations', onClick: () => setSideTab('annotations') }, `${L('批注', 'Annotations')} ${selectedPaper?.annotations?.length || 0}`)),
+        h('div', { className: 'rs-note-query' },
+          h('input', { type: 'search', className: `rs-task-input${noteQuery ? ' is-active' : ''}`, value: noteQuery, placeholder: L('筛选当前论文的笔记与批注…', 'Filter notes and annotations for this paper…'), 'aria-label': L('筛选当前论文的笔记与批注', 'Filter notes and annotations for this paper'), onChange: event => setNoteQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setNoteQuery(''); } } }),
+          h('span', { className: 'rs-note-query-count', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, noteQuery ? `${L('显示', 'Showing')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} / ${sideTab === 'notes' ? selectedPaper?.notes?.length || 0 : selectedPaper?.annotations?.length || 0}` : `${L('共', 'Total')} ${sideTab === 'notes' ? visibleNotes.length : visibleAnnotations.length} ${L('条', 'items')}`)),
         sideTab === 'notes' ? noteForm : annotationForm);
       const cockpitHead = h('section', { className: 'rs-cockpit-top' },
         h('div', null, h('h1', null, L('我的本地文献库', 'My local paper library')), h('p', null, L('检索、精读、笔记与批注都在工作区里；不依赖 Zotero 或任何外部文献软件。', 'Search, read, note and annotate — all in your workspace, with no external reference manager.')), statsView),
