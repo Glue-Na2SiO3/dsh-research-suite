@@ -4205,6 +4205,30 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDesignForm(prev => ({ ...prev, title: '', question: '', designType: '', hypothesis: '', primaryOutcome: '', analysisPlan: '', projectId: '' }));
         setDataFormNotice(L(`已创建研究设计：${result.design.title}`, `Study design created: ${result.design.title}`)); refreshLibrary();
       });
+      const copyDesignList = async () => {
+        if (!visibleDesignList.length) return;
+        const sortText = designSortMode === 'status' ? L('按设计状态', 'By design status') : designSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('研究设计当前视图', 'Study designs — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleDesignList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleDesignList) {
+          lines.push(`## ${item.title || L('未命名研究设计', 'Untitled study design')}`, `${L('状态', 'Status')}: ${progressStatusLabel(item.status || 'draft')}`, `${L('设计类型', 'Design type')}: ${item.designType || '—'}`, `${L('完成度', 'Completion')}: ${item.percentComplete ?? 0}%`);
+          if (item.question) lines.push(`${L('研究问题', 'Research question')}: ${String(item.question).slice(0, 1500)}`);
+          if (item.hypothesis) lines.push(`${L('假设', 'Hypothesis')}: ${String(item.hypothesis).slice(0, 1500)}`);
+          if (item.primaryOutcome) lines.push(`${L('主结局', 'Primary outcome')}: ${String(item.primaryOutcome).slice(0, 1000)}`);
+          if (item.sampleSizePlan) lines.push(`${L('样本量计划', 'Sample size plan')}: ${String(item.sampleSizePlan).slice(0, 1000)}`);
+          if (item.randomization) lines.push(`${L('随机化', 'Randomization')}: ${String(item.randomization).slice(0, 800)}`);
+          if (item.blinding) lines.push(`${L('盲法', 'Blinding')}: ${String(item.blinding).slice(0, 800)}`);
+          if (item.approvalId) lines.push(`${L('伦理批准号', 'Ethics approval ID')}: ${item.approvalId}`);
+          if (item.approvalStatus) lines.push(`${L('伦理审批状态', 'Ethics approval status')}: ${item.approvalStatus}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'designs-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的研究设计摘要。', 'Study design summary copied.') : L('已下载当前视图的研究设计摘要。', 'Study design summary downloaded.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
+      };
       const loadDesignIntoEdit = (design) => {
         if (!design) return;
         setDesignDetailId(design.id || '');
@@ -5893,7 +5917,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const designEditorWorkbench = visibleDesignList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration'), 'aria-busy': dataFormBusy },
         h('h2', null, L('研究设计与预注册', 'Study design & preregistration')),
         h('p', null, L('选择研究设计后编辑问题、结局、分析计划、样本量、随机化/盲法、纳排标准与伦理字段，并生成本地预注册快照。', 'Edit questions, outcomes, analysis plan, sample size, randomization/blinding, criteria and ethics; create a local preregistration snapshot.')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('设计排序', 'Sort designs')), h('select', { className: `rs-task-input${designSortMode !== 'default' ? ' is-active' : ''}`, value: designSortMode, 'aria-label': L('设计排序', 'Sort designs'), onChange: event => setDesignSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按设计状态', 'By design status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('设计排序', 'Sort designs')), h('select', { className: `rs-task-input${designSortMode !== 'default' ? ' is-active' : ''}`, value: designSortMode, 'aria-label': L('设计排序', 'Sort designs'), onChange: event => setDesignSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按设计状态', 'By design status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !visibleDesignList.length, title: L('复制当前排序下的研究设计 Markdown 摘要', 'Copy a Markdown summary of study designs in the current sort order'), onClick: copyDesignList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-section-list' }, ...visibleDesignList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openDesignEditor(item.id) }, `${item.title} · ${item.percentComplete ?? 0}%`))),
         designDetailId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
