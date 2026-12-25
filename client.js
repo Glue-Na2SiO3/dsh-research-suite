@@ -3818,7 +3818,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'manuscripts-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制当前视图的手稿摘要。', 'Manuscript summary copied.') : L('已下载当前视图的手稿摘要。', 'Manuscript summary downloaded.');
+          const message = copied ? L(`已复制当前视图的 ${visibleManuscriptList.length} 篇手稿摘要。`, `Copied a summary of ${visibleManuscriptList.length} manuscripts.`) : L(`已下载当前视图的 ${visibleManuscriptList.length} 篇手稿摘要。`, `Downloaded a summary of ${visibleManuscriptList.length} manuscripts.`);
           setManuscriptNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setManuscriptNotice(message); showToast(message, 'error'); }
       };
