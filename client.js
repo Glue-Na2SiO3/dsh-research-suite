@@ -419,6 +419,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-manuscript-in_review .rs-entity-meta { color:#57c7d4; }
       .rs-manuscript-submitted .rs-entity-meta { color:var(--rs-accent, #6db8ff); }
       .rs-manuscript-accepted .rs-entity-meta, .rs-manuscript-published .rs-entity-meta { color:#6fc69d; }
+      .rs-manuscript.rs-entity.rs-manuscript-draft:hover { border-left-color:var(--rs-muted, #aab4c0); }
+      .rs-manuscript.rs-entity.rs-manuscript-revising:hover { border-left-color:#f0b35e; }
+      .rs-manuscript.rs-entity.rs-manuscript-in_review:hover { border-left-color:#57c7d4; }
+      .rs-manuscript.rs-entity.rs-manuscript-submitted:hover { border-left-color:var(--rs-accent, #6db8ff); }
+      .rs-manuscript.rs-entity.rs-manuscript-accepted:hover { border-left-color:#6fc69d; }
+      .rs-manuscript.rs-entity.rs-manuscript-published:hover { border-left-color:var(--rs-accent2, #7be6ce); }
+      .rs-manuscript.rs-entity.rs-manuscript-archived:hover { border-left-color:var(--rs-borderStrong, rgba(127,127,127,.4)); }
       .rs-entity.rs-deadline-overdue { border-left:3px solid #e37272; background:linear-gradient(120deg, rgba(227,114,114,.09), transparent 78%); }
       .rs-entity.rs-deadline-today { border-left:3px solid #f0b35e; background:linear-gradient(120deg, rgba(240,179,94,.1), transparent 78%); }
       .rs-entity.rs-deadline-soon { border-left:3px solid #f0b35e; }
