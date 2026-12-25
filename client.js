@@ -3242,7 +3242,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const exportActivityLog = (format) => {
         const lines = activityLog.map(item => `- ${item.at || ''} · ${activityKindText(item.kind)} · ${activityResolvedDetail(item)}`).join('\n');
-        if (format === 'markdown') triggerDownload(`research-suite-activity-${new Date().toISOString().slice(0, 10)}.md`, `# Research Suite UI activity log\n\n${lines}\n`, 'text/markdown');
+        if (format === 'markdown') triggerDownload(`research-suite-activity-${new Date().toISOString().slice(0, 10)}.md`, `${L('# 科研套件界面活动历史', '# Research Suite UI activity log')}\n\n${lines}\n`, 'text/markdown');
         else triggerDownload(`research-suite-activity-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries: activityLog }, null, 2), 'application/json');
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'activity-export', detail: format }, ...previous].slice(0, 80));
         setSettingsNotice(format === 'markdown' ? L('界面历史已导出 Markdown。', 'UI history exported as Markdown.') : L('界面历史已导出 JSON。', 'UI history exported as JSON.'));
