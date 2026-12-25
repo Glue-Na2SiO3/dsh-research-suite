@@ -5206,10 +5206,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', null, selectedPaper.textChars ? `${selectedPaper.pageCount || '—'} ${L('页', 'pages')} · ${selectedPaper.textChars} ${L('字符已索引', 'chars indexed')}` : L('尚未索引文本', 'Not indexed yet')),
           readerFormat === 'text' && reader && reader.hasText ? h('span', null, `${L('窗口', 'Window')} ${reader.start}–${reader.end} / ${reader.totalChars}`) : null,
           readerFormat === 'text' && readerProgressPct !== null ? h('span', { className: 'rs-reader-progress' }, `${L('阅读进度', 'Reading progress')} ${readerProgressPct}%`) : null) : null);
+      const sendNoteToKnowledge = note => {
+        const text = String(note?.text || '').trim();
+        if (!text) { showToast(L('该笔记没有可转为知识卡的内容。', 'This note has no content to use for a knowledge card.'), 'error'); return; }
+        const baseTitle = String(selectedPaper?.title || '').trim().slice(0, 420);
+        setKnowledgeEditingId('');
+        setKnowledgeForm({ title: baseTitle ? `${baseTitle} · ${L('阅读笔记', 'Reading note')}` : L('阅读笔记', 'Reading note'), type: 'note', summary: text.slice(0, 500), body: text, question: '', answer: '', sourceQuote: '', paperId: selectedPaper?.id || '', tags: '' });
+        setKnowledgeError(''); setKnowledgeNotice('');
+        setView('projects');
+        showToast(L('已将阅读笔记预填为知识卡，请核对标题、类型与标签后保存。', 'Reading note prefilled as a knowledge card; check the title, type and tags before saving.'));
+        window.setTimeout(() => focusQuickWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph')), 180);
+      };
       const notesView = selectedPaper && selectedPaper.notes && selectedPaper.notes.length
         ? selectedPaper.notes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
           h('div', { className: 'rs-note-quote' }, note.text),
           h('span', { className: 'rs-note-time' }, `${note.kind || 'note'} · ${formatNoteTime(note.createdAt)}`),
+          h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为知识卡，跳到知识工作台确认后保存', 'Prefill this reading note as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendNoteToKnowledge(note) }, L('转为知识卡', 'To knowledge card')),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
       const sendAnnotationToEvidence = annotation => {
