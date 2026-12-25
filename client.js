@@ -4108,6 +4108,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setDatasetForm(prev => ({ ...prev, title: '', path: '', description: '' }));
         setDataFormNotice(L(`已登记数据集：${result.dataset.title}${datasetForm.profile ? '（含自动列画像）' : ''}`, `Dataset registered: ${result.dataset.title}${datasetForm.profile ? ' (with column profile)' : ''}`)); refreshLibrary();
       });
+      const copyDatasetList = async () => {
+        if (!visibleDatasetList.length) return;
+        const sortText = datasetSortMode === 'columns' ? L('列数从多到少', 'Most columns first') : datasetSortMode === 'title' ? L('名称 A–Z', 'Name A–Z') : L('最近登记', 'Recently registered');
+        const lines = [`# ${L('数据集当前视图', 'Datasets — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleDatasetList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleDatasetList) {
+          lines.push(`## ${item.title || item.path || L('未命名数据集', 'Untitled dataset')}`, `${L('路径', 'Path')}: ${item.path || '—'}`, `${L('格式', 'Format')}: ${item.format || '—'}`, `${L('列数', 'Columns')}: ${item.columnCount ?? 0}`, `${L('来源事件', 'Provenance events')}: ${item.provenanceCount ?? 0}`);
+          if (item.description) lines.push(`${L('描述', 'Description')}: ${String(item.description).slice(0, 1500)}`);
+          if (item.source) lines.push(`${L('来源', 'Source')}: ${String(item.source).slice(0, 500)}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'datasets-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的数据集摘要。', 'Dataset summary copied.') : L('已下载当前视图的数据集摘要。', 'Dataset summary downloaded.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
+      };
       const setDatasetEditField = (key, value) => setDatasetEdit(prev => ({ ...prev, [key]: value }));
       const setDatasetProvenanceField = (key, value) => setDatasetProvenanceForm(prev => ({ ...prev, [key]: value }));
       const loadDatasetIntoEdit = (dataset) => {
@@ -5729,7 +5747,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const datasetEditorWorkbench = visibleDatasetList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据集管理', 'Dataset management'), 'aria-busy': dataFormBusy },
         h('h2', null, L('数据集管理', 'Dataset management')),
         h('p', null, L('选择数据集后编辑元数据（来源、许可、版本、负责人、摘要），或记录 collected/cleaned/transformed/validated/analyzed/exported 等 provenance 事件。', 'Choose a dataset to edit metadata (source, license, version, owner, description) or record provenance events across collected/cleaned/transformed/validated/analyzed/exported stages.')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集排序', 'Sort datasets')), h('select', { className: `rs-task-input${datasetSortMode !== 'default' ? ' is-active' : ''}`, value: datasetSortMode, 'aria-label': L('数据集排序', 'Sort datasets'), onChange: event => setDatasetSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近登记', 'Recently registered')), h('option', { value: 'columns' }, L('列数从多到少', 'Most columns first')), h('option', { value: 'title' }, L('名称 A–Z', 'Name A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('数据集排序', 'Sort datasets')), h('select', { className: `rs-task-input${datasetSortMode !== 'default' ? ' is-active' : ''}`, value: datasetSortMode, 'aria-label': L('数据集排序', 'Sort datasets'), onChange: event => setDatasetSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近登记', 'Recently registered')), h('option', { value: 'columns' }, L('列数从多到少', 'Most columns first')), h('option', { value: 'title' }, L('名称 A–Z', 'Name A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !visibleDatasetList.length, title: L('复制当前排序下的数据集 Markdown 摘要', 'Copy a Markdown summary of datasets in the current sort order'), onClick: copyDatasetList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-section-list' }, ...visibleDatasetList.map(dataset => h('button', { type: 'button', key: dataset.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openDatasetEditor(dataset) }, dataset.title || dataset.path || L('未命名数据集', 'Untitled dataset')))),
         datasetEditId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-checks' },
