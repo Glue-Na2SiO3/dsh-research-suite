@@ -6957,7 +6957,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const proposalQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('申报书快速创建', 'Quick proposal entry'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('新建申报书草稿', 'New proposal draft')),
         h('p', null, L('按申报模板建立草稿与默认章节，后续在工具/草稿中补全内容与预检。', 'Create a proposal draft with default sections; fill sections and run preflight later.')),
-        h('div', { className: 'rs-writing-form-grid' },
+        h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); createProposalFromForm(); } } },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('申报书标题 *', 'Proposal title *')), h('input', { type: 'text', value: proposalForm.title, maxLength: 500, placeholder: L('例如：可校准科研 Agent 的验证研究', 'e.g. Validating a calibratable research agent'), onChange: event => setProposalField('title', event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('申报类型', 'Proposal type')), h('select', { value: proposalForm.type, onChange: event => setProposalField('type', event.target.value) }, ...proposalTypeOptions.map(type => h('option', { key: type, value: type }, proposalTypeLabel(type))))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('状态', 'Status')), h('select', { value: proposalForm.status, onChange: event => setProposalField('status', event.target.value) }, ...proposalStatusOptions.map(status => h('option', { key: status, value: status }, proposalStatusLabel(status))))),
