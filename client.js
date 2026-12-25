@@ -3298,6 +3298,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const reviewStatusLabel = value => reviewStatusLabels[value] || value;
       const reviewDecisionLabels = { pending: L('待定', 'Pending'), include: L('纳入', 'Include'), exclude: L('排除', 'Exclude'), maybe: L('可能纳入', 'Maybe') };
       const reviewDecisionLabel = value => reviewDecisionLabels[value] || value;
+      const reviewBiasLabels = { low: L('低风险', 'Low'), some_concerns: L('有些担忧', 'Some concerns'), high: L('高风险', 'High'), unclear: L('不明确', 'Unclear') };
+      const reviewBiasLabel = value => reviewBiasLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5345,7 +5347,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: reviewBusy || (!reviewBiasForm.title.trim() && !reviewBiasForm.paperId.trim()), onClick: saveReviewBiasNow }, reviewBiasForm.biasId ? L('保存偏倚修改', 'Save bias changes') : L('保存偏倚评估', 'Save bias assessment')),
             reviewBiasForm.biasId ? h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => { setReviewBiasForm(blankReviewBiasForm()); setReviewError(''); setReviewNotice(''); } }, L('取消偏倚编辑', 'Cancel bias edit')) : null),
           reviewDetail.biasCount ? h('div', { className: 'rs-review-bias-list' }, ...reviewDetail.bias.map(row => h('div', { key: `review-bias-${row.id}`, className: 'rs-writing-check' },
-            h('span', null, `${row.title} · ${row.tool || L('未选工具', 'No tool')} · ${L('总体', 'Overall')} ${row.overall || '—'} · ${Object.entries(row.domains || {}).map(([name, domain]) => `${name}=${domain?.judgement || 'unclear'}`).join(', ') || L('无偏倚域', 'No domains')}${row.notes ? ` · ${row.notes}` : ''}`),
+            h('span', null, `${row.title} · ${row.tool || L('未选工具', 'No tool')} · ${L('总体', 'Overall')} ${row.overall ? reviewBiasLabel(row.overall) : '—'} · ${Object.entries(row.domains || {}).map(([name, domain]) => `${name}=${reviewBiasLabel(domain?.judgement || 'unclear')}`).join(', ') || L('无偏倚域', 'No domains')}${row.notes ? ` · ${row.notes}` : ''}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => editReviewBiasRow(row) }, L('编辑偏倚评估', 'Edit bias assessment'))))) : h('div', { className: 'rs-module-hint' }, L('还没有偏倚评估。填写标题和偏倚域后保存。', 'No risk-of-bias assessments yet. Add a title and bias domains above.'))) : null,
         reviewDetail ? h('div', { className: 'rs-writing-checks rs-review-export' },
           h('strong', null, L('系统综述导出', 'Systematic review export')),
