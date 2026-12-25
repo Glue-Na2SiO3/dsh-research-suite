@@ -3346,6 +3346,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const reproVerdictLabel = value => reproVerdictLabels[value] || value;
       const citationSourceStatusLabels = { ok: L('成功', 'ok'), failed: L('失败', 'failed'), error: L('错误', 'error'), timeout: L('超时', 'timeout'), skipped: L('跳过', 'skipped') };
       const citationSourceStatusLabel = value => citationSourceStatusLabels[String(value || '').toLowerCase()] || value;
+      const citationSourceLabels = { openalex: 'OpenAlex', crossref: 'Crossref', semantic_scholar: 'Semantic Scholar', pubmed: 'PubMed', arxiv: 'arXiv' };
+      const citationSourceLabel = value => citationSourceLabels[String(value || '').toLowerCase()] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5542,7 +5544,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         if (!citationTrace) return;
         const seed = citationTrace.seed || {};
         const references = citationTrace.references || [], citations = citationTrace.citations || [], warnings = citationTrace.warnings || [];
-        const lines = [`# ${L('引文追踪摘要', 'Citation trace summary')}`, '', `${L('追踪种子', 'Seed')}: ${seed.title || '—'}${seed.year ? ` (${seed.year})` : ''}${seed.doi ? ` · DOI ${seed.doi}` : ''}`, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? references.length}`, `${L('可用参考文献', 'Available references')}: ${citationTrace.counts?.referencesAvailable ?? '—'}`, `${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? citations.length}`, `${L('来源', 'Source')}: ${citationTrace.source || 'openalex'}`, ''];
+        const lines = [`# ${L('引文追踪摘要', 'Citation trace summary')}`, '', `${L('追踪种子', 'Seed')}: ${seed.title || '—'}${seed.year ? ` (${seed.year})` : ''}${seed.doi ? ` · DOI ${seed.doi}` : ''}`, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? references.length}`, `${L('可用参考文献', 'Available references')}: ${citationTrace.counts?.referencesAvailable ?? '—'}`, `${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? citations.length}`, `${L('来源', 'Source')}: ${citationSourceLabel(citationTrace.source) || 'OpenAlex'}`, ''];
         if (references.length) {
           lines.push(`## ${L('参考文献', 'References')}`);
           references.slice(0, 100).forEach((item, index) => lines.push(`${index + 1}. ${item.title || L('未命名文献', 'Untitled work')}${item.year ? ` (${item.year})` : ''}${item.url ? ` — ${item.url}` : ''}`));
@@ -5579,7 +5581,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         citationTrace ? h('div', { className: 'rs-writing-checks rs-citation-results' },
           h('strong', null, L('追踪种子', 'Trace seed')),
           h('div', { className: 'rs-writing-check' }, `${citationTrace.seed?.title || ''}${citationTrace.seed?.year ? ` · ${citationTrace.seed.year}` : ''}${citationTrace.seed?.doi ? ` · DOI ${citationTrace.seed.doi}` : ''}`),
-          h('div', { className: 'rs-writing-check' }, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? (citationTrace.references || []).length} (${L('可用', 'available')} ${citationTrace.counts?.referencesAvailable ?? '—'}) · ${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? (citationTrace.citations || []).length} · ${L('来源', 'Source')}: ${citationTrace.source || 'openalex'}`),
+          h('div', { className: 'rs-writing-check' }, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? (citationTrace.references || []).length} (${L('可用', 'available')} ${citationTrace.counts?.referencesAvailable ?? '—'}) · ${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? (citationTrace.citations || []).length} · ${L('来源', 'Source')}: ${citationSourceLabel(citationTrace.source) || 'OpenAlex'}`),
           citationTrace.traceFile ? h('div', { className: 'rs-writing-check' }, `${L('保存到', 'Saved to')}: ${citationTrace.traceFile}`) : null,
           (citationTrace.warnings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('警告', 'Warnings')}: ${citationTrace.warnings.length} · ${citationTrace.warnings.slice(0, 3).map(warning => `${warning.relation || ''}:${warning.error || ''}`).join(' | ')}`) : null,
           h('pre', { className: 'rs-writing-report-content' }, citationTrace.mermaid || ''),
@@ -5597,7 +5599,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: citationLandscapeBusy || citationLandscapeForm.query.trim().length < 2, onClick: runCitationLandscape }, citationLandscapeBusy ? L('分析中…', 'Analyzing…') : L('分析领域脉络', 'Analyze landscape'))),
         citationLandscape ? h('div', { className: 'rs-writing-checks' },
           h('strong', null, `${L('领域', 'Landscape')}: ${citationLandscape.query} · ${L('样本', 'sample')} ${citationLandscape.count ?? 0}`),
-          h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(citationLandscape.sourceStatus || []).map(source => `${source.name}:${citationSourceStatusLabel(source.status)}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
+          h('div', { className: 'rs-writing-check' }, `${L('来源状态', 'Source status')}: ${(citationLandscape.sourceStatus || []).map(source => `${citationSourceLabel(source.name)}:${citationSourceStatusLabel(source.status)}${source.returned !== undefined ? `(${source.returned})` : ''}`).join(' · ')}`),
           (citationLandscape.byYear || []).length ? h('div', { className: 'rs-writing-check' }, `${L('年份分布', 'By year')}: ${citationLandscape.byYear.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
           (citationLandscape.topVenues || []).length ? h('div', { className: 'rs-writing-check' }, `${L('核心期刊/会议', 'Top venues')}: ${citationLandscape.topVenues.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
           (citationLandscape.topKeywords || []).length ? h('div', { className: 'rs-writing-check' }, `${L('标题关键词', 'Title keywords')}: ${citationLandscape.topKeywords.map(item => `${item.name}:${item.count}`).join(' · ')}`) : null,
