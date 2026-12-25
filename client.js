@@ -6962,6 +6962,22 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         if (knowledgeSortMode === 'type') return knowledgeTypeLabel(a.type || 'concept').localeCompare(knowledgeTypeLabel(b.type || 'concept')) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
         return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
       });
+      const knowledgeNeedle = knowledgeQuery.trim().toLowerCase();
+      const highlightKnowledgeMatch = text => {
+        const raw = String(text || '');
+        if (!knowledgeNeedle) return raw;
+        const lower = raw.toLowerCase();
+        const parts = [];
+        let start = 0, index = lower.indexOf(knowledgeNeedle);
+        while (index >= 0) {
+          if (index > start) parts.push(raw.slice(start, index));
+          parts.push(h('mark', { key: `knowledge-hit-${index}`, className: 'rs-note-hit' }, raw.slice(index, index + knowledgeNeedle.length)));
+          start = index + knowledgeNeedle.length;
+          index = lower.indexOf(knowledgeNeedle, start);
+        }
+        if (start < raw.length) parts.push(raw.slice(start));
+        return parts.length ? parts : raw;
+      };
       const knowledgeWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('知识卡片与概念图', 'Knowledge cards & concept graph'), 'aria-busy': knowledgeBusy || knowledgeListLoading },
         h('h2', null, L('知识卡片与概念图', 'Knowledge cards & concept graph')),
         h('p', null, L('把方法、概念、数据集、指标、问题、发现等沉淀为知识卡；可关联论文、标签，生成概念图并导出 Markdown/JSON/Mermaid，问题卡可进入复习队列。', 'Capture concepts, methods, datasets, metrics, questions, findings and terms as cards; link papers/tags, build a concept graph, export Markdown/JSON/Mermaid and review question cards.')),
@@ -7003,11 +7019,11 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('div', null, `A: ${clip(card.answer || card.question || '', 280)}`),
               h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => markKnowledgeReviewed(card.id) }, L('标记已复习', 'Mark reviewed')))))) : null,
           visibleKnowledgeList.length ? h('div', { className: 'rs-record-grid' }, ...visibleKnowledgeList.map(card => h('article', { className: `rs-record-card rs-knowledge-card rs-knowledge-${String(card.type || 'concept').replace(/[^a-z]/gi, '').toLowerCase() || 'concept'}`, key: card.id },
-          h('h3', null, `${card.title || L('未命名卡片', 'Untitled card')} · ${knowledgeTypeLabel(card.type || 'concept')}`),
+          h('h3', null, highlightKnowledgeMatch(`${card.title || L('未命名卡片', 'Untitled card')} · ${knowledgeTypeLabel(card.type || 'concept')}`)),
             h('p', null, `${(card.tags || []).map(tag => `#${tag}`).join(' ')}${card.reviewCount ? ` · ${L('已复习', 'reviewed')} ${card.reviewCount}` : ''}`),
-            card.summary ? h('p', null, clip(card.summary, 200)) : null,
-            card.question ? h('p', null, `Q: ${clip(card.question, 180)}`) : null,
-            card.answer ? h('p', null, `A: ${clip(card.answer, 180)}`) : null,
+            card.summary ? h('p', null, highlightKnowledgeMatch(clip(card.summary, 200))) : null,
+            card.question ? h('p', null, highlightKnowledgeMatch(`Q: ${clip(card.question, 180)}`)) : null,
+            card.answer ? h('p', null, highlightKnowledgeMatch(`A: ${clip(card.answer, 180)}`)) : null,
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => copyKnowledgeCard(card) }, L('复制卡片', 'Copy card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => editKnowledgeCard(card) }, L('编辑卡片', 'Edit card')), h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeBusy, onClick: () => removeKnowledgeCard(card.id) }, L('删除卡片', 'Delete card')))))) : h('p', { className: 'rs-module-hint' }, L('没有匹配的知识卡片。', 'No matching knowledge cards.')),
           knowledgeGraph ? h('div', { className: 'rs-writing-checks rs-knowledge-graph' },
             h('strong', null, L('概念图概览', 'Concept graph summary')),
