@@ -6702,7 +6702,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         });
         try {
           const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, 'claims-view.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制当前主张视图。', 'Current claims view copied.') : L('已下载 claims-view.md。', 'Downloaded claims-view.md.'));
+          showToast(copied ? L(`已复制 ${visibleClaimList.length} 条主张视图。`, `Copied ${visibleClaimList.length} claims.`) : L(`已下载 ${visibleClaimList.length} 条主张记录至 claims-view.md。`, `Downloaded ${visibleClaimList.length} claims to claims-view.md.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const claimModule = moduleCard('claims', L('主张与假设', 'Claims'), (claimStatusFilter || (recordFilterText && rawClaimList.length)) ? `${visibleClaimList.length}/${rawClaimList.length}` : visibleClaimList.length,
@@ -6728,7 +6728,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         });
         try {
           const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, 'evidence-view.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制当前证据台账视图。', 'Current evidence ledger view copied.') : L('已下载 evidence-view.md。', 'Downloaded evidence-view.md.'));
+          showToast(copied ? L(`已复制 ${visibleEvidenceList.length} 条证据台账视图。`, `Copied ${visibleEvidenceList.length} evidence records.`) : L(`已下载 ${visibleEvidenceList.length} 条证据记录至 evidence-view.md。`, `Downloaded ${visibleEvidenceList.length} evidence records to evidence-view.md.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const evidenceModule = moduleCard('evidence', L('证据台账', 'Evidence ledger'), (evidenceRelationFilter || evidenceStrengthFilter || evidenceVerifyFilter || (recordFilterText && rawEvidenceList.length)) ? `${visibleEvidenceList.length}/${rawEvidenceList.length}` : visibleEvidenceList.length,
