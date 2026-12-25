@@ -4225,6 +4225,23 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setSubmissionForm(prev => ({ ...prev, title: '', venue: '', deadline: '', notes: '' }));
         setWritingAuxNotice(L(`已创建投稿记录：${result.submission.title}（清单 ${result.submission.checklist?.length || 0} 项）`, `Submission created: ${result.submission.title} (${result.submission.checklist?.length || 0} checklist items)`)); refreshLibrary();
       });
+      const copySubmissionList = async () => {
+        if (!submissionList.length) return;
+        const sortText = submissionSortMode === 'deadline' ? L('截止日期近到远', 'Due soonest') : submissionSortMode === 'status' ? L('按投稿状态', 'By status') : L('默认顺序', 'Default order');
+        const lines = [`# ${L('投稿记录当前视图', 'Submission records — current view')}`, '', `${L('记录数量', 'Records')}: ${submissionList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of submissionList) {
+          lines.push(`## ${item.title || L('未命名投稿', 'Untitled submission')}`);
+          lines.push(`${L('期刊/会议', 'Venue')}: ${item.venue || '—'}`, `${L('状态', 'Status')}: ${submissionStatusLabel(item.status || 'preparing')}`, `${L('截止日期', 'Deadline')}: ${item.deadline || '—'}`, `${L('报告规范', 'Guideline')}: ${item.guideline || '—'}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'submissions-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的投稿记录摘要。', 'Submission record summary copied.') : L('已下载当前视图的投稿记录摘要。', 'Submission record summary downloaded.');
+          setWritingAuxNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
+      };
       const openSubmissionDetail = (submissionId) => runWritingAuxTask(async () => {
         const result = await callBridge('writing.submissionGet', { submissionId });
         setSubmissionDetail(result); setReviewerEditingId(''); setReviewerReply(''); setReviewerForm({ reviewer: '', comment: '', response: '' });
@@ -5868,7 +5885,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const submissionDetailWorkbench = submissionList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('投稿清单与审稿回复', 'Submission checklist & reviewer replies')),
         h('p', null, L('选择投稿记录后更新状态、勾选报告清单、记录审稿意见与逐条回复，并可一键构建投稿包（需要该投稿关联最新手稿导出）。', 'Choose a submission to update status, tick reporting checklist items, record reviewer comments/replies and build a submission package (requires a linked manuscript export).')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('投稿排序', 'Sort submissions')), h('select', { className: `rs-task-input${submissionSortMode !== 'default' ? ' is-active' : ''}`, value: submissionSortMode, 'aria-label': L('投稿记录排序', 'Sort submissions'), onChange: event => setSubmissionSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按投稿状态', 'By status'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('投稿排序', 'Sort submissions')), h('select', { className: `rs-task-input${submissionSortMode !== 'default' ? ' is-active' : ''}`, value: submissionSortMode, 'aria-label': L('投稿记录排序', 'Sort submissions'), onChange: event => setSubmissionSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按投稿状态', 'By status')))), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy || !submissionList.length, title: L('复制当前排序下的投稿记录 Markdown 摘要', 'Copy a Markdown summary of submission records in the current sort order'), onClick: copySubmissionList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-section-list' }, ...submissionList.map(item => { const deadline = projectDeadlineBadge(item); return h('button', { type: 'button', key: item.id, className: `rs-chip-btn rs-submission-chip rs-submission-${String(item.status || 'preparing').replace(/[^a-z_]/gi, '').toLowerCase() || 'preparing'}${deadline ? ` rs-deadline-${deadline.tone}` : ''}`, disabled: writingAuxBusy, onClick: () => openSubmissionDetail(item.id) }, `${item.title} · ${submissionStatusLabel(item.status || 'preparing')}${deadline ? ` · ${deadline.label}` : ''}`); })),
         submissionDetail ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-actions' },
