@@ -2904,6 +2904,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           await callBridge('workspace.taskAdd', { title, status: 'todo', priority: taskPriority, notes: noteLines.join('\n').slice(0, 9800), ...(idea.projectId ? { projectId: idea.projectId } : {}) });
           const message = L('已将这篇论文加入任务看板。', 'Added this paper to the task board.');
           showToast(message);
+          setTaskQuery(''); setTaskPriorityFilter(''); setTaskStatusFilter('');
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'paper-task', detail: title }, ...previous].slice(0, 80));
           setLibRefresh(value => value + 1);
         } catch (error) { showToast(error?.message || String(error), 'error'); }
