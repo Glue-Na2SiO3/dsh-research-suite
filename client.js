@@ -1437,6 +1437,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewExportFiles, setReviewExportFiles] = React.useState([]);
       const [bibEntries, setBibEntries] = React.useState([]);
       const [bibQuery, setBibQuery] = React.useState('');
+      const [bibSortMode, setBibSortMode] = React.useState('default');
       const [bibStatus, setBibStatus] = React.useState('idle');
       const [bibError, setBibError] = React.useState('');
       const [bibNotice, setBibNotice] = React.useState('');
@@ -5393,14 +5394,21 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
       const bibNeedle = bibQuery.trim().toLowerCase();
-      const visibleBibEntries = bibNeedle ? bibEntries.filter(entry => [entry.key, entry.type, bibEntryTypeLabel(entry.type), entry.fields?.title, entry.fields?.author, entry.fields?.year, entry.fields?.doi].join(' ').toLowerCase().includes(bibNeedle)) : bibEntries;
+      const bibFilteredEntries = bibNeedle ? bibEntries.filter(entry => [entry.key, entry.type, bibEntryTypeLabel(entry.type), entry.fields?.title, entry.fields?.author, entry.fields?.year, entry.fields?.doi].join(' ').toLowerCase().includes(bibNeedle)) : bibEntries;
+      const visibleBibEntries = [...bibFilteredEntries].sort((a, b) => {
+        const aTitle = String(a.fields?.title || a.key || ''), bTitle = String(b.fields?.title || b.key || '');
+        if (bibSortMode === 'key') return String(a.key || '').localeCompare(String(b.key || ''));
+        if (bibSortMode === 'title') return aTitle.localeCompare(bTitle, undefined, { sensitivity: 'base' });
+        if (bibSortMode === 'year') return ((Number.parseInt(b.fields?.year, 10) || 0) - (Number.parseInt(a.fields?.year, 10) || 0)) || aTitle.localeCompare(bTitle);
+        return 0;
+      });
       const bibliographyWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地书目库', 'Local bibliography'), 'aria-busy': bibBusy },
         h('h2', null, L('本地书目库', 'Local bibliography')),
         h('p', null, L('管理可导出的本地书目：从当前阅读论文添加条目、导入 BibTeX 或 JSON、去重、移除，并导出 BibTeX、JSON 或 CSL JSON。', 'Manage exportable local bibliography entries: add the current paper, import BibTeX or JSON, deduplicate, remove and export BibTeX, JSON or CSL JSON.')),
         bibStatus === 'loading' ? h('div', { className: 'rs-module-hint rs-loading-status' }, L('正在读取书目库…', 'Loading bibliography…')) : null,
         bibError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, bibError) : null,
         bibNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, bibNotice) : null,
-        h('div', { className: 'rs-writing-actions', role: 'search', 'aria-label': L('筛选本地书目', 'Filter local bibliography') }, h('label', { className: 'rs-writing-field' }, h('span', null, L('筛选书目', 'Filter bibliography')), h('input', { type: 'search', className: `rs-task-input${bibNeedle ? ' is-active' : ''}`, value: bibQuery, placeholder: L('按 key、类型、标题、作者、年份或 DOI 筛选…', 'Filter by key, type, title, author, year or DOI…'), 'aria-label': L('筛选本地书目', 'Filter local bibliography'), onChange: event => setBibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setBibQuery(''); } } }))),
+        h('div', { className: 'rs-writing-actions', role: 'search', 'aria-label': L('筛选本地书目', 'Filter local bibliography') }, h('label', { className: 'rs-writing-field' }, h('span', null, L('筛选书目', 'Filter bibliography')), h('input', { type: 'search', className: `rs-task-input${bibNeedle ? ' is-active' : ''}`, value: bibQuery, placeholder: L('按 key、类型、标题、作者、年份或 DOI 筛选…', 'Filter by key, type, title, author, year or DOI…'), 'aria-label': L('筛选本地书目', 'Filter local bibliography'), onChange: event => setBibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setBibQuery(''); } } })), h('label', { className: 'rs-writing-field' }, h('span', null, L('书目排序', 'Sort bibliography')), h('select', { className: `rs-task-input${bibSortMode !== 'default' ? ' is-active' : ''}`, value: bibSortMode, 'aria-label': L('书目排序', 'Sort bibliography'), onChange: event => setBibSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'key' }, L('Key A–Z', 'Key A–Z')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'year' }, L('年份从新到旧', 'Newest year first'))))),
         h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy, onClick: refreshBibliography }, L('刷新书目', 'Refresh bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !selectedPaper, onClick: addSelectedPaperToBibliography }, selectedPaper ? L('将当前论文加入书目', 'Add current paper') : L('先选择一篇论文', 'Select a paper first')),
