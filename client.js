@@ -5275,7 +5275,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('span', { className: 'rs-filter-label' }, L('评分', 'Rating')),
           ...Array.from({ length: 5 }, (_, index) => h('button', { key: index, type: 'button', className: `rs-star${(selectedPaper.rating || 0) >= index + 1 ? ' is-on' : ''}`, 'aria-label': L(`${index + 1} 星`, `${index + 1} star${index ? 's' : ''}`), 'aria-pressed': (selectedPaper.rating || 0) >= index + 1, disabled: bridgeBusy, onClick: () => setPaperRating(selectedPaper.rating === index + 1 ? 0 : index + 1) }, '★')),
           h('span', { className: 'rs-rating-value' }, `${selectedPaper.rating || 0}/5`)),
-        h('div', { className: 'rs-reader-actions' },
+        h('div', { className: 'rs-reader-actions', role: 'group', 'aria-label': L('当前论文操作', 'Current paper actions') },
           h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, onClick: toggleLibraryStatus }, `${L('状态', 'Status')}：${statusLabel[selectedPaper.status] || selectedPaper.status}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy, 'aria-pressed': Boolean(selectedPaper.favorite), onClick: toggleFavorite }, selectedPaper.favorite ? `★ ${L('已收藏', 'Favorited')}` : `☆ ${L('收藏', 'Favorite')}`),
         h('button', { type: 'button', className: 'rs-btn', disabled: bridgeBusy || paperTaskBusy || !selectedPaper.title, title: L('创建“精读”任务，并附带作者、年份、期刊、DOI 与摘要（若有）', 'Create a close-reading task with authors, year, venue, DOI and abstract when available'), onClick: () => addSelectedPaperToTaskBoard(selectedPaper) }, paperTaskBusy ? L('加入中…', 'Adding…') : L('加入待办', 'Add to tasks')),
