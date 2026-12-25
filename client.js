@@ -872,7 +872,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (prefers-reduced-motion:reduce) { .rs-record-card:focus-within { transform:none; } }
       .rs-knowledge-card { --rs-knowledge-accent:var(--rs-accent, #6db8ff); border-left:3px solid var(--rs-knowledge-accent); animation:rs-rise .28s ease backwards; transition:border-color .2s ease, box-shadow .2s ease; }
       .rs-knowledge-card:hover { border-color:var(--rs-knowledge-accent); box-shadow:0 8px 24px var(--rs-glow1, rgba(84,139,255,.08)), 0 0 0 1px var(--rs-knowledge-accent); }
-      .rs-knowledge-card:focus-within { border-color:var(--rs-knowledge-accent); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.12)), 0 8px 24px var(--rs-glow1, rgba(84,139,255,.1)); }
+      .rs-knowledge-card:focus-within { border-color:var(--rs-knowledge-accent); box-shadow:0 0 0 1px var(--rs-knowledge-accent), 0 8px 24px var(--rs-glow1, rgba(84,139,255,.1)); }
       .rs-knowledge-concept { --rs-knowledge-accent:#6db8ff; }
       .rs-knowledge-method { --rs-knowledge-accent:#b69cff; }
       .rs-knowledge-question { --rs-knowledge-accent:#f0b35e; }
