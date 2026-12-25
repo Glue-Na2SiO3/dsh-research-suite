@@ -657,6 +657,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-note-delete { position:absolute; top:6px; right:6px; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--rs-muted, #aab4c0); cursor:pointer; font-size:14px; line-height:1; }
       .rs-note-delete:hover { background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-accent, inherit); }
       .rs-note-copy-btn { margin-top:5px; }
+      .rs-note-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+      .rs-note-actions .rs-note-copy-btn { margin-top:0; }
       .rs-footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.7; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
       @keyframes rs-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
       @keyframes rs-title-flow { 0% { background-position:0% 50%; } 100% { background-position:100% 50%; } }
@@ -5249,10 +5251,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ? selectedPaper.notes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
           h('div', { className: 'rs-note-quote' }, note.text),
           h('span', { className: 'rs-note-time' }, `${!note.kind || note.kind === 'note' ? L('笔记', 'note') : note.kind} · ${formatNoteTime(note.createdAt)}`),
+          h('div', { className: 'rs-note-actions' },
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(note.text || '').trim(); if (!text) { showToast(L('该笔记没有可复制的内容。', 'This note has no content to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'reading-note.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制阅读笔记。', 'Reading note copied.') : L('已下载 reading-note.txt。', 'Downloaded reading-note.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制笔记', 'Copy note')),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为知识卡，跳到知识工作台确认后保存', 'Prefill this reading note as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendNoteToKnowledge(note) }, L('转为知识卡', 'To knowledge card')),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为 Idea 候选，跳到 Idea 看板确认后保存', 'Prefill this reading note as an idea candidate and jump to the Idea board to confirm'), onClick: () => sendNoteToIdea(note) }, L('转为 Idea', 'To idea')),
-          h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为任务，跳到任务看板确认后保存', 'Prefill this reading note as a task and jump to the Task board to confirm'), onClick: () => sendNoteToTask(note) }, L('转为任务', 'To task')),
+          h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为任务，跳到任务看板确认后保存', 'Prefill this reading note as a task and jump to the Task board to confirm'), onClick: () => sendNoteToTask(note) }, L('转为任务', 'To task'))),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
       const sendAnnotationToKnowledge = annotation => {
@@ -5283,9 +5286,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-note-quote' }, annotation.quote),
             annotation.comment ? h('div', { className: 'rs-note-comment' }, annotation.comment) : null,
 h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
+ h('div', { className: 'rs-note-actions' },
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为证据，跳到科研记录区确认后保存', 'Prefill this annotation quote as evidence and jump to the research records area'), onClick: () => sendAnnotationToEvidence(annotation) }, L('转为证据', 'To evidence')),
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为知识卡，跳到知识工作台确认后保存', 'Prefill this annotation quote as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendAnnotationToKnowledge(annotation) }, L('转为知识卡', 'To knowledge card')),
-h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote')),
+h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote'))),
 h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有批注。选中正文或粘贴一句话开始标注。', 'No annotations yet. Select text or paste a passage to begin.'));
