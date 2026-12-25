@@ -3871,6 +3871,29 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setKnowledgeNotice(message); showToast(message);
         } catch (error) { setKnowledgeError(error?.message || String(error)); }
       };
+      const copyVisibleKnowledgeCards = async () => {
+        const cards = Array.isArray(visibleKnowledgeList) ? visibleKnowledgeList : [];
+        if (!cards.length) return;
+        const sortLabel = knowledgeSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : knowledgeSortMode === 'type' ? L('按类型', 'By type') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('知识卡片当前视图', 'Knowledge cards — current view')}`, '', `${L('卡片数量', 'Cards')}: ${cards.length}`, knowledgeQuery.trim() ? `${L('搜索', 'Query')}: ${knowledgeQuery.trim()}` : '', knowledgeTypeFilter ? `${L('类型筛选', 'Type filter')}: ${knowledgeTypeLabel(knowledgeTypeFilter)}` : '', `${L('排序', 'Sort')}: ${sortLabel}`, ''];
+        for (const card of cards) {
+          lines.push(`## ${card.title || L('未命名卡片', 'Untitled card')}`, `${L('类型', 'Type')}: ${knowledgeTypeLabel(card.type || 'concept')}`);
+          if (card.summary) lines.push(String(card.summary));
+          if (card.body) lines.push(String(card.body).slice(0, 2000));
+          if (card.question) lines.push(`Q: ${card.question}`);
+          if (card.answer) lines.push(`A: ${String(card.answer).slice(0, 2000)}`);
+          if (card.sourceQuote) lines.push(`> ${String(card.sourceQuote).replace(/\n/g, '\n> ')}`);
+          if (Array.isArray(card.tags) && card.tags.length) lines.push(card.tags.map(tag => `#${tag}`).join(' '));
+          if (card.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${card.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'knowledge-cards-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的知识卡摘要。', 'Knowledge card summary copied.') : L('已下载当前视图的知识卡摘要。', 'Knowledge card summary downloaded.');
+          setKnowledgeNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setKnowledgeError(message); showToast(message, 'error'); }
+      };
       const loadKnowledgeReviewQueue = () => runKnowledgeTask(async () => {
         const result = await callBridge('knowledge.reviewQueue', {});
         setKnowledgeReviewQueue(result.cards || []);
@@ -6086,7 +6109,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('select', { className: `rs-task-input${knowledgeTypeFilter ? ' is-active' : ''}`, value: knowledgeTypeFilter, 'aria-label': L('按类型筛选知识卡', 'Filter card type'), onChange: event => setKnowledgeTypeFilter(event.target.value) }, h('option', { value: '' }, L('全部类型', 'All types')), ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, knowledgeTypeLabel(type)))),
           h('select', { className: `rs-task-input${knowledgeSortMode !== 'default' ? ' is-active' : ''}`, value: knowledgeSortMode, 'aria-label': L('知识卡排序方式', 'Sort knowledge cards'), onChange: event => setKnowledgeSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'type' }, L('按类型', 'By type'))),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: knowledgeBusy, onClick: loadKnowledge }, L('加载知识卡片', 'Load knowledge cards')),
-          (knowledgeQuery || knowledgeTypeFilter || knowledgeSortMode !== 'default') ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setKnowledgeQuery(''); setKnowledgeTypeFilter(''); setKnowledgeSortMode('default'); } }, L('重置知识卡筛选', 'Reset card filters')) : null),
+          (knowledgeQuery || knowledgeTypeFilter || knowledgeSortMode !== 'default') ? h('button', { type: 'button', className: 'rs-btn', onClick: () => { setKnowledgeQuery(''); setKnowledgeTypeFilter(''); setKnowledgeSortMode('default'); } }, L('重置知识卡筛选', 'Reset card filters')) : null,
+          h('button', { type: 'button', className: 'rs-btn', disabled: knowledgeListLoading || !visibleKnowledgeList || !visibleKnowledgeList.length, title: L('复制当前搜索、类型筛选与排序下的知识卡 Markdown 摘要', 'Copy a Markdown summary of knowledge cards under the current query, type filter and sort'), onClick: copyVisibleKnowledgeCards }, L('复制当前视图', 'Copy current view'))),
         knowledgeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, knowledgeError) : null,
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
         h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : visibleKnowledgeList ? `${visibleKnowledgeList.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
