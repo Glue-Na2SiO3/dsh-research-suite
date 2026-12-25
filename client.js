@@ -5327,7 +5327,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         }
         try {
           const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, isNotes ? 'reading-notes-filtered.md' : 'reading-annotations-filtered.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制当前可见的阅读条目。', 'Visible reading items copied.') : L('已下载当前可见的阅读条目。', 'Visible reading items downloaded.'));
+          showToast(copied ? L(`已复制 ${items.length} 条${isNotes ? '阅读笔记' : '阅读批注'}。`, `Copied ${items.length} ${isNotes ? 'reading notes' : 'reading annotations'}.`) : L(`已下载 ${items.length} 条${isNotes ? '阅读笔记' : '阅读批注'}。`, `Downloaded ${items.length} ${isNotes ? 'reading notes' : 'reading annotations'}.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const notesView = visibleNotes.length
