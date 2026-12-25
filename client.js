@@ -4712,6 +4712,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         }
         showToast(L(`已导出 ${experimentList.length} 条实验（${format.toUpperCase()}）。`, `Exported ${experimentList.length} experiments (${format.toUpperCase()}).`));
       };
+      const copyExperimentList = async () => {
+        if (!visibleExperimentList.length) return;
+        const sortText = experimentSortMode === 'status' ? L('按实验状态', 'By experiment status') : experimentSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('实验台账当前视图', 'Experiment records — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleExperimentList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleExperimentList) {
+          lines.push(`## ${item.title || L('未命名实验', 'Untitled experiment')}`, `${L('状态', 'Status')}: ${progressStatusLabel(item.status || 'planned')}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          if (item.hypothesis) lines.push(`${L('假设', 'Hypothesis')}: ${String(item.hypothesis).slice(0, 1500)}`);
+          if (item.design) lines.push(`${L('设计', 'Design')}: ${String(item.design).slice(0, 1500)}`);
+          if (item.results) lines.push(`${L('结果', 'Results')}: ${String(item.results).slice(0, 1500)}`);
+          if (item.conclusion) lines.push(`${L('结论', 'Conclusion')}: ${String(item.conclusion).slice(0, 1500)}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'experiments-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的实验摘要。', 'Experiment summary copied.') : L('已下载当前视图的实验摘要。', 'Experiment summary downloaded.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
+      };
       const verifyDatasetRecord = (datasetId) => runDataFormTask(async () => {
         const result = await callBridge('data.datasetVerify', { datasetId });
         const message = result.verified === true
@@ -5764,7 +5784,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const experimentEditorWorkbench = visibleExperimentList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('实验记录编辑器', 'Experiment editor'), 'aria-busy': dataFormBusy },
         h('h2', null, L('实验记录推进', 'Update experiment records')),
         h('div', { className: 'rs-writing-actions' }, h('span', { className: 'rs-pane-kicker' }, L('导出当前筛选实验', 'Export filtered experiments')), h('button', { type: 'button', className: 'rs-btn', disabled: !experimentList.length, onClick: () => exportExperiments('csv') }, 'CSV'), h('button', { type: 'button', className: 'rs-btn', disabled: !experimentList.length, onClick: () => exportExperiments('json') }, 'JSON')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('实验排序', 'Sort experiments')), h('select', { className: `rs-task-input${experimentSortMode !== 'default' ? ' is-active' : ''}`, value: experimentSortMode, 'aria-label': L('实验排序', 'Sort experiments'), onChange: event => setExperimentSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按实验状态', 'By experiment status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('实验排序', 'Sort experiments')), h('select', { className: `rs-task-input${experimentSortMode !== 'default' ? ' is-active' : ''}`, value: experimentSortMode, 'aria-label': L('实验排序', 'Sort experiments'), onChange: event => setExperimentSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按实验状态', 'By experiment status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !visibleExperimentList.length, title: L('复制当前排序下的实验台账 Markdown 摘要', 'Copy a Markdown summary of experiments in the current sort order'), onClick: copyExperimentList }, L('复制当前列表', 'Copy current list'))),
         h('p', null, L('选择实验后推进状态、补充假设/设计/结果与结论；用于把实验从 planned 推到 running/completed/failed。', 'Choose an experiment to advance status and record hypothesis, design, results and conclusion.')),
         h('div', { className: 'rs-writing-section-list' }, ...visibleExperimentList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openExperimentEditor(item) }, `${item.title} · ${progressStatusLabel(item.status || 'planned')}`))),
         experimentEditId ? h(React.Fragment, null,
