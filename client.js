@@ -3982,11 +3982,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const prepareManuscriptFromProject = () => {
         if (!projectEditId) return;
-        setNewManuscriptTitle(previous => previous.trim() ? previous : `${projectEdit.title || ''} · ${L('研究论文', 'Research manuscript')}`);
-        setNewManuscriptVenue(previous => previous.trim() ? previous : (projectEdit.targetVenue || ''));
-        setPendingManuscriptSeed(null);
+        const replacingPreviousSeed = Boolean(pendingManuscriptSeed);
+        const projectAbstract = [projectEdit.question, projectEdit.description].map(value => String(value || '').trim()).filter(Boolean).join('\n\n').slice(0, 50000);
+        const projectKeywords = String(projectEdit.field || '').split(/[,，;；\n]+/).map(value => value.trim()).filter(Boolean).slice(0, 100).map(value => value.slice(0, 100));
+        setNewManuscriptTitle(previous => previous.trim() && !replacingPreviousSeed ? previous : String(`${projectEdit.title || ''} · ${L('研究论文', 'Research manuscript')}`).slice(0, 500));
+        setNewManuscriptVenue(previous => previous.trim() && !replacingPreviousSeed ? previous : String(projectEdit.targetVenue || '').slice(0, 500));
+        setPendingManuscriptSeed(projectAbstract || projectKeywords.length ? { authors: [], abstract: projectAbstract, keywords: projectKeywords } : null);
         setView('writing');
-        setManuscriptNotice(L('已从当前项目预填新手稿标题与目标期刊/会议，请确认后创建。', 'New manuscript title and target venue prefilled from this project; review and create.'));
+        setManuscriptNotice(L('已从当前项目预填新手稿标题、目标期刊/会议、研究问题/描述与学科领域，请确认后创建。', 'New manuscript title, target venue, research question/description and field prefilled from this project; review and create.'));
         window.setTimeout(() => {
           const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
           const targetLabel = L('手稿工作台', 'Manuscript workbench');
