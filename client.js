@@ -4178,6 +4178,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProtocolForm(prev => ({ ...prev, title: '', objective: '', hypothesis: '', steps: '', materials: '', parameters: '', notes: '' }));
         setDataFormNotice(L(`已创建协议：${result.protocol.title}`, `Protocol created: ${result.protocol.title}`)); refreshLibrary();
       });
+      const copyProtocolList = async () => {
+        if (!visibleProtocolList.length) return;
+        const sortText = protocolSortMode === 'status' ? L('按协议状态', 'By protocol status') : protocolSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('协议当前视图', 'Protocols — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleProtocolList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleProtocolList) {
+          lines.push(`## ${item.title || L('未命名协议', 'Untitled protocol')}`, `${L('状态', 'Status')}: ${progressStatusLabel(item.status || 'draft')}`, `${L('版本', 'Version')}: v${item.version ?? 1}`, `${L('步骤数', 'Steps')}: ${item.stepsCount ?? 0}`, `${L('偏离数', 'Deviations')}: ${item.deviationCount ?? 0}`);
+          if (item.objective) lines.push(`${L('目标', 'Objective')}: ${String(item.objective).slice(0, 1500)}`);
+          if (item.hypothesis) lines.push(`${L('假设', 'Hypothesis')}: ${String(item.hypothesis).slice(0, 1500)}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'protocols-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的协议摘要。', 'Protocol summary copied.') : L('已下载当前视图的协议摘要。', 'Protocol summary downloaded.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
+      };
       const createDesignFromForm = () => runDataFormTask(async () => {
         const title = designForm.title.trim(); if (!title) { setDataFormError(L('研究设计标题不能为空。', 'Design title is required.')); return; }
         const result = await callBridge('data.designCreate', {
@@ -5754,7 +5772,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const protocolEditorWorkbench = visibleProtocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor'), 'aria-busy': dataFormBusy },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
         h('p', null, L('选择协议后修改状态、目标、假设、材料与步骤；保存会生成新版本。可记录偏离并导出 Markdown/JSON。', 'Choose a protocol to edit status, objective, hypothesis, materials and steps; each save creates a new version. Record deviations and export Markdown/JSON.')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('协议排序', 'Sort protocols')), h('select', { className: `rs-task-input${protocolSortMode !== 'default' ? ' is-active' : ''}`, value: protocolSortMode, 'aria-label': L('协议排序', 'Sort protocols'), onChange: event => setProtocolSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按协议状态', 'By protocol status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('协议排序', 'Sort protocols')), h('select', { className: `rs-task-input${protocolSortMode !== 'default' ? ' is-active' : ''}`, value: protocolSortMode, 'aria-label': L('协议排序', 'Sort protocols'), onChange: event => setProtocolSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按协议状态', 'By protocol status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !visibleProtocolList.length, title: L('复制当前排序下的协议列表 Markdown 摘要', 'Copy a Markdown summary of protocols in the current sort order'), onClick: copyProtocolList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-section-list' }, ...visibleProtocolList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openProtocolEditor(item) }, `${item.title} · v${item.version ?? 1}`))),
         protocolEditId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
