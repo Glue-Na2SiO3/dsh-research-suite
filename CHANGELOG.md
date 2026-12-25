@@ -289,6 +289,34 @@
   knowledge cards using each card's accent color. `:focus-within` mirrors the
   relevant hover lift, image scale, border/ring and shadow, and the
   reduced-motion rules disable transforms/image scaling for focus as well.
+- Completed the reading → workflow links: annotations can prefill evidence,
+  knowledge cards, idea candidates or tasks; reading notes can be filtered
+  together with annotations by text, with highlighted matches, Escape/clear,
+  cross-tab match hints, visible/total tab counts, responsive toolbar,
+  “Copy visible” Markdown and automatic filter clearing after a new note or
+  annotation is saved. Annotation → idea and annotation → task prefill reset
+  stale edit fields and jump to the right board without auto-saving. Datasets
+  gained format filtering with dynamic localized options, format counts and
+  accurate filtered-empty states; registering a dataset clears the format
+  filter so the new record is visible.
+- Added evidence and claim discovery controls: evidence can be filtered by
+  support relation, strength and verification status with a combined clear
+  action, visible/total counts and accurate empty states; evidence cards show
+  linked claim context and can locate it, while claim cards preview up to
+  three linked evidence excerpts. Claims gained status filtering with counts,
+  visible/total module count and linked-navigation/new-claim visibility.
+  Newly-created evidence clears its relation/strength/verification filters.
+- Added reusable view outputs: copy the filtered claims view, the filtered
+  evidence ledger view, or the local library’s current filtered/sorted view as
+  Markdown; each records active filters, sort, counts and per-record fields,
+  with 240000-character limits and `.md` download fallbacks. Dataset,
+  knowledge-card, evidence, claim and reading copy feedback now states the
+  record count and type. Library search highlights title/author/year matches
+  and shows an active input style.
+- Accessibility refinement: library result counts and knowledge card counts
+  now announce changes through status live regions; reading notes and
+  annotations highlight all matched terms in place; claim/evidence/list
+  empty states distinguish filtered-empty from truly empty collections.
 
 ## 0.57.0 — 2026-12-23
 
