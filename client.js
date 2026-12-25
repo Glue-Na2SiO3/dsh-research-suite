@@ -5467,6 +5467,31 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field' }, h('span', null, L('导入格式', 'Import format')), h('select', { value: bibImportFormat, onChange: event => setBibImportFormat(event.target.value) }, h('option', { value: 'auto' }, L('自动识别', 'Auto-detect')), h('option', { value: 'bibtex' }, 'BibTeX'), h('option', { value: 'json' }, 'JSON'))),
           h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: bibOverwrite, onChange: event => setBibOverwrite(event.target.checked) }), L('覆盖已有条目', 'Overwrite existing entries'))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: bibBusy || !bibImportText.trim(), onClick: importBibliographyNow }, L('导入书目', 'Import bibliography'))));
+      const copyCitationTraceSummary = async () => {
+        if (!citationTrace) return;
+        const seed = citationTrace.seed || {};
+        const references = citationTrace.references || [], citations = citationTrace.citations || [], warnings = citationTrace.warnings || [];
+        const lines = [`# ${L('引文追踪摘要', 'Citation trace summary')}`, '', `${L('追踪种子', 'Seed')}: ${seed.title || '—'}${seed.year ? ` (${seed.year})` : ''}${seed.doi ? ` · DOI ${seed.doi}` : ''}`, `${L('参考文献', 'References')}: ${citationTrace.counts?.references ?? references.length}`, `${L('可用参考文献', 'Available references')}: ${citationTrace.counts?.referencesAvailable ?? '—'}`, `${L('被引文献', 'Citing works')}: ${citationTrace.counts?.citations ?? citations.length}`, `${L('来源', 'Source')}: ${citationTrace.source || 'openalex'}`, ''];
+        if (references.length) {
+          lines.push(`## ${L('参考文献', 'References')}`);
+          references.slice(0, 100).forEach((item, index) => lines.push(`${index + 1}. ${item.title || L('未命名文献', 'Untitled work')}${item.year ? ` (${item.year})` : ''}${item.url ? ` — ${item.url}` : ''}`));
+          lines.push('');
+        }
+        if (citations.length) {
+          lines.push(`## ${L('被引文献', 'Citing works')}`);
+          citations.slice(0, 100).forEach((item, index) => lines.push(`${index + 1}. ${item.title || L('未命名文献', 'Untitled work')}${item.year ? ` (${item.year})` : ''}${item.citations !== null && item.citations !== undefined ? ` · ${L('被引', 'cited')} ${item.citations}` : ''}${item.url ? ` — ${item.url}` : ''}`));
+          lines.push('');
+        }
+        if (warnings.length) {
+          lines.push(`## ${L('警告', 'Warnings')}`);
+          warnings.slice(0, 20).forEach(warning => lines.push(`- ${warning.relation || ''}: ${warning.error || ''}`));
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'citation-trace-summary.md', 'text/markdown;charset=utf-8');
+          showToast(copied ? L('已复制引文追踪 Markdown 摘要。', 'Citation trace Markdown summary copied.') : L('已下载 citation-trace-summary.md。', 'Downloaded citation-trace-summary.md.'));
+        } catch (error) { showToast(error?.message || String(error), 'error'); }
+      };
       const citationNetworkWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('引文网络与领域脉络', 'Citation network & research landscape'), 'aria-busy': citationTraceBusy || citationLandscapeBusy },
         h('h2', null, L('引文网络与领域脉络', 'Citation network & research landscape')),
         h('p', null, L('以当前本地论文、DOI 或标题为种子，调用 OpenAlex 抓取参考文献和被引文献；也可按领域检索词分析样本中的年份、期刊、关键词和高被引论文。结果受检索来源与样本限制，不等同于系统综述。', 'Trace references and citing works via OpenAlex from the current local paper, a DOI or a title; analyze a sampled field by year, venue, keywords and highly cited papers. Results depend on queried sources and sample limits and are not a systematic review.')),
@@ -5487,6 +5512,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           citationTrace.traceFile ? h('div', { className: 'rs-writing-check' }, `${L('保存到', 'Saved to')}: ${citationTrace.traceFile}`) : null,
           (citationTrace.warnings || []).length ? h('div', { className: 'rs-writing-check' }, `${L('警告', 'Warnings')}: ${citationTrace.warnings.length} · ${citationTrace.warnings.slice(0, 3).map(warning => `${warning.relation || ''}:${warning.error || ''}`).join(' | ')}`) : null,
           h('pre', { className: 'rs-writing-report-content' }, citationTrace.mermaid || ''),
+          h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: citationTraceBusy, title: L('复制含种子、文献列表与警告的 Markdown 摘要', 'Copy a Markdown summary with seed, work lists and warnings'), onClick: copyCitationTraceSummary }, L('复制追踪摘要', 'Copy trace summary'))),
           citationTrace.mermaid ? h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = citationTrace.mermaid || ''; try { const copied = await copyTextOrDownload(text, 'citation-network.mmd', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制 Mermaid 引文图。', 'Mermaid citation graph copied.') : L('已下载 citation-network.mmd。', 'Downloaded citation-network.mmd.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 Mermaid 图', 'Copy Mermaid'))) : null,
           (citationTrace.references || []).length ? h('div', { className: 'rs-writing-actions' }, ...citationTrace.references.slice(0, 25).map(item => h('a', { key: `cite-ref-${item.id || item.title}`, className: 'rs-chip-link', href: item.url || undefined, target: '_blank', rel: 'noreferrer noopener' }, `${item.title || ''}${item.year ? ` (${item.year})` : ''}`))) : null,
           (citationTrace.citations || []).length ? h('div', { className: 'rs-writing-actions' }, ...citationTrace.citations.slice(0, 25).map(item => h('a', { key: `cite-citing-${item.id || item.title}`, className: 'rs-chip-link', href: item.url || undefined, target: '_blank', rel: 'noreferrer noopener' }, `${item.title || ''}${item.year ? ` (${item.year})` : ''}${item.citations !== null && item.citations !== undefined ? ` · ${L('被引', 'cited')} ${item.citations}` : ''}`))) : null) : null,
