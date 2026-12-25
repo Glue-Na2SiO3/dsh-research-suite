@@ -1436,6 +1436,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [reviewBiasForm, setReviewBiasForm] = React.useState({ biasId: '', paperId: '', title: '', tool: '', domainsText: '', overall: '', notes: '' });
       const [reviewExportFiles, setReviewExportFiles] = React.useState([]);
       const [bibEntries, setBibEntries] = React.useState([]);
+      const [bibQuery, setBibQuery] = React.useState('');
       const [bibStatus, setBibStatus] = React.useState('idle');
       const [bibError, setBibError] = React.useState('');
       const [bibNotice, setBibNotice] = React.useState('');
@@ -5391,12 +5392,15 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           reviewExportFiles.length ? h('div', { className: 'rs-review-export-list' }, ...reviewExportFiles.map(file => h('div', { key: `review-export-${file.path}`, className: 'rs-writing-check' },
             h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
+      const bibNeedle = bibQuery.trim().toLowerCase();
+      const visibleBibEntries = bibNeedle ? bibEntries.filter(entry => [entry.key, entry.type, bibEntryTypeLabel(entry.type), entry.fields?.title, entry.fields?.author, entry.fields?.year, entry.fields?.doi].join(' ').toLowerCase().includes(bibNeedle)) : bibEntries;
       const bibliographyWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('本地书目库', 'Local bibliography'), 'aria-busy': bibBusy },
         h('h2', null, L('本地书目库', 'Local bibliography')),
         h('p', null, L('管理可导出的本地书目：从当前阅读论文添加条目、导入 BibTeX 或 JSON、去重、移除，并导出 BibTeX、JSON 或 CSL JSON。', 'Manage exportable local bibliography entries: add the current paper, import BibTeX or JSON, deduplicate, remove and export BibTeX, JSON or CSL JSON.')),
         bibStatus === 'loading' ? h('div', { className: 'rs-module-hint rs-loading-status' }, L('正在读取书目库…', 'Loading bibliography…')) : null,
         bibError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, bibError) : null,
         bibNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, bibNotice) : null,
+        h('div', { className: 'rs-writing-actions', role: 'search', 'aria-label': L('筛选本地书目', 'Filter local bibliography') }, h('label', { className: 'rs-writing-field' }, h('span', null, L('筛选书目', 'Filter bibliography')), h('input', { type: 'search', className: `rs-task-input${bibNeedle ? ' is-active' : ''}`, value: bibQuery, placeholder: L('按 key、类型、标题、作者、年份或 DOI 筛选…', 'Filter by key, type, title, author, year or DOI…'), 'aria-label': L('筛选本地书目', 'Filter local bibliography'), onChange: event => setBibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setBibQuery(''); } } }))),
         h('div', { className: 'rs-writing-actions' },
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy, onClick: refreshBibliography }, L('刷新书目', 'Refresh bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !selectedPaper, onClick: addSelectedPaperToBibliography }, selectedPaper ? L('将当前论文加入书目', 'Add current paper') : L('先选择一篇论文', 'Select a paper first')),
@@ -5406,10 +5410,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('json') }, 'JSON'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('csljson') }, 'CSL JSON')),
         h('div', { className: 'rs-writing-checks rs-bibliography-panel' },
-          h('strong', null, `${L('书目条目', 'Bibliography entries')}: ${bibEntries.length}`),
-          bibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...bibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check rs-bibliography-item' },
+          h('strong', null, `${L('书目条目', 'Bibliography entries')}: ${visibleBibEntries.length}${bibNeedle ? ` / ${bibEntries.length}` : ''}`),
+          visibleBibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...visibleBibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check rs-bibliography-item' },
             h('span', null, `${entry.key} · ${bibEntryTypeLabel(entry.type)} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
-            h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
+            h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, bibEntries.length ? L('没有匹配的书目条目。', 'No bibliography entries match this filter.') : L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('导入 BibTeX 或 JSON', 'Import BibTeX or JSON')), h('textarea', { rows: 5, value: bibImportText, onChange: event => setBibImportText(event.target.value), placeholder: '@article{...}\n或 JSON 数组' })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('导入格式', 'Import format')), h('select', { value: bibImportFormat, onChange: event => setBibImportFormat(event.target.value) }, h('option', { value: 'auto' }, L('自动识别', 'Auto-detect')), h('option', { value: 'bibtex' }, 'BibTeX'), h('option', { value: 'json' }, 'JSON'))),
