@@ -1675,6 +1675,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [knowledgeForm, setKnowledgeForm] = React.useState({ title: '', type: 'concept', summary: '', body: '', question: '', answer: '', sourceQuote: '', paperId: '', tags: '' });
       const [knowledgeReviewQueue, setKnowledgeReviewQueue] = React.useState([]);
       const [knowledgeEditingId, setKnowledgeEditingId] = React.useState('');
+      const [knowledgeFormOpen, setKnowledgeFormOpen] = React.useState(false);
       const [recordFilterQuery, setRecordFilterQuery] = React.useState('');
       const [bulkStatusTarget, setBulkStatusTarget] = React.useState('');
       const [bulkStatusValue, setBulkStatusValue] = React.useState('');
@@ -4068,6 +4069,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       });
       const editKnowledgeCard = (card) => {
         setKnowledgeEditingId(card.id || '');
+        setKnowledgeFormOpen(true);
         setKnowledgeForm({ title: card.title || '', type: card.type || 'concept', summary: card.summary || '', body: card.body || '', question: card.question || '', answer: card.answer || '', sourceQuote: card.sourceQuote || '', paperId: (card.paperIds || [])[0] || '', tags: (card.tags || []).join(', ') });
         setKnowledgeError(''); setKnowledgeNotice(L('正在编辑知识卡片，修改后保存。', 'Editing knowledge card; save changes below.'));
       };
@@ -5211,6 +5213,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!text) { showToast(L('该笔记没有可转为知识卡的内容。', 'This note has no content to use for a knowledge card.'), 'error'); return; }
         const baseTitle = String(selectedPaper?.title || '').trim().slice(0, 420);
         setKnowledgeEditingId('');
+        setKnowledgeFormOpen(true);
         setKnowledgeForm({ title: baseTitle ? `${baseTitle} · ${L('阅读笔记', 'Reading note')}` : L('阅读笔记', 'Reading note'), type: 'note', summary: text.slice(0, 500), body: text, question: '', answer: '', sourceQuote: '', paperId: selectedPaper?.id || '', tags: '' });
         setKnowledgeError(''); setKnowledgeNotice('');
         setView('projects');
@@ -6683,7 +6686,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         knowledgeError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, knowledgeError) : null,
         knowledgeNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, knowledgeNotice) : null,
         h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : visibleKnowledgeList ? `${visibleKnowledgeList.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
-        h('details', { className: 'rs-writing-checks' },
+        h('details', { className: 'rs-writing-checks', open: knowledgeFormOpen, onToggle: event => setKnowledgeFormOpen(event.currentTarget.open) },
           h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
           h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); addKnowledgeCard(); } } },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片标题 *', 'Card title *')), h('input', { type: 'text', value: knowledgeForm.title, maxLength: 500, onChange: event => setKnowledgeField('title', event.target.value) })),
