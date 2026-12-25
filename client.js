@@ -1622,6 +1622,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [submissionSortMode, setSubmissionSortMode] = React.useState('default');
       const [manuscriptSortMode, setManuscriptSortMode] = React.useState('default');
       const [proposalSortMode, setProposalSortMode] = React.useState('default');
+      const [reportSortMode, setReportSortMode] = React.useState('default');
       const [proposalForm, setProposalForm] = React.useState({ title: '', type: 'grant', status: 'draft', funder: '', deadline: '', summary: '', projectId: '' });
       const [reportForm, setReportForm] = React.useState({ kind: 'weekly', title: '', projectId: '', days: '7', highlights: '', nextSteps: '', notes: '' });
       const [reportDetail, setReportDetail] = React.useState(null);
@@ -5315,6 +5316,12 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       if (submissionSortMode === 'deadline') submissionList.sort((a, b) => { const aDue = String(a.deadline || '').trim(), bDue = String(b.deadline || '').trim(); if (!aDue && !bDue) return 0; if (!aDue) return 1; if (!bDue) return -1; return aDue.localeCompare(bDue); });
       else if (submissionSortMode === 'status') { const rank = { preparing: 1, ready: 2, revise: 3, submitted: 4, accepted: 5, rejected: 6, withdrawn: 7 }; submissionList.sort((a, b) => ((rank[a.status || 'preparing'] || 99) - (rank[b.status || 'preparing'] || 99)) || String(a.title || '').localeCompare(String(b.title || ''))); }
       const reportList = rawReportList.filter(item => recordMatches(item.title, item.kind, item.periodLabel));
+      const reportKindRank = { weekly: 1, group_meeting: 2, poster: 3, slides: 4, defense: 5, report: 6 };
+      const visibleReportList = [...reportList].sort((a, b) => {
+        if (reportSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+        if (reportSortMode === 'kind') return ((reportKindRank[a.kind || 'report'] || 99) - (reportKindRank[b.kind || 'report'] || 99)) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
       const projectList = rawProjectList.filter(item => recordMatches(item.title, item.question, item.description, item.field, item.targetVenue, item.status));
       const logList = rawLogList.filter(item => recordMatches(item.title, item.kind, item.content));
       const claimList = rawClaimList.filter(item => recordMatches(item.text, item.statement, item.claim, item.title, item.status));
@@ -6666,7 +6673,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         [[L('项目', 'Projects'), projectList.length], [L('日志', 'Logs'), logList.length], [L('主张', 'Claims'), claimList.length], [L('证据', 'Evidence'), evidenceList.length], [L('Idea', 'Ideas'), ideaList.length], [L('任务', 'Tasks'), taskList.length]],
         [projectModule, logModule, claimModule, evidenceModule], null, h(React.Fragment, null, projectWorkbench, recordQuickWorkbench, knowledgeWorkbench, ideaBoard, taskBoard, bulkStatusPanel(['project']), labCollaborationWorkbench, researchHandoffWorkbench, contributionsWorkbench));
       const communicationProposalModule = proposalModule;
-      const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), reportList.length, entityList(reportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${reportKindLabel(item.kind || 'report')} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content'))), `rs-report-card rs-report-${String(item.kind || 'report').replace(/[^a-z_]/gi, '').toLowerCase() || 'report'}`), L('还没有报告。可使用本页“从本地记录生成报告”表单生成周报、组会、海报、幻灯片或答辩提纲，或在对话里用 research_report generate。', 'No reports yet. Use the “Generate report from local records” form on this page for weekly, group_meeting, poster, slides or defense outlines, or use research_report generate in the conversation.')));
+      const reportModule = moduleCard('reports', L('报告与提纲', 'Reports & outlines'), visibleReportList.length, entityList(visibleReportList, (item, index) => entity(`report-${item.id || index}`, item.title, `${reportKindLabel(item.kind || 'report')} · ${shortDate(item.createdAt)} · ${item.markdownFile || ''}`, null, h('div', { className: 'rs-entity-actions' }, h('button', { type: 'button', className: 'rs-chip-btn', disabled: writingAuxBusy || !item.id, onClick: () => openReportDetail(item.id) }, L('查看内容', 'View content'))), `rs-report-card rs-report-${String(item.kind || 'report').replace(/[^a-z_]/gi, '').toLowerCase() || 'report'}`), L('还没有报告。可使用本页“从本地记录生成报告”表单生成周报、组会、海报、幻灯片或答辩提纲，或在对话里用 research_report generate。', 'No reports yet. Use the “Generate report from local records” form on this page for weekly, group_meeting, poster, slides or defense outlines, or use research_report generate in the conversation.')));
       const proposalTypeOptions = ['grant', 'project', 'thesis', 'other'];
       const proposalStatusOptions = ['idea', 'draft', 'internal_review', 'submitted', 'funded', 'rejected', 'archived'];
       const reportKindOptions = ['weekly', 'group_meeting', 'poster', 'slides', 'defense'];
@@ -6721,6 +6728,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const reportQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告快速生成', 'Quick report generation'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('从本地记录生成报告', 'Generate report from local records')),
         h('p', null, L('周报/组会/海报/幻灯片/答辩提纲从当前工作区真实项目、日志、实验、复现、手稿汇总生成 Markdown；可填写 highlights、下一步和备注。', 'Weekly/group/poster/slides/defense Markdown is generated from real workspace projects, logs, experiments, reproductions and manuscripts; add highlights, next steps and notes.')),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('报告排序', 'Sort reports')), h('select', { className: `rs-task-input${reportSortMode !== 'default' ? ' is-active' : ''}`, value: reportSortMode, 'aria-label': L('报告排序', 'Sort reports'), onChange: event => setReportSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近创建', 'Recently created')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'kind' }, L('按报告类型', 'By report kind'))))),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('报告类型', 'Report kind')), h('select', { value: reportForm.kind, onChange: event => setReportField('kind', event.target.value) }, ...reportKindOptions.map(kind => h('option', { key: kind, value: kind }, reportKindLabel(kind))))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: reportForm.title, maxLength: 500, placeholder: L('自定义标题或留空自动生成', 'Custom title or leave empty'), onChange: event => setReportField('title', event.target.value) })),
