@@ -3332,6 +3332,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const bibEntryTypeLabel = value => bibEntryTypeLabels[String(value || 'misc').toLowerCase()] || value || 'misc';
       const statsKindLabels = { compare: L('组间比较', 'Group comparison'), correlate: L('相关分析', 'Correlation'), power: L('功效/样本量', 'Power / sample size') };
       const statsKindLabel = value => statsKindLabels[value] || value;
+      const dataCleanOperationLabels = { selectedColumns: L('保留列数', 'Selected columns'), droppedMissingRows: L('删除缺失行', 'Dropped rows with missing values'), filledNumericColumns: L('填充数值列', 'Filled numeric columns'), trimmedTextColumns: L('修剪文本列', 'Trimmed text columns'), droppedDuplicateRows: L('删除重复行', 'Dropped duplicate rows'), droppedEmptyRows: L('删除空行', 'Dropped empty rows'), droppedEmptyColumns: L('删除空列', 'Dropped empty columns') };
+      const dataCleanOperationLabel = value => dataCleanOperationLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -6181,6 +6183,20 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             return h('div', { key: `profile-column-${column.name}`, className: 'rs-writing-check' }, `${column.name} · ${datasetDtypeLabel(column.dtype)} · ${datasetColumnKindLabel(column.kind)} · ${L('缺失', 'missing')} ${column.missing ?? 0} (${missingPct}%) · ${L('唯一值', 'unique')} ${column.unique ?? 0}${numeric}${(column.examples || []).length ? ` · ${L('示例', 'examples')}: ${column.examples.join(' | ')}` : ''}${flags.length ? ` · ⚠ ${flags.join(', ')}` : ''}`);
           })) : null,
           (profileResult.preview || []).length ? h('div', { className: 'rs-writing-check' }, L('预览', 'Preview'), h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(profileResult.preview, null, 2))) : null) : h('div', { className: 'rs-module-hint' }, L('还没有数据画像。输入路径后运行。', 'No data profile yet. Enter a path and run.')));
+      const copyDataCleaningSummary = async () => {
+        if (!cleanResult) return;
+        const lines = [`# ${L('数据清洗摘要', 'Data cleaning summary')}`, '', `${L('输入', 'Input')}: ${cleanResult.inputRows ?? '—'}×${cleanResult.inputColumns ?? '—'}`, `${L('输出', 'Output')}: ${cleanResult.outputRows ?? '—'}×${cleanResult.outputColumns ?? '—'}`, `${L('输出路径', 'Output path')}: ${cleanResult.outputPath || '—'}`, '', `${L('操作统计', 'Operations')}:`];
+        const operations = Object.entries(cleanResult.operations || {});
+        if (operations.length) lines.push(...operations.map(([key, value]) => `- ${dataCleanOperationLabel(key)}: ${value}`));
+        else lines.push(`- ${L('无操作统计', 'No operation counts')}`);
+        lines.push('', `${L('预览行数', 'Preview rows')}: ${(cleanResult.preview || []).length}`);
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'data-cleaning-summary.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制数据清洗 Markdown 摘要。', 'Data cleaning Markdown summary copied.') : L('已下载 data-cleaning-summary.md。', 'Downloaded data-cleaning-summary.md.');
+          setCleanNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setCleanError(message); showToast(message, 'error'); }
+      };
       const dataCleanWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据清洗与派生数据集', 'Data cleaning & derived datasets'), 'aria-busy': cleanBusy },
         h('h2', null, L('数据清洗与派生数据集', 'Data cleaning & derived datasets')),
         h('p', null, L('对本地数据生成新的派生 CSV，不覆盖原始文件：可去重、删除全空行/列、按必填列删除缺失行、数值列均值/中位数/0填充、修剪文本首尾空白和选择列。结果保存在 .research-suite/data/cleaned。', 'Create a new derived CSV without modifying the source: deduplicate, drop all-empty rows/columns, drop rows missing required columns, fill numeric missing with mean/median/zero, trim text and select columns. Outputs are written under .research-suite/data/cleaned.')),
@@ -6203,13 +6219,13 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         cleanResult ? h('div', { className: 'rs-writing-checks rs-clean-result' },
           h('strong', null, L('清洗结果', 'Cleaning result')),
           h('div', { className: 'rs-writing-check' }, `${cleanResult.inputRows ?? '—'}×${cleanResult.inputColumns ?? '—'} → ${cleanResult.outputRows ?? '—'}×${cleanResult.outputColumns ?? '—'} · ${L('输出', 'Output')}: ${cleanResult.outputPath || ''}`),
-          h('div', { className: 'rs-writing-check' }, `${L('操作统计', 'Operations')}: ${Object.entries(cleanResult.operations || {}).map(([key, value]) => `${key}=${value}`).join(' · ') || '—'}`),
+          h('div', { className: 'rs-writing-check' }, `${L('操作统计', 'Operations')}: ${Object.entries(cleanResult.operations || {}).map(([key, value]) => `${dataCleanOperationLabel(key)}=${value}`).join(' · ') || '—'}`),
           (cleanResult.preview || []).length ? h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(cleanResult.preview, null, 2)) : null,
           h('div', { className: 'rs-writing-actions' },
             cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setProfilePath(cleanResult.outputPath) }, L('将结果填入画像路径', 'Use result for profile')) : null,
             cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: () => setStatsField('path', cleanResult.outputPath) }, L('将结果填入统计路径', 'Use result for stats')) : null,
             cleanResult.outputPath ? h('button', { type: 'button', className: 'rs-btn', onClick: prefillDatasetFromCleanResult }, L('将结果填入数据集登记', 'Use result in dataset registration')) : null,
-            h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = JSON.stringify(cleanResult, null, 2); try { const copied = await copyTextOrDownload(text, 'data-cleaning-result.json', 'application/json;charset=utf-8'); showToast(copied ? L('已复制数据清洗结果 JSON。', 'Data cleaning result JSON copied.') : L('已下载 data-cleaning-result.json。', 'Downloaded data-cleaning-result.json.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 JSON', 'Copy JSON')))) : null);
+            h('button', { type: 'button', className: 'rs-btn', disabled: cleanBusy, title: L('复制当前数据清洗结果的可读 Markdown 摘要', 'Copy a readable Markdown summary of the current data cleaning result'), onClick: copyDataCleaningSummary }, L('复制摘要', 'Copy summary')), h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = JSON.stringify(cleanResult, null, 2); try { const copied = await copyTextOrDownload(text, 'data-cleaning-result.json', 'application/json;charset=utf-8'); showToast(copied ? L('已复制数据清洗结果 JSON。', 'Data cleaning result JSON copied.') : L('已下载 data-cleaning-result.json。', 'Downloaded data-cleaning-result.json.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制 JSON', 'Copy JSON')))) : null);
       const dataView = h(React.Fragment, null,
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
