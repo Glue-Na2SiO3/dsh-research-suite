@@ -1383,6 +1383,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-side-tabs { display:flex; gap:5px; margin-bottom:10px; padding:3px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:10px; background:var(--rs-bg, transparent); }
       .rs-side-tab { flex:1; padding:7px 8px; border:0; border-radius:8px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:11px; cursor:pointer; transition:color .18s ease, background .18s ease, box-shadow .18s ease; }
       .rs-side-tab:hover { color:var(--rs-text, inherit); background:var(--rs-chip, rgba(109,184,255,.07)); }
+      .rs-side-tab:focus-visible { color:var(--rs-text, inherit); background:var(--rs-chip, rgba(109,184,255,.07)); }
       .rs-side-tab[aria-selected="true"] { color:var(--rs-text, inherit); background:var(--rs-chip, rgba(109,184,255,.1)); box-shadow:inset 0 0 0 1px var(--rs-borderStrong, rgba(127,127,127,.35)); }
       .rs-cockpit .rs-note-input { margin-top:8px; min-height:52px; }
       .rs-cockpit .rs-notes-list { max-height:250px; margin-top:11px; }
