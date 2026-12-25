@@ -6451,7 +6451,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'data-profile.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制数据画像 Markdown 摘要。', 'Data profile Markdown summary copied.') : L('已下载 data-profile.md。', 'Downloaded data-profile.md.'));
+          showToast(copied ? L(`已复制数据画像 Markdown 摘要（${rows} 行 × ${profileResult.columns ?? 0} 列）。`, `Copied data profile summary (${rows} rows × ${profileResult.columns ?? 0} columns).`) : L(`已下载数据画像摘要（${rows} 行 × ${profileResult.columns ?? 0} 列）至 data-profile.md。`, `Downloaded data profile summary (${rows} rows × ${profileResult.columns ?? 0} columns) to data-profile.md.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const dataProfileWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('数据画像与质量预览', 'Data profile & quality preview'), 'aria-busy': profileBusy },
@@ -6487,7 +6487,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'data-cleaning-summary.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制数据清洗 Markdown 摘要。', 'Data cleaning Markdown summary copied.') : L('已下载 data-cleaning-summary.md。', 'Downloaded data-cleaning-summary.md.');
+          const message = copied ? L(`已复制数据清洗 Markdown 摘要（${cleanResult.inputRows ?? '—'} 行 → ${cleanResult.outputRows ?? '—'} 行）。`, `Copied data cleaning summary (${cleanResult.inputRows ?? '—'} rows → ${cleanResult.outputRows ?? '—'} rows).`) : L(`已下载数据清洗摘要（${cleanResult.inputRows ?? '—'} 行 → ${cleanResult.outputRows ?? '—'} 行）至 data-cleaning-summary.md。`, `Downloaded data cleaning summary (${cleanResult.inputRows ?? '—'} rows → ${cleanResult.outputRows ?? '—'} rows) to data-cleaning-summary.md.`);
           setCleanNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); setCleanError(message); showToast(message, 'error'); }
       };
