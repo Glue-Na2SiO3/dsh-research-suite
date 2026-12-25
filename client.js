@@ -906,6 +906,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-bibliography-list { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
       .rs-bibliography-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .24s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
       .rs-bibliography-item:hover { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.08)); }
+      .rs-bibliography-item:focus-within { transform:translateX(2px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-bibliography-item:hover, .rs-bibliography-item:focus-within { transform:none; } }
       @media (prefers-reduced-motion:reduce) { .rs-bibliography-item:hover { transform:none; } }
       .rs-query-preview, .rs-saved-queries-panel, .rs-query-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-query-preview { border-left:3px solid var(--rs-accent2, #7be6ce); }
