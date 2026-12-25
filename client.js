@@ -3617,6 +3617,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setNewManuscriptTitle(''); setNewManuscriptVenue('');
         setManuscriptNotice(L(`已创建手稿：${result.manuscript.title}`, `Manuscript created: ${result.manuscript.title}`)); refreshLibrary();
       });
+      const copyManuscriptList = async () => {
+        if (!visibleManuscriptList.length) return;
+        const sortText = manuscriptSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : manuscriptSortMode === 'status' ? L('按稿件状态', 'By status') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('手稿当前视图', 'Manuscripts — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleManuscriptList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleManuscriptList) {
+          lines.push(`## ${item.title || L('未命名手稿', 'Untitled manuscript')}`, `${L('稿件状态', 'Status')}: ${manuscriptStatusLabel(item.status || 'draft')}`, `${L('目标期刊/会议', 'Target venue')}: ${item.venue || '—'}`, `${L('词数', 'Words')}: ${item.wordCount ?? 0}`, `${L('章节数', 'Sections')}: ${item.sectionCount ?? 0}`, `${L('快照数', 'Snapshots')}: ${item.versionCount ?? 0}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'manuscripts-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的手稿摘要。', 'Manuscript summary copied.') : L('已下载当前视图的手稿摘要。', 'Manuscript summary downloaded.');
+          setManuscriptNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setManuscriptNotice(message); showToast(message, 'error'); }
+      };
       const editManuscriptSection = (section) => {
         setManuscriptSectionId(section.id || ''); setManuscriptSectionTitle(section.title || ''); setManuscriptSectionContent(section.content || '');
         setManuscriptError(''); setManuscriptNotice('');
@@ -5844,7 +5860,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field' }, h('span', null, L('新稿件标题 *', 'New manuscript title *')), h('input', { type: 'text', value: newManuscriptTitle, maxLength: 500, placeholder: L('例如：面向可复现科研的文献工作流', 'e.g. A reproducible literature workflow'), onChange: event => setNewManuscriptTitle(event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('目标期刊/会议（可选）', 'Target venue (optional)')), h('input', { type: 'text', value: newManuscriptVenue, maxLength: 500, placeholder: L('期刊或会议名称', 'Journal or conference'), onChange: event => setNewManuscriptVenue(event.target.value) })),
           h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: manuscriptBusy || !newManuscriptTitle.trim(), onClick: createNewManuscript }, manuscriptBusy ? L('处理中…', 'Working…') : L('＋ 新建手稿', '＋ New manuscript'))),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('手稿排序', 'Sort manuscripts')), h('select', { className: `rs-task-input${manuscriptSortMode !== 'default' ? ' is-active' : ''}`, value: manuscriptSortMode, 'aria-label': L('手稿排序', 'Sort manuscripts'), onChange: event => setManuscriptSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'status' }, L('按稿件状态', 'By status'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('手稿排序', 'Sort manuscripts')), h('select', { className: `rs-task-input${manuscriptSortMode !== 'default' ? ' is-active' : ''}`, value: manuscriptSortMode, 'aria-label': L('手稿排序', 'Sort manuscripts'), onChange: event => setManuscriptSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'status' }, L('按稿件状态', 'By status')))), h('button', { type: 'button', className: 'rs-btn', disabled: manuscriptBusy || !visibleManuscriptList.length, title: L('复制当前排序下的手稿列表 Markdown 摘要', 'Copy a Markdown summary of manuscripts in the current sort order'), onClick: copyManuscriptList }, L('复制当前列表', 'Copy current list'))),
         visibleManuscriptList.length ? h('div', { className: 'rs-writing-section-list', 'aria-label': L('选择要编辑的手稿', 'Choose a manuscript to edit') }, ...visibleManuscriptList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: manuscriptBusy, onClick: () => openManuscript(item.id) }, `${item.title} · ${item.wordCount ?? 0} ${L('词', 'words')}`))) : null,
         manuscriptError ? h('div', { className: 'rs-task-message rs-web-error', role: 'alert' }, manuscriptError) : null,
         manuscriptNotice ? h('div', { className: 'rs-task-message rs-task-success', role: 'status' }, manuscriptNotice) : null,
