@@ -5916,6 +5916,23 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('产生文件/工件（每行一个，可选）', 'Artifacts (one per line, optional)')), h('textarea', { rows: 2, value: datasetProvenanceForm.artifacts, maxLength: 20000, onChange: event => setDatasetProvenanceField('artifacts', event.target.value) })),
               h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('备注（可选）', 'Notes (optional)')), h('textarea', { rows: 2, value: datasetProvenanceForm.notes, maxLength: 10000, onChange: event => setDatasetProvenanceField('notes', event.target.value) }))),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !datasetProvenanceForm.description.trim(), onClick: addDatasetProvenanceNow }, L('记录 provenance', 'Record provenance'))))) : h('div', { className: 'rs-module-hint' }, L('选择上方数据集开始编辑或记录 provenance。', 'Choose a dataset above to edit or record provenance.'))) : null;
+      const copyStatsSummaryMarkdown = async () => {
+        if (!statsResult) return;
+        const kind = statsKindLabel(statsResult.kind);
+        const form = statsResult.form || statsForm;
+        const details = statsResult.kind === 'compare'
+          ? [[L('数据文件', 'Data file'), statsResult.path || form.path.trim()], [L('数值列', 'Value column'), form.valueColumn], [L('分组列', 'Group column'), form.groupColumn], [L('检验', 'Test'), form.test]]
+          : statsResult.kind === 'correlate'
+            ? [[L('数据文件', 'Data file'), statsResult.path || form.path.trim()], [L('X 列', 'X column'), form.xColumn], [L('Y 列', 'Y column'), form.yColumn], [L('方法', 'Method'), form.method]]
+            : [[L('设计', 'Design'), form.powerDesign], ['alpha', form.alpha], [L('目标功效', 'Desired power'), form.desiredPower], [L('效应量', 'Effect size'), form.effectSize], ['p1', form.p1], ['p2', form.p2], [L('每组样本量', 'n per group'), form.nPerGroup], [L('组数', 'Groups'), form.kGroups]];
+        const lines = [`# ${L('统计结果摘要', 'Statistical result summary')}`, '', `${L('统计类型', 'Statistical kind')}: ${kind}`, ...details.filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '').map(([label, value]) => `${label}: ${String(value).trim()}`), '', '```json', JSON.stringify(statsResult.result, null, 2), '```'];
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'statistics-summary.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制统计结果 Markdown 摘要。', 'Statistical result Markdown summary copied.') : L('已下载 statistics-summary.md。', 'Downloaded statistics-summary.md.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); showToast(message, 'error'); }
+      };
       const statsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('统计分析工作台', 'Statistical analysis workbench'), 'aria-busy': statsBusy },
         h('h2', null, L('统计分析工作台', 'Statistical analysis workbench')),
         h('p', null, L('对本地数据结构进行组间比较、相关分析或功效/样本量计算；结果来自本地 Python 统计脚本，请结合研究设计解释。', 'Run group comparison, correlation or power/sample-size analysis on local data; results come from the local Python statistics script and must be interpreted with the study design.')),
@@ -5958,7 +5975,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（写入日志用）', 'Project for log')), dataProjectPicker(statsForm.projectId, value => setStatsField('projectId', value))),
             h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: recordBusy, onClick: saveStatsResultToProjectLog }, L('写入项目日志', 'Save to project log')),
             statsResult.kind !== 'power' && (statsResult.path || statsForm.path.trim()) ? h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || chartBusy, onClick: () => openPathInChart(statsResult.path || statsForm.path.trim()) }, L('在图表工作台查看', 'Open in chart workbench')) : null,
-            h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = JSON.stringify(statsResult, null, 2) + '\n'; try { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); const filename = `research-stats-${statsResult.kind}-${stamp}.json`; const copied = await copyTextOrDownload(text, filename, 'application/json;charset=utf-8'); const message = copied ? L('已复制统计结果 JSON。', 'Stats JSON copied.') : L(`已下载 ${filename}。`, `Downloaded ${filename}.`); setDataFormNotice(message); showToast(message); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制统计结果 JSON', 'Copy stats JSON')),
+            h('button', { type: 'button', className: 'rs-btn', disabled: statsBusy, title: L('复制含统计类型、参数与结果的 Markdown 摘要', 'Copy a Markdown summary with statistical kind, parameters and results'), onClick: copyStatsSummaryMarkdown }, L('复制摘要', 'Copy summary')), h('button', { type: 'button', className: 'rs-btn', onClick: async () => { const text = JSON.stringify(statsResult, null, 2) + '\n'; try { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); const filename = `research-stats-${statsResult.kind}-${stamp}.json`; const copied = await copyTextOrDownload(text, filename, 'application/json;charset=utf-8'); const message = copied ? L('已复制统计结果 JSON。', 'Stats JSON copied.') : L(`已下载 ${filename}。`, `Downloaded ${filename}.`); setDataFormNotice(message); showToast(message); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制统计结果 JSON', 'Copy stats JSON')),
             h('button', { type: 'button', className: 'rs-btn', onClick: () => { const stamp = new Date().toISOString().replace(/[:.]/g, '-'); triggerDownload(`research-stats-${statsResult.kind}-${stamp}.json`, JSON.stringify(statsResult, null, 2) + '\n', 'application/json'); } }, L('导出统计结果 JSON', 'Export stats JSON')))) : null);
       const protocolEditorWorkbench = visibleProtocolList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('协议编辑器', 'Protocol editor'), 'aria-busy': dataFormBusy },
         h('h2', null, L('协议编辑器与偏离记录', 'Protocol editor & deviations')),
