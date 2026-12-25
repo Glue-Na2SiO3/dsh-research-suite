@@ -5393,6 +5393,28 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           reviewExportFiles.length ? h('div', { className: 'rs-review-export-list' }, ...reviewExportFiles.map(file => h('div', { key: `review-export-${file.path}`, className: 'rs-writing-check' },
             h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
+      const copyBibliographyView = async () => {
+        if (!visibleBibEntries.length) return;
+        const sortText = bibSortMode === 'key' ? L('Key A–Z', 'Key A–Z') : bibSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : bibSortMode === 'year' ? L('年份从新到旧', 'Newest year first') : L('默认顺序', 'Default order');
+        const lines = [`# ${L('本地书目当前视图', 'Local bibliography — current view')}`, '', `${L('条目数量', 'Entries')}: ${visibleBibEntries.length}${bibNeedle ? ` / ${bibEntries.length}` : ''}`];
+        if (bibNeedle) lines.push(`${L('筛选', 'Filter')}: ${bibQuery.trim()}`);
+        lines.push(`${L('排序', 'Sort')}: ${sortText}`, '');
+        for (const entry of visibleBibEntries) {
+          const fields = entry.fields || {};
+          lines.push(`## ${fields.title || entry.key}`, `${L('引用键', 'Citation key')}: ${entry.key}`, `${L('类型', 'Type')}: ${bibEntryTypeLabel(entry.type)}`);
+          if (fields.author) lines.push(`${L('作者', 'Author')}: ${String(fields.author).slice(0, 1000)}`);
+          if (fields.year) lines.push(`${L('年份', 'Year')}: ${fields.year}`);
+          if (fields.journal || fields.booktitle) lines.push(`${L('来源', 'Venue')}: ${String(fields.journal || fields.booktitle).slice(0, 500)}`);
+          if (fields.doi) lines.push(`${L('DOI', 'DOI')}: ${fields.doi}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'bibliography-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的书目摘要。', 'Bibliography summary copied.') : L('已下载当前视图的书目摘要。', 'Bibliography summary downloaded.');
+          setBibNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setBibError(message); showToast(message, 'error'); }
+      };
       const bibNeedle = bibQuery.trim().toLowerCase();
       const bibFilteredEntries = bibNeedle ? bibEntries.filter(entry => [entry.key, entry.type, bibEntryTypeLabel(entry.type), entry.fields?.title, entry.fields?.author, entry.fields?.year, entry.fields?.doi].join(' ').toLowerCase().includes(bibNeedle)) : bibEntries;
       const visibleBibEntries = [...bibFilteredEntries].sort((a, b) => {
@@ -5413,7 +5435,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy, onClick: refreshBibliography }, L('刷新书目', 'Refresh bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !selectedPaper, onClick: addSelectedPaperToBibliography }, selectedPaper ? L('将当前论文加入书目', 'Add current paper') : L('先选择一篇论文', 'Select a paper first')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: dedupeBibliographyNow }, L('去重书目', 'Deduplicate bibliography')),
-          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: copyBibliographyNow }, L('复制 BibTeX', 'Copy BibTeX')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: copyBibliographyNow }, L('复制 BibTeX', 'Copy BibTeX')), h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !visibleBibEntries.length, title: L('复制当前筛选与排序下的本地书目 Markdown 摘要', 'Copy a Markdown summary of bibliography entries under the current filter and sort'), onClick: copyBibliographyView }, L('复制当前列表', 'Copy current list')),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('bibtex') }, 'BibTeX'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('json') }, 'JSON'),
           h('button', { type: 'button', className: 'rs-btn', disabled: bibBusy || !bibEntries.length, onClick: () => exportBibliographyNow('csljson') }, 'CSL JSON')),
