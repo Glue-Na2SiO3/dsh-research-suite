@@ -373,6 +373,28 @@
   counts through visually hidden status regions when their filters or data
   change, alongside existing evidence, claim, review, task, Idea, library
   and knowledge counts.
+- Added a paper-to-protocol prefill action in the reader. It resets the
+  protocol form with a title derived from the paper, an abstract/summary
+  objective draft, source metadata in notes and draft status; hypothesis,
+  steps, materials, parameters, project/design links remain for the user to
+  fill before creating. User-facing feedback describes the seeded fields.
+- Added dedicated status filtering to protocols, reproductions, experiments,
+  manuscripts and proposals. Each filter has status options with counts,
+  active styling, a conditional clear action, a visible/total module count,
+  hidden live count announcements, filtered-empty states, copy-summary status
+  records and current-filter copy-button labels. New items clear the dedicated
+  status filter through every creation path; experiment CSV/JSON exports,
+  exported count and button enabled state now follow the same visible list.
+- Extended keyboard and ARIA polish: the current-paper action group is labeled;
+  reading notes/annotations tabs support Arrow/Home/End navigation with
+  roving tabIndex and tabpanel linkage; rating stars, task move/bulk/cancel
+  controls, Idea score/project controls, theme palette buttons, dashboard
+  suggestion cards and the library filter reset button mirror their hover
+  color/scale/glow feedback on focus, with reduced-motion fallbacks.
+- More explicit specialized copy feedback: protocol steps state the step
+  count; statistics summaries state the statistical kind; Mermaid citation
+  graphs show reference/citing counts; dataset quality summaries show passed
+  checks over total checks, in both clipboard and download messages.
 
 ## 0.57.0 — 2026-12-23
 
