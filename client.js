@@ -244,8 +244,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-quicknav-shortcuts { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.22)); color:var(--rs-muted, #aab4c0); font-size:9px; }
       .rs-quicknav-shortcuts span { display:inline-flex; align-items:center; gap:4px; }
       .rs-quicknav-shortcuts kbd { padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; }
-      .rs-footer-shortcuts { display:inline-flex; align-items:center; gap:5px; }
-      .rs-footer-shortcuts kbd { padding:1px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; }
+      .rs-footer-shortcuts { display:inline-flex; align-items:center; gap:5px; cursor:help; transition:color .18s ease; }
+      .rs-footer-shortcuts kbd { padding:1px 5px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-accent, #6db8ff); font:inherit; line-height:1.35; transition:transform .18s ease, box-shadow .18s ease; }
+      .rs-footer-shortcuts:hover { color:var(--rs-accent, #6db8ff); }
+      .rs-footer-shortcuts:hover kbd { transform:translateY(-1px); box-shadow:0 0 0 3px var(--rs-chip, rgba(109,184,255,.12)), 0 0 12px var(--rs-glow1, rgba(84,139,255,.24)); }
+      @media (prefers-reduced-motion:reduce) { .rs-footer-shortcuts, .rs-footer-shortcuts kbd { transition:none; } .rs-footer-shortcuts:hover kbd { transform:none; } }
       .rs-shortcut-key { margin-left:5px; padding:1px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.24)); border-radius:4px; background:var(--rs-chip, rgba(109,184,255,.1)); color:var(--rs-muted, #aab4c0); font:inherit; font-size:8px; line-height:1.25; letter-spacing:.02em; white-space:nowrap; }
       @media (max-width:420px) { .rs-shortcut-key { display:none; } }
       .rs-quicknav-search { width:100%; box-sizing:border-box; margin-bottom:10px; padding:8px 10px; border:1px solid var(--rs-border, rgba(127,127,127,.25)); border-radius:9px; background:var(--rs-bg, transparent); color:var(--rs-text, inherit); font:inherit; font-size:11px; outline:none; transition:border-color .18s ease, box-shadow .18s ease, background .18s ease; }
