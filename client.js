@@ -5321,6 +5321,21 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         showToast(L('已将阅读批注预填为知识卡，请核对标题、类型与标签后保存。', 'Reading annotation prefilled as a knowledge card; check the title, type and tags before saving.'));
         window.setTimeout(() => focusQuickWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph')), 180);
       };
+      const sendAnnotationToIdea = annotation => {
+        const quote = String(annotation?.quote || '').trim();
+        if (!quote) { showToast(L('该批注没有可转为 Idea 的内容。', 'This annotation has no content to use as an idea.'), 'error'); return; }
+        const lead = String(annotation.comment || quote).trim();
+        const firstLine = lead.split(/\r?\n/).map(line => line.trim()).find(Boolean) || lead;
+        setEditingIdeaId('');
+        setIdeaTitle(firstLine.slice(0, 500)); setIdeaQuestion([quote, annotation.comment].filter(Boolean).join('\n\n').slice(0, 2000));
+        setIdeaHypothesis(''); setIdeaMethod('');
+        setIdeaEditStatus('seed'); setIdeaEditTags(''); setIdeaProjectId('');
+        setIdeaAdvanced({ motivation: '', alternativeApproach: '', requiredData: '', requiredResources: '', risks: '', competingHypotheses: '' });
+        setIdeaError(''); setIdeaNotice('');
+        setView('projects');
+        showToast(L('已将阅读批注预填为 Idea 候选，请补充假设、方法与评分后保存。', 'Reading annotation prefilled as an idea candidate; add a hypothesis, method and score before saving.'));
+        window.setTimeout(() => focusQuickWorkbench(L('Idea 候选看板', 'Idea candidates')), 180);
+      };
       const sendAnnotationToEvidence = annotation => {
         const quote = String(annotation?.quote || '').trim();
         if (!quote) { showToast(L('该批注没有可转为证据的引句。', 'This annotation has no quote to use as evidence.'), 'error'); return; }
@@ -5341,6 +5356,7 @@ h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && ann
  h('div', { className: 'rs-note-actions', role: 'group', 'aria-label': L('阅读操作', 'Reading actions') },
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为证据，跳到科研记录区确认后保存', 'Prefill this annotation quote as evidence and jump to the research records area'), onClick: () => sendAnnotationToEvidence(annotation) }, L('转为证据', 'To evidence')),
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为知识卡，跳到知识工作台确认后保存', 'Prefill this annotation quote as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendAnnotationToKnowledge(annotation) }, L('转为知识卡', 'To knowledge card')),
+ h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注预填为 Idea 候选，跳到 Idea 看板确认后保存', 'Prefill this annotation as an idea candidate and jump to the Idea board to confirm'), onClick: () => sendAnnotationToIdea(annotation) }, L('转为 Idea', 'To idea')),
 h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('复制这条批注引句；剪贴板不可用时下载 annotation-quote.txt', 'Copy this annotation quote; download annotation-quote.txt when the clipboard is unavailable'), onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote'))),
 h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
