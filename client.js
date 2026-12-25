@@ -5227,6 +5227,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为知识卡，跳到知识工作台确认后保存', 'Prefill this reading note as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendNoteToKnowledge(note) }, L('转为知识卡', 'To knowledge card')),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
+      const sendAnnotationToKnowledge = annotation => {
+        const quote = String(annotation?.quote || '').trim();
+        if (!quote) { showToast(L('该批注没有可转为知识卡的内容。', 'This annotation has no content to use for a knowledge card.'), 'error'); return; }
+        const baseTitle = String(selectedPaper?.title || '').trim().slice(0, 420);
+        setKnowledgeEditingId(''); setKnowledgeFormOpen(true);
+        setKnowledgeForm({ title: baseTitle ? `${baseTitle} · ${L('阅读批注', 'Reading annotation')}` : L('阅读批注', 'Reading annotation'), type: 'note', summary: String(annotation.comment || quote).slice(0, 500), body: [quote, annotation.comment].filter(Boolean).join('\n\n'), question: '', answer: '', sourceQuote: quote, paperId: selectedPaper?.id || '', tags: '' });
+        setKnowledgeError(''); setKnowledgeNotice('');
+        setView('projects');
+        showToast(L('已将阅读批注预填为知识卡，请核对标题、类型与标签后保存。', 'Reading annotation prefilled as a knowledge card; check the title, type and tags before saving.'));
+        window.setTimeout(() => focusQuickWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph')), 180);
+      };
       const sendAnnotationToEvidence = annotation => {
         const quote = String(annotation?.quote || '').trim();
         if (!quote) { showToast(L('该批注没有可转为证据的引句。', 'This annotation has no quote to use as evidence.'), 'error'); return; }
@@ -5245,6 +5256,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             annotation.comment ? h('div', { className: 'rs-note-comment' }, annotation.comment) : null,
 h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为证据，跳到科研记录区确认后保存', 'Prefill this annotation quote as evidence and jump to the research records area'), onClick: () => sendAnnotationToEvidence(annotation) }, L('转为证据', 'To evidence')),
+ h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为知识卡，跳到知识工作台确认后保存', 'Prefill this annotation quote as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendAnnotationToKnowledge(annotation) }, L('转为知识卡', 'To knowledge card')),
 h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', onClick: async () => { const text = String(annotation.quote || '').trim(); if (!text) { showToast(L('该批注没有可复制的引句。', 'This annotation has no quote to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'annotation-quote.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制批注引句。', 'Annotation quote copied.') : L('已下载 annotation-quote.txt。', 'Downloaded annotation-quote.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制引句', 'Copy quote')),
 h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除批注', 'Delete annotation'), title: L('删除批注', 'Delete annotation'), onClick: () => removeLibraryAnnotation(annotation.id) }, '×'));
         })
