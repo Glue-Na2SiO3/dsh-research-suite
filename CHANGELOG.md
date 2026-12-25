@@ -184,6 +184,25 @@
 - Empty states across datasets, protocols, reproduction, designs, experiments,
   proposals, logs, claims, evidence, reports, submissions and tasks now point to
   their in-app forms first while retaining conversation-tool entry points.
+- Knowledge workbench gained one-click reset for query/type/sort and a
+  "Copy current view" Markdown summary that follows the active filters, ordering,
+  localized types and card fields; the current list is bounded and downloadable
+  when clipboard access is unavailable.
+- Submission workflow gained localized checklist statuses, sortable records by
+  deadline or workflow status, and a current-sorted-view Markdown summary with
+  venue, status, deadline, reporting guideline and update time. Submission
+  cards now retain their status-colored left border on hover.
+- Broadened localization across project/task/Idea labels, quick navigation,
+  evidence relation/strength, report kinds, proposal types/statuses, manuscript
+  statuses, claims, logs, data workflow statuses and submission records. Raw
+  enum values still drive filters, CSS classes, storage and backend updates.
+- Added type/status accent feedback to knowledge cards, evidence relations,
+  claim cards, report list cards, manuscripts, submissions and proposals; hover
+  rules now preserve each item's accent color instead of falling back to the
+  generic entity border.
+- Literature library search now debounces non-empty queries by 200ms, cancels
+  obsolete timers on cleanup and ignores stale responses while retaining loading
+  and selection handling.
 
 ## 0.57.0 — 2026-12-23
 
