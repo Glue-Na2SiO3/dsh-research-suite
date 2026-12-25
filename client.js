@@ -6491,7 +6491,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-section-list' }, h('span', { className: 'rs-pane-kicker' }, knowledgeListLoading ? L('正在加载知识卡片…', 'Loading knowledge cards…') : visibleKnowledgeList ? `${visibleKnowledgeList.length} ${L('张卡片', 'cards')}` : L('尚未加载', 'not loaded'))),
         h('details', { className: 'rs-writing-checks' },
           h('summary', null, knowledgeEditingId ? L('编辑知识卡片', 'Edit knowledge card') : L('新增知识卡片', 'Add knowledge card')),
-          h('div', { className: 'rs-writing-form-grid' },
+          h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); addKnowledgeCard(); } } },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片标题 *', 'Card title *')), h('input', { type: 'text', value: knowledgeForm.title, maxLength: 500, onChange: event => setKnowledgeField('title', event.target.value) })),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('卡片类型', 'Card type')), h('select', { value: knowledgeForm.type, onChange: event => setKnowledgeField('type', event.target.value) }, ...knowledgeTypeOptions.map(type => h('option', { key: type, value: type }, knowledgeTypeLabel(type))))),
             h('label', { className: 'rs-writing-field' }, h('span', null, L('摘要', 'Summary')), h('textarea', { rows: 2, value: knowledgeForm.summary, maxLength: 5000, onChange: event => setKnowledgeField('summary', event.target.value) })),
