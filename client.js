@@ -3309,6 +3309,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const datasetColumnKindLabel = value => datasetColumnKindLabels[value] || value;
       const figureTypeLabels = { bar: L('柱状图', 'Bar'), line: L('折线图', 'Line'), scatter: L('散点图', 'Scatter'), box: L('箱线图', 'Box'), hist: L('直方图', 'Histogram'), heatmap: L('热图', 'Heatmap'), roc: L('ROC 曲线', 'ROC curve'), pr: L('PR 曲线', 'PR curve'), confusion: L('混淆矩阵', 'Confusion matrix') };
       const figureTypeLabel = value => figureTypeLabels[value] || value || '';
+      const chartThemeLabels = { colorblind: L('色觉友好', 'Colorblind-safe'), ocean: L('海洋', 'Ocean'), warm: L('暖色', 'Warm'), forest: L('森林', 'Forest') };
+      const chartThemeLabel = value => chartThemeLabels[value] || value;
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5267,7 +5269,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('div', { className: 'rs-chart-grid' },
             h('label', { className: 'rs-chart-field' }, h('span', null, L('图型', 'Chart type')), h('select', { value: chartType, onChange: event => setChartType(event.target.value) }, ...[['bar', 'bar'], ['line', 'line'], ['scatter', 'scatter'], ['box', 'box'], ['hist', 'hist'], ['heatmap', 'heatmap'], ['roc', 'ROC'], ['pr', 'PR'], ['confusion', 'confusion']].map(item => h('option', { key: item[0], value: item[0] }, figureTypeLabel(item[0]))))),
             ...chartControls,
-            h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+            h('label', { className: 'rs-chart-field' }, h('span', null, L('主题', 'Theme')), h('select', { value: chartTheme, onChange: event => setChartTheme(event.target.value) }, ...[['colorblind', 'colorblind'], ['ocean', 'ocean'], ['warm', 'warm'], ['forest', 'forest']].map(item => h('option', { key: item[0], value: item[0] }, chartThemeLabel(item[0]))))),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartTrendline, onChange: event => setChartTrendline(event.target.checked) }), L('散点图显示线性趋势线', 'Linear trendline for scatter plot')),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartFormats.includes('png'), onChange: () => setChartFormats(prev => prev.includes('png') ? prev.filter(item => item !== 'png') : [...prev, 'png']) }), 'PNG'),
             h('label', { className: 'rs-discover-option' }, h('input', { type: 'checkbox', checked: chartFormats.includes('svg'), onChange: () => setChartFormats(prev => prev.includes('svg') ? prev.filter(item => item !== 'svg') : [...prev, 'svg']) }), 'SVG'),
