@@ -3326,6 +3326,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const chartThemeLabel = value => chartThemeLabels[value] || value;
       const citationStyleLabels = { apa: 'APA', ieee: 'IEEE', gbt7714: 'GB/T 7714', mla: 'MLA', chicago: 'Chicago' };
       const citationStyleLabel = value => citationStyleLabels[value] || value;
+      const bibEntryTypeLabels = { article: L('期刊文章', 'Journal article'), inproceedings: L('会议论文', 'Conference paper'), book: L('图书', 'Book'), incollection: L('书籍章节', 'Book chapter'), phdthesis: L('博士论文', 'PhD thesis'), mastersthesis: L('硕士论文', 'Master thesis'), techreport: L('技术报告', 'Technical report'), preprint: L('预印本', 'Preprint'), misc: L('其他', 'Misc') };
+      const bibEntryTypeLabel = value => bibEntryTypeLabels[String(value || 'misc').toLowerCase()] || value || 'misc';
       const orderedReviewList = [...reviewList].sort((a, b) => {
         if (reviewSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
         if (reviewSortMode === 'status') return ((a.status === 'completed' ? 2 : 1) - (b.status === 'completed' ? 2 : 1)) || String(a.title || '').localeCompare(String(b.title || ''));
@@ -5406,7 +5408,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-checks rs-bibliography-panel' },
           h('strong', null, `${L('书目条目', 'Bibliography entries')}: ${bibEntries.length}`),
           bibEntries.length ? h('div', { className: 'rs-bibliography-list' }, ...bibEntries.map(entry => h('div', { key: `bib-${entry.key}`, className: 'rs-writing-check rs-bibliography-item' },
-            h('span', null, `${entry.key} · ${entry.type || 'misc'} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
+            h('span', null, `${entry.key} · ${bibEntryTypeLabel(entry.type)} · ${entry.fields?.title || ''}${entry.fields?.year ? ` · ${entry.fields.year}` : ''}${entry.fields?.doi ? ` · ${entry.fields.doi}` : ''}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: bibBusy, onClick: () => removeBibliographyEntry(entry.key) }, L('移除', 'Remove'))))) : h('div', { className: 'rs-module-hint' }, L('书目库为空。可从当前阅读论文加入，或导入 BibTeX / JSON。', 'Bibliography is empty. Add the current paper or import BibTeX / JSON.'))),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('导入 BibTeX 或 JSON', 'Import BibTeX or JSON')), h('textarea', { rows: 5, value: bibImportText, onChange: event => setBibImportText(event.target.value), placeholder: '@article{...}\n或 JSON 数组' })),
