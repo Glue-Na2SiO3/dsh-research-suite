@@ -3663,10 +3663,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         [libStats?.annotations ?? 0, L('批注', 'Annotations')],
       ];
       const statsView = h('div', { className: 'rs-lib-stats' }, ...statItems.map((item, index) => h('span', { className: 'rs-lib-stat', key: index }, h('b', null, String(item[0])), item[1])));
+      const libNeedle = libQuery.trim().toLowerCase();
+      const highlightLibraryMatch = text => {
+        const raw = String(text || '');
+        if (!libNeedle) return raw;
+        const lower = raw.toLowerCase();
+        const parts = [];
+        let start = 0, index = lower.indexOf(libNeedle);
+        while (index >= 0) {
+          if (index > start) parts.push(raw.slice(start, index));
+          parts.push(h('mark', { key: `lib-hit-${index}`, className: 'rs-note-hit' }, raw.slice(index, index + libNeedle.length)));
+          start = index + libNeedle.length;
+          index = lower.indexOf(libNeedle, start);
+        }
+        if (start < raw.length) parts.push(raw.slice(start));
+        return parts.length ? parts : raw;
+      };
       const sortedPapers = libSortMode === 'year-desc' ? [...papers].sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''))) : libSortMode === 'title' ? [...papers].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))) : papers;
       const paperItems = sortedPapers.map(paper => h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id) },
-        h('div', { className: 'rs-lib-item-title' }, paper.title),
-        h('div', { className: 'rs-lib-item-meta' }, `${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`),
+        h('div', { className: 'rs-lib-item-title' }, highlightLibraryMatch(paper.title)),
+        h('div', { className: 'rs-lib-item-meta' }, highlightLibraryMatch(`${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`)),
         h('div', { className: 'rs-badge-row' },
           h('span', { className: 'rs-mini-badge' }, statusLabel[paper.status] || paper.status),
           paper.notes ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `✎ ${paper.notes}`) : null,
