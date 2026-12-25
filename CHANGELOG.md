@@ -223,6 +223,29 @@
   review statuses (active/completed), matched localized labels in the global
   research-record filter, removed the nonexistent report status from quick
   navigation, and indexed report Markdown paths for quick search.
+- Added a Ctrl/Cmd+Enter quick-save system across research workbenches: idea
+  capture, new project/manuscript/proposal/submission/report/protocol/design/
+  experiment/reproduction/dataset forms, systematic reviews and screening/
+  evidence-matrix/risk-of-bias forms, knowledge cards, logs/claims/evidence,
+  provenance events, and edits for projects, datasets, protocols, designs,
+  experiments, reproductions and manuscript metadata. Handlers respect IME
+  composition and leave unrelated buttons, checkboxes and exports unchanged.
+- Added a themed keycap hint in the footer advertising Ctrl/Cmd+Enter, with
+  color/transform/glow hover feedback and a prefers-reduced-motion fallback.
+  Systematic review chips now use status-colored left borders; title sorting
+  was added to tasks, ideas and submissions, plus review sorting by recent/
+  title/status and status filtering with accurate empty-state messaging, a
+  role=status visible/total count, and one-click reset of review filters/sort.
+- Expanded localized display coverage for review screening decisions and bias
+  judgements, dataset provenance stages, column kinds and readable dtypes
+  (raw dtype retained), auto-generated dictionary descriptions, chart types
+  and themes, knowledge-graph edge kinds, citation styles and submission
+  status update notices. Unknown values fall back to their raw representation.
+- Unified activity-history Markdown exports with the UI: localized heading,
+  localized event kinds, resolved view/task/idea details; JSON exports keep
+  raw kinds/details. Also added Escape-to-clear plus active feedback for the
+  global record filter, and relaxed the aria-atomic test from exact count 2 to
+  a robust lower bound of 2 when the review count live region was added.
 
 ## 0.57.0 — 2026-12-23
 
