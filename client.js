@@ -1294,6 +1294,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-lib-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:600px; overflow:auto; padding-right:2px; }
       .rs-lib-item { width:100%; text-align:left; border:1px solid transparent; border-radius:11px; padding:10px; background:transparent; color:var(--rs-text, inherit); font:inherit; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
       .rs-lib-item:hover { background:var(--rs-surface2, rgba(127,127,127,.1)); border-color:var(--rs-border, rgba(127,127,127,.22)); transform:translateX(2px); box-shadow:0 6px 18px var(--rs-glow1, rgba(84,139,255,.08)); }
+      .rs-lib-item:focus-visible { outline:none; background:var(--rs-surface2, rgba(127,127,127,.1)); border-color:var(--rs-accent, #6db8ff); transform:translateX(2px); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.14)), 0 6px 18px var(--rs-glow1, rgba(84,139,255,.08)); }
+      @media (prefers-reduced-motion:reduce) { .rs-lib-item:focus-visible { transform:none; } }
       .rs-lib-item[aria-current="true"] { border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); box-shadow:inset 3px 0 0 var(--rs-accent, #6db8ff), 0 6px 20px var(--rs-glow1, rgba(84,139,255,.1)); animation:rs-lib-current-glow 4.8s ease-in-out infinite; }
       .rs-lib-item-title { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; font-weight:600; line-height:1.45; }
       .rs-lib-item-meta { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:10px; line-height:1.5; }
