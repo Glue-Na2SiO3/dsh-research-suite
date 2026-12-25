@@ -5756,7 +5756,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('新建研究设计', 'New study design')),
             h('p', null, L('填写研究问题、设计类型、主结局与分析计划。', 'Capture the question, design type, primary outcome and analysis plan.')),
-            h('div', { className: 'rs-writing-form-grid' },
+            h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); createDesignFromForm(); } } },
               h('label', { className: 'rs-writing-field' }, h('span', null, L('研究设计标题 *', 'Design title *')), h('input', { type: 'text', value: designForm.title, maxLength: 500, placeholder: L('例如：校准对预测偏差的影响', 'e.g. Effect of calibration on prediction bias'), onChange: event => setDesignField('title', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目', 'Linked project')), h('select', { value: designForm.projectId, onChange: event => setDesignField('projectId', event.target.value) }, h('option', { value: '' }, L('不关联', 'None')), ...projectList.map(item => h('option', { key: item.id, value: item.id }, item.title || item.id)))),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('研究问题', 'Question')), h('textarea', { rows: 2, value: designForm.question, maxLength: 5000, onChange: event => setDesignField('question', event.target.value) })),
