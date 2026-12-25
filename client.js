@@ -4606,6 +4606,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReproductionForm(prev => ({ ...prev, title: '', codeUrl: '', dataUrl: '', notes: '', reportedMetrics: '', environment: '', seeds: '' }));
         setDataFormNotice(L(`已创建复现项目：${result.reproduction?.title || title}（${result.dir || ''}）`, `Reproduction project created: ${result.reproduction?.title || title} (${result.dir || ''})`)); refreshLibrary();
       });
+      const copyReproductionList = async () => {
+        if (!visibleReproList.length) return;
+        const sortText = reproSortMode === 'status' ? L('按复现状态', 'By reproduction status') : reproSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('最近更新', 'Recently updated');
+        const lines = [`# ${L('复现实验当前视图', 'Reproductions — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleReproList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleReproList) {
+          lines.push(`## ${item.title || L('未命名复现项目', 'Untitled reproduction')}`, `${L('状态', 'Status')}: ${progressStatusLabel(item.status || 'planning')}`, `${L('运行次数', 'Runs')}: ${item.runCount ?? 0}`, `${L('对照次数', 'Comparisons')}: ${item.comparisonCount ?? 0}`);
+          if (item.lastVerdict) lines.push(`${L('最近判定', 'Last verdict')}: ${item.lastVerdict}`);
+          if (item.paperTitle) lines.push(`${L('来源论文', 'Source paper')}: ${item.paperTitle}`);
+          if (item.codeUrl) lines.push(`${L('代码仓库', 'Code repository')}: ${item.codeUrl}`);
+          if (item.dataUrl) lines.push(`${L('数据/模型', 'Data/model')}: ${item.dataUrl}`);
+          if (item.notes) lines.push(`${L('备注', 'Notes')}: ${String(item.notes).slice(0, 1500)}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'reproductions-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的复现实验摘要。', 'Reproduction summary copied.') : L('已下载当前视图的复现实验摘要。', 'Reproduction summary downloaded.');
+          setDataFormNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setDataFormNotice(message); showToast(message, 'error'); }
+      };
       const openReproductionEditor = (item) => runDataFormTask(async () => {
         const project = await callBridge('data.reproductionGet', { reproId: item.id });
         loadReproductionIntoEdit(project);
@@ -5867,7 +5888,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('环境信息 JSON（可选）', 'Environment JSON (optional)')), h('textarea', { rows: 2, value: reproductionForm.environment, maxLength: 10000, placeholder: '{"python":"3.12","gpu":"RTX 4090"}', onChange: event => setReproductionField('environment', event.target.value) })),
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('随机种子（每行一个）', 'Seeds (one per line)')), h('textarea', { rows: 2, value: reproductionForm.seeds, maxLength: 5000, placeholder: '42\n2025', onChange: event => setReproductionField('seeds', event.target.value) }))),
         h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: dataFormBusy || !reproductionForm.title.trim(), onClick: createReproductionFromForm }, L('创建复现项目', 'Create reproduction project'))),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('复现排序', 'Sort reproductions')), h('select', { className: `rs-task-input${reproSortMode !== 'default' ? ' is-active' : ''}`, value: reproSortMode, 'aria-label': L('复现排序', 'Sort reproductions'), onChange: event => setReproSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按复现状态', 'By reproduction status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('复现排序', 'Sort reproductions')), h('select', { className: `rs-task-input${reproSortMode !== 'default' ? ' is-active' : ''}`, value: reproSortMode, 'aria-label': L('复现排序', 'Sort reproductions'), onChange: event => setReproSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近更新', 'Recently updated')), h('option', { value: 'status' }, L('按复现状态', 'By reproduction status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !visibleReproList.length, title: L('复制当前排序下的复现实验 Markdown 摘要', 'Copy a Markdown summary of reproductions in the current sort order'), onClick: copyReproductionList }, L('复制当前列表', 'Copy current list'))),
         visibleReproList.length ? h('div', { className: 'rs-writing-section-list' }, ...visibleReproList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: dataFormBusy, onClick: () => openReproductionEditor(item) }, `${item.title} · ${progressStatusLabel(item.status || 'planning')}`))) : null,
         reproductionEditId ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
