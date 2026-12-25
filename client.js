@@ -5391,7 +5391,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => exportReviewNow('json') }, L('导出 JSON', 'Export JSON')),
             h('button', { type: 'button', className: 'rs-btn', disabled: reviewBusy, onClick: () => refreshReviewExports() }, L('刷新导出文件', 'Refresh exports'))),
           reviewExportFiles.length ? h('div', { className: 'rs-review-export-list' }, ...reviewExportFiles.map(file => h('div', { key: `review-export-${file.path}`, className: 'rs-writing-check' },
-            h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} bytes · ${String(file.updatedAt || '').slice(0, 10)}`),
+            h('span', null, `${file.name || file.path} · ${file.format || ''} · ${file.bytes ?? 0} ${L('字节', 'bytes')} · ${String(file.updatedAt || '').slice(0, 10)}`),
             h('button', { type: 'button', className: 'rs-chip-btn', disabled: reviewBusy, onClick: () => downloadReviewExportFile(file) }, L('下载', 'Download'))))) : h('div', { className: 'rs-module-hint' }, L('还没有导出文件。点击上方格式按钮生成。', 'No exported files yet. Use a format button above.'))) : null);
       const copyBibliographyView = async () => {
         if (!visibleBibEntries.length) return;
@@ -6071,7 +6071,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
             ...reproductionComparisons.slice(-10).map(comparison => h('div', { className: 'rs-writing-check', key: comparison.id }, `${comparison.verdict || 'done'} · matched ${comparison.matched ?? 0} · comparable ${comparison.comparable ?? 0} · tolerance ${comparison.tolerancePct ?? 0}%`))) : null,
           reproductionPackage ? h('div', { className: 'rs-writing-checks' },
             h('strong', null, L('复现包', 'Reproduction package')),
-            h('div', { className: 'rs-writing-check' }, `${reproductionPackage.zipFile || ''} · ${reproductionPackage.entries ?? 0} ${L('项', 'files')} · ${reproductionPackage.bytes ?? 0} bytes · ${L('省略', 'omitted')} ${(reproductionPackage.omitted || []).length}`),
+            h('div', { className: 'rs-writing-check' }, `${reproductionPackage.zipFile || ''} · ${reproductionPackage.entries ?? 0} ${L('项', 'files')} · ${reproductionPackage.bytes ?? 0} ${L('字节', 'bytes')} · ${L('省略', 'omitted')} ${(reproductionPackage.omitted || []).length}`),
             h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn', disabled: dataFormBusy || !reproductionPackage.zipFile, onClick: downloadReproductionPackage }, L('下载复现 ZIP', 'Download reproduction ZIP'))),
             ...(reproductionPackage.omitted || []).slice(0, 20).map((item, index) => h('div', { className: 'rs-writing-check', key: `repro-omitted-${index}` }, `${item.path || ''} · ${item.reason || ''}`))) : null) : null);
       const designEditorWorkbench = visibleDesignList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('研究设计与预注册', 'Study design & preregistration'), 'aria-busy': dataFormBusy },
