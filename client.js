@@ -4321,6 +4321,22 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProposalForm(prev => ({ ...prev, title: '', funder: '', deadline: '', summary: '' }));
         setWritingAuxNotice(L(`已创建申报书：${result.proposal.title}（默认章节 ${result.proposal.sections?.length || 0} 节）`, `Proposal created: ${result.proposal.title} (${result.proposal.sections?.length || 0} default sections)`)); refreshLibrary();
       });
+      const copyProposalList = async () => {
+        if (!visibleProposalList.length) return;
+        const sortText = proposalSortMode === 'deadline' ? L('截止日期近到远', 'Due soonest') : proposalSortMode === 'status' ? L('按申报状态', 'By status') : proposalSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('默认顺序', 'Default order');
+        const lines = [`# ${L('申报书当前视图', 'Proposals — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleProposalList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleProposalList) {
+          lines.push(`## ${item.title || L('未命名申报书', 'Untitled proposal')}`, `${L('申报类型', 'Proposal type')}: ${proposalTypeLabel(item.type || 'grant')}`, `${L('状态', 'Status')}: ${proposalStatusLabel(item.status || 'draft')}`, `${L('资助方', 'Funder')}: ${item.funder || '—'}`, `${L('截止日期', 'Deadline')}: ${item.deadline || '—'}`, `${L('章节数', 'Sections')}: ${item.sectionCount ?? 0}`, `${L('词数', 'Words')}: ${item.wordCount ?? 0}`);
+          if (item.updatedAt) lines.push(`${L('更新时间', 'Updated')}: ${item.updatedAt}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'proposals-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的申报书摘要。', 'Proposal summary copied.') : L('已下载当前视图的申报书摘要。', 'Proposal summary downloaded.');
+          setWritingAuxNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
+      };
       const openReportDetail = (reportId) => runWritingAuxTask(async () => {
         const result = await callBridge('writing.reportGet', { reportId });
         setReportDetail(result);
@@ -6717,7 +6733,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const proposalEditorWorkbench = visibleProposalList.length ? h('section', { className: 'rs-writing-workbench', 'aria-label': L('申报书编辑器', 'Proposal editor'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('申报书编辑器', 'Proposal editor')),
         h('p', null, L('选择申报书后编辑元数据、逐章写作、运行预检并导出 Markdown/DOCX；所有修改写回本地工作区。', 'Choose a proposal to edit metadata, write sections, preflight and export Markdown/DOCX; all changes persist locally.')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('申报书排序', 'Sort proposals')), h('select', { className: `rs-task-input${proposalSortMode !== 'default' ? ' is-active' : ''}`, value: proposalSortMode, 'aria-label': L('申报书排序', 'Sort proposals'), onChange: event => setProposalSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按申报状态', 'By status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('申报书排序', 'Sort proposals')), h('select', { className: `rs-task-input${proposalSortMode !== 'default' ? ' is-active' : ''}`, value: proposalSortMode, 'aria-label': L('申报书排序', 'Sort proposals'), onChange: event => setProposalSortMode(event.target.value) }, h('option', { value: 'default' }, L('默认顺序', 'Default order')), h('option', { value: 'deadline' }, L('截止日期近到远', 'Due soonest')), h('option', { value: 'status' }, L('按申报状态', 'By status')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')))), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy || !visibleProposalList.length, title: L('复制当前排序下的申报书列表 Markdown 摘要', 'Copy a Markdown summary of proposals in the current sort order'), onClick: copyProposalList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-section-list' }, ...visibleProposalList.map(item => h('button', { type: 'button', key: item.id, className: 'rs-chip-btn', disabled: writingAuxBusy, onClick: () => openProposalDetail(item.id) }, `${item.title} · ${proposalStatusLabel(item.status || 'draft')}`))),
         proposalDetail ? h(React.Fragment, null,
           h('div', { className: 'rs-writing-form-grid' },
