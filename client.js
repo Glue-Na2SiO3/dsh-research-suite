@@ -4422,6 +4422,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReportForm(prev => ({ ...prev, title: '', highlights: '', nextSteps: '', notes: '' }));
         setWritingAuxNotice(L(`已生成报告：${result.markdownFile}`, `Report generated: ${result.markdownFile}`)); refreshLibrary();
       });
+      const copyReportList = async () => {
+        if (!visibleReportList.length) return;
+        const sortText = reportSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : reportSortMode === 'kind' ? L('按报告类型', 'By report kind') : L('最近创建', 'Recently created');
+        const lines = [`# ${L('报告当前视图', 'Reports — current view')}`, '', `${L('记录数量', 'Records')}: ${visibleReportList.length}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        for (const item of visibleReportList) {
+          lines.push(`## ${item.title || L('未命名报告', 'Untitled report')}`, `${L('报告类型', 'Report kind')}: ${reportKindLabel(item.kind || 'report')}`);
+          if (item.periodLabel) lines.push(`${L('周期', 'Period')}: ${item.periodLabel}`);
+          if (item.createdAt) lines.push(`${L('创建时间', 'Created')}: ${item.createdAt}`);
+          if (item.markdownFile) lines.push(`${L('Markdown 文件', 'Markdown file')}: ${item.markdownFile}`);
+          lines.push('');
+        }
+        const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
+        try {
+          const copied = await copyTextOrDownload(text, 'reports-view.md', 'text/markdown;charset=utf-8');
+          const message = copied ? L('已复制当前视图的报告摘要。', 'Report summary copied.') : L('已下载当前视图的报告摘要。', 'Report summary downloaded.');
+          setWritingAuxNotice(message); showToast(message);
+        } catch (error) { const message = error?.message || String(error); setWritingAuxNotice(message); showToast(message, 'error'); }
+      };
       const openProtocolEditor = (protocol) => {
         setProtocolEditId(protocol.id || '');
         setProtocolEdit({ title: protocol.title || '', status: protocol.status || 'draft', objective: protocol.objective || '', hypothesis: protocol.hypothesis || '', materials: (protocol.materials || []).join('\n'), steps: (protocol.steps || []).join('\n'), designId: protocol.designId || '', parameters: protocol.parameters && Object.keys(protocol.parameters).length ? JSON.stringify(protocol.parameters, null, 2) : '', notes: protocol.notes || '' });
@@ -6769,7 +6787,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const reportQuickWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('报告快速生成', 'Quick report generation'), 'aria-busy': writingAuxBusy },
         h('h2', null, L('从本地记录生成报告', 'Generate report from local records')),
         h('p', null, L('周报/组会/海报/幻灯片/答辩提纲从当前工作区真实项目、日志、实验、复现、手稿汇总生成 Markdown；可填写 highlights、下一步和备注。', 'Weekly/group/poster/slides/defense Markdown is generated from real workspace projects, logs, experiments, reproductions and manuscripts; add highlights, next steps and notes.')),
-        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('报告排序', 'Sort reports')), h('select', { className: `rs-task-input${reportSortMode !== 'default' ? ' is-active' : ''}`, value: reportSortMode, 'aria-label': L('报告排序', 'Sort reports'), onChange: event => setReportSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近创建', 'Recently created')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'kind' }, L('按报告类型', 'By report kind'))))),
+        h('div', { className: 'rs-writing-actions' }, h('label', { className: 'rs-writing-field' }, h('span', null, L('报告排序', 'Sort reports')), h('select', { className: `rs-task-input${reportSortMode !== 'default' ? ' is-active' : ''}`, value: reportSortMode, 'aria-label': L('报告排序', 'Sort reports'), onChange: event => setReportSortMode(event.target.value) }, h('option', { value: 'default' }, L('最近创建', 'Recently created')), h('option', { value: 'title' }, L('标题 A–Z', 'Title A–Z')), h('option', { value: 'kind' }, L('按报告类型', 'By report kind')))), h('button', { type: 'button', className: 'rs-btn', disabled: writingAuxBusy || !visibleReportList.length, title: L('复制当前排序下的报告列表 Markdown 摘要', 'Copy a Markdown summary of reports in the current sort order'), onClick: copyReportList }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field' }, h('span', null, L('报告类型', 'Report kind')), h('select', { value: reportForm.kind, onChange: event => setReportField('kind', event.target.value) }, ...reportKindOptions.map(kind => h('option', { key: kind, value: kind }, reportKindLabel(kind))))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('标题（可选）', 'Title (optional)')), h('input', { type: 'text', value: reportForm.title, maxLength: 500, placeholder: L('自定义标题或留空自动生成', 'Custom title or leave empty'), onChange: event => setReportField('title', event.target.value) })),
