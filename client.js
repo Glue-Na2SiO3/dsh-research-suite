@@ -5223,7 +5223,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const notesView = selectedPaper && selectedPaper.notes && selectedPaper.notes.length
         ? selectedPaper.notes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
           h('div', { className: 'rs-note-quote' }, note.text),
-          h('span', { className: 'rs-note-time' }, `${note.kind || 'note'} · ${formatNoteTime(note.createdAt)}`),
+          h('span', { className: 'rs-note-time' }, `${!note.kind || note.kind === 'note' ? L('笔记', 'note') : note.kind} · ${formatNoteTime(note.createdAt)}`),
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条阅读笔记预填为知识卡，跳到知识工作台确认后保存', 'Prefill this reading note as a knowledge card and jump to the knowledge workbench to confirm'), onClick: () => sendNoteToKnowledge(note) }, L('转为知识卡', 'To knowledge card')),
           h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删除笔记', 'Delete note'), title: L('删除笔记', 'Delete note'), onClick: () => removeLibraryNote(note.id) }, '×')))
         : h('div', { className: 'rs-cockpit-empty' }, L('还没有阅读笔记。', 'No reading notes yet.'));
