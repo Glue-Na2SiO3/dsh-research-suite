@@ -659,6 +659,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (prefers-reduced-motion:reduce) { .rs-note-item:hover, .rs-note-item:focus-within { transform:none; } }
       .rs-note-quote { font-size:11px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
       .rs-note-comment { margin-top:4px; padding-top:4px; border-top:1px dashed var(--rs-border, rgba(127,127,127,.2)); color:var(--rs-muted, #aab4c0); font-size:11px; line-height:1.55; white-space:pre-wrap; }
+      .rs-note-hit { color:inherit; padding:0 2px; border-radius:3px; background:var(--rs-chip, rgba(109,184,255,.2)); box-shadow:inset 0 -1px 0 var(--rs-accent, #6db8ff); }
       .rs-note-time { display:block; margin-top:4px; color:var(--rs-muted, #aab4c0); font-size:9px; opacity:.76; }
       .rs-note-delete { position:absolute; top:6px; right:6px; width:22px; height:22px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--rs-muted, #aab4c0); cursor:pointer; font-size:14px; line-height:1; }
       .rs-note-delete:hover { background:var(--rs-chip, rgba(127,127,127,.12)); color:var(--rs-accent, inherit); }
@@ -5283,9 +5284,24 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const noteNeedle = noteQuery.trim().toLowerCase();
       const visibleNotes = (selectedPaper?.notes || []).filter(note => !noteNeedle || String(note.text || '').toLowerCase().includes(noteNeedle));
       const visibleAnnotations = (selectedPaper?.annotations || []).filter(annotation => !noteNeedle || [annotation.quote, annotation.comment].filter(Boolean).join(' ').toLowerCase().includes(noteNeedle));
+      const highlightNoteMatch = text => {
+        const raw = String(text || '');
+        if (!noteNeedle) return raw;
+        const lower = raw.toLowerCase();
+        const parts = [];
+        let start = 0, index = lower.indexOf(noteNeedle);
+        while (index >= 0) {
+          if (index > start) parts.push(raw.slice(start, index));
+          parts.push(h('mark', { key: `note-hit-${index}`, className: 'rs-note-hit' }, raw.slice(index, index + noteNeedle.length)));
+          start = index + noteNeedle.length;
+          index = lower.indexOf(noteNeedle, start);
+        }
+        if (start < raw.length) parts.push(raw.slice(start));
+        return parts.length ? parts : raw;
+      };
       const notesView = visibleNotes.length
         ? visibleNotes.map(note => h('article', { key: note.id, className: 'rs-note-item', style: { '--rs-note-color': 'var(--rs-accent)' } },
-          h('div', { className: 'rs-note-quote' }, note.text),
+          h('div', { className: 'rs-note-quote' }, highlightNoteMatch(note.text)),
           h('span', { className: 'rs-note-time' }, `${!note.kind || note.kind === 'note' ? L('笔记', 'note') : note.kind} · ${formatNoteTime(note.createdAt)}`),
           h('div', { className: 'rs-note-actions', role: 'group', 'aria-label': L('阅读操作', 'Reading actions') },
           h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('复制这条阅读笔记正文；剪贴板不可用时下载 reading-note.txt', 'Copy this reading note; download reading-note.txt when the clipboard is unavailable'), onClick: async () => { const text = String(note.text || '').trim(); if (!text) { showToast(L('该笔记没有可复制的内容。', 'This note has no content to copy.'), 'error'); return; } try { const copied = await copyTextOrDownload(text, 'reading-note.txt', 'text/plain;charset=utf-8'); showToast(copied ? L('已复制阅读笔记。', 'Reading note copied.') : L('已下载 reading-note.txt。', 'Downloaded reading-note.txt.')); } catch (error) { showToast(error?.message || String(error), 'error'); } } }, L('复制笔记', 'Copy note')),
@@ -5319,8 +5335,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ? visibleAnnotations.map(annotation => {
           const color = /^#[0-9a-f]{6}$/i.test(annotation.color || '') ? annotation.color : NOTE_COLORS[0].hex;
           return h('article', { key: annotation.id, className: 'rs-note-item', style: { '--rs-note-color': color, '--rs-note-soft': rgba(color, '.10') } },
-            h('div', { className: 'rs-note-quote' }, annotation.quote),
-            annotation.comment ? h('div', { className: 'rs-note-comment' }, annotation.comment) : null,
+            h('div', { className: 'rs-note-quote' }, highlightNoteMatch(annotation.quote)),
+            annotation.comment ? h('div', { className: 'rs-note-comment' }, highlightNoteMatch(annotation.comment)) : null,
 h('span', { className: 'rs-note-time' }, `${annotation.page !== undefined && annotation.page !== null ? `${L('第', 'p. ')} ${annotation.page}${L(' 页', '')} · ` : ''}${formatNoteTime(annotation.createdAt)}`),
  h('div', { className: 'rs-note-actions', role: 'group', 'aria-label': L('阅读操作', 'Reading actions') },
  h('button', { type: 'button', className: 'rs-chip-btn rs-note-copy-btn', title: L('把这条批注引句预填为证据，跳到科研记录区确认后保存', 'Prefill this annotation quote as evidence and jump to the research records area'), onClick: () => sendAnnotationToEvidence(annotation) }, L('转为证据', 'To evidence')),
