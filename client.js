@@ -3832,11 +3832,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         let alive = true;
         setKnowledgeListLoading(true);
         setKnowledgeError('');
-        callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 })
-          .then(result => { if (!alive) return; setKnowledgeCards(result.cards || []); setKnowledgeGraph(result.graph || null); })
-          .catch(error => { if (alive) setKnowledgeError(error.message || String(error)); })
-          .finally(() => { if (alive) setKnowledgeListLoading(false); });
-        return () => { alive = false; setKnowledgeListLoading(false); };
+        const timer = window.setTimeout(() => {
+          callBridge('knowledge.list', { query: knowledgeQuery, type: knowledgeTypeFilter || undefined, limit: 100 })
+            .then(result => { if (!alive) return; setKnowledgeCards(result.cards || []); setKnowledgeGraph(result.graph || null); })
+            .catch(error => { if (alive) setKnowledgeError(error.message || String(error)); })
+            .finally(() => { if (alive) setKnowledgeListLoading(false); });
+        }, 220);
+        return () => { alive = false; window.clearTimeout(timer); setKnowledgeListLoading(false); };
       }, [mode, knowledgeQuery, knowledgeTypeFilter]);
       const loadKnowledge = () => runKnowledgeTask(async () => {
         await fetchKnowledgeList();
