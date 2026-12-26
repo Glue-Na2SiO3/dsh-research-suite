@@ -609,6 +609,10 @@
   non-empty, the copied Markdown header now includes a Global search line after
   Sort; empty search keeps the original header. Counts, type filter, records,
   truncation and filename are unchanged.
+- Copied figure-list Toast search note: non-empty normalized global search
+  text (up to 40 chars) is appended after type and sort notes as "检索 …" /
+  "search …" on copied/download fallback feedback; the full query remains in
+  the summary header and other behavior is unchanged.
 
 ## 0.57.0 — 2026-12-23
 
