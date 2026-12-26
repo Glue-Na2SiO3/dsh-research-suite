@@ -5580,7 +5580,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const libraryErrorView = libError ? h('div', { className: 'rs-cockpit-empty', style: { marginTop: '12px', color: 'var(--rs-state-error, var(--rs-accent))' } }, `${L('本地库暂时打不开：', 'Could not load the library: ')}${libError}`) : null;
       const orderFigureList = list => [...list].sort((a, b) => {
         if (figureSortMode === 'oldest') { const aTime = String(a.createdAt || ''); const bTime = String(b.createdAt || ''); if (!aTime && !bTime) return 0; if (!aTime) return 1; if (!bTime) return -1; return aTime.localeCompare(bTime); }
-        if (figureSortMode === 'title') return String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+        if (figureSortMode === 'title') { const aTitle = String(a.title || ''); const bTitle = String(b.title || ''); if (!aTitle && !bTitle) return 0; if (!aTitle) return 1; if (!bTitle) return -1; return aTitle.localeCompare(bTitle, undefined, { sensitivity: 'base' }); }
         if (figureSortMode === 'type') return String(a.type || '').localeCompare(String(b.type || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
         return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       });
