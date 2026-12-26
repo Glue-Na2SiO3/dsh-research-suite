@@ -2802,7 +2802,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         ].filter(Boolean);
         try {
           const copied = await copyTextOrDownload(lines.join('\n'), 'paper-card.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制论文卡片 Markdown。', 'Paper card Markdown copied.') : L('已下载 paper-card.md。', 'Downloaded paper-card.md.');
+          const paperLabel = String(selectedPaper.title || L('未命名论文', 'Untitled paper')).slice(0, 80);
+          const message = copied ? L(`已复制论文卡片 Markdown（${paperLabel}）。`, `Paper card Markdown copied (${paperLabel}).`) : L(`已下载 paper-card.md（${paperLabel}）。`, `Downloaded paper-card.md (${paperLabel}).`);
           setLibExportNotice(message); showToast(message);
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
