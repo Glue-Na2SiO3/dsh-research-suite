@@ -617,6 +617,10 @@
   Global search header and Toast note is whitespace-normalized before use,
   preventing embedded newlines/extra spaces from splitting the Markdown line.
   Other header fields, counts, filters and truncation remain unchanged.
+- Gallery count badge motion: `.rs-showcase-count` reuses the subtle `rs-rise`
+  entrance animation; the toolbar badge receives a filter/sort/length key to
+  replay it when context changes, and a reduced-motion rule removes the
+  animation. Count text, tooltip, sources and filter/sort behavior are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
