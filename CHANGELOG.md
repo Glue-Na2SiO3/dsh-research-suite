@@ -601,6 +601,10 @@
 - Figure type filter total: the All types option now shows the complete
   `figureTypeCountBase.length` in parentheses, matching the record-filtered
   base used by per-type counts. Filtering behavior and other controls remain.
+- Gallery count badge tooltip: its title explains the visible/complete-record
+  totals under an active type filter, or the complete record total under the
+  current global filters when no type filter is active. Visible text, count
+  source, readiness and controls are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
