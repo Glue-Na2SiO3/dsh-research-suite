@@ -534,6 +534,11 @@
   unchanged); copied DOI, arXiv ID and OA PDF URL success/download Toasts now
   include a whitespace-normalized excerpt of the actual identifier value up to
   60 characters, with errors, files and copied values unchanged.
+- Figure manifest download feedback now also states how many gallery previews
+  are currently loaded (`figures.length`, capped by the gallery's preview
+  request) and labels them as loaded previews rather than implying the
+  manifest total. The downloaded filename/content and error handling are
+  unchanged.
 
 ## 0.57.0 — 2026-12-23
 
