@@ -506,6 +506,11 @@
   whitespace-normalized claim text excerpt (or id); copied claim text success
   and download Toasts now display that claim excerpt as well, with original
   text, filename and handlers unchanged.
+- Report and proposal cards: each report card's View content button now has
+  `aria-label` with the report title, localized kind or untitled fallback;
+  each proposal card's Copy summary button includes its proposal title in
+  `aria-label`, and proposal summary success/download feedback now carries
+  the localized proposal title (settings notice and Toast stay in sync).
 
 ## 0.57.0 — 2026-12-23
 
