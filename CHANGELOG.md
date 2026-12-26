@@ -590,6 +590,10 @@
   untyped figures last. Same-type figures keep recent-first tie ordering,
   missing dates remain last in oldest-first mode, and other behavior/labels
   are unchanged.
+- Copied figure-list sort context: success/download Toasts append a localized
+  "sorted …" suffix naming the active non-default sort after any type-filter
+  note; default newest-first feedback stays unchanged. Summary body, sort
+  values and file remain.
 
 ## 0.57.0 — 2026-12-23
 
