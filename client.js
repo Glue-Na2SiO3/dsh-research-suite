@@ -2786,7 +2786,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = String(field || '').trim();
         if (!text) { const message = L(`当前论文没有 ${label}。`, `Current paper has no ${label}.`); showToast(message, 'error'); return; }
         const copied = await copyTextOrDownload(text, `${kind}.txt`, 'text/plain;charset=utf-8');
-        const message = copied ? L(`已复制 ${label}。`, `Copied ${label}.`) : L(`已下载 ${kind}.txt。`, `Downloaded ${kind}.txt.`);
+        const valueLabel = text.replace(/\s+/g, ' ').slice(0, 60);
+        const message = copied ? L(`已复制 ${label}（${valueLabel}）。`, `Copied ${label} (${valueLabel}).`) : L(`已下载 ${kind}.txt（${valueLabel}）。`, `Downloaded ${kind}.txt (${valueLabel}).`);
         setLibExportNotice(message); showToast(message);
       });
       const copySelectedPaperCard = async () => {
