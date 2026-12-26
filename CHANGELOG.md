@@ -493,6 +493,12 @@
   row's load, run, copy and remove buttons include the saved query name/query
   context. Visible labels, handlers, disabled states and feedback text stay
   unchanged.
+- More repeated-action accessibility names: each dataset row's copy path,
+  open in chart workbench and verify file buttons include the dataset title /
+  path / id; each project log copy button includes its title, localized log
+  kind or id; each knowledge card's copy/edit/delete buttons include the card
+  title (or untitled fallback). Visible labels and action behavior remain
+  unchanged.
 
 ## 0.57.0 — 2026-12-23
 
