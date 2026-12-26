@@ -1372,7 +1372,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (max-width:700px) { .rs-paper-compare-abstracts { grid-template-columns:1fr; } }
       .rs-doc { margin-top:14px; padding:20px 22px; min-height:380px; max-height:610px; overflow:auto; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:13px; background:var(--rs-bg, rgba(127,127,127,.05)); color:var(--rs-text, inherit); font-family:ui-serif, Georgia, "Noto Serif SC", "Songti SC", serif; font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word; user-select:text; }
       .rs-doc::selection { background:var(--rs-chip, rgba(109,184,255,.2)); color:var(--rs-text, inherit); }
-      .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
+      .rs-doc-empty { display:grid; place-items:center; min-height:380px; padding:28px; text-align:center; color:var(--rs-muted, #aab4c0); font-size:12px; line-height:1.8; overflow-wrap:anywhere; border:1px dashed var(--rs-border, rgba(127,127,127,.25)); border-radius:13px; margin-top:14px; }
       .rs-doc-loading { position:relative; overflow:hidden; }
       .rs-doc-loading::before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg, transparent 24%, var(--rs-chip, rgba(109,184,255,.1)) 50%, transparent 76%); background-size:200% 100%; opacity:.65; animation:rs-loading-sweep 2.4s linear infinite; }
       @media (prefers-reduced-motion:reduce) { .rs-doc-loading::before { animation:none !important; opacity:0; } }
