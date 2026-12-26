@@ -3348,7 +3348,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setSettingsNotice(format === 'markdown' ? L(`界面历史已导出 Markdown（${activityLog.length} 条）。`, `UI history exported as Markdown (${activityLog.length} entries).`) : L(`界面历史已导出 JSON（${activityLog.length} 条）。`, `UI history exported as JSON (${activityLog.length} entries).`));
       };
       const clearActivityLog = () => {
-        setActivityLog([]); setSettingsError(''); setSettingsNotice(L('界面历史已清空。', 'UI history cleared.'));
+        setActivityLog([]); setSettingsError(''); setSettingsNotice(L(`界面历史已清空（${activityLog.length} 条）。`, `UI history cleared (${activityLog.length} entries).`));
       };
       const activityViewLabel = { home: L('总览', 'Overview'), library: L('文献与阅读', 'Literature & reading'), data: L('数据与实验', 'Data & experiments'), writing: L('写作与投稿', 'Writing & submission'), projects: L('项目与证据', 'Projects & evidence'), communication: L('汇报与申报', 'Talks & proposals'), integrity: L('科研规范', 'Integrity') };
       const activityKindLabel = {
