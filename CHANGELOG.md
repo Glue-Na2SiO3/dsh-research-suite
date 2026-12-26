@@ -552,6 +552,11 @@
   Close. It is disabled with a "Refreshing…" label while loading, otherwise
   calls the existing `loadFigureGallery()` and keeps the active
   `figureTypeFilter` (and therefore the current filtered view after refresh).
+- Refresh tooltip and wrapping follow-through: the Refresh button's title
+  explains it reloads gallery previews while keeping the current filter.
+  `.rs-cockpit-empty` and `.rs-area-page-note` add `overflow-wrap:anywhere`
+  so long gallery/area loading, failure and status text wraps without
+  overflow; visual spacing, boxes, live-state semantics and behavior remain.
 
 ## 0.57.0 — 2026-12-23
 
