@@ -605,6 +605,10 @@
   totals under an active type filter, or the complete record total under the
   current global filters when no type filter is active. Visible text, count
   source, readiness and controls are unchanged.
+- Gallery copied-summary search context: when the global record search text is
+  non-empty, the copied Markdown header now includes a Global search line after
+  Sort; empty search keeps the original header. Counts, type filter, records,
+  truncation and filename are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
