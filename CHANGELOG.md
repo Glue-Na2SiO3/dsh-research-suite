@@ -428,6 +428,18 @@
   Citation trace summary Toasts now use citationTrace.counts with array
   length fallbacks for references and citing works, matching the summary
   body, plus the warning count.
+- Further copy context and quantitative feedback: manuscript preflight,
+  manuscript sections, submission checklist and reviewer replies name the
+  manuscript/submission (sections also the chapter); proposal preflight and
+  sections, report Markdown, project logs and figure spec paths identify their
+  source; project quality summaries include title, completeness and passed
+  checks; dashboard overview, next-action and recent-activity copies include
+  asset/task, suggestion and copied-line counts in clipboard and download
+  messages.
+- Keyboard focus now mirrors hover feedback on interactive writing-check rows
+  in review screening/matrix/bias/export lists, the knowledge graph,
+  contribution/decision/failure lists and data-profile columns. Reduced-motion
+  mode disables their focus translation while preserving color and shadow cues.
 
 ## 0.57.0 — 2026-12-23
 
