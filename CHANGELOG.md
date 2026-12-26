@@ -487,6 +487,12 @@
   filter is active, the figure module exposes the current localized type as a
   compact chip (`类型 ×`) whose clear action resets the filter even if the
   gallery panel is closed.
+- Contextual accessible names for repeated actions: each gallery card's
+  download PNG/SVG, copy title, copy spec path and download spec buttons now
+  include the figure title or type label in `aria-label`; each saved-search
+  row's load, run, copy and remove buttons include the saved query name/query
+  context. Visible labels, handlers, disabled states and feedback text stay
+  unchanged.
 
 ## 0.57.0 — 2026-12-23
 
