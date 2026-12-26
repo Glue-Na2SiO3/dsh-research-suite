@@ -453,6 +453,12 @@
   confirms the localized statistical kind; active record table CSV/JSON exports
   report the localized current view and exported row count; activity-history
   Markdown/JSON exports report the pre-export entry count actually written.
+- More complete operation feedback: project bundle JSON Toast includes the
+  linked-record total, matching its Markdown counterpart and record notice;
+  clearing UI activity history reports the number of entries removed; task
+  board CSV/Markdown exports confirm the format and exported task count in the
+  task notice and Toast while keeping the existing filtered/sorted filename
+  scope and activity log.
 
 ## 0.57.0 — 2026-12-23
 
