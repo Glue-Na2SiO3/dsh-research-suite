@@ -480,6 +480,13 @@
   clears the filter. The gallery panel distinguishes an empty library from
   an unmatched type filter, and the inline gallery count shows visible/total
   figures while filtered.
+- Figure download/feedback follow-through: the manifest Toast names the
+  downloaded `figures-manifest.json`; missing PNG/SVG or missing spec-file
+  preconditions now write the localized error to the gallery error state and
+  also show an immediate error Toast without starting a download. When a type
+  filter is active, the figure module exposes the current localized type as a
+  compact chip (`类型 ×`) whose clear action resets the filter even if the
+  gallery panel is closed.
 
 ## 0.57.0 — 2026-12-23
 
