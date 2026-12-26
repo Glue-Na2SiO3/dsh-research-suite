@@ -529,6 +529,11 @@
   question/description buttons with the project title; copied question/
   description Toasts include the title (up to 60 chars), keeping original
   content, filename and navigation behavior unchanged.
+- Feedback context for copied items: copied gallery-list Toasts name the
+  active figure type beside the summary count (and keep the unfiltered wording
+  unchanged); copied DOI, arXiv ID and OA PDF URL success/download Toasts now
+  include a whitespace-normalized excerpt of the actual identifier value up to
+  60 characters, with errors, files and copied values unchanged.
 
 ## 0.57.0 — 2026-12-23
 
