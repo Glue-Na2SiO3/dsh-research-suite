@@ -649,6 +649,10 @@
   now explains it includes all gallery records and ignores the current
   filters, distinguishing it from copying the filtered list. Its loading
   disable state, download handler, filename/content and Toast feedback remain.
+- Figure loading button semantics: while the gallery loads, both the Copy
+  current list and Download manifest buttons now expose `aria-busy` alongside
+  their existing disabled state, matching the Refresh button and panel.
+  Titles, disabled conditions, actions, summaries and manifest behavior stay.
 
 ## 0.57.0 — 2026-12-23
 
