@@ -653,6 +653,10 @@
   current list and Download manifest buttons now expose `aria-busy` alongside
   their existing disabled state, matching the Refresh button and panel.
   Titles, disabled conditions, actions, summaries and manifest behavior stay.
+- Figure manifest loading tooltip: the Download manifest title now says the
+  manifest can be downloaded after the gallery finishes loading while loading,
+  then returns to the all-records/ignores-filters scope hint. Disabled state,
+  aria-busy, action, file and Toast remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
