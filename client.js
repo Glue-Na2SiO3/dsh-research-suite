@@ -6097,8 +6097,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           if (!parsed || typeof parsed !== 'object' || !parsed.records || typeof parsed.records !== 'object') throw new Error(L('不是有效的科研工作区快照（缺少 records）。', 'Not a valid research workspace snapshot (missing records).'));
           const keys = ['papers', 'datasets', 'figures', 'protocols', 'reproductions', 'designs', 'experiments', 'manuscripts', 'proposals', 'submissions', 'reports', 'projects', 'logs', 'claims', 'evidence', 'tasks', 'ideas'];
           const counts = Object.fromEntries(keys.map(key => [key, Array.isArray(parsed.records[key]) ? parsed.records[key].length : 0]));
-          setSnapshotPreview({ name: file.name, exportedAt: parsed.exportedAt || '', format: parsed.format || '', total: Object.values(counts).reduce((sum, value) => sum + value, 0), counts });
+          const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+          setSnapshotPreview({ name: file.name, exportedAt: parsed.exportedAt || '', format: parsed.format || '', total, counts });
           setSnapshotError('');
+          showToast(L(`已载入快照预览：${file.name}（${total} 条记录）。`, `Snapshot preview loaded: ${file.name} (${total} records).`));
         } catch (error) { setSnapshotPreview(null); setSnapshotError(error.message || String(error)); }
       };
       const exportWorkspaceSnapshot = () => {
