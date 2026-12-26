@@ -637,6 +637,10 @@
   explains when it is disabled, distinguishing gallery loading from an empty
   current view, and keeps the normal summary hint when available. Visible
   label, disabled conditions, click action and summary body are unchanged.
+- Inline figure count badge tooltip: the showcase count badge now carries the
+  same visible/complete-record explanatory title as the toolbar badge when a
+  type filter is active, or the global-filter record total otherwise. Text,
+  animation key, counts and filtering behavior remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
