@@ -548,6 +548,10 @@
   the inline gallery count. Module filtering and manifest loaded-preview
   wording remain. Gallery loading, error and thumbnail-loading messages now
   expose atomic live status/alert semantics.
+- Gallery manual refresh: a Refresh button sits between Download manifest and
+  Close. It is disabled with a "Refreshing…" label while loading, otherwise
+  calls the existing `loadFigureGallery()` and keeps the active
+  `figureTypeFilter` (and therefore the current filtered view after refresh).
 
 ## 0.57.0 — 2026-12-23
 
