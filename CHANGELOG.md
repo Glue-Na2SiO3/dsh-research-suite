@@ -594,6 +594,10 @@
   "sorted …" suffix naming the active non-default sort after any type-filter
   note; default newest-first feedback stays unchanged. Summary body, sort
   values and file remain.
+- Figure title Z–A ordering: a descending title sort option joins the
+  gallery sort menu; titled figures use case-insensitive reverse alphabetical
+  order and untitled figures remain last. The copied list summary/sort suffix
+  labels it "Title Z–A / 标题 Z–A"; other modes and filtering remain.
 
 ## 0.57.0 — 2026-12-23
 
