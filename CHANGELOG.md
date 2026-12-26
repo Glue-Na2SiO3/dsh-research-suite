@@ -573,6 +573,10 @@
   "0 figures" badge during loading/errors while the existing live loading/
   failure messages carry those states. Counts, filtering and other controls
   are unchanged.
+- Gallery hidden count readiness: the `.rs-sr-only` live status region now
+  writes the visible/total count only when the gallery is ready; otherwise it
+  stays empty while the separate loading/failure live messages announce those
+  states. Visible count badge, filtering and controls remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
