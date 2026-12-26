@@ -5366,7 +5366,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         readerFindBar,
         readerStatus,
         readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null,
-        libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status', 'aria-live': 'polite' }, libExportNotice) : null,
+      libExportNotice ? h('div', { className: 'rs-export-notice', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, libExportNotice) : null,
         selectedPaper ? h('div', { className: 'rs-reader-foot' },
           h('span', null, selectedPaper.attachments?.some(item => item.kind === 'pdf') ? L('原始 PDF 已原样保存 · 可随时切换原版', 'Original PDF stored intact') : L('未保存原始 PDF', 'No original PDF stored')),
           h('span', null, selectedPaper.textChars ? `${selectedPaper.pageCount || '—'} ${L('页', 'pages')} · ${selectedPaper.textChars} ${L('字符已索引', 'chars indexed')}` : L('尚未索引文本', 'Not indexed yet')),
