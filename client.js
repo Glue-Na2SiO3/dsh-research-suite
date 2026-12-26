@@ -3327,15 +3327,16 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (file.size > 2 * 1024 * 1024) throw new Error(L('配置文件超过 2MB 上限。', 'Config file exceeds the 2MB limit.'));
           const parsed = JSON.parse(await file.text());
           if (!parsed || parsed.version !== 1) throw new Error(L('不是本插件的配置文件（version 1）。', 'Not a research-suite config file (version 1).'));
+          let importedNotes = 0; let importedRecents = 0;
           if (parsed.themeId === 'auto' || THEMES.some(theme => theme.id === parsed.themeId)) setThemeId(parsed.themeId);
           if (typeof parsed.customAccent === 'string') { if (!parsed.customAccent || /^#[0-9a-f]{6}$/i.test(parsed.customAccent)) setCustomAccent(parsed.customAccent); }
           if (Number.isFinite(parsed.readerFontSize)) setReaderFontSize(Math.min(22, Math.max(12, Math.round(parsed.readerFontSize))));
         if (typeof parsed.advancedMode === 'boolean') setAdvancedMode(parsed.advancedMode);
         if (typeof parsed.compactMode === 'boolean') setCompactMode(parsed.compactMode);
-        if (Array.isArray(parsed.quickNavRecent)) setQuickNavRecent(parsed.quickNavRecent.filter(id => typeof id === 'string' && quickNavItems.some(item => item.id === id)).slice(0, 6));
-          if (Array.isArray(parsed.notes)) setNotes(parsed.notes.filter(note => note && typeof note.quote === 'string').slice(0, 80).map(note => ({ id: String(note.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`), quote: note.quote.slice(0, 2000), comment: typeof note.comment === 'string' ? note.comment.slice(0, 800) : '', color: /^#[0-9a-f]{6}$/i.test(note.color) ? note.color : NOTE_COLORS[0].hex, createdAt: Number(note.createdAt) || Date.now() })));
+        if (Array.isArray(parsed.quickNavRecent)) { const imported = parsed.quickNavRecent.filter(id => typeof id === 'string' && quickNavItems.some(item => item.id === id)).slice(0, 6); setQuickNavRecent(imported); importedRecents = imported.length; }
+          if (Array.isArray(parsed.notes)) { const imported = parsed.notes.filter(note => note && typeof note.quote === 'string').slice(0, 80); importedNotes = imported.length; setNotes(imported.map(note => ({ id: String(note.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`), quote: note.quote.slice(0, 2000), comment: typeof note.comment === 'string' ? note.comment.slice(0, 800) : '', color: /^#[0-9a-f]{6}$/i.test(note.color) ? note.color : NOTE_COLORS[0].hex, createdAt: Number(note.createdAt) || Date.now() }))); }
           setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-import', detail: 'config restored' }, ...previous].slice(0, 80));
-          setSettingsNotice(L('配置已导入。', 'Configuration imported.'));
+          setSettingsNotice(L(`配置已导入（${importedNotes} 条阅读笔记 · ${importedRecents} 条最近入口）。`, `Configuration imported (${importedNotes} notes · ${importedRecents} recent shortcuts).`));
         } catch (error) { setSettingsError(error.message || String(error)); }
         event.target.value = '';
       };
