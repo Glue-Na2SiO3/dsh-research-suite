@@ -641,6 +641,10 @@
   same visible/complete-record explanatory title as the toolbar badge when a
   type filter is active, or the global-filter record total otherwise. Text,
   animation key, counts and filtering behavior remain unchanged.
+- Figure type reset tooltip: the conditional Clear type filter button now
+  explains it clears the figure type filter and shows all types in its title
+  (English in sync). Visible label, conditional rendering, click handler and
+  filter behavior remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
