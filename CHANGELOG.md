@@ -539,6 +539,15 @@
   request) and labels them as loaded previews rather than implying the
   manifest total. The downloaded filename/content and error handling are
   unchanged.
+- Figure gallery data-source correction: preview loading is capped at 12, so
+  type counts/options previously covered only that preview subset. The gallery
+  now maps complete globally filtered figure records into `figureTypeCountBase`,
+  merges loaded preview images by id into `galleryFigures`, shows all ready
+  records (unpreviewed ones show the existing no-preview state), and uses the
+  complete base for type option counts, hidden visible/total announcements and
+  the inline gallery count. Module filtering and manifest loaded-preview
+  wording remain. Gallery loading, error and thumbnail-loading messages now
+  expose atomic live status/alert semantics.
 
 ## 0.57.0 — 2026-12-23
 
