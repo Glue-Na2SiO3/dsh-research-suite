@@ -657,6 +657,10 @@
   manifest can be downloaded after the gallery finishes loading while loading,
   then returns to the all-records/ignores-filters scope hint. Disabled state,
   aria-busy, action, file and Toast remain unchanged.
+- Figure refresh loading tooltip: while loading, the Refresh button title says
+  the gallery is loading and refresh becomes available when it finishes; its
+  normal reload-keeps-filter hint returns afterward. Disabled/aria-busy state,
+  action and behavior remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
