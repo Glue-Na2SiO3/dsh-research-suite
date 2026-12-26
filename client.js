@@ -2904,7 +2904,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           const spec = await callBridge('figures.spec', { path: '.research-suite/figures/manifest.json' });
           triggerDownload('figures-manifest.json', spec.text || JSON.stringify(spec.json, null, 2) + '\n', 'application/json');
-          showToast(L('已下载图库 manifest。', 'Figure manifest downloaded.'));
+          showToast(L('已下载图库 manifest：figures-manifest.json。', 'Figure manifest downloaded: figures-manifest.json.'));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
       const copyFigureList = async () => {
