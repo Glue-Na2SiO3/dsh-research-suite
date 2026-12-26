@@ -585,6 +585,11 @@
   sorts first as an empty string; undated figures wait at the end while both
   dated records sort ascending. Other sort modes, filter combinations and
   summary labels are unchanged.
+- Title/type sort completeness: Title A–Z now keeps untitled figures last
+  instead of sorting the empty title first; type ordering likewise puts
+  untyped figures last. Same-type figures keep recent-first tie ordering,
+  missing dates remain last in oldest-first mode, and other behavior/labels
+  are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
