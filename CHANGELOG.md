@@ -440,6 +440,13 @@
   in review screening/matrix/bias/export lists, the knowledge graph,
   contribution/decision/failure lists and data-profile columns. Reduced-motion
   mode disables their focus translation while preserving color and shadow cues.
+- Settings and data-operation feedback now states actual scale: workspace
+  snapshot export includes the unified asset total; config export reports the
+  written (capped) notes and recent shortcuts; config import reports only the
+  notes and recent shortcuts that passed validation and were actually
+  accepted. File upload labels show a theme focus outline via
+  `.rs-file-btn:focus-within`, and the labeled library import buttons remove
+  their nested hidden inputs from the tab order to avoid duplicate stops.
 
 ## 0.57.0 — 2026-12-23
 
