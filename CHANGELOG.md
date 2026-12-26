@@ -470,6 +470,16 @@
   `aria-keyshortcuts="Escape"` and its title mentions clicking or pressing
   Escape to dismiss. `.rs-module-hint` adds `overflow-wrap:anywhere` so long
   empty-state explanations and paths wrap within module cards.
+- Figure type filtering: `figureTypeFilter` filters both the loaded gallery
+  figures (`sortedFigures`) and the records-backed module list
+  (`visibleFigureList`). The gallery toolbar shows localized type options with
+  counts, an active state, conditional clear, hidden atomic visible/total
+  announcement, and the record module count plus filtered-empty text follow
+  the same filter. Copy summaries record the type filter and copy-button
+  titles reference the current filters/sort. Successful chart generation
+  clears the filter. The gallery panel distinguishes an empty library from
+  an unmatched type filter, and the inline gallery count shows visible/total
+  figures while filtered.
 
 ## 0.57.0 — 2026-12-23
 
