@@ -2881,7 +2881,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const downloadFigureFile = async (figure) => {
         const files = (figure.files || []).filter(file => /\.(png|svg)$/i.test(String(file.path || '')));
         const file = files.find(item => /\.png$/i.test(item.path)) || files[0];
-        if (!file) { const message = L('这张图没有可下载的 PNG/SVG 文件。', 'No downloadable PNG/SVG file for this figure.'); setFiguresError(message); showToast(message, 'error'); return; }
+        if (!file) { const figureLabel = String(figure.title || figureTypeLabel(figure.type) || L('未命名图表', 'Untitled figure')).slice(0, 60); const message = L(`这张图没有可下载的 PNG/SVG 文件：${figureLabel}。`, `No downloadable PNG/SVG file for this figure: ${figureLabel}.`); setFiguresError(message); showToast(message, 'error'); return; }
         setFiguresError('');
         try {
           const image = await callBridge('figures.image', { path: file.path });
@@ -2894,7 +2894,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
       const downloadFigureSpec = async (figure) => {
-        if (!figure.specFile) { const message = L('这张图没有保存 spec 文件。', 'No spec file was saved for this figure.'); setFiguresError(message); showToast(message, 'error'); return; }
+        if (!figure.specFile) { const figureLabel = String(figure.title || figureTypeLabel(figure.type) || L('未命名图表', 'Untitled figure')).slice(0, 60); const message = L(`这张图没有保存 spec 文件：${figureLabel}。`, `No spec file was saved for this figure: ${figureLabel}.`); setFiguresError(message); showToast(message, 'error'); return; }
         try {
           const spec = await callBridge('figures.spec', { path: figure.specFile });
           const filename = String(figure.specFile).split('/').pop() || 'figure-spec.json';
