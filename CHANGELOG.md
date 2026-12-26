@@ -629,6 +629,10 @@
   `font-variant-numeric:tabular-nums`, reducing width jitter across changing
   counts in both the toolbar and inline showcase. Animation, typography,
   tooltip, counts and filtering behavior are otherwise unchanged.
+- Figure refresh busy state: the gallery Refresh button now exposes
+  `aria-busy` while `figuresStatus` is loading, matching its disabled state,
+  Refreshing label and the panel's busy state. Refresh title, action, preserved
+  type filter and other gallery behavior remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
