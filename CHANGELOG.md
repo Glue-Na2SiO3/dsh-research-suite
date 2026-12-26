@@ -459,6 +459,11 @@
   board CSV/Markdown exports confirm the format and exported task count in the
   task notice and Toast while keeping the existing filtered/sorted filename
   scope and activity log.
+- Long-message wrapping polish: `.rs-toast` adds `overflow-wrap:anywhere` so
+  contextual titles, excerpts, paths and errors wrap inside the narrow toast;
+  `.rs-task-message` gets the same rule for longer setting/form/task notices;
+  `.rs-doc-empty` wraps long paths, URLs and errors in reader loading/error
+  states. Layout, colors, animations and wording remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
