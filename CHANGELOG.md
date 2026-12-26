@@ -499,6 +499,13 @@
   kind or id; each knowledge card's copy/edit/delete buttons include the card
   title (or untitled fallback). Visible labels and action behavior remain
   unchanged.
+- Evidence and claim action context: every evidence card's locate
+  claim/verify local text/copy quote/turn into knowledge card/edit/delete
+  buttons include source, quote excerpt or id in `aria-label`. Each claim
+  card's copy claim/copy evidence digest/new evidence/edit buttons use the
+  whitespace-normalized claim text excerpt (or id); copied claim text success
+  and download Toasts now display that claim excerpt as well, with original
+  text, filename and handlers unchanged.
 
 ## 0.57.0 — 2026-12-23
 
