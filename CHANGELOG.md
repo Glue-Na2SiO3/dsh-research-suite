@@ -568,6 +568,11 @@
   complete `figureTypeCountBase`/`sortedFigures` counts and existing badge
   style; hidden announcement, sorting, copy, refresh and manifest behavior
   remain.
+- Gallery count badge readiness: that visible `.rs-showcase-count` now renders
+  only when `figuresStatus === 'ready'`, avoiding a transient misleading
+  "0 figures" badge during loading/errors while the existing live loading/
+  failure messages carry those states. Counts, filtering and other controls
+  are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
