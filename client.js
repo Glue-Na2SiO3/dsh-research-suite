@@ -2889,7 +2889,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
           const filename = String(file.path).split('/').pop() || 'figure.png';
           triggerDownload(filename, bytes, image.mime);
-          showToast(L(`已下载图表：${filename}`, `Figure downloaded: ${filename}`));
+          const figureLabel = String(figure.title || figureTypeLabel(figure.type) || L('未命名图表', 'Untitled figure')).slice(0, 60);
+          showToast(L(`已下载图表：${filename}（${figureLabel}）`, `Figure downloaded: ${filename} (${figureLabel})`));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
       const downloadFigureSpec = async (figure) => {
@@ -2898,7 +2899,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           const spec = await callBridge('figures.spec', { path: figure.specFile });
           const filename = String(figure.specFile).split('/').pop() || 'figure-spec.json';
           triggerDownload(filename, spec.text || JSON.stringify(spec.json, null, 2) + '\n', 'application/json');
-          showToast(L(`已下载图表 spec：${filename}`, `Figure spec downloaded: ${filename}`));
+          const figureLabel = String(figure.title || figureTypeLabel(figure.type) || L('未命名图表', 'Untitled figure')).slice(0, 60);
+          showToast(L(`已下载图表 spec：${filename}（${figureLabel}）`, `Figure spec downloaded: ${filename} (${figureLabel})`));
         } catch (error) { setFiguresError(error.message || String(error)); showToast(error.message || String(error), 'error'); }
       };
       const downloadFigureManifest = async () => {
