@@ -3829,9 +3829,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         webResults.length ? h('div', { className: 'rs-web-results' }, ...webResultCards) : null) : null;
       const fileImportRow = h('div', { className: 'rs-import-row' },
         h('label', { className: 'rs-web-link rs-file-btn', tabIndex: 0, role: 'button', 'aria-label': L('导入本地 PDF 到文献库', 'Import local PDF into library'), onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); const input = event.currentTarget.querySelector('input'); if (input) input.click(); } } },
-          L('导入 PDF', 'Import PDF'), h('input', { className: 'rs-file-input', type: 'file', accept: '.pdf,application/pdf', onChange: event => importLibraryFile(event, 'pdf') })),
+          L('导入 PDF', 'Import PDF'), h('input', { className: 'rs-file-input', type: 'file', tabIndex: -1, accept: '.pdf,application/pdf', onChange: event => importLibraryFile(event, 'pdf') })),
         h('label', { className: 'rs-web-link rs-file-btn', tabIndex: 0, role: 'button', 'aria-label': L('导入 RIS、RefWorks 或 BibTeX 题录', 'Import RIS, RefWorks or BibTeX records'), onKeyDown: event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); const input = event.currentTarget.querySelector('input'); if (input) input.click(); } } },
-          L('导入题录', 'Import records'), h('input', { className: 'rs-file-input', type: 'file', accept: '.ris,.bib,.txt,.nbib', onChange: event => importLibraryFile(event, 'records') })));
+          L('导入题录', 'Import records'), h('input', { className: 'rs-file-input', type: 'file', tabIndex: -1, accept: '.ris,.bib,.txt,.nbib', onChange: event => importLibraryFile(event, 'records') })));
       const runManuscriptTask = async (operation) => {
         if (manuscriptBusy) return;
         setManuscriptBusy(true); setManuscriptError(''); setManuscriptNotice('');
