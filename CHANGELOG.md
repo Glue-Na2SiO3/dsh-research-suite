@@ -562,6 +562,12 @@
   the filename; missing PNG/SVG or spec-file errors include the same context
   in the gallery error and error Toast. Downloaded content, filenames and
   successful/failed paths remain unchanged.
+- Gallery toolbar count badge: a visible `.rs-showcase-count` now sits next
+  to the hidden live announcement and reports visible figures (when a type
+  filter is active, it shows visible / complete-record total). It reuses the
+  complete `figureTypeCountBase`/`sortedFigures` counts and existing badge
+  style; hidden announcement, sorting, copy, refresh and manifest behavior
+  remain.
 
 ## 0.57.0 — 2026-12-23
 
