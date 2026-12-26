@@ -6962,6 +6962,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           const lines = [`# ${L('任务看板', 'Research task board')}`, '', `| ${headers.join(' | ')} |`, `| ${headers.map(() => '---').join(' | ')} |`, ...rows.map(row => `| ${mdCell(taskStatusLabel(row.status))} | ${mdCell(row.title)} | ${mdCell(row.project)} | ${mdCell(row.owner)} | ${mdCell(row.due)} | ${mdCell(taskPriorityLabel(row.priority))} | ${mdCell(row.notes)} |`)];
           triggerDownload(`research-task-board-${scope}${stamp}.md`, lines.join('\n') + '\n', 'text/markdown');
         }
+        const message = L(`已导出任务看板 ${format.toUpperCase()}（${rows.length} 条任务）。`, `Task board exported as ${format.toUpperCase()} (${rows.length} tasks).`);
+        setTaskNotice(message); showToast(message);
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'task-export', detail: format }, ...previous].slice(0, 80));
       };
       const taskQueryNorm = taskQuery.trim().toLowerCase();
