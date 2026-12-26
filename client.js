@@ -7200,7 +7200,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         triggerDownload(filename, JSON.stringify(bundle, null, 2) + '\n', 'application/json');
         setProjectBundleInfo({ projectId: projectEditId, filename, total, counts, summary: linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · '), exportedAt: bundle.exportedAt, format: 'json' });
         setRecordNotice(L(`已导出项目资料包：${total} 条关联记录。`, `Project bundle exported: ${total} linked records.`));
-        showToast(L('已导出项目资料包 JSON。', 'Project bundle JSON exported.'));
+        showToast(L(`已导出项目资料包 JSON（${total} 条关联记录）。`, `Project bundle JSON exported (${total} linked records).`));
       };
       const setDecisionField = (key, value) => setDecisionForm(previous => ({ ...previous, [key]: value }));
       const setFailureField = (key, value) => setFailureForm(previous => ({ ...previous, [key]: value }));
