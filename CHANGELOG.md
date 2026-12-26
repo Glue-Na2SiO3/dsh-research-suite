@@ -516,6 +516,12 @@
   card's Copy steps button gets a protocol-title `aria-label`, and copied
   steps feedback now names the protocol title alongside the step count.
   Original digest/step text, filenames, errors and other actions are unchanged.
+- Experiment and bibliography action context: each experiment's Copy result
+  button now includes its experiment title in `aria-label` and success/download
+  Toasts include the title (up to 60 chars). Bibliography entries label Copy
+  citation/Remove with the entry key; the citation-placeholder download
+  fallback now names the concrete `{{cite:key}}` placeholder, matching the
+  clipboard message.
 
 ## 0.57.0 — 2026-12-23
 
