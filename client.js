@@ -6900,7 +6900,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const text = lines.join('\n');
         try {
           const copied = await copyTextOrDownload(text, 'task-card.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L('已复制任务卡片。', 'Task card copied.') : L('已下载 task-card.md。', 'Downloaded task-card.md.'));
+          const taskLabel = String(task.title || L('未命名任务', 'Untitled task')).slice(0, 80);
+          showToast(copied ? L(`已复制任务卡片（${taskLabel}）。`, `Task card copied (${taskLabel}).`) : L(`已下载 task-card.md（${taskLabel}）。`, `Downloaded task-card.md (${taskLabel}).`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const activityResolvedDetail = (item) => {
