@@ -557,6 +557,11 @@
   `.rs-cockpit-empty` and `.rs-area-page-note` add `overflow-wrap:anywhere`
   so long gallery/area loading, failure and status text wraps without
   overflow; visual spacing, boxes, live-state semantics and behavior remain.
+- Figure download context: successful PNG/SVG and spec downloads include the
+  figure title (title/type label/untitled fallback, up to 60 chars) alongside
+  the filename; missing PNG/SVG or spec-file errors include the same context
+  in the gallery error and error Toast. Downloaded content, filenames and
+  successful/failed paths remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
