@@ -625,6 +625,10 @@
   `.rs-showcase-count` also gets the filter/sort/length key, so its reused
   rs-rise animation replays on context changes too; reduced-motion coverage,
   count text, sources and behavior remain.
+- Figure count badge numeral stability: `.rs-showcase-count` now sets
+  `font-variant-numeric:tabular-nums`, reducing width jitter across changing
+  counts in both the toolbar and inline showcase. Animation, typography,
+  tooltip, counts and filtering behavior are otherwise unchanged.
 
 ## 0.57.0 — 2026-12-23
 
