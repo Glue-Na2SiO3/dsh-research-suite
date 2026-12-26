@@ -511,6 +511,11 @@
   each proposal card's Copy summary button includes its proposal title in
   `aria-label`, and proposal summary success/download feedback now carries
   the localized proposal title (settings notice and Toast stay in sync).
+- Claim and protocol copy context: copied claim evidence digests now show the
+  claim excerpt and evidence count in success/download Toasts; each protocol
+  card's Copy steps button gets a protocol-title `aria-label`, and copied
+  steps feedback now names the protocol title alongside the step count.
+  Original digest/step text, filenames, errors and other actions are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
