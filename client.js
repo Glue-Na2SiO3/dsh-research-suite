@@ -6851,7 +6851,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         } else lines.push(L('暂无关联证据。', 'No linked evidence yet.'));
         try {
           const copied = await copyTextOrDownload(`${lines.join('\n').slice(0, 240000).trimEnd()}\n`, 'claim-evidence-digest.md', 'text/markdown;charset=utf-8');
-          showToast(copied ? L(`已复制主张证据摘要（${evidence.total} 条证据）。`, `Copied claim evidence digest (${evidence.total} evidence records).`) : L(`已下载主张证据摘要（${evidence.total} 条证据）至 claim-evidence-digest.md。`, `Downloaded claim evidence digest (${evidence.total} evidence records) to claim-evidence-digest.md.`));
+          const claimLabel = text.replace(/\s+/g, ' ').slice(0, 60) || claim.id;
+          showToast(copied ? L(`已复制主张证据摘要（${claimLabel} · ${evidence.total} 条证据）。`, `Copied claim evidence digest (${claimLabel} · ${evidence.total} evidence records).`) : L(`已下载主张证据摘要（${claimLabel} · ${evidence.total} 条证据）至 claim-evidence-digest.md。`, `Downloaded claim evidence digest (${claimLabel} · ${evidence.total} evidence records) to claim-evidence-digest.md.`));
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
       const copyClaimView = async () => {
