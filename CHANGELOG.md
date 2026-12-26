@@ -577,6 +577,10 @@
   writes the visible/total count only when the gallery is ready; otherwise it
   stays empty while the separate loading/failure live messages announce those
   states. Visible count badge, filtering and controls remain unchanged.
+- Figure oldest-first ordering: the sort select adds an "Oldest first" option
+  after the default newest-first mode. `orderFigureList` sorts those results by
+  ascending `createdAt`; title/type/default modes and combined type filtering
+  remain. Copy-figure-list summaries label this mode as Oldest first / 最早生成.
 
 ## 0.57.0 — 2026-12-23
 
