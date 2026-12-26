@@ -7407,7 +7407,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const total = linkedProjectGroups.reduce((sum, group) => sum + group.items.length, 0);
         setProjectBundleInfo({ projectId: projectEditId, filename, total, counts: Object.fromEntries(linkedProjectGroups.map(group => [group.key, group.items.length])), summary: linkedProjectGroups.map(group => `${group.label}: ${group.items.length}`).join(' · '), exportedAt: new Date().toISOString(), format: 'markdown' });
         setRecordNotice(L(`已导出项目资料包 Markdown：${total} 条关联记录。`, `Project dossier Markdown exported: ${total} linked records.`));
-        showToast(L('已导出项目资料包 Markdown。', 'Project dossier Markdown exported.'));
+        showToast(L(`已导出项目资料包 Markdown（${total} 条关联记录）。`, `Project dossier Markdown exported (${total} linked records).`));
       };
       const projectWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('科研项目管理', 'Research project management'), 'aria-busy': recordBusy },
         h('h2', null, L('科研项目管理', 'Research project management')),
