@@ -414,6 +414,13 @@
   statistical kind; data profile/cleaning JSON include row/column dimensions;
   project dossier export Toast includes the linked record count, in both
   clipboard/download or localized messages.
+- Copy feedback now names the copied object where helpful: selected paper
+  cards and task cards include up to 80 characters of their titles, paper
+  comparison tables show both compared titles joined by ↔, single reading
+  notes and annotation quotes include a whitespace-normalized excerpt of up
+  to 60 characters, and copied dataset paths include the localized dataset
+  format. Citation trace summaries additionally state the warning count
+  beside reference and citing counts, in clipboard and download messages.
 
 ## 0.57.0 — 2026-12-23
 
