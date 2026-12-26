@@ -2923,7 +2923,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const text = `${lines.join('\n').slice(0, 240000).trimEnd()}\n`;
         try {
           const copied = await copyTextOrDownload(text, 'figures-view.md', 'text/markdown;charset=utf-8');
-          const message = copied ? L(`已复制当前视图的 ${sortedFigures.length} 张图表摘要。`, `Copied a summary of ${sortedFigures.length} figures.`) : L(`已下载当前视图的 ${sortedFigures.length} 张图表摘要。`, `Downloaded a summary of ${sortedFigures.length} figures.`);
+          const filterNote = figureTypeFilter ? L(` · 类型 ${figureTypeLabel(figureTypeFilter)}`, ` · type ${figureTypeLabel(figureTypeFilter)}`) : '';
+          const message = copied ? L(`已复制当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}。`, `Copied a summary of ${sortedFigures.length} figures${filterNote}.`) : L(`已下载当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}。`, `Downloaded a summary of ${sortedFigures.length} figures${filterNote}.`);
           setFiguresError(''); showToast(message);
         } catch (error) { const message = error?.message || String(error); setFiguresError(message); showToast(message, 'error'); }
       };
