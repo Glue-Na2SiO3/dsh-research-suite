@@ -661,6 +661,10 @@
   the gallery is loading and refresh becomes available when it finishes; its
   normal reload-keeps-filter hint returns afterward. Disabled/aria-busy state,
   action and behavior remain unchanged.
+- Figure type filter count-source tooltip: its title explains the option counts
+  use complete records after the current global filter rather than the loaded
+  preview subset. aria-label, visible label, options, change handler, counts
+  and filtering/sorting behavior remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
