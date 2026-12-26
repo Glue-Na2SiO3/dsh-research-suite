@@ -1043,6 +1043,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (prefers-reduced-motion:reduce) { .rs-web-result:hover, .rs-disc-card:hover { transform:none; } }
       .rs-file-btn { position:relative; }
       .rs-file-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+      .rs-file-btn:focus-within { outline:2px solid var(--rs-accent, #6db8ff); outline-offset:2px; }
       .rs-rating-row { display:flex; align-items:center; gap:3px; margin-top:8px; }
       .rs-star { border:0; padding:1px 2px; background:transparent; color:var(--rs-muted, #aab4c0); font-size:18px; line-height:1; cursor:pointer; transition:transform .15s ease,color .15s ease,text-shadow .15s ease; }
       .rs-star:hover { transform:scale(1.13); color:#f4c95d; }
