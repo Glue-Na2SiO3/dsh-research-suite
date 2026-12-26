@@ -421,6 +421,13 @@
   to 60 characters, and copied dataset paths include the localized dataset
   format. Citation trace summaries additionally state the warning count
   beside reference and citing counts, in clipboard and download messages.
+- Extended copy-feedback context: evidence quotes, saved-search queries,
+  figure titles, paper abstracts, manuscript abstracts and knowledge cards
+  now identify the copied item in success/download messages (titles or
+  whitespace-normalized excerpts up to 60 characters where text is copied).
+  Citation trace summary Toasts now use citationTrace.counts with array
+  length fallbacks for references and citing works, matching the summary
+  body, plus the warning count.
 
 ## 0.57.0 — 2026-12-23
 
