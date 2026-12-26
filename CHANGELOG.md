@@ -621,6 +621,10 @@
   entrance animation; the toolbar badge receives a filter/sort/length key to
   replay it when context changes, and a reduced-motion rule removes the
   animation. Count text, tooltip, sources and filter/sort behavior are unchanged.
+- Inline gallery count motion parity: the inline showcase's
+  `.rs-showcase-count` also gets the filter/sort/length key, so its reused
+  rs-rise animation replays on context changes too; reduced-motion coverage,
+  count text, sources and behavior remain.
 
 ## 0.57.0 — 2026-12-23
 
