@@ -6104,7 +6104,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         const stamp = new Date().toISOString().replace(/[:.]/g, '-');
         const snapshot = { format: 'research-workspace-snapshot-v1', exportedAt: new Date().toISOString(), recordFilter: recordFilterQuery || '', records, overview: workspaceOverview || null, knowledgeGraph: knowledgeGraph || null };
         triggerDownload(`research-workspace-snapshot-${stamp}.json`, JSON.stringify(snapshot, null, 2) + '\n', 'application/json');
-        showToast(L('已导出全工作区快照 JSON。', 'Workspace snapshot exported as JSON.'));
+        showToast(L(`已导出全工作区快照 JSON（${assetTotal} 项资产）。`, `Workspace snapshot exported as JSON (${assetTotal} assets).`));
       };
       const bulkStatusDefinitions = {
         project: { label: L('科研项目', 'Research projects'), items: projectList, idField: 'projectId', update: 'workspace.projectUpdate', statuses: ['planning', 'active', 'paused', 'completed', 'archived'] },
