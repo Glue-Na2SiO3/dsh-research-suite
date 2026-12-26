@@ -645,6 +645,10 @@
   explains it clears the figure type filter and shows all types in its title
   (English in sync). Visible label, conditional rendering, click handler and
   filter behavior remain unchanged.
+- Figure manifest download scope hint: the Download manifest button's title
+  now explains it includes all gallery records and ignores the current
+  filters, distinguishing it from copying the filtered list. Its loading
+  disable state, download handler, filename/content and Toast feedback remain.
 
 ## 0.57.0 — 2026-12-23
 
