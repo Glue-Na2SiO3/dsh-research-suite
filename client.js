@@ -867,6 +867,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-review-screening-list .rs-writing-check, .rs-review-matrix-list .rs-writing-check, .rs-review-bias-list .rs-writing-check, .rs-review-export-list .rs-writing-check { padding:7px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.2)); border-left:3px solid var(--rs-accent, #6db8ff); border-radius:8px; background:var(--rs-bg, rgba(127,127,127,.04)); animation:rs-rise .28s ease backwards; transition:transform .18s ease, border-color .18s ease, background .18s ease; }
       .rs-review-export-list .rs-writing-check { border-left-color:var(--rs-accent2, #7be6ce); }
       .rs-review-screening-list .rs-writing-check:hover, .rs-review-matrix-list .rs-writing-check:hover, .rs-review-bias-list .rs-writing-check:hover, .rs-review-export-list .rs-writing-check:hover { transform:translateX(3px); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
+      .rs-review-screening-list .rs-writing-check:focus-within, .rs-review-matrix-list .rs-writing-check:focus-within, .rs-review-bias-list .rs-writing-check:focus-within, .rs-review-export-list .rs-writing-check:focus-within { transform:translateX(3px); border-color:var(--rs-accent, #6db8ff); background:var(--rs-chip, rgba(109,184,255,.1)); }
       @media (prefers-reduced-motion:reduce) { .rs-review-screening-list .rs-writing-check, .rs-review-matrix-list .rs-writing-check, .rs-review-bias-list .rs-writing-check, .rs-review-export-list .rs-writing-check { animation:none; transition:none; } .rs-review-screening-list .rs-writing-check:hover, .rs-review-matrix-list .rs-writing-check:hover, .rs-review-bias-list .rs-writing-check:hover, .rs-review-export-list .rs-writing-check:hover { transform:none; } }
       .rs-chip-btn.rs-review-chip-active { border-left:3px solid var(--rs-accent, #6db8ff); }
       .rs-chip-btn.rs-review-chip-done { border-left:3px solid var(--rs-accent2, #7be6ce); }
@@ -905,6 +906,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-knowledge-graph { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 82%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-knowledge-graph .rs-writing-check { transition:transform .18s ease, color .18s ease; }
       .rs-knowledge-graph .rs-writing-check:hover { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
+      .rs-knowledge-graph .rs-writing-check:focus-within { transform:translateX(2px); color:var(--rs-accent, #6db8ff); }
       @media (prefers-reduced-motion:reduce) { .rs-knowledge-graph .rs-writing-check:hover { transform:none; } }
       .rs-citation-results { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent, #6db8ff); background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-citation-results > strong:first-child { color:var(--rs-accent, #6db8ff); }
@@ -914,6 +916,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-lab-decisions-list .rs-writing-check { border-left-color:#57c7d4; }
       .rs-lab-failures-list .rs-writing-check { border-left-color:#f0b35e; }
       .rs-contribution-list .rs-writing-check:hover, .rs-lab-decisions-list .rs-writing-check:hover, .rs-lab-failures-list .rs-writing-check:hover { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
+      .rs-contribution-list .rs-writing-check:focus-within, .rs-lab-decisions-list .rs-writing-check:focus-within, .rs-lab-failures-list .rs-writing-check:focus-within { transform:translateX(2px); border-color:var(--rs-borderStrong, rgba(127,127,127,.4)); box-shadow:0 6px 16px var(--rs-shadow, rgba(0,0,0,.14)); }
       @media (prefers-reduced-motion:reduce) { .rs-contribution-list .rs-writing-check:hover, .rs-lab-decisions-list .rs-writing-check:hover, .rs-lab-failures-list .rs-writing-check:hover { transform:none; } }
       .rs-bibliography-panel { border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid #6db8ff; background:linear-gradient(145deg, var(--rs-chip, rgba(109,184,255,.08)), transparent 84%); box-shadow:0 8px 22px var(--rs-glow1, rgba(84,139,255,.06)); animation:rs-rise .28s ease backwards; }
       .rs-bibliography-panel > strong:first-child { color:var(--rs-accent, #6db8ff); }
@@ -1011,7 +1014,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-data-profile-columns .rs-writing-check:nth-child(3) { animation-delay:.08s; }
       .rs-data-profile-columns .rs-writing-check:nth-child(4) { animation-delay:.12s; }
       .rs-data-profile-columns .rs-writing-check:hover { transform:translateY(-1px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.1)); }
+      .rs-data-profile-columns .rs-writing-check:focus-within { transform:translateY(-1px); border-color:var(--rs-accent, #6db8ff); box-shadow:0 6px 16px var(--rs-glow1, rgba(84,139,255,.1)); }
       @media (prefers-reduced-motion:reduce) { .rs-data-profile-columns .rs-writing-check:hover { transform:none; } }
+      @media (prefers-reduced-motion:reduce) { .rs-overlay .rs-writing-check:focus-within { transform:none; } }
       .rs-discover-hint { margin-top:5px; color:var(--rs-muted, #aab4c0); font-size:9px; line-height:1.6; }
       .rs-discover-list { display:flex; flex-direction:column; gap:6px; margin-top:7px; max-height:340px; overflow:auto; padding-right:2px; }
       .rs-disc-card { padding:8px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:9px; background:var(--rs-surface, rgba(127,127,127,.05)); animation:rs-rise .25s ease backwards; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
