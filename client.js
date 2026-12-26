@@ -1258,6 +1258,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-col::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; pointer-events:none; background:linear-gradient(90deg, transparent, var(--rs-col-accent), transparent); background-size:200% 100%; opacity:.8; animation:rs-title-flow 6.5s ease-in-out infinite alternate; }
       @media (prefers-reduced-motion:reduce) { .rs-task-col::before { animation:none !important; } }
       .rs-task-col:hover { border-color:var(--rs-col-accent); box-shadow:0 8px 24px var(--rs-shadow, rgba(0,0,0,.2)); }
+      .rs-task-col:focus-within { border-color:var(--rs-col-accent); box-shadow:0 0 0 1px var(--rs-chip, rgba(109,184,255,.14)), 0 8px 24px var(--rs-shadow, rgba(0,0,0,.2)); }
       .rs-task-col-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid var(--rs-border, rgba(127,127,127,.22)); font-size:12px; font-weight:600; }
       .rs-task-col-todo { --rs-col-accent:#6fb6ff; }
       .rs-task-col-doing { --rs-col-accent:#f0b35e; }
