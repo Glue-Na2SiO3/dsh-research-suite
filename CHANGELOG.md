@@ -581,6 +581,10 @@
   after the default newest-first mode. `orderFigureList` sorts those results by
   ascending `createdAt`; title/type/default modes and combined type filtering
   remain. Copy-figure-list summaries label this mode as Oldest first / 最早生成.
+- Oldest-first date handling: in that mode, a missing `createdAt` no longer
+  sorts first as an empty string; undated figures wait at the end while both
+  dated records sort ascending. Other sort modes, filter combinations and
+  summary labels are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
