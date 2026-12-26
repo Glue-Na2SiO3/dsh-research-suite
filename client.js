@@ -2914,7 +2914,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!sortedFigures.length) return;
         const sortText = figureSortMode === 'oldest' ? L('最早生成', 'Oldest first') : figureSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : figureSortMode === 'title-desc' ? L('标题 Z–A', 'Title Z–A') : figureSortMode === 'type' ? L('按图类型', 'By figure type') : L('最近生成', 'Recently generated');
         const typeFilterText = figureTypeFilter ? figureTypeLabel(figureTypeFilter) : L('全部类型', 'All types');
-        const lines = [`# ${L('图表库当前视图', 'Figures — current view')}`, '', `${L('记录数量', 'Records')}: ${sortedFigures.length}`, `${L('类型筛选', 'Type filter')}: ${typeFilterText}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
+        const queryFilterText = String(recordFilterText || '').trim();
+        const lines = [`# ${L('图表库当前视图', 'Figures — current view')}`, '', `${L('记录数量', 'Records')}: ${sortedFigures.length}`, `${L('类型筛选', 'Type filter')}: ${typeFilterText}`, `${L('排序', 'Sort')}: ${sortText}`, ...(queryFilterText ? [`${L('全局检索', 'Global search')}: ${queryFilterText}`] : []), ''];
         for (const item of sortedFigures) {
           lines.push(`## ${item.title || (item.type ? figureTypeLabel(item.type) : '') || L('未命名图表', 'Untitled figure')}`, `${L('图类型', 'Type')}: ${item.type ? figureTypeLabel(item.type) : '—'}`);
           if (item.createdAt) lines.push(`${L('创建时间', 'Created')}: ${item.createdAt}`);
