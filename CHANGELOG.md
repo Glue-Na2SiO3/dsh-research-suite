@@ -447,6 +447,12 @@
   accepted. File upload labels show a theme focus outline via
   `.rs-file-btn:focus-within`, and the labeled library import buttons remove
   their nested hidden inputs from the tab order to avoid duplicate stops.
+- Download and preview feedback coverage: successful snapshot previews show
+  the filename and counted records in a Toast, and preview parse failures also
+  show an error Toast while keeping the inline error; direct stats JSON export
+  confirms the localized statistical kind; active record table CSV/JSON exports
+  report the localized current view and exported row count; activity-history
+  Markdown/JSON exports report the pre-export entry count actually written.
 
 ## 0.57.0 — 2026-12-23
 
