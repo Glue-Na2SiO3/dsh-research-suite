@@ -613,6 +613,10 @@
   text (up to 40 chars) is appended after type and sort notes as "检索 …" /
   "search …" on copied/download fallback feedback; the full query remains in
   the summary header and other behavior is unchanged.
+- Single-line copied search context: the query used by both the summary's
+  Global search header and Toast note is whitespace-normalized before use,
+  preventing embedded newlines/extra spaces from splitting the Markdown line.
+  Other header fields, counts, filters and truncation remain unchanged.
 
 ## 0.57.0 — 2026-12-23
 
