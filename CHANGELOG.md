@@ -464,6 +464,12 @@
   `.rs-task-message` gets the same rule for longer setting/form/task notices;
   `.rs-doc-empty` wraps long paths, URLs and errors in reader loading/error
   states. Layout, colors, animations and wording remain unchanged.
+- Accessibility follow-through: all 55 `role="status"` regions now explicitly
+  set `aria-atomic="true"` (including successful notices with extra attributes
+  that missed the earlier pattern); Toast also declares
+  `aria-keyshortcuts="Escape"` and its title mentions clicking or pressing
+  Escape to dismiss. `.rs-module-hint` adds `overflow-wrap:anywhere` so long
+  empty-state explanations and paths wrap within module cards.
 
 ## 0.57.0 — 2026-12-23
 
