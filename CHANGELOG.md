@@ -598,6 +598,9 @@
   gallery sort menu; titled figures use case-insensitive reverse alphabetical
   order and untitled figures remain last. The copied list summary/sort suffix
   labels it "Title Z–A / 标题 Z–A"; other modes and filtering remain.
+- Figure type filter total: the All types option now shows the complete
+  `figureTypeCountBase.length` in parentheses, matching the record-filtered
+  base used by per-type counts. Filtering behavior and other controls remain.
 
 ## 0.57.0 — 2026-12-23
 
