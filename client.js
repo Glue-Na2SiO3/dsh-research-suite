@@ -4226,7 +4226,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           const filename = `knowledge-card-${card.id || Date.now()}.md`;
           const copied = await copyTextOrDownload(text, filename, 'text/markdown;charset=utf-8');
-          const message = copied ? L('已复制知识卡片 Markdown。', 'Knowledge card Markdown copied.') : L(`已下载 ${filename}。`, `Downloaded ${filename}.`);
+          const cardLabel = String(card.title || L('未命名卡片', 'Untitled card')).replace(/\s+/g, ' ').slice(0, 60); const message = copied ? L(`已复制知识卡片 Markdown（${cardLabel}）。`, `Knowledge card Markdown copied (${cardLabel}).`) : L(`已下载 ${filename}（${cardLabel}）。`, `Downloaded ${filename} (${cardLabel}).`);
           setKnowledgeNotice(message); showToast(message);
         } catch (error) { setKnowledgeError(error?.message || String(error)); }
       };
