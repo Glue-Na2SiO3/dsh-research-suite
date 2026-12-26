@@ -5581,7 +5581,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('åˆ é
       const orderFigureList = list => [...list].sort((a, b) => {
         if (figureSortMode === 'oldest') { const aTime = String(a.createdAt || ''); const bTime = String(b.createdAt || ''); if (!aTime && !bTime) return 0; if (!aTime) return 1; if (!bTime) return -1; return aTime.localeCompare(bTime); }
         if (figureSortMode === 'title') { const aTitle = String(a.title || ''); const bTitle = String(b.title || ''); if (!aTitle && !bTitle) return 0; if (!aTitle) return 1; if (!bTitle) return -1; return aTitle.localeCompare(bTitle, undefined, { sensitivity: 'base' }); }
-        if (figureSortMode === 'type') return String(a.type || '').localeCompare(String(b.type || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        if (figureSortMode === 'type') { const aType = String(a.type || ''); const bType = String(b.type || ''); const recentFirst = String(b.createdAt || '').localeCompare(String(a.createdAt || '')); if (!aType || !bType) return !aType && !bType ? recentFirst : aType ? -1 : 1; return aType.localeCompare(bType) || recentFirst; }
         return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       });
       const figureTypeCountBase = (Array.isArray(records?.figures) ? records.figures : []).filter(item => recordMatches(item.title, item.type, item.createdAt));
