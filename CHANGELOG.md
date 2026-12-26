@@ -633,6 +633,10 @@
   `aria-busy` while `figuresStatus` is loading, matching its disabled state,
   Refreshing label and the panel's busy state. Refresh title, action, preserved
   type filter and other gallery behavior remain unchanged.
+- Figure list copy tooltip states: the Copy current list button title now
+  explains when it is disabled, distinguishing gallery loading from an empty
+  current view, and keeps the normal summary hint when available. Visible
+  label, disabled conditions, click action and summary body are unchanged.
 
 ## 0.57.0 — 2026-12-23
 
