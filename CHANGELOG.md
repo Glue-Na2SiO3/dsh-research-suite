@@ -395,6 +395,25 @@
   count; statistics summaries state the statistical kind; Mermaid citation
   graphs show reference/citing counts; dataset quality summaries show passed
   checks over total checks, in both clipboard and download messages.
+- Added status filtering for submissions and study designs, plus kind
+  filtering for reports. Each control shows option counts from the globally
+  filtered base list, an active state, a conditional clear action, a hidden
+  live visible/total count, filtered-empty states in both module and
+  workbench, and copy-summary status/kind records with updated copy-button
+  labels. New submissions, generated reports and new study designs clear the
+  relevant filter.
+- Keyboard focus polish continued for task board columns and primary action
+  buttons: focused task columns use their column accent, a subtle ring and
+  shadow; focused primary buttons brighten and deepen their glow without
+  changing gradients, animations or disabled behavior.
+- Accessibility announcements now use atomic regions consistently: library
+  export notices, remaining polite status/loading/count/toast messages and
+  standalone alert errors all set `aria-atomic="true"` so assistive
+  technology reads the full changed message.
+- More quantitative copy feedback: statistics JSON includes the localized
+  statistical kind; data profile/cleaning JSON include row/column dimensions;
+  project dossier export Toast includes the linked record count, in both
+  clipboard/download or localized messages.
 
 ## 0.57.0 — 2026-12-23
 
