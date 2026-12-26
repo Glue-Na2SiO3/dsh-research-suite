@@ -3317,7 +3317,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const exportCockpitConfig = () => {
         triggerDownload(`research-suite-config-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), themeId, customAccent, readerFontSize, advancedMode, compactMode, quickNavRecent: quickNavRecent.slice(0, 6), notes: notes.slice(0, 80) }, null, 2), 'application/json');
         setActivityLog(previous => [{ at: new Date().toISOString(), kind: 'config-export', detail: 'research-suite-config.json' }, ...previous].slice(0, 80));
-        setSettingsNotice(L('配置已导出。', 'Configuration exported.'));
+        setSettingsNotice(L(`配置已导出（${Math.min(notes.length, 80)} 条阅读笔记 · ${Math.min(quickNavRecent.length, 6)} 条最近入口）。`, `Configuration exported (${Math.min(notes.length, 80)} notes · ${Math.min(quickNavRecent.length, 6)} recent shortcuts).`));
       };
       const importCockpitConfig = async (event) => {
         const file = event.target.files && event.target.files[0];
