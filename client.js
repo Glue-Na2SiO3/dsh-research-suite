@@ -6087,6 +6087,9 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         } else {
           triggerDownload(`research-records-${view}-${stamp}.json`, JSON.stringify({ view, filter: recordFilterQuery, exportedAt: new Date().toISOString(), count: rows.length, records: rows }, null, 2) + '\n', 'application/json;charset=utf-8');
         }
+        const viewLabel = (viewTabs.find(item => item[0] === view) || [null, view])[1];
+        const message = L(`已导出${viewLabel}记录表 ${format.toUpperCase()}（${rows.length} 条）。`, `Exported ${viewLabel} records as ${format.toUpperCase()} (${rows.length} rows).`);
+        setDataFormNotice(message); showToast(message);
       };
       const previewWorkspaceSnapshotFile = async (event) => {
         const file = event.target.files && event.target.files[0]; event.target.value = '';
