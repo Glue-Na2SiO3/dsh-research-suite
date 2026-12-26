@@ -522,6 +522,13 @@
   citation/Remove with the entry key; the citation-placeholder download
   fallback now names the concrete `{{cite:key}}` placeholder, matching the
   clipboard message.
+- External links and project cards: `externalLink` accepts an optional
+  `ariaLabel`, used for reproduction paper/code/data links and local paper
+  homepage/DOI/arXiv/PDF links with item context while preserving href and
+  visible labels. Project cards label Idea/Task association and Copy
+  question/description buttons with the project title; copied question/
+  description Toasts include the title (up to 60 chars), keeping original
+  content, filename and navigation behavior unchanged.
 
 ## 0.57.0 — 2026-12-23
 
