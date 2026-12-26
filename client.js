@@ -2927,7 +2927,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         try {
           const copied = await copyTextOrDownload(text, 'figures-view.md', 'text/markdown;charset=utf-8');
           const filterNote = figureTypeFilter ? L(` · 类型 ${figureTypeLabel(figureTypeFilter)}`, ` · type ${figureTypeLabel(figureTypeFilter)}`) : '';
-          const message = copied ? L(`已复制当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}。`, `Copied a summary of ${sortedFigures.length} figures${filterNote}.`) : L(`已下载当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}。`, `Downloaded a summary of ${sortedFigures.length} figures${filterNote}.`);
+          const sortNote = figureSortMode !== 'default' ? L(` · 排序 ${sortText}`, ` · sorted ${sortText}`) : '';
+          const message = copied ? L(`已复制当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}${sortNote}。`, `Copied a summary of ${sortedFigures.length} figures${filterNote}${sortNote}.`) : L(`已下载当前视图的 ${sortedFigures.length} 张图表摘要${filterNote}${sortNote}。`, `Downloaded a summary of ${sortedFigures.length} figures${filterNote}${sortNote}.`);
           setFiguresError(''); showToast(message);
         } catch (error) { const message = error?.message || String(error); setFiguresError(message); showToast(message, 'error'); }
       };
