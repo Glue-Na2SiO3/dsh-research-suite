@@ -95,6 +95,10 @@
   runs normally. Added slow-A/queued-B-abort/next-C regressions for data,
   viewer, highlight and DOCX workers (17/17), plus data/chart/analysis-export
   tests (14/14).
+- Recorded the cumulative post-fix baseline after the queued-abort repair:
+  `scripts/check-syntax.mjs` checked 103 JavaScript files with 0 failures, and
+  the complete serial test matrix passed 334/334 with 0 failures and exit 0 in
+  220,598.87ms (~3.68 minutes). Temporary TAP output stayed outside the repo.
 
 ## Unreleased — Research visual & interaction overhaul
 
