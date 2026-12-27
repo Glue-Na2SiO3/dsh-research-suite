@@ -25,6 +25,12 @@
   per Python path, supports abort/queued cancellation and rebuilds after a
   timeout. Added viewer-worker regression tests for TIMEOUT/ABORTED recovery.
   Verified the complete matrix again: 315 passed, 0 failed.
+- Reused a persistent worker for PDF highlighting and moved argument-count
+  validation ahead of heavy imports: `highlight_pdf.py --worker` keeps the
+  classic three-path CLI while the Node wrapper serializes per Python path,
+  supports abort/timeout recovery and preserves highlight result/error shapes.
+  Added highlight-worker regression tests. Verified the complete matrix again:
+  317 passed, 0 failed.
 
 ## Unreleased — Research visual & interaction overhaul
 

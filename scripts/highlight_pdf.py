@@ -15,10 +15,19 @@ import tempfile
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u4e00-\u9fff]")
 
+WORKER_MODE = False
+
+
+class WorkerReply(BaseException):
+    def __init__(self, code=0):
+        self.code = code
+
 
 def emit(payload, code=0):
-    sys.stdout.write(json.dumps(payload, ensure_ascii=False))
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + ("\n" if WORKER_MODE else ""))
     sys.stdout.flush()
+    if WORKER_MODE:
+        raise WorkerReply(code)
     raise SystemExit(code)
 
 
@@ -70,16 +79,18 @@ def find_rects(page, quote):
     return matches
 
 
-def main():
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if len(argv) != 3:
+        emit({"ok": False, "error": {"code": "INVALID_INPUT", "message": "Usage: highlight_pdf.py input.pdf annotations.json output.pdf"}}, 2)
     try:
         import pdfplumber
         from reportlab.pdfgen import canvas
         from pypdf import PdfReader, PdfWriter
     except Exception as error:
         emit({"ok": False, "error": {"code": "PYTHON_DEPENDENCY_MISSING", "message": f"pypdf/pdfplumber/reportlab unavailable: {error}"}}, 2)
-    if len(sys.argv) != 4:
-        emit({"ok": False, "error": {"code": "INVALID_INPUT", "message": "Usage: highlight_pdf.py input.pdf annotations.json output.pdf"}}, 2)
-    input_pdf, annotations_file, output_pdf = sys.argv[1], sys.argv[2], sys.argv[3]
+    input_pdf, annotations_file, output_pdf = argv[0], argv[1], argv[2]
     try:
         with open(annotations_file, "r", encoding="utf-8") as handle:
             annotations = json.load(handle)
@@ -171,5 +182,32 @@ def main():
     emit({"ok": True, "pageCount": len(page_sizes), "matchedAnnotations": matched, "skippedAnnotations": len(skipped), "skipped": skipped, "highlightRectangles": sum(len(value) for value in rectangles.values())})
 
 
+def run_worker():
+    global WORKER_MODE
+    WORKER_MODE = True
+    for raw in sys.stdin.buffer:
+        if not raw.strip():
+            continue
+        try:
+            argv = json.loads(raw.decode("utf-8"))
+            if not isinstance(argv, list) or any(not isinstance(value, str) for value in argv):
+                try:
+                    emit({"ok": False, "error": {"code": "INVALID_INPUT", "message": "worker input must be a JSON array of three path strings"}}, 2)
+                except WorkerReply:
+                    pass
+                continue
+            main(argv)
+        except WorkerReply:
+            pass
+        except Exception as error:
+            try:
+                emit({"ok": False, "error": {"code": "PDF_HIGHLIGHT_FAILED", "message": str(error)[:1500]}}, 3)
+            except WorkerReply:
+                pass
+    return 0
+
+
 if __name__ == "__main__":
+    if "--worker" in sys.argv[1:]:
+        raise SystemExit(run_worker())
     main()
