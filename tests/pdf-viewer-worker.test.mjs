@@ -22,6 +22,26 @@ test('cancelled viewer request rejects ABORTED and the next request still works'
   assert.equal(result.parsed?.error?.code, 'INVALID_INPUT');
 });
 
+test('cancelling a queued viewer request rejects promptly without killing the slow request or queue', async () => {
+  const order = [];
+  const slow = runViewer({ path: 'missing-round14.pdf', page: 1, scale: 1.6, annotations: [] }).then(value => { order.push('slow'); return value; });
+  const controller = new AbortController();
+  const queued = runViewer({ path: 'x', page: 'badB', scale: 1.6, annotations: [] }, { signal: controller.signal }).then(
+    value => { order.push('queued'); return { value }; },
+    error => { order.push('queued'); return { error }; },
+  );
+  const next = runViewer({ path: 'x', page: 'badC', scale: 1.6, annotations: [] }).then(value => { order.push('next'); return value; });
+  setTimeout(() => controller.abort(), 30);
+  const cancelled = await queued;
+  assert.equal(order.includes('slow'), false, 'queued cancellation must settle before the slow request completes');
+  assert.equal(cancelled.error?.code, 'ABORTED');
+  assert.equal((await slow).parsed?.ok, false);
+  const after = await next;
+  assert.equal(after.parsed?.error?.code, 'INVALID_INPUT');
+  assert.match(after.parsed.error.message, /badC/);
+  assert.deepEqual(order, ['queued', 'slow', 'next']);
+});
+
 test('concurrent viewer requests keep fast validation errors isolated behind a slow request', async () => {
   const settled = [];
   const tracked = (promise, name) => promise.finally(() => { settled.push(name); });

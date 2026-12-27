@@ -87,6 +87,14 @@
   slow-first settlement order, and verifies each Promise keeps its own result,
   error message and file path without cross-talk. All five worker test files
   passed (15/15) with no production changes required.
+- Fixed queued cancellation in `runDataScript`: an aborted data request that
+  was still waiting behind a slow request previously stayed pending until that
+  predecessor completed (observed ~23.3s). It now rejects `ABORTED` promptly
+  via an outer abort race plus pre-aborted fast path, without killing the
+  active worker; the slow request succeeds and the following queued request
+  runs normally. Added slow-A/queued-B-abort/next-C regressions for data,
+  viewer, highlight and DOCX workers (17/17), plus data/chart/analysis-export
+  tests (14/14).
 
 ## Unreleased — Research visual & interaction overhaul
 

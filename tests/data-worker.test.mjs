@@ -34,6 +34,30 @@ test('in-flight data cancellation returns a typed ABORTED error and the worker r
   await assert.rejects(runDataScript({ action: 'no_such' }), error => error.code === 'DATA_ANALYSIS_ERROR');
 });
 
+test('cancelling a queued data request rejects promptly without killing the slow request or queue', async () => {
+  const order = [];
+  const slow = runDataScript({ action: 'power', design: 'two_sample_t', effectSize: 0.5 }).then(value => { order.push('slow'); return value; });
+  const controller = new AbortController();
+  const queued = runDataScript({ action: 'no_such_b' }, { signal: controller.signal }).then(
+    value => { order.push('queued'); return { value }; },
+    error => { order.push('queued'); return { error }; },
+  );
+  const next = runDataScript({ action: 'no_such_c' }).then(
+    value => { order.push('next'); return { value }; },
+    error => { order.push('next'); return { error }; },
+  );
+  setTimeout(() => controller.abort(), 30);
+  const cancelled = await queued;
+  assert.equal(order.includes('slow'), false, 'queued cancellation must settle before the slow request completes');
+  assert.equal(cancelled.error?.code, 'ABORTED');
+  assert.match(cancelled.error.message, /cancelled/);
+  assert.equal((await slow).design, 'two_sample_t');
+  const after = await next;
+  assert.equal(after.error?.code, 'DATA_ANALYSIS_ERROR');
+  assert.match(after.error.message, /no_such_c/);
+  assert.deepEqual(order, ['queued', 'slow', 'next']);
+});
+
 test('concurrent data requests are serialized with isolated result and error responses', async () => {
   const settled = [];
   const tracked = (promise, name) => promise.finally(() => { settled.push(name); });

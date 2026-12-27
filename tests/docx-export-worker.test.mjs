@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { runDocxExport } from '../lib/docx-export.js';
@@ -32,6 +33,31 @@ test('cancelled docx export rejects ABORTED and the next export still succeeds',
     await assert.rejects(pending, error => error.code === 'ABORTED');
     const result = await runDocxExport(request(root, 'ok.docx'));
     assert.ok(result.bytes > 1000);
+  });
+});
+
+test('cancelling a queued docx export rejects promptly without killing the slow export or queue', async () => {
+  await withTempDir(async root => {
+    const order = [];
+    const heavy = { ...request(root, 'slow-queued.docx'), sections: [{ title: 'Large', content: Array.from({ length: 2500 }, (_, index) => `Paragraph ${index} with **bold** text.`).join('\n') }] };
+    const slow = runDocxExport(heavy).then(value => { order.push('slow'); return value; });
+    const controller = new AbortController();
+    const queued = runDocxExport(request(root, 'cancelled-queued.docx'), { signal: controller.signal }).then(
+      value => { order.push('queued'); return { value }; },
+      error => { order.push('queued'); return { error }; },
+    );
+    const next = runDocxExport(request(root, 'after-queued.docx')).then(value => { order.push('next'); return value; });
+    setTimeout(() => controller.abort(), 30);
+    const cancelled = await queued;
+    assert.equal(order.includes('slow'), false, 'queued cancellation must settle before the slow request completes');
+    assert.equal(cancelled.error?.code, 'ABORTED');
+    const first = await slow;
+    assert.ok(first.bytes > 1000);
+    assert.equal(existsSync(path.join(root, 'cancelled-queued.docx')), false);
+    const after = await next;
+    assert.ok(after.bytes > 1000);
+    assert.ok(existsSync(after.path));
+    assert.deepEqual(order, ['queued', 'slow', 'next']);
   });
 });
 

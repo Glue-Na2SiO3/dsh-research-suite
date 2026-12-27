@@ -22,6 +22,28 @@ test('cancelled highlight request rejects ABORTED and the next request still wor
   assert.equal(result.data?.error?.code, 'INVALID_INPUT');
 });
 
+test('cancelling a queued highlight request rejects promptly without killing the slow request or queue', async () => {
+  const order = [];
+  const slow = runHighlightScript(['missing-round14.pdf', 'missing-round14-slow.json', 'out-round14-slow.pdf']).then(value => { order.push('slow'); return value; });
+  const controller = new AbortController();
+  const queued = runHighlightScript(['missing-round14.pdf', 'missing-round14-queued.json', 'out-round14-queued.pdf'], { signal: controller.signal }).then(
+    value => { order.push('queued'); return { value }; },
+    error => { order.push('queued'); return { error }; },
+  );
+  const next = runHighlightScript(['missing-round14.pdf', 'missing-round14-next.json', 'out-round14-next.pdf']).then(value => { order.push('next'); return value; });
+  setTimeout(() => controller.abort(), 30);
+  const cancelled = await queued;
+  assert.equal(order.includes('slow'), false, 'queued cancellation must settle before the slow request completes');
+  assert.equal(cancelled.error?.code, 'ABORTED');
+  const first = await slow;
+  assert.equal(first.data?.error?.code, 'ANNOTATIONS_UNREADABLE');
+  assert.match(first.data.error.message, /missing-round14-slow\.json/);
+  const after = await next;
+  assert.equal(after.data?.error?.code, 'ANNOTATIONS_UNREADABLE');
+  assert.match(after.data.error.message, /missing-round14-next\.json/);
+  assert.deepEqual(order, ['queued', 'slow', 'next']);
+});
+
 test('concurrent highlight requests keep their own missing annotation-file errors', async () => {
   const settled = [];
   const tracked = (promise, name) => promise.finally(() => { settled.push(name); });
