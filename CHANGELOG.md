@@ -99,6 +99,12 @@
   `scripts/check-syntax.mjs` checked 103 JavaScript files with 0 failures, and
   the complete serial test matrix passed 334/334 with 0 failures and exit 0 in
   220,598.87ms (~3.68 minutes). Temporary TAP output stayed outside the repo.
+- Ran a third full 3000-round campaign on the final post-fix code with seed
+  777777 and the default 2000ms threshold: 21,291 probes, throws/SLOW/issues/
+  critical all 0, exit 0 in 213,862ms (~3.56 minutes), cold chart.inspect
+  21ms, expected rejections 864 and task mutations 300. Added the report as
+  reports/campaign-1500-api-fix-round16-seed777777-3000.json and retained the
+  earlier main-seed and alternate-seed reports.
 
 ## Unreleased — Research visual & interaction overhaul
 
