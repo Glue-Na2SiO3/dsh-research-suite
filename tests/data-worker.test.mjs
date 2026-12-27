@@ -20,3 +20,16 @@ test('already-aborted data requests reject without starting or interrupting the 
   await assert.rejects(runDataScript({ action: 'no_such' }, { signal: controller.signal }), error => error.code === 'ABORTED');
   await assert.rejects(runDataScript({ action: 'no_such' }), error => error.code === 'DATA_ANALYSIS_ERROR');
 });
+
+test('in-flight data cancellation returns a typed ABORTED error and the worker recovers', async () => {
+  const controller = new AbortController();
+  const pending = runDataScript({ action: 'power', design: 'two_sample_t', effectSize: 0.5 }, { signal: controller.signal });
+  setTimeout(() => controller.abort(), 30);
+  await assert.rejects(pending, error => {
+    assert.equal(error.code, 'ABORTED');
+    assert.equal(typeof error.message, 'string');
+    assert.doesNotThrow(() => JSON.stringify({ code: error.code, message: error.message }));
+    return true;
+  });
+  await assert.rejects(runDataScript({ action: 'no_such' }), error => error.code === 'DATA_ANALYSIS_ERROR');
+});

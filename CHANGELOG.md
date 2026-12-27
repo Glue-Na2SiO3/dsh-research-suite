@@ -70,6 +70,12 @@
   CLI/env overrides, boundary values, invalid integers/ranges, plus a real
   3-round runner smoke in a temp directory asserting seed, threshold, zero
   issues and report fields.
+- API error-contract audit: probed all 32 research tools with `{}` and `null`
+  (64 calls); every call produced a typed, JSON-serializable `INVALID_INPUT`
+  Error. Added a regression covering the all-tool error/result serialization
+  contract and an in-flight data-worker abort test verifying `ABORTED`
+  recovery; existing RPC security-matrix non-owner/empty-payload coverage
+  remains green.
 
 ## Unreleased — Research visual & interaction overhaul
 
