@@ -19,6 +19,12 @@
 - Added extractor-worker regression coverage, including ordinary application
   errors, an invalid payload and queued TIMEOUT recovery. Verified the full
   matrix again: 313 passed, 0 failed.
+- Reused a persistent worker for interactive PDF page rendering:
+  `pdf_view.py --worker` keeps rendered-response semantics while avoiding a
+  fresh pypdfium2/pdfplumber import on every page; the Node wrapper serializes
+  per Python path, supports abort/queued cancellation and rebuilds after a
+  timeout. Added viewer-worker regression tests for TIMEOUT/ABORTED recovery.
+  Verified the complete matrix again: 315 passed, 0 failed.
 
 ## Unreleased — Research visual & interaction overhaul
 

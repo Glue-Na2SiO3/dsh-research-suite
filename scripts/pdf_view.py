@@ -14,16 +14,27 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+WORKER_MODE = False
+
+
+class WorkerReply(BaseException):
+    def __init__(self, code=0):
+        self.code = code
+
 
 def emit(payload, code=0):
-    sys.stdout.buffer.write(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    suffix = b"\n" if WORKER_MODE else b""
+    sys.stdout.buffer.write(json.dumps(payload, ensure_ascii=False).encode("utf-8") + suffix)
     sys.stdout.flush()
+    if WORKER_MODE:
+        raise WorkerReply(code)
     raise SystemExit(code)
 
 
-def main():
+def main(request=None):
     try:
-        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        if request is None:
+            request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         pdf_path = request["path"]
         page_number = int(request.get("page", 1))
         scale = max(0.5, min(float(request.get("scale", 1.6)), 3.0))
@@ -95,5 +106,28 @@ def main():
             pass
 
 
+def run_worker():
+    global WORKER_MODE
+    WORKER_MODE = True
+    for raw in sys.stdin.buffer:
+        if not raw.strip():
+            continue
+        try:
+            request = json.loads(raw.decode("utf-8"))
+        except Exception as error:
+            try:
+                emit({"ok": False, "error": {"code": "INVALID_INPUT", "message": f"Invalid viewer request: {error}"}}, 2)
+            except WorkerReply:
+                pass
+            continue
+        try:
+            main(request)
+        except WorkerReply:
+            pass
+    return 0
+
+
 if __name__ == "__main__":
+    if "--worker" in sys.argv[1:]:
+        raise SystemExit(run_worker())
     main()
