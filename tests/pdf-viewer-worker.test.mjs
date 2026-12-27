@@ -21,3 +21,22 @@ test('cancelled viewer request rejects ABORTED and the next request still works'
   const result = await runViewer({});
   assert.equal(result.parsed?.error?.code, 'INVALID_INPUT');
 });
+
+test('concurrent viewer requests keep fast validation errors isolated behind a slow request', async () => {
+  const settled = [];
+  const tracked = (promise, name) => promise.finally(() => { settled.push(name); });
+  const [slow, badA, badB] = await Promise.all([
+    tracked(runViewer({ path: 'missing-round13.pdf', page: 1, scale: 1.6, annotations: [] }), 'slow'),
+    tracked(runViewer({ path: 'x', page: 'badA', scale: 1.6, annotations: [] }), 'a'),
+    tracked(runViewer({ path: 'x', page: 'badB', scale: 1.6, annotations: [] }), 'b'),
+  ]);
+  assert.deepEqual(settled, ['slow', 'a', 'b']);
+  assert.equal(slow.code, 0);
+  assert.equal(slow.parsed?.ok, false);
+  assert.equal(badA.parsed?.error?.code, 'INVALID_INPUT');
+  assert.match(badA.parsed.error.message, /badA/);
+  assert.doesNotMatch(badA.parsed.error.message, /badB/);
+  assert.equal(badB.parsed?.error?.code, 'INVALID_INPUT');
+  assert.match(badB.parsed.error.message, /badB/);
+  assert.doesNotMatch(badB.parsed.error.message, /badA/);
+});

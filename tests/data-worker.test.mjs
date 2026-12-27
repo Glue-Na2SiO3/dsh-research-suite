@@ -33,3 +33,25 @@ test('in-flight data cancellation returns a typed ABORTED error and the worker r
   });
   await assert.rejects(runDataScript({ action: 'no_such' }), error => error.code === 'DATA_ANALYSIS_ERROR');
 });
+
+test('concurrent data requests are serialized with isolated result and error responses', async () => {
+  const settled = [];
+  const tracked = (promise, name) => promise.finally(() => { settled.push(name); });
+  const results = await Promise.allSettled([
+    tracked(runDataScript({ action: 'power', design: 'two_sample_t', effectSize: 0.5 }), 'slow'),
+    tracked(runDataScript({ action: 'no_such_a' }), 'a'),
+    tracked(runDataScript({ action: 'no_such_b' }), 'b'),
+  ]);
+  assert.deepEqual(settled, ['slow', 'a', 'b']);
+  assert.equal(results[0].status, 'fulfilled');
+  assert.equal(results[0].value.design, 'two_sample_t');
+  assert.ok(results[0].value.requiredNPerGroup > 0);
+  assert.equal(results[1].status, 'rejected');
+  assert.equal(results[1].reason.code, 'DATA_ANALYSIS_ERROR');
+  assert.match(results[1].reason.message, /no_such_a/);
+  assert.doesNotMatch(results[1].reason.message, /no_such_b/);
+  assert.equal(results[2].status, 'rejected');
+  assert.equal(results[2].reason.code, 'DATA_ANALYSIS_ERROR');
+  assert.match(results[2].reason.message, /no_such_b/);
+  assert.doesNotMatch(results[2].reason.message, /no_such_a/);
+});

@@ -21,3 +21,19 @@ test('cancelled highlight request rejects ABORTED and the next request still wor
   const result = await runHighlightScript([]);
   assert.equal(result.data?.error?.code, 'INVALID_INPUT');
 });
+
+test('concurrent highlight requests keep their own missing annotation-file errors', async () => {
+  const settled = [];
+  const tracked = (promise, name) => promise.finally(() => { settled.push(name); });
+  const [a, b] = await Promise.all([
+    tracked(runHighlightScript(['missing-round13.pdf', 'missing-round13-a.json', 'out-round13-a.pdf']), 'a'),
+    tracked(runHighlightScript(['missing-round13.pdf', 'missing-round13-b.json', 'out-round13-b.pdf']), 'b'),
+  ]);
+  assert.deepEqual(settled, ['a', 'b']);
+  assert.equal(a.data?.error?.code, 'ANNOTATIONS_UNREADABLE');
+  assert.match(a.data.error.message, /missing-round13-a\.json/);
+  assert.doesNotMatch(a.data.error.message, /missing-round13-b\.json/);
+  assert.equal(b.data?.error?.code, 'ANNOTATIONS_UNREADABLE');
+  assert.match(b.data.error.message, /missing-round13-b\.json/);
+  assert.doesNotMatch(b.data.error.message, /missing-round13-a\.json/);
+});

@@ -81,6 +81,12 @@
   violations: 675 cases across 32 tools yielded 659 typed JSON-clean errors
   and 16 JSON-clean successes with zero malformed outcomes. The generator is
   now an automated regression test and uses an offline fetch stub.
+- Added concurrent-queue regressions for the data, document-extraction,
+  PDF-viewer, PDF-highlight and DOCX-export workers. Each sends a slow request
+  plus two queued probes with distinct invalid inputs or output paths, asserts
+  slow-first settlement order, and verifies each Promise keeps its own result,
+  error message and file path without cross-talk. All five worker test files
+  passed (15/15) with no production changes required.
 
 ## Unreleased — Research visual & interaction overhaul
 
