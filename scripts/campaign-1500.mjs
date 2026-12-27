@@ -14,7 +14,17 @@ import { addTask } from '../lib/lab.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OWNER = { principal: { kind: 'owner' } };
 const SESSION = 'session-campaign-1500';
-const ROUNDS = Number(process.env.CAMPAIGN_ROUNDS || 1500);
+function envInteger(name, fallback, { min, max }) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  if (!/^\d+$/.test(raw)) throw new Error(`${name} must be a non-negative integer.`);
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(`${name} must be between ${min} and ${max}.`);
+  return value;
+}
+const ROUNDS = envInteger('CAMPAIGN_ROUNDS', 1500, { min: 1, max: 100000 });
+const SEED = envInteger('CAMPAIGN_SEED', 0x1500c0de, { min: 0, max: 0xffffffff });
+const SLOW_MS = envInteger('CAMPAIGN_SLOW_MS', 2000, { min: 1, max: 3600000 });
 const label = process.argv[2] || process.env.CAMPAIGN_LABEL || 'latest';
 
 function ctxFor(root) {
@@ -33,7 +43,7 @@ function makeRng(seed) {
 
 const STATUSES = ['todo', 'doing', 'blocked', 'done'];
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-const rng = makeRng(0x1500c0de);
+const rng = makeRng(SEED);
 const pick = list => list[Math.floor(rng() * list.length)];
 
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'dsh-research-campaign-1500-'));
@@ -54,7 +64,7 @@ async function probe(round, name, payload, verify) {
   try { result = await handler(name, { sessionId: SESSION, ...payload }, undefined, OWNER); }
   catch (error) { stats.throws++; issue(round, name, 'THREW', error?.stack || error); return null; }
   const ms = Math.round(performance.now() - t0);
-  if (ms > 2000) { stats.slow++; issue(round, name, 'SLOW', `${ms}ms`); }
+  if (ms > SLOW_MS) { stats.slow++; issue(round, name, 'SLOW', `${ms}ms`); }
   try { JSON.stringify(result); } catch (error) { issue(round, name, 'NON_JSON', error?.message || error); return result; }
   if (!verify) return result;
   try { verify(result); } catch (error) { issue(round, name, 'INVARIANT', error?.message || error); }
@@ -179,7 +189,7 @@ try {
   stats.issues = issues.length;
   stats.critical = issues.filter(i => i.kind !== 'SLOW').length;
   const report = {
-    label, version: JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')).version,
+    label, version: JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')).version, seed: SEED, slowThresholdMs: SLOW_MS,
     startedAt, completedAt: new Date().toISOString(), durationMs: stats.durationMs, rounds: stats.rounds, probes: stats.probes,
     throws: stats.throws, slow: stats.slow, critical: stats.critical, coldInspectMs: stats.coldInspectMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations,
     byProbe: stats.byProbe, errorCodes: stats.errorCodes, issues,
@@ -187,7 +197,7 @@ try {
   const outDir = path.join(ROOT, 'reports'); await mkdir(outDir, { recursive: true });
   const outFile = path.join(outDir, `campaign-1500-${label}.json`);
   await writeFile(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
-  console.log(JSON.stringify({ outFile, rounds: report.rounds, probes: report.probes, throws: report.throws, slow: report.slow, issues: issues.length, critical: stats.critical, durationMs: stats.durationMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations }, null, 2));
+  console.log(JSON.stringify({ outFile, seed: report.seed, slowThresholdMs: report.slowThresholdMs, rounds: report.rounds, probes: report.probes, throws: report.throws, slow: report.slow, issues: issues.length, critical: stats.critical, durationMs: stats.durationMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations }, null, 2));
   if (issues.length) for (const item of issues.slice(0, 15)) console.log(`  issue r${item.round} ${item.probe} ${item.kind}: ${item.detail.slice(0, 240)}`);
   if (stats.critical) process.exitCode = 1;
 } catch (error) {

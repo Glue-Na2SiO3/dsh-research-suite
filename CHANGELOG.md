@@ -57,6 +57,13 @@
   Cold chart.inspect dropped from 24,520ms to 81ms while probe counts,
   expected rejections and task mutations stayed identical. Added the new
   report as reports/campaign-1500-api-fix-round8-3000.json and retained the old.
+- Campaign runner now accepts validated optional `CAMPAIGN_SEED` and
+  `CAMPAIGN_SLOW_MS` values (defaults remain `0x1500c0de` and 2000ms), and
+  records `seed`/`slowThresholdMs` in both report and console summary.
+  Smoke-tested seed 12345/20 rounds/5000ms and invalid seed rejection; an
+  alternate full seed 20261227 run completed 3000 rounds, 21,317 probes,
+  throws/SLOW/issues/critical all 0, exit 0 in 483,727ms (cold chart.inspect
+  25ms), with expected rejections 851 and 300 task mutations. Added its report.
 
 ## Unreleased — Research visual & interaction overhaul
 

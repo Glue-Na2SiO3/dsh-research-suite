@@ -1,0 +1,39 @@
+{
+  "label": "api-fix-round9-seed20261227-3000",
+  "version": "0.57.0",
+  "seed": 20261227,
+  "slowThresholdMs": 2000,
+  "startedAt": "2026-12-27T06:58:54.506Z",
+  "completedAt": "2026-12-27T07:06:58.241Z",
+  "durationMs": 483727,
+  "rounds": 3000,
+  "probes": 21317,
+  "throws": 0,
+  "slow": 0,
+  "critical": 0,
+  "coldInspectMs": 25,
+  "expectedRejections": 851,
+  "taskMutations": 300,
+  "byProbe": {
+    "app.status": 3000,
+    "library": 4036,
+    "workspace.overview": 3300,
+    "workspace.records": 3900,
+    "notes.export": 2427,
+    "paper": 2096,
+    "scholar.links": 600,
+    "chart.sources": 428,
+    "workspace.taskAdd": 420,
+    "workspace.taskUpdate": 375,
+    "workspace.ideaAdd": 300,
+    "workspace.ideaScore": 300,
+    "chart.inspect": 120,
+    "no.such.endpoint": 15
+  },
+  "errorCodes": {
+    "NOT_FOUND": 656,
+    "INVALID_INPUT": 135,
+    "PATH_ESCAPE": 60
+  },
+  "issues": []
+}
