@@ -46,6 +46,11 @@
 - Stabilized MCP/CLI adapter tests under heavy machine load by raising the
   internal request/CLI wait budgets from 10s/15s to 60s after observing a
   timeout flake; no production protocol behavior changed.
+- Compatibility audit probe now reads DSH_WEB_URL / DSH_LOCAL_URL instead of a
+  stale hard-coded port, records the probed URL, treats 401 as the expected
+  Electron/session auth requirement, and skips explicitly when no URL is set.
+  Re-ran the real headless Edge audit: all 6 static and 7 browser checks true,
+  DSH probe 401 at the current local URL; refreshed compatibility-audit.json.
 
 ## Unreleased — Research visual & interaction overhaul
 

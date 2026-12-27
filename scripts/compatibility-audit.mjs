@@ -25,7 +25,8 @@ const staticChecks = {
 };
 let browserChecks = null;
 let browserError = '';
-let dshProbe = { status: null, note: '' };
+let dshProbe = { url: null, status: null, note: '' };
+const dshUrl = process.env.DSH_WEB_URL || process.env.DSH_LOCAL_URL || '';
 let tmp = '';
 try {
   if (browser) {
@@ -37,8 +38,16 @@ try {
     const match = (run.stdout || '').match(/<pre id="out">(\{.*?\})<\/pre>/s);
     if (match) browserChecks = JSON.parse(match[1]);
   }
-  try { const response = await fetch('http://127.0.0.1:59352', { signal: AbortSignal.timeout(10000) }); dshProbe = { status: response.status, note: response.status === 401 ? 'DSH local web requires its Electron/session auth; full plugin UI cannot be loaded in a standalone browser.' : 'DSH local URL responded; standalone plugin UI was not executed by this script.' }; }
-  catch (error) { dshProbe = { status: null, note: `DSH local URL probe failed: ${error.message}` }; }
+  if (dshUrl) {
+    try {
+      const response = await fetch(dshUrl, { signal: AbortSignal.timeout(10000) });
+      dshProbe = { url: dshUrl, status: response.status, note: response.status === 401 ? 'DSH local web requires its Electron/session auth; full plugin UI cannot be loaded in a standalone browser.' : 'DSH local URL responded; standalone plugin UI was not executed by this script.' };
+    } catch (error) {
+      dshProbe = { url: dshUrl, status: null, note: `DSH local URL probe failed for ${dshUrl}: ${error.message}` };
+    }
+  } else {
+    dshProbe = { url: null, status: null, note: 'DSH_WEB_URL / DSH_LOCAL_URL was not set; local DSH auth probe skipped.' };
+  }
   const report = { generatedAt: new Date().toISOString(), browser: browser || null, staticChecks, browserChecks, browserError, dshProbe, limitation: 'Only real headless Edge/Chrome CSS feature checks and static fallback checks were performed; full UI was only verified in the DSH Electron Chromium window earlier. Firefox/WebKit remain untested.' };
   mkdirSync(path.join(ROOT, 'reports'), { recursive: true });
   writeFileSync(path.join(ROOT, 'reports', 'compatibility-audit.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
