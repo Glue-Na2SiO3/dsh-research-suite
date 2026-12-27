@@ -51,6 +51,12 @@
   Electron/session auth requirement, and skips explicitly when no URL is set.
   Re-ran the real headless Edge audit: all 6 static and 7 browser checks true,
   DSH probe 401 at the current local URL; refreshed compatibility-audit.json.
+- Re-ran the deterministic 3000-round API campaign after persistent-worker
+  fixes: 21,253 probes, throws 0, SLOW 0, issues 0, critical 0, exit 0, in
+  546,040ms versus the prior 1,868,956ms with 4 SLOW issues (3.42x faster).
+  Cold chart.inspect dropped from 24,520ms to 81ms while probe counts,
+  expected rejections and task mutations stayed identical. Added the new
+  report as reports/campaign-1500-api-fix-round8-3000.json and retained the old.
 
 ## Unreleased — Research visual & interaction overhaul
 
