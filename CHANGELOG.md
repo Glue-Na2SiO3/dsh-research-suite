@@ -64,6 +64,12 @@
   alternate full seed 20261227 run completed 3000 rounds, 21,317 probes,
   throws/SLOW/issues/critical all 0, exit 0 in 483,727ms (cold chart.inspect
   25ms), with expected rejections 851 and 300 task mutations. Added its report.
+- Added campaign configuration guardrails: option parsing moved to
+  `lib/campaign-options.js`, optional `CAMPAIGN_OUTPUT_DIR` writes reports to
+  a custom directory (default remains reports/), and tests cover defaults,
+  CLI/env overrides, boundary values, invalid integers/ranges, plus a real
+  3-round runner smoke in a temp directory asserting seed, threshold, zero
+  issues and report fields.
 
 ## Unreleased — Research visual & interaction overhaul
 

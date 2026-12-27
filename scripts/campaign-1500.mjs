@@ -6,6 +6,7 @@ import { mkdtemp, rm, writeFile, readFile, mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readCampaignOptions } from '../lib/campaign-options.js';
 import { createResearchUiRpcHandler } from '../lib/ui-bridge.js';
 import { addNote, addPaper } from '../lib/paper-library.js';
 import { registerDataset } from '../lib/dataset.js';
@@ -14,18 +15,7 @@ import { addTask } from '../lib/lab.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OWNER = { principal: { kind: 'owner' } };
 const SESSION = 'session-campaign-1500';
-function envInteger(name, fallback, { min, max }) {
-  const raw = process.env[name];
-  if (raw === undefined || raw === '') return fallback;
-  if (!/^\d+$/.test(raw)) throw new Error(`${name} must be a non-negative integer.`);
-  const value = Number(raw);
-  if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error(`${name} must be between ${min} and ${max}.`);
-  return value;
-}
-const ROUNDS = envInteger('CAMPAIGN_ROUNDS', 1500, { min: 1, max: 100000 });
-const SEED = envInteger('CAMPAIGN_SEED', 0x1500c0de, { min: 0, max: 0xffffffff });
-const SLOW_MS = envInteger('CAMPAIGN_SLOW_MS', 2000, { min: 1, max: 3600000 });
-const label = process.argv[2] || process.env.CAMPAIGN_LABEL || 'latest';
+const { rounds: ROUNDS, seed: SEED, slowMs: SLOW_MS, label, outputDir: OUTPUT_DIR } = readCampaignOptions();
 
 function ctxFor(root) {
   const session = { id: SESSION };
@@ -194,7 +184,7 @@ try {
     throws: stats.throws, slow: stats.slow, critical: stats.critical, coldInspectMs: stats.coldInspectMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations,
     byProbe: stats.byProbe, errorCodes: stats.errorCodes, issues,
   };
-  const outDir = path.join(ROOT, 'reports'); await mkdir(outDir, { recursive: true });
+  const outDir = OUTPUT_DIR || path.join(ROOT, 'reports'); await mkdir(outDir, { recursive: true });
   const outFile = path.join(outDir, `campaign-1500-${label}.json`);
   await writeFile(outFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
   console.log(JSON.stringify({ outFile, seed: report.seed, slowThresholdMs: report.slowThresholdMs, rounds: report.rounds, probes: report.probes, throws: report.throws, slow: report.slow, issues: issues.length, critical: stats.critical, durationMs: stats.durationMs, expectedRejections: stats.expectedRejections, taskMutations: stats.mutations }, null, 2));
