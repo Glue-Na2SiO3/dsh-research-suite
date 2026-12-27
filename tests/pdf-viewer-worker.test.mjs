@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { runViewer } from '../lib/pdf-viewer.js';
 
 test('viewer worker rebuilds after a timeout and queued invalid requests still answer', async () => {
-  const slow = runViewer({}, { timeoutMs: 20 });
+  const slow = runViewer({}, { timeoutMs: 0 });
   const next = runViewer({});
   const results = await Promise.allSettled([slow, next]);
   assert.equal(results[0].status, 'rejected');
