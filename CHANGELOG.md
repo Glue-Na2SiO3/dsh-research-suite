@@ -76,6 +76,11 @@
   contract and an in-flight data-worker abort test verifying `ABORTED`
   recovery; existing RPC security-matrix non-owner/empty-payload coverage
   remains green.
+- Added schema-derived adversarial tool audit covering wrong property types,
+  invalid action enums, empty required strings/arrays and numeric min/max
+  violations: 675 cases across 32 tools yielded 659 typed JSON-clean errors
+  and 16 JSON-clean successes with zero malformed outcomes. The generator is
+  now an automated regression test and uses an offline fetch stub.
 
 ## Unreleased — Research visual & interaction overhaul
 
