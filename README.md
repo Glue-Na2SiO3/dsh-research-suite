@@ -28,7 +28,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 | Idea 工作台与 novelty 辅助 | `research_idea` | 研究想法/假设/方法/数据需求/贡献/风险/竞争假设持久化；多维评分与优先级；外部索引+本地库 novelty 辅助扫描；`compare` 对比多个想法并按指标给出领先项与风险最低项 |
 | 论文复现工作台 | `research_repro` | 脚手架（src/data/config/runs/artifacts/README）、信息卡、真实命令运行记录、原论文结果对照；`package` 生成受限大小 ZIP，附 package-manifest 并列出因大小未打包的文件 |
 | 数据分析与统计 | `research_data` | 数据画像；组间检验与假设检查/效应量/事后比较；相关；样本量功效；`run_compare` 汇总多次运行的均值±标准差、最佳、相对基线变化和配置差异 |
-| 科研作图 | `research_plot` | matplotlib/seaborn 本地出图：bar/line/scatter/box/hist/heatmap/ROC/PR/confusion；误差棒、趋势线、色盲友好主题；PNG/SVG + 可复现 spec + `.research-suite/figures/manifest.json` |
+| 科研作图 | `research_plot` | matplotlib 本地出图：bar/line/scatter/box/hist/heatmap/ROC/PR/confusion；误差棒、趋势线、色盲友好主题；PNG/SVG + 可复现 spec + `.research-suite/figures/manifest.json` |
 | 论文写作与导出 | `research_manuscript` | 结构化手稿/元数据/有序章节/快照；本地 BibTeX 引用解析（不伪造）；5 种引文格式；Markdown/LaTeX/DOCX/**PDF** 导出；`preflight` 检查 TODO/TBD、未解析引用、空章节与缺失图文件（错误/警告分级） |
 | 知识卡片与概念图（v0.5.0） | `research_knowledge` | 概念/方法/数据集/指标/问题/发现/术语/笔记卡；来源论文、摘录页码、标签、卡片互链；问题卡复习队列/已复习计数；图谱节点边（卡片/论文/标签/概念）；Markdown/JSON/Mermaid 导出 |
 | 引文网络与领域图谱（v0.5.0） | `research_citations` | `trace` 通过 OpenAlex 取 seed 的参考文献/施引文献（有界）并存 trace JSON+Mermaid；`landscape` 检索主题样本按年份/venue/关键词/引用量汇总，带来源失败和覆盖范围声明 |
@@ -71,7 +71,7 @@ DeepSeek Harness 的一体化**自包含科研 Agent 套件**。v0.3.0 已彻底
 
 1. ~~`research_idea`：Idea 工作台、可行性/风险、novelty 检索~~ **已完成**；~~Idea → 实验计划自动关联（P1）~~ **已完成**：Idea 卡片可一键创建 planned 实验计划，并写入问题、假设、方法、评分、建议与来源 Idea。
 2. ~~`research_repro`：复现信息卡、项目脚手架、运行/环境记录、原论文结果对照~~ **已完成首版**；继续补复现包导出/自动环境锁定（P1）。
-3. ~~`research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib/seaborn 出图到 `figures/`~~ **已完成首版**；继续补诊断图（QQ/残差）与更多图型（P1）。
+3. ~~`research_data` / `research_plot`：数据 profile、统计检验/效应量/置信区间、对比表、matplotlib 出图到 `figures/`~~ **已完成首版**；继续补诊断图（QQ/残差）与更多图型（P1）。
 4. ~~`research_manuscript`：结构化章节版本、引用插入、Markdown/LaTeX/DOCX 导出~~ **已完成首版**；继续补表格/图注/交叉引用与更细粒度修订（P1）。
 5. ~~驾驶舱合集/标签/状态/收藏筛选、笔记批注导出、1–5 星评分、科研图库、联网检索、本地 PDF/题录导入~~ **v0.5.0 已实现**；PDF 高亮采用**引文定位 + 高亮派生副本**（原件 SHA-256 不变），未匹配项明确列出。后续可评估交互式自由划词批注。
 6. ~~系统综述筛选、证据矩阵、数据字典/provenance、投稿/审稿回复、周报、海报/组会、研究设计与伦理、样本量功效~~ **v0.4.0 已实现**；v0.5.0 补齐知识卡片/概念图、引文网络/领域图谱、任务/决策/失败交接、CRediT 贡献矩阵；图表由 `research_plot` 生成并在驾驶舱图库预览。

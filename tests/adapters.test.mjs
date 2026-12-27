@@ -30,7 +30,7 @@ async function startMcp(workspace) {
     const id = nextId++;
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { waiters.delete(waiter); reject(new Error(`Timed out waiting for ${method}; stderr=${stderrChunks.join('')}`)); }, 10000);
+      const timer = setTimeout(() => { waiters.delete(waiter); reject(new Error(`Timed out waiting for ${method}; stderr=${stderrChunks.join('')}`)); }, 60000);
       const waiter = { check: value => value.id === id, resolve: value => { clearTimeout(timer); resolve(value); } };
       waiters.add(waiter);
       if (responses.find(value => value.id === id)) { waiters.delete(waiter); clearTimeout(timer); resolve(responses.find(value => value.id === id)); }
@@ -116,7 +116,7 @@ test('MCP responds with JSON-RPC method-not-found for unknown methods', async ()
 });
 
 test('CLI --list prints the provider-neutral tool catalog', async () => {
-  const result = spawnSync(process.execPath, [cli, '--list'], { cwd: root, encoding: 'utf8', timeout: 15000 });
+  const result = spawnSync(process.execPath, [cli, '--list'], { cwd: root, encoding: 'utf8', timeout: 60000 });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /research_search/);
   assert.match(result.stdout, /research_ingest/);
@@ -125,7 +125,7 @@ test('CLI --list prints the provider-neutral tool catalog', async () => {
 
 test('CLI one-shot call returns JSON for a local tool', async () => {
   await withTempDir(async workspace => {
-    const result = spawnSync(process.execPath, [cli, 'research_cite', JSON.stringify({ paper: SAMPLE_PAPER, format: 'apa' }), '--workspace', workspace], { cwd: root, encoding: 'utf8', timeout: 15000 });
+    const result = spawnSync(process.execPath, [cli, 'research_cite', JSON.stringify({ paper: SAMPLE_PAPER, format: 'apa' }), '--workspace', workspace], { cwd: root, encoding: 'utf8', timeout: 60000 });
     assert.equal(result.status, 0, result.stderr);
     assert.match(JSON.parse(result.stdout).citation, /^Doe, A\./);
   });

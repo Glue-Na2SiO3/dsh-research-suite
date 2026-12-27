@@ -16,7 +16,7 @@
 | [research-code-reproduction](./research-code-reproduction.md) | 论文代码复现 | 把论文方法拆成可运行工程，管理环境、数据、超参数、种子和指标对照，并记录复现差异。 |
 | [research-experiment-design](./research-experiment-design.md) | 实验方案设计 | 把研究假设转成可证伪、可复现的实验：变量、对照、样本、指标、统计计划与风险。 |
 | [research-data-analysis](./research-data-analysis.md) | 数据处理与统计分析 | 编写可复现的数据清洗与分析脚本，检查假设、报告效应量和不确定性，并保存结果。 |
-| [research-visualization](./research-visualization.md) | 科研绘图代码与图表 | 为论文/报告选择合适图形并生成可复现的 matplotlib/seaborn 代码，强调准确性、可读性与可访问性。 |
+| [research-visualization](./research-visualization.md) | 科研绘图代码与图表 | 为论文/报告选择合适图形并生成可复现的 matplotlib 代码，强调准确性、可读性与可访问性。 |
 | [research-result-analysis](./research-result-analysis.md) | 实验结果与数据结果分析 | 从运行结果、统计输出或图表提炼结论，比较预期，量化不确定性，识别异常并提出下一步。 |
 | [research-presentation-outline](./research-presentation-outline.md) | 科研汇报与答辩 PPT 提纲 | 把论文、课题或项目进展变成故事线清楚的汇报/答辩 PPT 逐页提纲与讲稿要点。 |
 | [research-grant-proposal](./research-grant-proposal.md) | 科研项目申报书与申请书 | 围绕资助方指南撰写项目申报书/基金申请/开题报告：意义、目标、方案、创新、计划与风险。 |

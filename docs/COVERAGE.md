@@ -25,7 +25,7 @@
 | Idea 工作台 | `research_idea`：create/list/get/update/score/novelty；`.research-suite/ideas/ideas.json`；结构化字段（问题/假设/方法/所需数据/贡献/风险/竞争假设）；加权评分+风险建议；novelty 辅助检索本地库+外部索引，记录来源失败和非正式提示 | `tests/ideas.test.mjs` 5 项；真实 DSH 工具目录出现 `research_idea`，`research_idea list` 可运行 |
 | 论文复现工作台 | `research_repro`：脚手架（src/data/config/runs/artifacts/README/信息卡）；真实命令执行与 stdout/stderr/退出码/耗时/日志/指标记录；原论文 vs 本地对照报告，verdict 覆盖已给指标与容差 | `tests/reproduction.test.mjs` 5 项含真实 Node 子进程；真实 DSH 工具目录出现 `research_repro`，`list` 可运行 |
 | 数据分析与统计 | `research_data`：真实 pandas/SciPy 本机执行；profile、Welch/Student/Mann-Whitney/ANOVA/Kruskal、Shapiro/Levene、效应量、Holm 事后比较、相关与线性拟合 | `tests/data.test.mjs` 前 4 项；真实 DSH `profile`/`compare` 成功 |
-| 科研作图 | `research_plot`：matplotlib/seaborn；bar/line/scatter/box/hist/heatmap；PNG/SVG + spec + manifest；色盲友好主题 | `tests/data.test.mjs` 3 项绘图；真实 DSH `research_plot bar` 生成 46KB PNG + 38KB SVG，实际查看图面清晰；可复现检查 |
+| 科研作图 | `research_plot`：matplotlib；bar/line/scatter/box/hist/heatmap；PNG/SVG + spec + manifest；色盲友好主题 | `tests/data.test.mjs` 3 项绘图；真实 DSH `research_plot bar` 生成 46KB PNG + 38KB SVG，实际查看图面清晰；可复现检查 |
 | 论文写作与导出 | `research_manuscript`：手稿元数据/有序章节增改删；版本快照 JSON；本地 BibTeX 引用占位符解析；APA/IEEE/GBT/MLA/Chicago；Markdown/LaTeX/DOCX 导出 | `tests/manuscripts.test.mjs` 6 项，含真实 python-docx 生成并回读；真实 DSH 创建示例手稿、快照、三格式导出，DOCX 18 段可读，引用与参考文献解析成功；顺手修复 GB/T 作者双句点与页码范围归一化 |
 | 系统综述（P1） | `research_review`：综述项目/纳排/来源计数；筛选记录与 paperId 关联；PRISMA-lite；证据矩阵自定义列；偏倚域评估；Markdown/JSON/4 CSV 导出 | `tests/review.test.mjs` 6 项；223 tests |
 | 研究设计与伦理（P1） | `research_design`：方案元数据/分析计划/随机化盲法/纳排/伦理字段；完整性检查；本地不可变预注册 JSON+Markdown 快照 | `tests/design-dataset.test.mjs` 前 2 项 |

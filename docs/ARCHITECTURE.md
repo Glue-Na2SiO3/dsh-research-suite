@@ -90,7 +90,7 @@ Paper {
 - 无 API key、无云账户、无 Zotero 本地 API、无 MinerU 上传。
 - 下载不绕过付费墙、验证码或登录；仅保存合法 OA/用户明确提供且有权限的 PDF URL；`NO_OPEN_ACCESS`/`NOT_PDF` 等明确报错。
 - `.research-suite/papers` 文件名为 sha256 摘要，不采用用户输入作路径，避免路径穿越。
-- 数据与绘图由 `scripts/data_analysis.py`（pandas/SciPy/statsmodels/matplotlib/seaborn）执行，Host 工具 `lib/data.js` 只做参数校验、子进程调用、文件/清单管理。
+- 数据与绘图由 `scripts/data_analysis.py`（pandas/SciPy/statsmodels/matplotlib，内置 whitegrid 样式）在按 Python 路径复用的常驻 worker 中执行；Host 工具 `lib/data.js` 负责参数校验、串行队列、超时/取消后的 worker 恢复，以及文件/清单管理。
 - 论文 DOCX 由 `scripts/export_manuscript.py`（python-docx）在本地生成；Markdown/LaTeX 由 `lib/manuscripts.js` 生成，引用解析只读本地 bibliography。
 - 统计功效由 `scripts/data_analysis.py` 中 statsmodels 的 TTestIndPower/FTestAnovaPower/NormalIndPower 与 Fisher-z 近似完成；最终功效结果以字段和假设提示返回。
 - 投稿包 zip 由 `scripts/build_package.py`（Python zipfile）本地生成，不访问网络；手稿正文需先导出。

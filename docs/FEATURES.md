@@ -72,7 +72,7 @@
 | F1 | 数据载入与画像 | CSV/TSV/Excel/JSON；列类型、缺失、样本量、分组计数、异常值提示 | ⬜ **P0** `research_data` profile |
 | F2 | 统计检验与效应量 | 描述统计、组间比较（t/Mann-Whitney/ANOVA/Kruskal 等）、效应量、置信区间、p 值；正态/方差假设提示；多重比较提醒 | ⬜ **P0** `research_data` compare |
 | F3 | 实验/运行对比表 | 多 run/多方法多数据集指标对比：均值±std、最佳、相对提升、显著性标记、配置 diff | ⬜ **P0** `research_data` compare |
-| F4 | 科研作图 | 柱状/折线/散点/箱线/直方/热图/ROC/PR/混淆矩阵等，生成 PNG/SVG，配色可访问、标题/轴/图例/样本量齐全 | ⬜ **P0** `research_plot`（matplotlib/seaborn 已安装） |
+| F4 | 科研作图 | 柱状/折线/散点/箱线/直方/热图/ROC/PR/混淆矩阵等，生成 PNG/SVG，配色可访问、标题/轴/图例/样本量齐全 | ⬜ **P0** `research_plot`（matplotlib 已安装） |
 | F5 | 结果解读 | 从统计输出解释效应、不确定性、局限；不把相关当因果；给出下一步 | ✅ `research-result-analysis` 技能；可与 analysis JSON 自动关联（P1） |
 | F6 | 图表美化/导出 | 统一主题色、字体大小、DPI、横版/竖版；输出到 `figures/` 并记录脚本 | 🟡 主题色与代码生成已有；本机出图待补 |
 

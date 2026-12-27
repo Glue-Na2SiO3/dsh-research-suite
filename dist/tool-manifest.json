@@ -1202,7 +1202,7 @@
     },
     {
       "name": "research_plot",
-      "description": "Publication-style local scientific figures with matplotlib/seaborn: bar, line, scatter, box, hist, heatmap, roc, pr or confusion. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}; roc/pr: {y_true,scores}; confusion: {y_true,y_pred,labels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
+      "description": "Publication-style local scientific figures with matplotlib: bar, line, scatter, box, hist, heatmap, roc, pr or confusion. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}; roc/pr: {y_true,scores}; confusion: {y_true,y_pred,labels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -3140,7 +3140,7 @@
     {
       "name": "research-visualization",
       "title": "科研绘图代码与图表",
-      "description": "为论文/报告选择合适图形并生成可复现的 matplotlib/seaborn 代码，强调准确性、可读性与可访问性。",
+      "description": "为论文/报告选择合适图形并生成可复现的 matplotlib 代码，强调准确性、可读性与可访问性。",
       "file": "prompts/research-visualization.md"
     },
     {

@@ -38,6 +38,14 @@
   `proposals.js` reuse it; `build_package.py` remains stdlib-only ZIP work.
   Added export-worker regression tests. Verified the full matrix again:
   319 passed, 0 failed.
+- Synchronized active API descriptions and docs with the matplotlib-only
+  plotting pipeline: tool/skill/prompt descriptions, README, architecture,
+  coverage and feature docs now say matplotlib; regenerated dist tool-manifest,
+  openai-tools and prompts (32 tools, 25 prompts). Historical changelog/release
+  and audit-report references were intentionally left intact.
+- Stabilized MCP/CLI adapter tests under heavy machine load by raising the
+  internal request/CLI wait budgets from 10s/15s to 60s after observing a
+  timeout flake; no production protocol behavior changed.
 
 ## Unreleased — Research visual & interaction overhaul
 

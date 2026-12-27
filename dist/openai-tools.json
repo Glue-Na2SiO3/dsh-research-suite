@@ -1233,7 +1233,7 @@
     "type": "function",
     "function": {
       "name": "research_plot",
-      "description": "Publication-style local scientific figures with matplotlib/seaborn: bar, line, scatter, box, hist, heatmap, roc, pr or confusion. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}; roc/pr: {y_true,scores}; confusion: {y_true,y_pred,labels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
+      "description": "Publication-style local scientific figures with matplotlib: bar, line, scatter, box, hist, heatmap, roc, pr or confusion. Provide inline data (bar/line: {x, series:[{name, values, errors?}]}; scatter: {x,y,groups?}; box: {groups}; hist: {values,bins?}; heatmap: {matrix,xLabels?,yLabels?}; roc/pr: {y_true,scores}; confusion: {y_true,y_pred,labels?}). Saves PNG/SVG and a reproducible spec + manifest under .research-suite/figures/. Uses local Python only.",
       "parameters": {
         "type": "object",
         "additionalProperties": false,
