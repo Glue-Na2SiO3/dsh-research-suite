@@ -576,11 +576,14 @@ def setup_matplotlib(req):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import seaborn as sns
 
     theme = req.get("theme", "colorblind")
     colors = PALETTES.get(theme, PALETTES["colorblind"])
-    sns.set_theme(style="whitegrid", rc={
+    try:
+        plt.style.use("seaborn-v0_8-whitegrid")
+    except OSError:
+        pass
+    plt.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"],
         "axes.unicode_minus": False,
@@ -884,14 +887,39 @@ def dispatch(req):
     raise ValueError(f"Unknown action: {action}")
 
 
+def encode_response(request):
+    try:
+        result = dispatch(request)
+        return json.dumps({"ok": True, "result": result}, ensure_ascii=False), 0
+    except Exception as exc:
+        payload = json.dumps({"ok": False, "error": {"code": "DATA_ANALYSIS_ERROR", "message": str(exc)[:1500]}}, ensure_ascii=False)
+        return payload, 1
+
+
+def run_worker():
+    for raw in sys.stdin.buffer:
+        if not raw.strip():
+            continue
+        try:
+            request = json.loads(raw.decode("utf-8"))
+        except Exception as exc:
+            payload = json.dumps({"ok": False, "error": {"code": "DATA_ANALYSIS_ERROR", "message": str(exc)[:1500]}}, ensure_ascii=False)
+        else:
+            payload, _ = encode_response(request)
+        sys.stdout.buffer.write(payload.encode("utf-8") + b"\n")
+        sys.stdout.buffer.flush()
+    return 0
+
+
 def main():
+    if "--worker" in sys.argv[1:]:
+        return run_worker()
     try:
         raw = sys.stdin.buffer.read().decode("utf-8")
         request = json.loads(raw)
-        result = dispatch(request)
-        payload = json.dumps({"ok": True, "result": result}, ensure_ascii=False)
+        payload, code = encode_response(request)
         sys.stdout.buffer.write(payload.encode("utf-8"))
-        return 0
+        return code
     except Exception as exc:
         payload = json.dumps({"ok": False, "error": {"code": "DATA_ANALYSIS_ERROR", "message": str(exc)[:1500]}}, ensure_ascii=False)
         sys.stdout.buffer.write(payload.encode("utf-8"))

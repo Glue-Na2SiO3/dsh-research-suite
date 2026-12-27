@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — API runtime & test stability
+
+- Reused one warm Python worker per interpreter path for data, statistics,
+  dataset, chart and plotting APIs instead of paying pandas/SciPy/Matplotlib
+  imports on every call. Requests are serialized; idle handles are unref'd;
+  application errors keep the worker, while timeout/abort terminates it and
+  queued work recovers on a fresh worker with TIMEOUT/ABORTED preserved.
+- Added the Python `--worker` newline-delimited JSON protocol while keeping
+  the original single-request bridge. Removed the unused seaborn import and
+  requirement, using Matplotlib's bundled whitegrid style for figure themes.
+- Added data-worker regression tests for queued timeout recovery and
+  pre-aborted requests. Verified the complete test matrix: 312 passed, 0 failed.
+
 ## Unreleased — Research visual & interaction overhaul
 
 ### Visual system
