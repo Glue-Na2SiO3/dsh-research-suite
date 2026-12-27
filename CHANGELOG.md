@@ -12,6 +12,13 @@
   requirement, using Matplotlib's bundled whitegrid style for figure themes.
 - Added data-worker regression tests for queued timeout recovery and
   pre-aborted requests. Verified the complete test matrix: 312 passed, 0 failed.
+- Extended warm worker reuse to PDF/DOCX extraction: `extract_documents.py`
+  supports `--worker` while retaining its classic stdin mode, and
+  `runPythonExtractor` serializes requests per Python path with timeout
+  termination, output-size guard and automatic fresh-worker recovery.
+- Added extractor-worker regression coverage, including ordinary application
+  errors, an invalid payload and queued TIMEOUT recovery. Verified the full
+  matrix again: 313 passed, 0 failed.
 
 ## Unreleased — Research visual & interaction overhaul
 

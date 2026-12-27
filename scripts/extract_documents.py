@@ -42,14 +42,9 @@ def extract_docx(path: str):
     return {"path": path, "ok": True, "text": "\n\n".join(blocks)}
 
 
-def main():
-    try:
-        paths = json.load(sys.stdin)
-        if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
-            raise ValueError("input must be a JSON array of paths")
-    except Exception as exc:
-        print(json.dumps({"error": {"code": "INVALID_INPUT", "message": str(exc)}}))
-        return 2
+def process_paths(paths):
+    if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
+        raise ValueError("input must be a JSON array of paths")
     results = []
     for path in paths:
         try:
@@ -64,6 +59,31 @@ def main():
             results.append({"path": path, "ok": False, "error": {"code": "PYTHON_DEPENDENCY_MISSING", "message": str(exc)}})
         except Exception as exc:
             results.append({"path": path, "ok": False, "error": {"code": "EXTRACTION_FAILED", "message": str(exc)[:500]}})
+    return results
+
+
+def run_worker():
+    for raw in sys.stdin.buffer:
+        if not raw.strip():
+            continue
+        try:
+            payload = json.dumps(process_paths(json.loads(raw.decode("utf-8"))), ensure_ascii=False)
+        except Exception as exc:
+            payload = json.dumps({"error": {"code": "INVALID_INPUT", "message": str(exc)}})
+        sys.stdout.write(payload + "\n")
+        sys.stdout.flush()
+    return 0
+
+
+def main():
+    if "--worker" in sys.argv[1:]:
+        return run_worker()
+    try:
+        paths = json.load(sys.stdin)
+        results = process_paths(paths)
+    except Exception as exc:
+        print(json.dumps({"error": {"code": "INVALID_INPUT", "message": str(exc)}}))
+        return 2
     print(json.dumps(results, ensure_ascii=False))
     return 0
 
