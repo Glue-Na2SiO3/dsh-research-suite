@@ -223,17 +223,41 @@ def build_pdf(request):
     return {"path": output, "bytes": os.path.getsize(output)}
 
 
-def main():
-    mode = "docx"
+def encode_response(request):
+    mode = "pdf" if request.get("format") == "pdf" or str(request.get("output", "")).lower().endswith(".pdf") else "docx"
     try:
-        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
-        mode = "pdf" if request.get("format") == "pdf" or str(request.get("output", "")).lower().endswith(".pdf") else "docx"
         result = build_pdf(request) if mode == "pdf" else build_docx(request)
         payload = json.dumps({"ok": True, "result": result}, ensure_ascii=False)
-        sys.stdout.buffer.write(payload.encode("utf-8"))
-        return 0
+        return payload, 0
     except Exception as exc:
         payload = json.dumps({"ok": False, "error": {"code": "PDF_EXPORT_FAILED" if mode == "pdf" else "DOCX_EXPORT_FAILED", "message": str(exc)[:1500]}}, ensure_ascii=False)
+        return payload, 1
+
+
+def run_worker():
+    for raw in sys.stdin.buffer:
+        if not raw.strip():
+            continue
+        try:
+            request = json.loads(raw.decode("utf-8"))
+            payload, _ = encode_response(request)
+        except Exception as exc:
+            payload = json.dumps({"ok": False, "error": {"code": "DOCX_EXPORT_FAILED", "message": str(exc)[:1500]}}, ensure_ascii=False)
+        sys.stdout.buffer.write(payload.encode("utf-8") + b"\n")
+        sys.stdout.buffer.flush()
+    return 0
+
+
+def main():
+    if "--worker" in sys.argv[1:]:
+        return run_worker()
+    try:
+        request = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        payload, code = encode_response(request)
+        sys.stdout.buffer.write(payload.encode("utf-8"))
+        return code
+    except Exception as exc:
+        payload = json.dumps({"ok": False, "error": {"code": "DOCX_EXPORT_FAILED", "message": str(exc)[:1500]}}, ensure_ascii=False)
         sys.stdout.buffer.write(payload.encode("utf-8"))
         return 1
 

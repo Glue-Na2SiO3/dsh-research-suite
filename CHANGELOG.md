@@ -31,6 +31,13 @@
   supports abort/timeout recovery and preserves highlight result/error shapes.
   Added highlight-worker regression tests. Verified the complete matrix again:
   317 passed, 0 failed.
+- Shared persistent export worker for manuscript DOCX/PDF and proposal DOCX:
+  `export_manuscript.py --worker` serves line-delimited requests, and the new
+  `lib/docx-export.js` serializes per Python path with abort/timeout recovery
+  and module-specific timeout messages. Both `manuscripts.js` and
+  `proposals.js` reuse it; `build_package.py` remains stdlib-only ZIP work.
+  Added export-worker regression tests. Verified the full matrix again:
+  319 passed, 0 failed.
 
 ## Unreleased — Research visual & interaction overhaul
 
