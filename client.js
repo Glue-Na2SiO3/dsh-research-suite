@@ -1894,7 +1894,32 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         let timer;
         const timeout = new Promise((_, reject) => { timer = setTimeout(() => { const error = new Error('本地科研服务响应超时，请稍后重试或缩小任务规模。'); error.code = 'CLIENT_TIMEOUT'; reject(error); }, timeoutMs); });
         let result;
-        try { result = await Promise.race([connection.rpc.call('/research-suite', endpoint, { sessionId, ...payload }), timeout]); }
+        const requestPayload = { sessionId, ...payload };
+        const callLocalFetch = async () => {
+          const response = await fetch('api/research-suite', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ endpoint, payload: requestPayload }),
+          });
+          if (!response.ok) {
+            const error = new Error(`本地科研服务连接失败（HTTP ${response.status}）。`);
+            error.status = response.status;
+            throw error;
+          }
+          return response.json();
+        };
+        try {
+          try { result = await Promise.race([callLocalFetch(), timeout]); }
+          catch (error) {
+            if ((error.status === 404 || error.status === 405) && typeof connection.rpc.call === 'function') {
+              try { result = await Promise.race([connection.rpc.call('/research-suite', endpoint, requestPayload), timeout]); }
+              catch (fallbackError) {
+                const combined = new Error(`本地科研服务连接失败（新桥 HTTP ${error.status}；兼容通道：${fallbackError.message}）。`);
+                combined.code = fallbackError.code;
+                throw combined;
+              }
+            } else throw error;
+          }
+        }
         finally { clearTimeout(timer); }
         if (!result || !result.ok) {
           const error = new Error((result && result.error && result.error.message) || '本地科研服务调用失败。');
@@ -6779,8 +6804,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         h('div', { className: 'rs-writing-form-grid' },
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('参考文献列表（每行一条，最多 20 条）', 'References (one per line, up to 20)')), h('textarea', { rows: 6, value: referenceCheckText, onChange: event => setReferenceCheckText(event.target.value), placeholder: L('例如：Smith, J. et al. (2024). Title. Journal. https://doi.org/10.xxxx/xxxxx', 'e.g. Smith, J. et al. (2024). Title. Journal. https://doi.org/10.xxxx/xxxxx') }))),
         h('div', { className: 'rs-writing-actions' },
-          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: referenceCheckBusy || !referenceCheckText.trim(), onClick: runReferenceVerificationNow }, referenceCheckBusy ? L('核验中…', 'Verifying…') : L('核验参考文献', 'Verify references')),
-          h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: fillReferenceCheckFromBibliography }, L('从书目库载入', 'Load from bibliography')),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: referenceCheckBusy || !referenceCheckText.trim(), onClick: () => runReferenceVerificationNow() }, referenceCheckBusy ? L('核验中…', 'Verifying…') : L('核验参考文献', 'Verify references')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: () => fillReferenceCheckFromBibliography() }, L('从书目库载入', 'Load from bibliography')),
           h('button', { type: 'button', className: 'rs-btn', disabled: referenceCheckBusy, onClick: () => { setReferenceCheckText(''); setReferenceCheckResult(null); setReferenceCheckError(''); setReferenceCheckNotice(''); } }, L('清空', 'Clear'))),
         referenceCheckResult ? h('div', { className: 'rs-writing-checks rs-reference-results' },
           h('strong', null, `${L('核验结果', 'Verification results')}: ${referenceCheckResult.total ?? 0}`),
@@ -6800,7 +6825,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field' }, h('span', null, L('shingle 大小（3–12）', 'Shingle size (3–12)')), h('input', { type: 'number', min: 3, max: 12, value: similarityShingleSize, onChange: event => setSimilarityShingleSize(event.target.value) })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('Top 可疑段落（1–50）', 'Top suspicious passages (1–50)')), h('input', { type: 'number', min: 1, max: 50, value: similarityTop, onChange: event => setSimilarityTop(event.target.value) }))),
         h('div', { className: 'rs-writing-actions' },
-          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: similarityBusy || !similarityTargetText.trim(), onClick: runSimilarityCheckNow }, similarityBusy ? L('检查中…', 'Checking…') : L('运行本地相似度自查', 'Run local similarity check')),
+          h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: similarityBusy || !similarityTargetText.trim(), onClick: () => runSimilarityCheckNow() }, similarityBusy ? L('检查中…', 'Checking…') : L('运行本地相似度自查', 'Run local similarity check')),
           h('button', { type: 'button', className: 'rs-btn', disabled: similarityBusy, onClick: () => { setSimilarityTargetText(''); setSimilaritySourcesText(''); setSimilarityResult(null); setSimilarityError(''); setSimilarityNotice(''); } }, L('清空', 'Clear'))),
         similarityResult ? h('div', { className: 'rs-writing-checks rs-similarity-results' },
           h('strong', null, `${L('本地相似度结果', 'Local similarity results')} · ${L('总词面重叠', 'overall lexical overlap')} ${((Number(similarityResult.overallOverlap) || 0) * 100).toFixed(1)}%`),
@@ -6817,7 +6842,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('label', { className: 'rs-writing-field rs-writing-field-wide' }, h('span', null, L('场所名称或关键词', 'Venue name or keywords')), h('input', { type: 'text', value: venueSearchQuery, maxLength: 200, onChange: event => setVenueSearchQuery(event.target.value), placeholder: L('例如：Nature Machine Intelligence / ACL', 'e.g. Nature Machine Intelligence / ACL') })),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('场所类型', 'Venue type')), h('select', { value: venueSearchType, onChange: event => setVenueSearchType(event.target.value) }, ...['all', 'journal', 'conference', 'repository'].map(type => h('option', { key: type, value: type }, type)))),
           h('label', { className: 'rs-writing-field' }, h('span', null, L('候选数量（1–20）', 'Candidate count (1–20)')), h('input', { type: 'number', min: 1, max: 20, value: venueSearchLimit, onChange: event => setVenueSearchLimit(event.target.value) }))),
-        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: venueSearchBusy || venueSearchQuery.trim().length < 2, onClick: runVenueSearchNow }, venueSearchBusy ? L('检索中…', 'Searching…') : L('检索期刊/会议', 'Search venues'))),
+        h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', disabled: venueSearchBusy || venueSearchQuery.trim().length < 2, onClick: () => runVenueSearchNow() }, venueSearchBusy ? L('检索中…', 'Searching…') : L('检索期刊/会议', 'Search venues'))),
         venueSearchResult ? h('div', { className: 'rs-writing-checks rs-venue-results-panel' },
           h('strong', null, `${L('场所检索结果', 'Venue results')}: ${venueSearchResult.query || ''} · ${venueSearchResult.type || ''} · ${venueSearchResult.count ?? 0}`),
           venueSearchResult.note ? h('div', { className: 'rs-writing-check' }, venueSearchResult.note) : null,

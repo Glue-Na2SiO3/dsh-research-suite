@@ -259,6 +259,31 @@ test('ui bridge registers only when a Connection RPC service exists', () => {
   assert.equal(typeof noConnection, 'function');
 });
 
+test('ui bridge registers an owner-only exact /api fetch route for Desktop', async () => {
+  await withTempDir(async root => {
+    let route;
+    const peer = { principal: { kind: 'owner' } };
+    const connection = { fetch: { register(value) { route = value; return async () => {}; } }, browserPeer: peer };
+    const base = makeCtx(root);
+    const ctx = { get(name) { return name === 'connection' ? connection : base.get(name); } };
+    const dispose = registerResearchUiBridge(ctx, { config: {} });
+    assert.equal(typeof dispose, 'function');
+    assert.equal(route.path, '/api/research-suite');
+    assert.deepEqual(route.methods, ['POST']);
+    assert.equal(route.requestBody, 'buffered');
+    const bad = await route.fetch(new Request('http://local/api/research-suite', { method: 'POST', body: 'not json' }));
+    assert.equal(bad.status, 400);
+    assert.equal((await bad.json()).error.code, 'INVALID_INPUT');
+    const response = await route.fetch(new Request('http://local/api/research-suite', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: 'app.status', payload: { sessionId: 'session-test' } }),
+    }));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.ok, true);
+    assert.equal(typeof result.value.version, 'string');
+  });
+});
+
 test('cockpit RPC bulk-updates task status and rejects invalid bulk input', async () => {
   await withTempDir(async root => {
     const handler = createResearchUiRpcHandler(makeCtx(root));

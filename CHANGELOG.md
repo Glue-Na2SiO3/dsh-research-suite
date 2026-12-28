@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — Research mode Desktop deployment repair
+
+- Fixed a startup `ReferenceError` (TDZ) in the research-mode overlay: four
+  button handlers defined later in the component were passed bare at render
+  time (`runReferenceVerificationNow`, `fillReferenceCheckFromBibliography`,
+  `runSimilarityCheckNow`, `runVenueSearchNow`). `onClick` now uses deferred
+  arrow calls, so the overlay renders. Added a client render regression that
+  actually invokes the registered overlay component.
+- Fixed the Desktop Host fiber failure `connection: RPC channels require a
+  WebServer` for `include:research-suite`. The Host now registers an
+  owner-only exact Fetch route `/api/research-suite` through
+  `connection.fetch.register` when available (with the old rpc channel kept
+  as fallback for older Hosts), and the Client invokes that same-origin route
+  with a 404/405 legacy fallback. Added bridge route tests and verified the
+  research tools are re-registered and read the existing two-paper local
+  library. Full matrix: 337 passed, 0 failed; syntax: 103 files, 0 failed.
+
 ## Unreleased — API runtime & test stability
 
 - Reused one warm Python worker per interpreter path for data, statistics,

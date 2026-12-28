@@ -6,24 +6,32 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-async function loadClientPlugin() {
+async function loadClientPlugin({ initialStorage = {} } = {}) {
   const code = await readFile(path.join(root, 'client.js'), 'utf8');
   let loaded;
-  const storage = new Map();
+  const storage = new Map(Object.entries(initialStorage));
   const fakeWindow = {
     __ModuleLoader__: { load(definition) { loaded = definition; } },
     localStorage: { getItem: key => storage.has(key) ? storage.get(key) : null, setItem: (key, value) => storage.set(key, String(value)) },
     addEventListener() {},
     removeEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
   };
   // The browser loader evaluates this self-contained script; vm/Function mirrors that without adding a bundler.
   new Function('window', code)(fakeWindow);
   assert.equal(loaded.id, 'dsh-research-suite');
+  const hooks = [];
+  let cursor = 0;
   const fakeReact = {
     createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
     useSyncExternalStore: (_subscribe, get) => get(),
     useRef: value => ({ current: value }),
     useEffect: () => {},
+    useState: initial => {
+      const index = cursor++;
+      if (!(index in hooks)) hooks[index] = typeof initial === 'function' ? initial() : initial;
+      return [hooks[index], () => {}];
+    },
   };
   return loaded.factory(id => {
     if (id === 'react') return fakeReact;
@@ -57,6 +65,43 @@ test('client module registers the research-mode overlay and sidebar launcher', a
   assert.equal(launcher.options.id, 'research-suite-mode');
   assert.equal(launcher.options.label, '科研模式');
   for (const registration of registrations) assert.equal(typeof registration.component, 'function');
+});
+
+test('enabled research-mode overlay renders without late handler initialization errors', async () => {
+  const plugin = await loadClientPlugin({ initialStorage: { 'dsh-research-suite:research-mode': '1' } });
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: {
+      register(_ns, dicts) { dict = dicts.zh; },
+      bind() { return key => dict[key] ?? key; },
+      getLocale() { return { active: 'zh' }; },
+    },
+    effect(fn) { return fn(); },
+    slots: {
+      inject(_slotName, callback) { return callback(); },
+      register(options, component) { registrations.push({ options, component }); return () => {}; },
+    },
+  };
+  plugin.apply(ctx);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  assert.equal(typeof overlay.component, 'function');
+  const element = overlay.component();
+  assert.equal(typeof element.type, 'function');
+  let tree;
+  assert.doesNotThrow(() => { tree = element.type(element.props); });
+  assert.ok(tree);
+  assert.equal(tree.type, 'div');
+  assert.equal(tree.props.role, 'dialog');
+  assert.match(tree.props.className, /rs-overlay/);
+});
+
+test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  assert.match(code, /fetch\('api\/research-suite'/);
+  assert.match(code, /callLocalFetch/);
+  assert.match(code, /error\.status === 404 \|\| error\.status === 405/);
+  assert.match(code, /connection\.rpc\.call\('\/research-suite', endpoint, requestPayload\)/);
 });
 
 test('client contains an explicit way back to the full DSH view', async () => {
