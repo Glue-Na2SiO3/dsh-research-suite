@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — Focused paper reading & reentry repair
+
+- Fixed the research-mode reentry crash: one `React.useEffect` was declared
+  after `if (!mode) return null`, so closing changed the hook count and React
+  raised error #300, crashing the overlay slot so it could not be reopened.
+  Moved the knowledge-list effect before the early return and added a
+  client regression that renders open -> closed -> reopened with identical
+  hook counts.
+- Fixed two render-time temporal-dead-zone errors exposed after workspace
+  records loaded or on reentry: `recordMatches` now precedes the figure type
+  counts, and `projectDeadlineBadge` now precedes proposal/submission cards.
+  Rich-record render coverage includes figures, proposals, projects,
+  submissions and activity entries.
+- Added paper-focused reading mode. The Reading desk has a prominent
+  `⛶ 专注阅读` entry that opens a dedicated full-viewport reader without the
+  research header, global nav, library sidebar, metadata/action panels or
+  other workbench clutter. A compact bar keeps only back-to-library, text /
+  original PDF / selectable-PDF switches, text-size controls when applicable,
+  and leave-research. Esc exits focus before leaving research mode. Original
+  PDF and selectable-PDF areas use remaining viewport height; interactive
+  pages can grow to 1400px; text stays in a wider 1100px reading column.
+  Closing research mode resets focus; reopening from the previous library
+  state is covered. Full suite: 339 passed, 0 failed; syntax 103 files, 0 failed.
+
 ## Unreleased — Research mode Desktop deployment repair
 
 - Fixed a startup `ReferenceError` (TDZ) in the research-mode overlay: four

@@ -24,19 +24,26 @@ async function loadClientPlugin({ initialStorage = {} } = {}) {
   let cursor = 0;
   const fakeReact = {
     createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
-    useSyncExternalStore: (_subscribe, get) => get(),
-    useRef: value => ({ current: value }),
-    useEffect: () => {},
+    useSyncExternalStore: (_subscribe, get) => { cursor++; return get(); },
+    useRef: value => { const index = cursor++; if (!(index in hooks)) hooks[index] = { current: value }; return hooks[index]; },
+    useEffect: () => { cursor++; },
     useState: initial => {
       const index = cursor++;
       if (!(index in hooks)) hooks[index] = typeof initial === 'function' ? initial() : initial;
-      return [hooks[index], () => {}];
+      return [hooks[index], next => { hooks[index] = typeof next === 'function' ? next(hooks[index]) : next; }];
     },
   };
-  return loaded.factory(id => {
+  const plugin = loaded.factory(id => {
     if (id === 'react') return fakeReact;
     throw new Error(`unexpected require: ${id}`);
   });
+  Object.defineProperty(plugin, '__testRuntime', { value: {
+    beginRender: () => { cursor = 0; },
+    hookCount: () => cursor,
+    getStateAt: index => hooks[index],
+    stateSetter: index => next => { hooks[index] = typeof next === 'function' ? next(hooks[index]) : next; },
+  } });
+  return plugin;
 }
 
 test('client module registers the research-mode overlay and sidebar launcher', async () => {
@@ -94,6 +101,102 @@ test('enabled research-mode overlay renders without late handler initialization 
   assert.equal(tree.type, 'div');
   assert.equal(tree.props.role, 'dialog');
   assert.match(tree.props.className, /rs-overlay/);
+});
+
+test('research-mode overlay keeps hook order stable across close and reopen', async () => {
+  const plugin = await loadClientPlugin({ initialStorage: { 'dsh-research-suite:research-mode': '1' } });
+  const runtime = plugin.__testRuntime;
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: { register(_ns, dicts) { dict = dicts.zh; }, bind() { return key => dict[key] ?? key; }, getLocale() { return { active: 'zh' }; } },
+    effect(fn) { return fn(); },
+    slots: { inject(_slot, callback) { return callback(); }, register(options, component) { registrations.push({ options, component }); return () => {}; } },
+  };
+  plugin.apply(ctx);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  const launcher = registrations.find(item => item.options.name === 'sidebar.footer.action');
+  const overlayElement = overlay.component();
+  const store = launcher.component().props.store;
+  const render = () => { runtime.beginRender(); return overlayElement.type(overlayElement.props); };
+  const opened = render();
+  const openedHooks = runtime.hookCount();
+  assert.ok(opened);
+  store.set(false);
+  assert.equal(render(), null);
+  const closedHooks = runtime.hookCount();
+  assert.equal(closedHooks, openedHooks, 'closing must not change the overlay hook count');
+  store.set(true);
+  const reopened = render();
+  assert.ok(reopened);
+  assert.match(reopened.props.className, /rs-overlay/);
+  assert.equal(runtime.hookCount(), openedHooks);
+});
+
+test('focused reading view hides normal research chrome and returns to the library', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  const plugin = await loadClientPlugin({ initialStorage: { 'dsh-research-suite:research-mode': '1' } });
+  const runtime = plugin.__testRuntime;
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: { register(_ns, dicts) { dict = dicts.zh; }, bind() { return key => dict[key] ?? key; }, getLocale() { return { active: 'zh' }; } },
+    effect(fn) { return fn(); },
+    slots: { inject(_slot, callback) { return callback(); }, register(options, component) { registrations.push({ options, component }); return () => {}; } },
+  };
+  plugin.apply(ctx);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  const launcher = registrations.find(item => item.options.name === 'sidebar.footer.action');
+  const overlayElement = overlay.component();
+  const store = launcher.component().props.store;
+  const render = () => { runtime.beginRender(); return overlayElement.type(overlayElement.props); };
+  const walk = (node, out = []) => { if (!node || typeof node !== 'object') return out; out.push(node); for (const child of node.props?.children || []) walk(child, out); return out; };
+  const textOf = node => typeof node === 'string' ? node : (!node || typeof node !== 'object' ? '' : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.props?.children));
+  const button = (tree, includes) => walk(tree).find(node => node.type === 'button' && textOf(node).includes(includes));
+  const start = code.indexOf('function ResearchModeOverlay');
+  const marker = name => code.indexOf(`const [${name}, set`, start);
+  const stateIndex = name => [...code.slice(start, marker(name)).matchAll(/React\.(useState|useRef|useEffect|useSyncExternalStore)\(/g)].length;
+  const setState = (name, value) => runtime.stateSetter(stateIndex(name))(value);
+  assert.ok(render());
+  setState('view', 'library');
+  assert.equal(runtime.getStateAt(stateIndex('view')), 'library');
+  setState('activityLog', [{ at: '2026-12-28T00:00:00Z', kind: 'view', detail: 'home' }]);
+  setState('records', {
+    figures: [{ id: 'fig-1', title: 'Calibration curve', type: 'bar', createdAt: '2026-12-28T00:00:00Z', files: [], preview: '' }],
+    proposals: [{ id: 'proposal-1', title: 'Follow-up grant', type: 'grant', status: 'draft', funder: 'Lab', deadline: '2099-01-01', sections: [] }],
+    projects: [{ id: 'project-1', title: 'Reading project', status: 'active', deadline: '2099-01-01' }],
+    submissions: [{ id: 'submission-1', title: 'Conference paper', venue: 'Venue', status: 'preparing', deadline: '2099-01-01' }],
+  });
+  setState('selectedId', 'arxiv:1706.03762');
+  setState('selectedPaper', { id: 'arxiv:1706.03762', title: 'Attention Is All You Need', authors: ['Ashish Vaswani'], year: 2017, venue: 'arXiv', status: 'unread', favorite: false, tags: [], attachments: [{ id: 'pdf-att', kind: 'pdf', filename: 'paper.pdf', bytes: 100 }], notes: [], annotations: [], textChars: 39882, pageCount: 15 });
+  assert.equal(runtime.getStateAt(stateIndex('selectedPaper')).title, 'Attention Is All You Need');
+  assert.ok(Array.isArray(runtime.getStateAt(stateIndex('records')).proposals));
+  const library = render();
+  const enter = button(library, '专注阅读');
+  assert.ok(enter, 'selected paper exposes a dedicated Focus reading entry');
+  enter.props.onClick();
+  const focused = render();
+  assert.match(focused.props.className, /rs-focus-reading/);
+  assert.equal(focused.props['data-reader-focus'], 'true');
+  for (const label of ['返回文献库', '文本精读', '原版 PDF', 'PDF 划词', '退出科研模式']) assert.ok(button(focused, label), `focused reading exposes ${label}`);
+  assert.equal(button(focused, '快速前往'), undefined, 'normal header is hidden in focus mode');
+  assert.equal(button(focused, '调色'), undefined, 'theme palette control is hidden in focus mode');
+  button(focused, '返回文献库').props.onClick();
+  const returned = render();
+  assert.match(returned.props.className, /rs-overlay/);
+  assert.doesNotMatch(returned.props.className, /rs-focus-reading/);
+  button(returned, '专注阅读').props.onClick();
+  button(render(), '退出科研模式').props.onClick();
+  assert.equal(store.get(), false);
+  assert.equal(render(), null);
+  store.set(true);
+  const reopened = render();
+  assert.ok(reopened);
+  assert.doesNotMatch(reopened.props.className, /rs-focus-reading/);
+  const styles = code.slice(code.indexOf('const FOCUS_STYLE'), code.indexOf('function currentSessionId'));
+  assert.match(styles, /\.rs-focus-reading \{[^}]*height:100vh/);
+  assert.match(styles, /\.rs-focus-main > \.rs-pdf-frame \{[^}]*flex:1/);
+  assert.match(styles, /\.rs-focus-reading \.rs-pdf-page-wrap \{ width:min\(100%, 1400px\)/);
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {
