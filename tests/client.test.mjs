@@ -296,6 +296,94 @@ test('focused original PDF restores the saved page and zoom for the selected pap
   assert.equal(frame.props.key, 'focused-original-pdf-7-250');
 });
 
+test('research-mode polish restores preferences, shows resume state, and exposes the 30 selected refinements', async () => {
+  const positions = {
+    'arxiv:1706.03762': { page: 5, zoom: 200, updatedAt: '2027-01-01T00:03:00Z' },
+    'paper:older': { page: 2, zoom: 'fit', updatedAt: '2027-01-01T00:01:00Z' },
+  };
+  const plugin = await loadClientPlugin({ initialStorage: {
+    'dsh-research-suite:research-mode': '1',
+    'dsh-research-suite:active-view': 'library',
+    'dsh-research-suite:selected-paper': 'arxiv:1706.03762',
+    'dsh-research-suite:library-sort': 'recent-read',
+    'dsh-research-suite:pdf-reading-position': JSON.stringify({ version: 1, positions }),
+  } });
+  const runtime = plugin.__testRuntime;
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: { register(_ns, dicts) { dict = dicts.zh; }, bind() { return key => dict[key] ?? key; }, getLocale() { return { active: 'zh' }; } },
+    effect(fn) { return fn(); },
+    slots: { inject(_slot, callback) { return callback(); }, register(options, component) { registrations.push({ options, component }); return () => {}; } },
+  };
+  plugin.apply(ctx);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  const overlayElement = overlay.component();
+  const render = () => { runtime.beginRender(); return overlayElement.type(overlayElement.props); };
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  const start = code.indexOf('function ResearchModeOverlay');
+  const stateIndex = name => [...code.slice(start, code.indexOf(`const [${name}, set`, start)).matchAll(/React\.(useState|useRef|useEffect|useSyncExternalStore)\(/g)].length;
+  const setState = (name, value) => runtime.stateSetter(stateIndex(name))(value);
+  const walk = (node, out = []) => { if (!node || typeof node !== 'object') return out; out.push(node); for (const child of node.props?.children || []) walk(child, out); return out; };
+  const textOf = node => typeof node === 'string' ? node : (!node || typeof node !== 'object' ? '' : Array.isArray(node) ? node.map(textOf).join('') : textOf(node.props?.children));
+  let tree = render();
+  assert.equal(runtime.getStateAt(stateIndex('view')), 'library');
+  assert.equal(runtime.getStateAt(stateIndex('selectedId')), 'arxiv:1706.03762');
+  assert.equal(runtime.getStateAt(stateIndex('libSortMode')), 'recent-read');
+  const liveView = walk(tree).find(node => node.props && node.props['data-rs-current-view'] === 'library');
+  assert.ok(liveView);
+  assert.equal(liveView.props.role, 'status');
+  assert.match(textOf(liveView), /当前视图：文献与阅读/);
+  setState('libStatus', 'ready');
+  setState('papers', [
+    { id: 'paper:older', title: 'Older reading', year: 2020, authors: ['Older Author'], status: 'reading', notes: 0, annotations: 0, attachments: 0 },
+    { id: 'arxiv:1706.03762', title: 'Attention Is All You Need', year: 2017, authors: ['Ashish Vaswani', 'Noam Shazeer', 'Niki Parmar'], status: 'reading', notes: 0, annotations: 0, attachments: 1 },
+  ]);
+  tree = render();
+  const rows = walk(tree).filter(node => node.type === 'button' && node.props.className === 'rs-lib-item');
+  assert.equal(rows.length, 2);
+  assert.match(textOf(rows[0]), /Attention Is All You Need/);
+  assert.match(textOf(rows[0]), /读到 5 页 · 200%/);
+  assert.equal(rows[0].props.title, 'Attention Is All You Need');
+  assert.equal(typeof rows[0].props.onKeyDown, 'function');
+  assert.match(textOf(rows[1]), /Older reading/);
+  assert.match(textOf(rows[1]), /读到 2 页 · 自适应/);
+  setState('libQuery', 'zzzz-no-match');
+  setState('papers', []);
+  tree = render();
+  const clearEmpty = walk(tree).find(node => node.type === 'button' && textOf(node).includes('清除筛选并显示全部文献'));
+  assert.ok(clearEmpty);
+  clearEmpty.props.onClick();
+  assert.equal(runtime.getStateAt(stateIndex('libQuery')), '');
+  assert.equal(runtime.getStateAt(stateIndex('libSortMode')), 'default');
+  for (const snippet of [
+    "const VIEW_KEY = 'dsh-research-suite:active-view'",
+    "const PAPER_KEY = 'dsh-research-suite:selected-paper'",
+    "const LIB_SORT_KEY = 'dsh-research-suite:library-sort'",
+    "document.getElementById('rs-library-search')",
+    "else if (view === 'library' && libQuery) { setLibQuery('');",
+    "if (quickNavQuery.trim()) { setQuickNavQuery(''); setQuickNavActiveIndex(0); } else setQuickNavOpen(false);",
+    "const lastReadTime = paperId",
+    "if (event.key === 'Home') { event.preventDefault(); changeOriginalPdfPage(1); return; }",
+    "if (event.key === 'End') { event.preventDefault(); changeOriginalPdfPage(pageCount); return; }",
+    "setReaderFontSize(size => Math.min(22, size + 1))",
+    'className: \'rs-focus-fontsize\'',
+    'className: \'rs-focus-pdfprogress\'',
+    'className: \'rs-focus-progress-row\'',
+    'className: \'rs-note-counter\'',
+    'maxLength: 20000',
+    'disabled: bridgeBusy || !noteDraft.trim()',
+    "toast.tone === 'error' ? 8000 : 3200",
+    'className: \'rs-toast-close\'',
+    "const activateViewTab = (key) => {",
+    "const viewAnnouncement = h('span'",
+    '.rs-hero { padding:clamp(20px,3vw,38px) 0 16px; }',
+    '.rs-title { font-size:clamp(28px,3.4vw,46px); }',
+    '.rs-focus-reading .rs-focus-main { padding:8px clamp(10px,1.5vw,18px) 8px; }',
+    '@media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; }',
+  ]) assert.ok(code.includes(snippet), `missing refinement: ${snippet}`);
+});
+
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {
   const code = await readFile(path.join(root, 'client.js'), 'utf8');
   assert.match(code, /fetch\('api\/research-suite'/);

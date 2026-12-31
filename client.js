@@ -15,6 +15,11 @@ window.__ModuleLoader__.load({
     const QUICKNAV_RECENT_KEY = 'dsh-research-suite:quicknav-recent';
     const DISCOVER_HISTORY_KEY = 'dsh-research-suite:discover-history';
     const PDF_POSITIONS_KEY = 'dsh-research-suite:pdf-reading-position';
+    const VIEW_KEY = 'dsh-research-suite:active-view';
+    const PAPER_KEY = 'dsh-research-suite:selected-paper';
+    const LIB_SORT_KEY = 'dsh-research-suite:library-sort';
+    const RESEARCH_VIEW_IDS = ['home', 'library', 'data', 'writing', 'projects', 'communication', 'integrity'];
+    const LIBRARY_SORT_MODES = ['default', 'year-desc', 'title', 'recent-read'];
     const NS = 'researchSuiteUi';
 
     const COPY = {
@@ -1448,6 +1453,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-focus-main > .rs-reader-progress-track { flex:none; margin-top:8px; }
       @media (max-width:1100px) { .rs-focus-bar { flex-wrap:wrap; align-items:flex-start; } .rs-focus-heading { flex-basis:100%; } .rs-focus-controls { flex:1 1 100%; justify-content:flex-start; } }
       @media (max-width:700px) { .rs-focus-reading { height:auto; min-height:100vh; overflow:auto; } .rs-focus-main { overflow:visible; } .rs-focus-main > .rs-pdf-frame { min-height:70vh; } .rs-focus-main > .rs-doc { padding:20px 18px; } }
+      .rs-hero { padding:clamp(20px,3vw,38px) 0 16px; }
+      .rs-title { font-size:clamp(28px,3.4vw,46px); }
+      .rs-focus-reading .rs-focus-main { padding:8px clamp(10px,1.5vw,18px) 8px; }
+      .rs-focus-reading .rs-focus-bar { padding-top:7px; padding-bottom:7px; }
+      .rs-focus-font > span, .rs-focus-font > output { min-width:21px; color:var(--rs-muted, #aab4c0); font-size:11px; text-align:center; }
+      .rs-focus-pdfprogress { flex:0 0 auto; height:4px; margin:0 2px 6px; border-radius:999px; overflow:hidden; background:var(--rs-chip, rgba(127,127,127,.14)); box-shadow:inset 0 0 0 1px var(--rs-border, rgba(127,127,127,.18)); }
+      .rs-focus-pdfprogress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg, var(--rs-accent, #6db8ff), var(--rs-accent2, #7be6ce)); transition:width .25s ease; }
+      @media (prefers-reduced-motion:reduce) { .rs-focus-pdfprogress-fill { transition:none; } }
+      .rs-focus-progress-row { flex:0 0 auto; display:flex; align-items:center; gap:8px; margin-top:8px; }
+      .rs-focus-progress-row .rs-reader-progress-track { flex:1 1 auto; margin:0; }
+      .rs-focus-progress-label { flex:0 0 auto; min-width:34px; color:var(--rs-muted, #aab4c0); font-size:11px; font-variant-numeric:tabular-nums; text-align:right; }
+      .rs-mini-badge-reading { background:var(--rs-surface2, rgba(127,127,127,.12)); color:var(--rs-accent2, #7be6ce); }
+      .rs-empty-filter-action { margin-top:10px; }
+      .rs-note-counter { margin-right:auto; color:var(--rs-muted, #aab4c0); font-size:10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .rs-ann-actions { align-items:center; gap:8px; }
+      .rs-toast-close { flex:0 0 auto; margin:-3px -7px -3px 0; padding:2px 6px; border:0; border-radius:6px; background:transparent; color:var(--rs-muted, #aab4c0); font:inherit; font-size:16px; line-height:1.2; cursor:pointer; }
+      .rs-toast-close:hover { color:var(--rs-text, inherit); background:var(--rs-surface2, rgba(127,127,127,.12)); }
+      .rs-toast[data-tone="error"]::after { animation-duration:8s; }
+      .rs-lib-search:focus-visible, .rs-filter-select:focus-visible, .rs-quicknav-search:focus-visible, .rs-focus-pdfpageinput:focus-visible, .rs-toast-close:focus-visible, .rs-note-input:focus-visible, .rs-overlay input[type="search"]:focus-visible, .rs-overlay select:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4) !important; outline-offset:2px; }
+      @media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; } .rs-focus-reading .rs-focus-bar { gap:8px; padding:7px 10px; } .rs-focus-reading .rs-focus-title { font-size:15px; } .rs-focus-pdfbar { gap:5px; padding:4px 6px; } }
     `;
 
     const FOCUSED_PDF_ZOOM_STEPS = [50, 75, 100, 125, 150, 175, 200, 250, 300, 400];
@@ -1541,7 +1566,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [selectedQuote, setSelectedQuote] = React.useState('');
       const [draft, setDraft] = React.useState('');
       const [noteColor, setNoteColor] = React.useState(NOTE_COLORS[0].hex);
-      const [view, setView] = React.useState('home');
+      const [view, setView] = React.useState(() => { const storedView = readStored(VIEW_KEY, 'home'); return RESEARCH_VIEW_IDS.includes(storedView) ? storedView : 'home'; });
       const [readerFocus, setReaderFocus] = React.useState(false);
       const previousViewRef = React.useRef(view);
       React.useEffect(() => {
@@ -1556,7 +1581,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libCollectionFilter, setLibCollectionFilter] = React.useState('');
       const [libTagFilter, setLibTagFilter] = React.useState('');
       const [libFavoriteFilter, setLibFavoriteFilter] = React.useState(false);
-      const [libSortMode, setLibSortMode] = React.useState('default');
+      const [libSortMode, setLibSortMode] = React.useState(() => { const storedSort = readStored(LIB_SORT_KEY, 'default'); return LIBRARY_SORT_MODES.includes(storedSort) ? storedSort : 'default'; });
       const [libExportNotice, setLibExportNotice] = React.useState('');
       const [reviewList, setReviewList] = React.useState([]);
       const [reviewStatus, setReviewStatus] = React.useState('idle');
@@ -1918,7 +1943,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [libStats, setLibStats] = React.useState(null);
       const [libStatus, setLibStatus] = React.useState('idle');
       const [libError, setLibError] = React.useState('');
-      const [selectedId, setSelectedId] = React.useState('');
+      const [selectedId, setSelectedId] = React.useState(() => readStored(PAPER_KEY, ''));
       const [selectedPaper, setSelectedPaper] = React.useState(null);
       const [paperCompareOpen, setPaperCompareOpen] = React.useState(false);
       const [paperCompareId, setPaperCompareId] = React.useState('');
@@ -2011,31 +2036,50 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const onKeyDown = (event) => {
         if (readerFocus) {
           if (event.key === 'Escape') { event.preventDefault(); setReaderFocus(false); return; }
+          const target = event.target;
+          const tagName = String((target && target.tagName) || '').toLowerCase();
+          if (tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable)) return;
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
           if (readerFormat === 'pdf' && pdfStatus === 'ready') {
-            const target = event.target;
-            const tagName = String((target && target.tagName) || '').toLowerCase();
-            if (tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable)) return;
             const pageCount = Math.max(1, Number(selectedPaper && selectedPaper.pageCount) || 1);
             if (event.key === 'PageDown' || event.key === 'ArrowRight') { event.preventDefault(); changeOriginalPdfPage(page => Math.min(pageCount, Math.max(1, Number(page) || 1) + 1)); return; }
             if (event.key === 'PageUp' || event.key === 'ArrowLeft') { event.preventDefault(); changeOriginalPdfPage(page => Math.max(1, Math.min(pageCount, Number(page) || 1) - 1)); return; }
+            if (event.key === 'Home') { event.preventDefault(); changeOriginalPdfPage(1); return; }
+            if (event.key === 'End') { event.preventDefault(); changeOriginalPdfPage(pageCount); return; }
             if (event.key === '+' || event.key === '=') { event.preventDefault(); changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)); return; }
             if (event.key === '-') { event.preventDefault(); changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)); return; }
+          }
+          if (readerFormat === 'text') {
+            if (event.key === '+' || event.key === '=') { event.preventDefault(); setReaderFontSize(size => Math.min(22, size + 1)); return; }
+            if (event.key === '-') { event.preventDefault(); setReaderFontSize(size => Math.max(12, size - 1)); return; }
           }
           return;
         }
         if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
+        {
+          const target = event.target;
+          const tagName = String((target && target.tagName) || '').toLowerCase();
+          const typing = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable);
+          if (event.key === '/' && view === 'library' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            const search = document.getElementById('rs-library-search');
+            if (search && search.focus) { search.focus(); if (search.select) search.select(); }
+            return;
+          }
+        }
         if (event.key === 'Escape') {
-          if (quickNavOpen) setQuickNavOpen(false);
+          if (quickNavOpen) { if (quickNavQuery.trim()) { setQuickNavQuery(''); setQuickNavActiveIndex(0); } else setQuickNavOpen(false); }
           else if (paletteOpen) setPaletteOpen(false);
           else if (settingsOpen) setSettingsOpen(false);
           else if (toast) setToast(null);
+          else if (view === 'library' && libQuery) { setLibQuery(''); setReaderStart(0); setLibExportNotice(''); }
           else { setReaderFocus(false); store.set(false); }
         }
         };
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper, selectedId, originalPdfPage, originalPdfZoom]);
+      }, [mode, paletteOpen, quickNavOpen, quickNavQuery, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper, selectedId, originalPdfPage, originalPdfZoom, view, libQuery]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -2043,12 +2087,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       }, [mode, view]);
       React.useEffect(() => {
         if (!toast) return;
-        const timer = setTimeout(() => setToast(current => current && current.id === toast.id ? null : current), 3200);
+        const timer = setTimeout(() => setToast(current => current && current.id === toast.id ? null : current), toast.tone === 'error' ? 8000 : 3200);
         return () => clearTimeout(timer);
       }, [toast]);
       React.useEffect(() => { if (mode) writeStored(NOTES_KEY, JSON.stringify(notes.slice(0, 80))); }, [notes, mode]);
       React.useEffect(() => { if (mode) writeStored(THEME_KEY, themeId); }, [themeId, mode]);
       React.useEffect(() => { if (mode) writeStored(ACCENT_KEY, customAccent); }, [customAccent, mode]);
+      React.useEffect(() => { if (mode) writeStored(VIEW_KEY, view); }, [view, mode]);
+      React.useEffect(() => { if (mode) writeStored(PAPER_KEY, selectedId); }, [selectedId, mode]);
+      React.useEffect(() => { if (mode) writeStored(LIB_SORT_KEY, libSortMode); }, [libSortMode, mode]);
       React.useEffect(() => { writeStored(FONT_KEY, String(readerFontSize)); }, [readerFontSize]);
       React.useEffect(() => { writeStored(ADVANCED_KEY, advancedMode ? '1' : '0'); }, [advancedMode]);
       React.useEffect(() => { writeStored(COMPACT_KEY, compactMode ? '1' : '0'); }, [compactMode]);
@@ -3720,7 +3767,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (event.key === 'ArrowDown') { event.preventDefault(); if (quickNavVisibleResults.length) setQuickNavActiveIndex(previous => Math.min(quickNavVisibleResults.length - 1, previous + 1)); }
           else if (event.key === 'ArrowUp') { event.preventDefault(); if (quickNavVisibleResults.length) setQuickNavActiveIndex(previous => Math.max(0, previous - 1)); }
           else if (event.key === 'Enter') { const item = quickNavVisibleResults[activeQuickNavResult] || quickNavVisibleResults[0]; if (item) { event.preventDefault(); activateQuickNavResult(item); } }
-          else if (event.key === 'Escape') { event.preventDefault(); setQuickNavOpen(false); }
+          else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (quickNavQuery.trim()) { setQuickNavQuery(''); setQuickNavActiveIndex(0); } else setQuickNavOpen(false); }
         } }),
         !quickNavNeedle && recentQuickNavItems.length ? h('div', { className: 'rs-quicknav-recent' },
           h('div', { className: 'rs-quicknav-group-title' }, L('最近前往', 'Recent destinations')),
@@ -3902,11 +3949,15 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (start < raw.length) parts.push(raw.slice(start));
         return parts.length ? parts : raw;
       };
-      const sortedPapers = libSortMode === 'year-desc' ? [...papers].sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''))) : libSortMode === 'title' ? [...papers].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))) : papers;
+      const savedReadingPositions = readPdfPositions();
+      const lastReadTime = paperId => { const time = Date.parse(savedReadingPositions[paperId] && savedReadingPositions[paperId].updatedAt); return Number.isFinite(time) ? time : 0; };
+      const sortedPapers = libSortMode === 'recent-read'
+        ? [...papers].sort((a, b) => lastReadTime(b.id) - lastReadTime(a.id) || String(b.addedAt || '').localeCompare(String(a.addedAt || '')) || String(a.title || '').localeCompare(String(b.title || '')))
+        : libSortMode === 'year-desc' ? [...papers].sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || String(b.addedAt || '').localeCompare(String(a.addedAt || ''))) : libSortMode === 'title' ? [...papers].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))) : papers;
       const copyLibraryView = async () => {
         if (!sortedPapers.length) return;
         const statusText = libStatusFilter ? (statusLabel[libStatusFilter] || libStatusFilter) : L('全部状态', 'All statuses');
-        const sortText = libSortMode === 'year-desc' ? L('年份从新到旧', 'Newest year first') : libSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('默认顺序', 'Default order');
+        const sortText = libSortMode === 'recent-read' ? L('最近阅读', 'Recently read') : libSortMode === 'year-desc' ? L('年份从新到旧', 'Newest year first') : libSortMode === 'title' ? L('标题 A–Z', 'Title A–Z') : L('默认顺序', 'Default order');
         const lines = [`# ${L('本地文献库当前视图', 'Local paper library — current view')}`, '', `${L('论文数量', 'Papers')}: ${sortedPapers.length} / ${libStats?.total ?? '—'}`, `${L('搜索词', 'Query')}: ${libQuery.trim() || '—'}`, `${L('阅读状态', 'Reading status')}: ${statusText}`, `${L('集合', 'Collection')}: ${libCollectionFilter || '—'}`, `${L('标签', 'Tag')}: ${libTagFilter || '—'}`, `${L('收藏', 'Favorites')}: ${libFavoriteFilter ? L('仅收藏', 'Favorites only') : L('全部', 'All')}`, `${L('排序', 'Sort')}: ${sortText}`, ''];
         sortedPapers.forEach((paper, index) => {
           const authors = Array.isArray(paper.authors) ? paper.authors.filter(Boolean).join(', ') : String(paper.authors || '');
@@ -3923,14 +3974,26 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setLibExportNotice(message); showToast(message);
         } catch (error) { showToast(error?.message || String(error), 'error'); }
       };
-      const paperItems = sortedPapers.map(paper => h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id) },
-        h('div', { className: 'rs-lib-item-title' }, highlightLibraryMatch(paper.title)),
-        h('div', { className: 'rs-lib-item-meta' }, highlightLibraryMatch(`${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`)),
-        h('div', { className: 'rs-badge-row' },
-          h('span', { className: 'rs-mini-badge' }, statusLabel[paper.status] || paper.status),
-          paper.notes ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `✎ ${paper.notes}`) : null,
-          paper.annotations ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `● ${paper.annotations}`) : null,
-          paper.attachments ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `PDF ${paper.attachments}`) : null)));
+      const paperItems = sortedPapers.map((paper, index) => {
+        const readingPosition = savedReadingPositions[paper.id];
+        return h('button', { key: paper.id, type: 'button', className: 'rs-lib-item', title: paper.title || L('未命名论文', 'Untitled paper'), 'aria-current': selectedId === paper.id ? 'true' : 'false', onClick: () => selectPaper(paper.id), onKeyDown: event => {
+          const nextIndex = event.key === 'ArrowDown' ? index + 1 : event.key === 'ArrowUp' ? index - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? sortedPapers.length - 1 : -1;
+          if (nextIndex < 0) return;
+          event.preventDefault();
+          const bounded = Math.max(0, Math.min(sortedPapers.length - 1, nextIndex));
+          if (bounded === index) return;
+          selectPaper(sortedPapers[bounded].id);
+          setTimeout(() => { const rows = rootRef.current && rootRef.current.querySelectorAll('.rs-lib-item'); if (rows && rows[bounded]) rows[bounded].focus(); }, 0);
+        } },
+          h('div', { className: 'rs-lib-item-title' }, highlightLibraryMatch(paper.title)),
+          h('div', { className: 'rs-lib-item-meta' }, highlightLibraryMatch(`${paper.year || '—'} · ${(paper.authors || []).slice(0, 2).join(', ') || '—'}${(paper.authors || []).length > 2 ? L(' 等', ' et al.') : ''}`)),
+          h('div', { className: 'rs-badge-row' },
+            h('span', { className: 'rs-mini-badge' }, statusLabel[paper.status] || paper.status),
+            paper.notes ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `✎ ${paper.notes}`) : null,
+            paper.annotations ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `● ${paper.annotations}`) : null,
+            paper.attachments ? h('span', { className: 'rs-mini-badge rs-mini-badge-muted' }, `PDF ${paper.attachments}`) : null,
+            readingPosition ? h('span', { className: 'rs-mini-badge rs-mini-badge-reading', title: L('上次原版 PDF 阅读位置', 'Last original-PDF reading position') }, `${L('读到', 'Read to')} ${readingPosition.page} ${L('页', 'p.')} · ${readingPosition.zoom === 'fit' ? L('自适应', 'Fit') : `${readingPosition.zoom}%`}`) : null));
+      });
       const collectionOptions = Array.isArray(libStats?.collections) ? libStats.collections : [];
       const tagOptions = Array.isArray(libStats?.tags) ? libStats.tags : [];
       const hasActiveLibraryFilter = Boolean(libQuery || libStatusFilter || libCollectionFilter || libTagFilter || libFavoriteFilter || libSortMode !== 'default');
@@ -3959,7 +4022,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           h('select', { className: 'rs-filter-select', value: libTagFilter, 'aria-label': L('按标签筛选', 'Filter by tag'), onChange: event => changeFilter(setLibTagFilter, event.target.value) },
             h('option', { value: '' }, L('全部标签', 'All tags')),
             ...tagOptions.map(item => h('option', { key: item.tag, value: item.tag }, `${item.tag} (${item.count})`)))),
-        h('label', { className: 'rs-filter-field rs-filter-wide' }, h('span', { className: 'rs-filter-label' }, L('排序方式', 'Sort by')), h('select', { className: `rs-filter-select${libSortMode !== 'default' ? ' is-active' : ''}`, value: libSortMode, 'aria-label': L('排序文献', 'Sort papers'), onChange: event => setLibSortMode(event.target.value) }, ...[['default', L('默认顺序', 'Default order')], ['year-desc', L('年份新到旧', 'Newest year first')], ['title', L('标题 A–Z', 'Title A–Z')]].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
+        h('label', { className: 'rs-filter-field rs-filter-wide' }, h('span', { className: 'rs-filter-label' }, L('排序方式', 'Sort by')), h('select', { className: `rs-filter-select${libSortMode !== 'default' ? ' is-active' : ''}`, value: libSortMode, 'aria-label': L('排序文献', 'Sort papers'), onChange: event => setLibSortMode(event.target.value) }, ...[['default', L('默认顺序', 'Default order')], ['recent-read', L('最近阅读', 'Recently read')], ['year-desc', L('年份新到旧', 'Newest year first')], ['title', L('标题 A–Z', 'Title A–Z')]].map(item => h('option', { key: item[0], value: item[0] }, item[1])))),
         hasActiveLibraryFilter ? h('button', { type: 'button', className: 'rs-filter-clear', onClick: clearLibraryFilters }, L('重置筛选/排序', 'Reset filters & sort')) : null);
       const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(libQuery || '')}`;
       const cnkiUrl = `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(libQuery || '')}`;
@@ -5345,7 +5408,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const leftPane = h('section', { className: 'rs-cockpit-pane rs-lib-pane', 'aria-label': L('文献库', 'Paper library'), 'aria-busy': libStatus === 'loading' },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('我的文库', 'My library')), h('span', { className: 'rs-pane-kicker', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${papers.length} / ${libStats?.total ?? '—'} ${L('篇', 'papers')}`), h('button', { type: 'button', className: 'rs-chip-btn', disabled: libStatus === 'loading' || !sortedPapers.length, title: L('复制当前筛选与排序下的本地论文列表 Markdown', 'Copy the local paper list under the current filters and sort as Markdown'), onClick: copyLibraryView }, L('复制当前列表', 'Copy current list'))),
         h('div', { className: 'rs-lib-search-row', role: 'search', 'aria-label': L('搜索文献库', 'Search paper library') },
-          h('input', { className: `rs-lib-search${libQuery ? ' is-active' : ''}`, type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), onChange: event => setLibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') setLibQuery(''); } }),
+          h('input', { id: 'rs-library-search', className: `rs-lib-search${libQuery ? ' is-active' : ''}`, type: 'search', value: libQuery, placeholder: L('搜索本地文库（题名、作者、全文…）', 'Search the local library (titles, authors, full text…)'), 'aria-label': L('搜索本地文献库', 'Search local library'), title: L('按 / 快速聚焦搜索框', 'Press / to focus the search box'), onChange: event => setLibQuery(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setLibQuery(''); } } }),
           libQuery ? h('button', { type: 'button', className: 'rs-task-search-clear', 'aria-label': L('清除文献库搜索', 'Clear library search'), title: L('清除文献库搜索', 'Clear library search'), onClick: () => setLibQuery('') }, '×') : null,
           libQuery.trim().length >= 2 ? h('button', { type: 'button', className: 'rs-btn rs-lib-bridge', disabled: discoverBusy, title: L('用当前关键词检索开放获取文献', 'Search open-access literature with the current query'), onClick: () => { const query = libQuery.trim(); setDiscoverQuery(query); setDiscoverLimit(10); setDiscoverSourceFilter(''); runDiscovery(10, query); } }, discoverBusy ? L('检索中…', 'Searching…') : L('检索开放文献', 'Search open literature')) : null),
         libStats && libStats.total ? h('div', { className: 'rs-lib-actions' }, h('button', { type: 'button', className: 'rs-btn rs-lib-classify-all', disabled: bridgeBusy, onClick: classifyAllLibraryPapers }, L('批量自动分类未分类文献', 'Auto-classify unclassified'))) : null,
@@ -5356,7 +5419,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         webPanel,
         fileImportRow,
         filterControls,
-        h('div', { className: 'rs-lib-list', 'aria-busy': libStatus === 'loading' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList)])));
+        h('div', { className: 'rs-lib-list', 'aria-busy': libStatus === 'loading' }, ...(paperItems.length ? paperItems : [h('div', { key: 'empty-list', className: `rs-cockpit-empty${libStatus === 'loading' ? ' rs-loading-status' : ''}` }, emptyList, hasActiveLibraryFilter && libStatus !== 'loading' ? h('div', { className: 'rs-empty-filter-action' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: clearLibraryFilters }, L('清除筛选并显示全部文献', 'Clear filters and show all papers'))) : null)])));
       const readerSearchTerm = readerSearch.trim();
       const readerSearchLower = readerSearchTerm.toLowerCase();
       const readerSearchMatches = [];
@@ -5422,6 +5485,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         : null;
       const originalPdfPageCount = Math.max(1, Number(selectedPaper && selectedPaper.pageCount) || 1);
       const originalPdfCurrentPage = Math.min(originalPdfPageCount, Math.max(1, Math.round(Number(originalPdfPage) || 1)));
+      const originalPdfProgressPct = Math.round(originalPdfCurrentPage / originalPdfPageCount * 100);
       const originalPdfScaleParam = originalPdfZoom === 'fit' ? 'view=FitH' : `zoom=${originalPdfZoom}`;
       const focusedOriginalPdfSrc = pdfUrl ? `${pdfUrl}#toolbar=0&navpanes=0&page=${originalPdfCurrentPage}&${originalPdfScaleParam}` : '';
       const readerStatus = readerFormat === 'pdf'
@@ -5691,8 +5755,8 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         })
         : h('div', { className: 'rs-cockpit-empty' }, noteNeedle ? L('没有匹配的阅读批注。', 'No reading annotations match.') : L('还没有批注。选中正文或粘贴一句话开始标注。', 'No annotations yet. Select text or paste a passage to begin.'), noteNeedle && visibleNotes.length ? h('button', { type: 'button', className: 'rs-chip-btn', style: { marginLeft: '8px' }, onClick: () => setSideTab('notes') }, L(`查看 ${visibleNotes.length} 条匹配笔记`, `View ${visibleNotes.length} matching notes`)) : null);
       const noteForm = h('div', null,
-        h('textarea', { className: 'rs-note-input', value: noteDraft, placeholder: L('写下阅读笔记、问题、方法要点…', 'Write a reading note, question or method point…'), 'aria-label': L('阅读笔记', 'Reading note'), onChange: event => setNoteDraft(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); saveLibraryNote(); } } }),
-        h('div', { className: 'rs-ann-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-ann-add', disabled: bridgeBusy, onClick: saveLibraryNote }, L('保存笔记', 'Save note'))),
+        h('textarea', { className: 'rs-note-input', value: noteDraft, maxLength: 20000, placeholder: L('写下核心问题、方法要点或你的疑问…（Ctrl / ⌘ + Enter 保存）', 'Capture the core question, method point or a doubt… (Ctrl / ⌘ + Enter to save)'), 'aria-label': L('阅读笔记', 'Reading note'), onChange: event => setNoteDraft(event.target.value), onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); saveLibraryNote(); } } }),
+        h('div', { className: 'rs-ann-actions' }, h('span', { className: 'rs-note-counter', role: 'status', 'aria-live': 'off', title: L('已输入 / 最大字数', 'Entered / maximum characters') }, `${noteDraft.length} / 20000`), h('button', { type: 'button', className: 'rs-btn rs-btn-primary rs-ann-add', disabled: bridgeBusy || !noteDraft.trim(), onClick: saveLibraryNote }, L('保存笔记', 'Save note'))),
         h('div', { className: 'rs-notes-list' }, notesView));
       const annotationForm = h('div', null,
         libQuote ? h('div', { className: 'rs-selected', style: { '--rs-note-color': annotationColor } }, h('span', { className: 'rs-selected-label' }, L('已捕获选文', 'Captured passage')), libQuote) : null,
@@ -7965,9 +8029,17 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         event.preventDefault();
         focusViewTab(next);
       };
+      const currentViewLabel = (viewTabs.find(item => item[0] === view) || viewTabs[0])[1];
+      const activateViewTab = (key) => {
+        if (key !== view) { setView(key); return; }
+        const root = rootRef.current;
+        if (root && typeof root.scrollTo === 'function') root.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        setShowScrollTop(false);
+      };
       const nav = h('nav', { className: 'rs-viewtabs', role: 'tablist', 'aria-label': L('科研工作区视图', 'Research workspace views'), 'aria-orientation': 'horizontal', onKeyDown: onViewTabKeyDown },
-        ...viewTabs.map(item => h('button', { key: item[0], id: `rs-viewtab-${item[0]}`, type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], 'aria-controls': 'rs-main-content', tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
-      const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-keyshortcuts': 'Escape', 'data-tone': toast.tone, title: L('点击关闭通知，或按 Esc 关闭', 'Click to dismiss or press Escape'), onClick: () => setToast(null) }, toast.message) : null;
+        ...viewTabs.map(item => h('button', { key: item[0], id: `rs-viewtab-${item[0]}`, type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], 'aria-controls': 'rs-main-content', tabIndex: view === item[0] ? 0 : -1, onClick: () => activateViewTab(item[0]) }, item[1])));
+      const viewAnnouncement = h('span', { className: 'rs-sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'data-rs-current-view': view }, `${L('当前视图：', 'Current view: ')}${currentViewLabel}`);
+      const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-keyshortcuts': 'Escape', 'data-tone': toast.tone, title: L('点击关闭通知，或按 Esc 关闭', 'Click to dismiss or press Escape'), onClick: () => setToast(null) }, toast.message, h('button', { type: 'button', className: 'rs-toast-close', 'aria-label': L('关闭通知', 'Dismiss notification'), title: L('关闭通知', 'Dismiss notification'), onClick: event => { event.stopPropagation(); setToast(null); } }, '×')) : null;
       const focusReading = readerFocus && view === 'library' && Boolean(selectedPaper);
       const focusedPdfToolbar = focusReading && readerFormat === 'pdf' && pdfStatus === 'ready' ? h('div', { className: 'rs-focus-pdfbar', role: 'toolbar', 'aria-label': L('原版 PDF 阅读控制', 'Original PDF reading controls') },
         h('span', { className: 'rs-focus-pdfgroup', role: 'group', 'aria-label': L('翻页', 'Page navigation') },
@@ -7980,7 +8052,9 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) <= 50, onClick: () => changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)), 'aria-label': L('缩小 PDF', 'Zoom out PDF'), title: L('缩小（−）', 'Zoom out (−)') }, '−'),
           h('output', { className: 'rs-focus-pdfzoom', 'aria-live': 'polite' }, originalPdfZoom === 'fit' ? L('自适应', 'Adaptive') : `${originalPdfZoom}%`),
           h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) >= 400, onClick: () => changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)), 'aria-label': L('放大 PDF', 'Zoom in PDF'), title: L('放大（+）', 'Zoom in (+)') }, '＋'),
-          h('button', { type: 'button', className: originalPdfZoom === 'fit' ? 'rs-btn rs-btn-primary' : 'rs-btn', 'aria-pressed': originalPdfZoom === 'fit', onClick: () => changeOriginalPdfZoom('fit') }, L('适合宽度', 'Fit width')))) : null;
+          h('button', { type: 'button', className: originalPdfZoom === 'fit' ? 'rs-btn rs-btn-primary' : 'rs-btn', 'aria-pressed': originalPdfZoom === 'fit', onClick: () => changeOriginalPdfZoom('fit') }, L('适合宽度', 'Fit width'))),
+        h('span', { className: 'rs-sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, originalPdfZoom === 'fit' ? L(`第 ${originalPdfCurrentPage} 页，共 ${originalPdfPageCount} 页，自适应宽度`, `Page ${originalPdfCurrentPage} of ${originalPdfPageCount}, fit width`) : L(`第 ${originalPdfCurrentPage} 页，共 ${originalPdfPageCount} 页，缩放 ${originalPdfZoom}%`, `Page ${originalPdfCurrentPage} of ${originalPdfPageCount}, zoom ${originalPdfZoom}%`))) : null;
+      const focusedPdfProgress = focusReading && readerFormat === 'pdf' && pdfStatus === 'ready' ? h('div', { className: 'rs-focus-pdfprogress', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': originalPdfPageCount, 'aria-valuenow': originalPdfCurrentPage, 'aria-valuetext': `${originalPdfCurrentPage} / ${originalPdfPageCount}`, 'aria-label': L('原版 PDF 阅读进度', 'Original PDF reading progress') }, h('div', { className: 'rs-focus-pdfprogress-fill', style: { width: `${Math.max(3, originalPdfProgressPct)}%` } })) : null;
       const focusReadingView = focusReading ? h('div', { className: 'rs-overlay rs-focus-reading', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': L('论文专注阅读', 'Focused paper reading'), lang: lang === 'en' ? 'en' : 'zh-CN', tabIndex: -1, ref: rootRef, 'data-reader-focus': 'true' },
         h('style', null, STYLE, COCKPIT_STYLE, FOCUS_STYLE),
         h('header', { className: 'rs-focus-bar' },
@@ -7996,19 +8070,20 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('button', { type: 'button', className: readerFormat === 'pdf-interactive' ? 'rs-btn rs-btn-primary' : 'rs-btn', onClick: showInteractivePdf, disabled: bridgeBusy || !(selectedPaper.attachments && selectedPaper.attachments.length) }, L('PDF 划词', 'Select in PDF'))),
             readerFormat === 'text' ? h('span', { className: 'rs-focus-font', role: 'group', 'aria-label': L('正文字号', 'Text size') },
               h('button', { type: 'button', className: 'rs-btn', 'aria-label': L('减小字号', 'Decrease text size'), disabled: readerFontSize <= 12, onClick: () => setReaderFontSize(size => Math.max(12, size - 1)) }, 'A−'),
-              h('span', { 'aria-hidden': 'true' }, String(readerFontSize)),
+              h('output', { className: 'rs-focus-fontsize', 'aria-live': 'polite', 'aria-label': L('当前文本字号', 'Current text size'), title: L('按 − / + 也可调整字号', 'Press − / + to adjust text size') }, String(readerFontSize)),
               h('button', { type: 'button', className: 'rs-btn', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
             h('button', { type: 'button', className: 'rs-btn rs-focus-leave', onClick: close }, L('退出科研模式', 'Leave research mode')))),
         h('main', { className: 'rs-focus-main', id: 'rs-focus-content', tabIndex: -1, 'aria-label': L('专注阅读内容', 'Focused reading content') },
           focusedPdfToolbar,
+          focusedPdfProgress,
           readerStatus,
-          readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null)) : null;
+          readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-focus-progress-row' }, h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })), h('span', { className: 'rs-focus-progress-label', 'aria-hidden': 'true' }, `${readerProgressPct}%`)) : null)) : null;
       if (focusReadingView) return focusReadingView;
       return h('div', { className: `${compactMode ? 'rs-overlay rs-compact' : 'rs-overlay'}${showScrollTop ? ' is-scrolled' : ''}`, style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('brand'), lang: lang === 'en' ? 'en' : 'zh-CN', tabIndex: -1, ref: rootRef, onMouseUp: captureSelection, onMouseMove: event => { if (prefersReducedMotion()) return; const root = rootRef.current; if (!root) return; root.style.setProperty('--rs-pointer-x', `${event.clientX}px`); root.style.setProperty('--rs-pointer-y', `${event.clientY}px`); }, onMouseLeave: () => { const root = rootRef.current; if (!root) return; root.style.removeProperty('--rs-pointer-x'); root.style.removeProperty('--rs-pointer-y'); }, onScroll: event => { const root = event.currentTarget; const next = root.scrollTop > 500; setShowScrollTop(previous => previous === next ? previous : next); const scrollable = root.scrollHeight - root.clientHeight; root.style.setProperty('--rs-scroll-progress', String(scrollable > 0 ? Math.min(1, root.scrollTop / scrollable) : 0)); } },
         h('style', null, STYLE, COCKPIT_STYLE, FOCUS_STYLE),
         h('div', { className: 'rs-scroll-progress', 'aria-hidden': 'true' }),
         batchProgress ? h('div', { className: 'rs-batch-progress', role: 'progressbar', 'aria-label': batchProgress.label, 'aria-valuemin': 0, 'aria-valuemax': batchProgress.total, 'aria-valuenow': batchProgress.done, 'aria-valuetext': `${batchProgress.done}/${batchProgress.total}` }, h('div', { className: 'rs-batch-progress-label' }, `${batchProgress.label} · ${batchProgress.done}/${batchProgress.total}`), h('div', { className: 'rs-batch-progress-track' }, h('div', { className: 'rs-batch-progress-fill', style: { width: `${batchProgress.total ? Math.min(100, batchProgress.done / batchProgress.total * 100) : 0}%` } }))) : null,
-        h('div', { className: 'rs-shell' }, h('a', { className: 'rs-skip-link', href: '#rs-main-content', onClick: event => { event.preventDefault(); const main = rootRef.current && rootRef.current.querySelector && rootRef.current.querySelector('main'); if (main && typeof main.focus === 'function') main.focus(); } }, L('跳到科研内容', 'Skip to research content')), header, nav, h('main', { id: 'rs-main-content', role: 'tabpanel', 'aria-labelledby': `rs-viewtab-${view}`, tabIndex: -1, 'aria-label': L('科研工作区内容', 'Research workspace content') }, contentView), footer, toastView, showScrollTop ? h('button', { type: 'button', className: 'rs-backtop', onClick: () => { if (rootRef.current && rootRef.current.scrollTo) rootRef.current.scrollTo({ top: 0, behavior: 'smooth' }); setShowScrollTop(false); }, 'aria-label': L('回到顶部', 'Back to top'), title: L('回到顶部', 'Back to top') }, '↑') : null));
+        h('div', { className: 'rs-shell' }, h('a', { className: 'rs-skip-link', href: '#rs-main-content', onClick: event => { event.preventDefault(); const main = rootRef.current && rootRef.current.querySelector && rootRef.current.querySelector('main'); if (main && typeof main.focus === 'function') main.focus(); } }, L('跳到科研内容', 'Skip to research content')), header, nav, viewAnnouncement, h('main', { id: 'rs-main-content', role: 'tabpanel', 'aria-labelledby': `rs-viewtab-${view}`, tabIndex: -1, 'aria-label': L('科研工作区内容', 'Research workspace content') }, contentView), footer, toastView, showScrollTop ? h('button', { type: 'button', className: 'rs-backtop', onClick: () => { if (rootRef.current && rootRef.current.scrollTo) rootRef.current.scrollTo({ top: 0, behavior: 'smooth' }); setShowScrollTop(false); }, 'aria-label': L('回到顶部', 'Back to top'), title: L('回到顶部', 'Back to top') }, '↑') : null));
     }
 
     return {

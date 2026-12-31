@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased — 30-item research-mode UX self-review
+
+- Audited the research-mode UI and wrote 30 self-answered A/B/C design
+  questions in `docs/UX-30-SELF-REVIEW.md`; all 30 selected A options are
+  implemented. Grouped effects:
+  - Overview/navigation: tighter hero (padding and title scale), clicking the
+    active tab returns to top with reduced-motion respected, remember active
+    view and selected paper (validated fallbacks), screen-reader live view
+    announcement, QuickNav Escape clears a non-empty query before closing.
+  - Library: `/` focuses search (with title hint), Escape clears library
+    query before leaving research mode, "recently read" sort based on saved
+    reading timestamps, per-row resume badge (page + zoom), empty filtered
+    state offers one-click clear filters, ↑/↓/Home/End move selection/focus
+    through paper rows, full title tooltip on truncated titles.
+  - Focused reading: tighter main padding for more reading area, 4px PDF
+    progress bar, aria-live page/total/zoom status, Home/End first/last page,
+    text mode `+`/`−` font shortcuts, accessible live `<output>` font value,
+    compact ≤820px focus topbar, visible text reading percent.
+  - Notes/feedback/a11y: live note character count out of 20,000 with
+    maxLength, disabled blank-note save, more actionable placeholder with
+    Ctrl/⌘+Enter hint, error toasts 8s vs success 3.2s with matching progress
+    animation, explicit dismissible toast × button, expanded focus-visible
+    ring coverage, persisted library sort preference.
+- Added the dedicated regression for restored preferences, recent-read
+  ordering/badges, empty-filter action, plus static guards for shortcuts,
+  accessibility attributes, progress elements and style refinements.
+
 ## Unreleased — Focused paper reading & reentry repair
 
 - Fixed the research-mode reentry crash: one `React.useEffect` was declared
