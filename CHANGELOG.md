@@ -38,6 +38,13 @@
   typing in the page field is isolated from shortcuts. Normal three-column
   PDF mode still uses the native viewer and toolbar unchanged. Search is not
   included in this self-built bar yet.
+- Original-PDF reading position now persists per paper in the namespaced
+  local key `dsh-research-suite:pdf-reading-position` (validated page/zoom,
+  most recent 80 papers). Every page change and zoom action saves current
+  position. Selecting a paper restores its saved page and zoom; switching
+  papers and back or reloading resumes reading instead of starting at page 1
+  fit-width. Real check: set page 5 at 200%, switch to the second paper and
+  back, reopen focused original PDF -> page 5 at 200% restored.
 
 ## Unreleased — Research mode Desktop deployment repair
 

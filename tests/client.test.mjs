@@ -21,12 +21,13 @@ async function loadClientPlugin({ initialStorage = {} } = {}) {
   new Function('window', code)(fakeWindow);
   assert.equal(loaded.id, 'dsh-research-suite');
   const hooks = [];
+  const effects = [];
   let cursor = 0;
   const fakeReact = {
     createElement: (type, props, ...children) => ({ type, props: { ...(props || {}), children } }),
     useSyncExternalStore: (_subscribe, get) => { cursor++; return get(); },
     useRef: value => { const index = cursor++; if (!(index in hooks)) hooks[index] = { current: value }; return hooks[index]; },
-    useEffect: () => { cursor++; },
+    useEffect: fn => { cursor++; effects.push(fn); },
     useState: initial => {
       const index = cursor++;
       if (!(index in hooks)) hooks[index] = typeof initial === 'function' ? initial() : initial;
@@ -41,6 +42,8 @@ async function loadClientPlugin({ initialStorage = {} } = {}) {
     beginRender: () => { cursor = 0; },
     hookCount: () => cursor,
     getStateAt: index => hooks[index],
+    getStorage: key => storage.get(key),
+    effects: () => effects,
     stateSetter: index => next => { hooks[index] = typeof next === 'function' ? next(hooks[index]) : next; },
   } });
   return plugin;
@@ -226,6 +229,9 @@ test('focused reading view hides normal research chrome and returns to the libra
   walk(fitAgainBar).find(node => node.type === 'button' && node.props['aria-label'] === '缩小 PDF').props.onClick();
   let zoomedOut = render();
   assert.match(walk(zoomedOut).find(node => node.type === 'iframe' && node.props.className === 'rs-pdf-frame').props.src, /#toolbar=0&navpanes=0&page=14&zoom=150$/);
+  const savedPositions = JSON.parse(runtime.getStorage('dsh-research-suite:pdf-reading-position'));
+  assert.equal(savedPositions.positions['arxiv:1706.03762'].page, 14);
+  assert.equal(savedPositions.positions['arxiv:1706.03762'].zoom, 150);
   button(focused, '返回文献库').props.onClick();
   const returned = render();
   assert.match(returned.props.className, /rs-overlay/);
@@ -245,6 +251,49 @@ test('focused reading view hides normal research chrome and returns to the libra
   assert.match(styles, /\.rs-focus-reading \{[^}]*height:100vh/);
   assert.match(styles, /\.rs-focus-main > \.rs-pdf-frame \{[^}]*flex:1/);
   assert.match(styles, /\.rs-focus-reading \.rs-pdf-page-wrap \{ width:min\(100%, 1400px\)/);
+});
+
+test('focused original PDF restores the saved page and zoom for the selected paper', async () => {
+  const saved = JSON.stringify({ version: 1, positions: { 'arxiv:1706.03762': { page: 7, zoom: 250, updatedAt: '2026-12-31T00:00:00Z' } } });
+  const plugin = await loadClientPlugin({ initialStorage: { 'dsh-research-suite:research-mode': '1', 'dsh-research-suite:pdf-reading-position': saved } });
+  const runtime = plugin.__testRuntime;
+  const registrations = [];
+  let dict = {};
+  const ctx = {
+    locale: { register(_ns, dicts) { dict = dicts.zh; }, bind() { return key => dict[key] ?? key; }, getLocale() { return { active: 'zh' }; } },
+    effect(fn) { return fn(); },
+    slots: { inject(_slot, callback) { return callback(); }, register(options, component) { registrations.push({ options, component }); return () => {}; } },
+  };
+  plugin.apply(ctx);
+  const overlay = registrations.find(item => item.options.name === 'shell.overlay');
+  const overlayElement = overlay.component();
+  const render = () => { runtime.beginRender(); return overlayElement.type(overlayElement.props); };
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  const start = code.indexOf('function ResearchModeOverlay');
+  const stateIndex = name => [...code.slice(start, code.indexOf(`const [${name}, set`, start)).matchAll(/React\.(useState|useRef|useEffect|useSyncExternalStore)\(/g)].length;
+  const setState = (name, value) => runtime.stateSetter(stateIndex(name))(value);
+  render();
+  setState('view', 'library');
+  setState('selectedId', 'arxiv:1706.03762');
+  setState('selectedPaper', { id: 'arxiv:1706.03762', title: 'Attention Is All You Need', authors: ['Ashish Vaswani'], year: 2017, venue: 'arXiv', status: 'unread', favorite: false, tags: [], attachments: [{ id: 'pdf-att', kind: 'pdf', filename: 'paper.pdf', bytes: 100 }], notes: [], annotations: [], textChars: 39882, pageCount: 15 });
+  render();
+  const restore = [...runtime.effects()].reverse().find(fn => String(fn).includes('readPdfPosition(selectedId)'));
+  assert.ok(restore, 'selected-paper restore effect is registered');
+  restore();
+  assert.equal(runtime.getStateAt(stateIndex('originalPdfPage')), 7);
+  assert.equal(runtime.getStateAt(stateIndex('originalPdfZoom')), 250);
+  setState('readerFormat', 'pdf');
+  setState('pdfUrl', 'blob:http://local/restored-pdf');
+  setState('pdfStatus', 'ready');
+  let library = render();
+  const walk = (node, out = []) => { if (!node || typeof node !== 'object') return out; out.push(node); for (const child of node.props?.children || []) walk(child, out); return out; };
+  const enter = walk(library).find(node => node.type === 'button' && String(node.props.children || '').includes('专注阅读'));
+  assert.ok(enter);
+  enter.props.onClick();
+  library = render();
+  const frame = walk(library).find(node => node.type === 'iframe' && node.props.className === 'rs-pdf-frame');
+  assert.equal(frame.props.src, 'blob:http://local/restored-pdf#toolbar=0&navpanes=0&page=7&zoom=250');
+  assert.equal(frame.props.key, 'focused-original-pdf-7-250');
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {

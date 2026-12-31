@@ -14,6 +14,7 @@ window.__ModuleLoader__.load({
     const ACTIVITY_KEY = 'dsh-research-suite:research-activity';
     const QUICKNAV_RECENT_KEY = 'dsh-research-suite:quicknav-recent';
     const DISCOVER_HISTORY_KEY = 'dsh-research-suite:discover-history';
+    const PDF_POSITIONS_KEY = 'dsh-research-suite:pdf-reading-position';
     const NS = 'researchSuiteUi';
 
     const COPY = {
@@ -1456,6 +1457,27 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       if (direction > 0) return FOCUSED_PDF_ZOOM_STEPS.find(value => value > base) ?? 400;
       return [...FOCUSED_PDF_ZOOM_STEPS].reverse().find(value => value < base) ?? 50;
     }
+    function readPdfPositions() {
+      try {
+        const parsed = JSON.parse(readStored(PDF_POSITIONS_KEY, '{}'));
+        return parsed && parsed.positions && typeof parsed.positions === 'object' && !Array.isArray(parsed.positions) ? parsed.positions : {};
+      } catch { return {}; }
+    }
+    function readPdfPosition(paperId) {
+      const entry = paperId ? readPdfPositions()[paperId] : null;
+      const page = Math.max(1, Math.round(Number(entry && entry.page) || 1));
+      const rawZoom = entry && entry.zoom;
+      const zoom = rawZoom === 'fit' || FOCUSED_PDF_ZOOM_STEPS.includes(Number(rawZoom)) ? (rawZoom === 'fit' ? 'fit' : Number(rawZoom)) : 'fit';
+      return { page, zoom };
+    }
+    function writePdfPosition(paperId, page, zoom) {
+      if (!paperId) return;
+      const positions = readPdfPositions();
+      const normalizedZoom = zoom === 'fit' || FOCUSED_PDF_ZOOM_STEPS.includes(Number(zoom)) ? (zoom === 'fit' ? 'fit' : Number(zoom)) : 'fit';
+      positions[paperId] = { page: Math.max(1, Math.round(Number(page) || 1)), zoom: normalizedZoom, updatedAt: new Date().toISOString() };
+      const recent = Object.entries(positions).sort((a, b) => String(b[1] && b[1].updatedAt).localeCompare(String(a[1] && a[1].updatedAt))).slice(0, 80);
+      writeStored(PDF_POSITIONS_KEY, JSON.stringify({ version: 1, positions: Object.fromEntries(recent) }));
+    }
 
     function currentSessionId(sessions) {
       try {
@@ -1920,6 +1942,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [pdfPageError, setPdfPageError] = React.useState('');
       const [originalPdfPage, setOriginalPdfPage] = React.useState(1);
       const [originalPdfZoom, setOriginalPdfZoom] = React.useState('fit');
+      const changeOriginalPdfPage = next => setOriginalPdfPage(current => {
+        const proposed = typeof next === 'function' ? next(current) : next;
+        const safePage = Math.max(1, Math.round(Number(proposed) || 1));
+        writePdfPosition(selectedId, safePage, originalPdfZoom);
+        return safePage;
+      });
+      const changeOriginalPdfZoom = next => setOriginalPdfZoom(current => {
+        const proposed = typeof next === 'function' ? next(current) : next;
+        const safeZoom = proposed === 'fit' || FOCUSED_PDF_ZOOM_STEPS.includes(Number(proposed)) ? (proposed === 'fit' ? 'fit' : Number(proposed)) : 'fit';
+        writePdfPosition(selectedId, originalPdfPage, safeZoom);
+        return safeZoom;
+      });
       const pdfUrlRef = React.useRef('');
       const [sideTab, setSideTab] = React.useState('notes');
       const [noteDraft, setNoteDraft] = React.useState('');
@@ -1982,10 +2016,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             const tagName = String((target && target.tagName) || '').toLowerCase();
             if (tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable)) return;
             const pageCount = Math.max(1, Number(selectedPaper && selectedPaper.pageCount) || 1);
-            if (event.key === 'PageDown' || event.key === 'ArrowRight') { event.preventDefault(); setOriginalPdfPage(page => Math.min(pageCount, Math.max(1, Number(page) || 1) + 1)); return; }
-            if (event.key === 'PageUp' || event.key === 'ArrowLeft') { event.preventDefault(); setOriginalPdfPage(page => Math.max(1, Math.min(pageCount, Number(page) || 1) - 1)); return; }
-            if (event.key === '+' || event.key === '=') { event.preventDefault(); setOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)); return; }
-            if (event.key === '-') { event.preventDefault(); setOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)); return; }
+            if (event.key === 'PageDown' || event.key === 'ArrowRight') { event.preventDefault(); changeOriginalPdfPage(page => Math.min(pageCount, Math.max(1, Number(page) || 1) + 1)); return; }
+            if (event.key === 'PageUp' || event.key === 'ArrowLeft') { event.preventDefault(); changeOriginalPdfPage(page => Math.max(1, Math.min(pageCount, Number(page) || 1) - 1)); return; }
+            if (event.key === '+' || event.key === '=') { event.preventDefault(); changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)); return; }
+            if (event.key === '-') { event.preventDefault(); changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)); return; }
           }
           return;
         }
@@ -2001,7 +2035,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper]);
+      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper, selectedId, originalPdfPage, originalPdfZoom]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -2267,8 +2301,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (mode && readerFocus && (view !== 'library' || !selectedPaper)) setReaderFocus(false);
       }, [mode, readerFocus, view, selectedPaper]);
       React.useEffect(() => {
-        setOriginalPdfPage(1);
-        setOriginalPdfZoom('fit');
+        const saved = readPdfPosition(selectedId);
+        setOriginalPdfPage(saved.page);
+        setOriginalPdfZoom(saved.zoom);
       }, [selectedId]);
       const projectDeadlineBadge = (project) => {
         const match = String(project.deadline || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
@@ -3378,8 +3413,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReaderFormat('pdf');
         setPdfStatus('loading');
         setPdfError('');
-        setOriginalPdfPage(1);
-        setOriginalPdfZoom('fit');
+        const savedPosition = readPdfPosition(selectedId);
+        setOriginalPdfPage(savedPosition.page);
+        setOriginalPdfZoom(savedPosition.zoom);
         try {
           const result = await callBridge('pdf', { paperId: selectedId });
           const binary = window.atob(result.base64 || '');
@@ -3399,7 +3435,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const showHighlightedPdf = async () => {
         if (!selectedId || bridgeBusy) return;
-        setBridgeBusy(true); setReaderFormat('pdf'); setPdfStatus('loading'); setPdfError(''); setLibExportNotice(''); setOriginalPdfPage(1); setOriginalPdfZoom('fit');
+        const savedPosition = readPdfPosition(selectedId);
+        setBridgeBusy(true); setReaderFormat('pdf'); setPdfStatus('loading'); setPdfError(''); setLibExportNotice(''); setOriginalPdfPage(savedPosition.page); setOriginalPdfZoom(savedPosition.zoom);
         try {
           const result = await callBridge('pdf.highlighted', { paperId: selectedId });
           const binary = window.atob(result.base64 || '');
@@ -7934,16 +7971,16 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
       const focusReading = readerFocus && view === 'library' && Boolean(selectedPaper);
       const focusedPdfToolbar = focusReading && readerFormat === 'pdf' && pdfStatus === 'ready' ? h('div', { className: 'rs-focus-pdfbar', role: 'toolbar', 'aria-label': L('原版 PDF 阅读控制', 'Original PDF reading controls') },
         h('span', { className: 'rs-focus-pdfgroup', role: 'group', 'aria-label': L('翻页', 'Page navigation') },
-          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage <= 1, onClick: () => setOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, (Number(page) || 1) - 1))), 'aria-label': L('上一页', 'Previous page'), title: L('上一页（← / PageUp）', 'Previous page (← / PageUp)') }, '‹'),
-          h('input', { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', className: 'rs-focus-pdfpageinput', value: String(originalPdfCurrentPage), 'aria-label': L('PDF 页码', 'PDF page number'), title: L('输入页码后按 Enter 跳转', 'Type a page number and press Enter to jump'), onChange: event => { const raw = Number(event.target.value); if (Number.isFinite(raw) && raw > 0) setOriginalPdfPage(Math.min(originalPdfPageCount, Math.max(1, Math.round(raw)))); }, onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } } }),
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage <= 1, onClick: () => changeOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, (Number(page) || 1) - 1))), 'aria-label': L('上一页', 'Previous page'), title: L('上一页（← / PageUp）', 'Previous page (← / PageUp)') }, '‹'),
+          h('input', { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', className: 'rs-focus-pdfpageinput', value: String(originalPdfCurrentPage), 'aria-label': L('PDF 页码', 'PDF page number'), title: L('输入页码后按 Enter 跳转', 'Type a page number and press Enter to jump'), onChange: event => { const raw = Number(event.target.value); if (Number.isFinite(raw) && raw > 0) changeOriginalPdfPage(Math.min(originalPdfPageCount, Math.max(1, Math.round(raw)))); }, onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } } }),
           h('span', { className: 'rs-focus-pdftotal' }, `/ ${originalPdfPageCount}`),
-          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage >= originalPdfPageCount, onClick: () => setOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, Number(page) || 1) + 1)), 'aria-label': L('下一页', 'Next page'), title: L('下一页（→ / PageDown）', 'Next page (→ / PageDown)') }, '›')),
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage >= originalPdfPageCount, onClick: () => changeOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, Number(page) || 1) + 1)), 'aria-label': L('下一页', 'Next page'), title: L('下一页（→ / PageDown）', 'Next page (→ / PageDown)') }, '›')),
         h('span', { className: 'rs-focus-pdfseparator', 'aria-hidden': 'true' }),
         h('span', { className: 'rs-focus-pdfgroup', role: 'group', 'aria-label': L('缩放', 'Zoom') },
-          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) <= 50, onClick: () => setOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)), 'aria-label': L('缩小 PDF', 'Zoom out PDF'), title: L('缩小（−）', 'Zoom out (−)') }, '−'),
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) <= 50, onClick: () => changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)), 'aria-label': L('缩小 PDF', 'Zoom out PDF'), title: L('缩小（−）', 'Zoom out (−)') }, '−'),
           h('output', { className: 'rs-focus-pdfzoom', 'aria-live': 'polite' }, originalPdfZoom === 'fit' ? L('自适应', 'Adaptive') : `${originalPdfZoom}%`),
-          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) >= 400, onClick: () => setOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)), 'aria-label': L('放大 PDF', 'Zoom in PDF'), title: L('放大（+）', 'Zoom in (+)') }, '＋'),
-          h('button', { type: 'button', className: originalPdfZoom === 'fit' ? 'rs-btn rs-btn-primary' : 'rs-btn', 'aria-pressed': originalPdfZoom === 'fit', onClick: () => setOriginalPdfZoom('fit') }, L('适合宽度', 'Fit width')))) : null;
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) >= 400, onClick: () => changeOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)), 'aria-label': L('放大 PDF', 'Zoom in PDF'), title: L('放大（+）', 'Zoom in (+)') }, '＋'),
+          h('button', { type: 'button', className: originalPdfZoom === 'fit' ? 'rs-btn rs-btn-primary' : 'rs-btn', 'aria-pressed': originalPdfZoom === 'fit', onClick: () => changeOriginalPdfZoom('fit') }, L('适合宽度', 'Fit width')))) : null;
       const focusReadingView = focusReading ? h('div', { className: 'rs-overlay rs-focus-reading', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': L('论文专注阅读', 'Focused paper reading'), lang: lang === 'en' ? 'en' : 'zh-CN', tabIndex: -1, ref: rootRef, 'data-reader-focus': 'true' },
         h('style', null, STYLE, COCKPIT_STYLE, FOCUS_STYLE),
         h('header', { className: 'rs-focus-bar' },
