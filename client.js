@@ -5352,7 +5352,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         : null;
       const readerStatus = readerFormat === 'pdf'
         ? pdfStatus === 'ready'
-          ? h('iframe', { className: 'rs-pdf-frame', src: pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
+          ? h('iframe', { key: readerFocus ? 'focused-original-pdf' : 'normal-original-pdf', className: 'rs-pdf-frame', src: readerFocus ? `${pdfUrl}#navpanes=0&view=FitH` : pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
           : pdfStatus === 'error'
             ? h('div', { className: 'rs-doc-empty' }, `${L('无法打开原始 PDF：', 'Could not open the original PDF: ')}${pdfError}`)
             : h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))

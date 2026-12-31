@@ -23,6 +23,12 @@
   pages can grow to 1400px; text stays in a wider 1100px reading column.
   Closing research mode resets focus; reopening from the previous library
   state is covered. Full suite: 339 passed, 0 failed; syntax 103 files, 0 failed.
+- Refined the focused original-PDF viewer for minimal full-page reading:
+  opening it in focus mode now uses Chromium viewer parameters
+  `#navpanes=0&view=FitH`, hiding the thumbnail navigation pane and fitting
+  the page to the available width automatically (verified at 178% on a
+  1920px window, up from 100% with the sidebar shown). Normal three-column
+  mode keeps the unmodified viewer URL and navigation pane.
 
 ## Unreleased — Research mode Desktop deployment repair
 
