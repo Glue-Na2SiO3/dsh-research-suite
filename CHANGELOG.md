@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased — Full-workbench 30-item UX self-review
+
+- Audited the non-reading modules and recorded 30 self-answered A/B/C
+  decisions in `docs/WORKBENCH-30-SELF-REVIEW.md`; all A answers implemented:
+  - Workspace navigation: Alt+1..7 switches the seven main views outside
+    typing contexts, tabs expose `title` and `aria-keyshortcuts`, `/` opens
+    QuickNav on overview, library search in the library, or the current-page
+    record filter in other views (selecting existing text for replacement);
+    switching views clears the shared record filter; Escape clears the page
+    filter before leaving, and the input stops Escape propagation itself.
+  - Charts: Ctrl/⌘+Enter generates from inside the workbench; new "Reset
+    defaults" restores type/variables/theme/size/DPI/trendline/formats/labels
+    while keeping the selected dataset and profile; title maxLength 300,
+    axis labels 200; generation disabled until data metadata is ready;
+    shortcut titles added.
+  - Data/statistics: dataset description shows n/10000; dataset register
+    button advertises existing Ctrl+Enter; three statistics forms now submit
+    with Ctrl/⌘+Enter; run buttons show "Running…/Calculating…" while busy
+    and include shortcut titles.
+  - Writing: manuscript and proposal section editors show live trimmed
+    body character counts next to save/copy actions.
+  - Tasks/dashboard: "Hide completed" toggle for the task board with hidden
+    count and reset-filter integration; Next actions expands beyond 8 by
+    button; Recent activity expands beyond 10 independently, both with
+    `aria-expanded` and session-only state.
+- Added regression coverage for these non-reading refinements and verified
+  Alt+3, `/` hints and the chart workbench opening in the live UI.
+
 ## Unreleased — 30-item research-mode UX self-review
 
 - Audited the research-mode UI and wrote 30 self-answered A/B/C design
