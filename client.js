@@ -1431,6 +1431,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-focus-controls .rs-btn { min-height:31px; padding:4px 10px; font-size:11px; white-space:nowrap; }
       .rs-focus-back { font-weight:650; }
       .rs-focus-leave { color:var(--rs-muted, #aab4c0); }
+      .rs-focus-pdfbar { flex:0 0 auto; align-self:center; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:0 auto 9px; padding:5px 9px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:12px; background:var(--rs-surface, rgba(127,127,127,.08)); box-shadow:0 5px 18px var(--rs-shadow, rgba(0,0,0,.12)); }
+      .rs-focus-pdfgroup { display:inline-flex; align-items:center; gap:4px; }
+      .rs-focus-pdfbar .rs-btn { min-height:27px; padding:2px 8px; font-size:11px; }
+      .rs-focus-pdfseparator { width:1px; height:18px; background:var(--rs-border, rgba(127,127,127,.22)); }
+      .rs-focus-pdfpageinput { width:42px; min-height:27px; box-sizing:border-box; padding:2px 4px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-radius:7px; background:var(--rs-bg, rgba(127,127,127,.06)); color:var(--rs-text, inherit); text-align:center; font:inherit; font-size:11px; font-variant-numeric:tabular-nums; }
+      .rs-focus-pdftotal, .rs-focus-pdfzoom { color:var(--rs-muted, #aab4c0); font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .rs-focus-pdfzoom { min-width:56px; text-align:center; }
       .rs-focus-main { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:12px clamp(12px,2vw,24px) 18px; overflow:hidden; }
       .rs-focus-main > .rs-doc { flex:1 1 auto; min-height:0; width:min(100%, 1100px); max-height:none; margin:0 auto; box-sizing:border-box; padding:clamp(22px,3vw,46px) clamp(24px,5vw,64px); line-height:1.9; overflow:auto; }
       .rs-focus-main > .rs-doc-empty { flex:1 1 auto; min-height:0; max-height:none; margin:0; }
@@ -1441,6 +1448,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       @media (max-width:1100px) { .rs-focus-bar { flex-wrap:wrap; align-items:flex-start; } .rs-focus-heading { flex-basis:100%; } .rs-focus-controls { flex:1 1 100%; justify-content:flex-start; } }
       @media (max-width:700px) { .rs-focus-reading { height:auto; min-height:100vh; overflow:auto; } .rs-focus-main { overflow:visible; } .rs-focus-main > .rs-pdf-frame { min-height:70vh; } .rs-focus-main > .rs-doc { padding:20px 18px; } }
     `;
+
+    const FOCUSED_PDF_ZOOM_STEPS = [50, 75, 100, 125, 150, 175, 200, 250, 300, 400];
+    function stepFocusedPdfZoom(current, direction) {
+      if (current === 'fit') return direction > 0 ? 200 : 150;
+      const base = Number(current) || 100;
+      if (direction > 0) return FOCUSED_PDF_ZOOM_STEPS.find(value => value > base) ?? 400;
+      return [...FOCUSED_PDF_ZOOM_STEPS].reverse().find(value => value < base) ?? 50;
+    }
 
     function currentSessionId(sessions) {
       try {
@@ -1903,6 +1918,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [pdfPageData, setPdfPageData] = React.useState(null);
       const [pdfPageStatus, setPdfPageStatus] = React.useState('idle');
       const [pdfPageError, setPdfPageError] = React.useState('');
+      const [originalPdfPage, setOriginalPdfPage] = React.useState(1);
+      const [originalPdfZoom, setOriginalPdfZoom] = React.useState('fit');
       const pdfUrlRef = React.useRef('');
       const [sideTab, setSideTab] = React.useState('notes');
       const [noteDraft, setNoteDraft] = React.useState('');
@@ -1959,7 +1976,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!mode) return;
         const onKeyDown = (event) => {
         if (readerFocus) {
-          if (event.key === 'Escape') { event.preventDefault(); setReaderFocus(false); }
+          if (event.key === 'Escape') { event.preventDefault(); setReaderFocus(false); return; }
+          if (readerFormat === 'pdf' && pdfStatus === 'ready') {
+            const target = event.target;
+            const tagName = String((target && target.tagName) || '').toLowerCase();
+            if (tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable)) return;
+            const pageCount = Math.max(1, Number(selectedPaper && selectedPaper.pageCount) || 1);
+            if (event.key === 'PageDown' || event.key === 'ArrowRight') { event.preventDefault(); setOriginalPdfPage(page => Math.min(pageCount, Math.max(1, Number(page) || 1) + 1)); return; }
+            if (event.key === 'PageUp' || event.key === 'ArrowLeft') { event.preventDefault(); setOriginalPdfPage(page => Math.max(1, Math.min(pageCount, Number(page) || 1) - 1)); return; }
+            if (event.key === '+' || event.key === '=') { event.preventDefault(); setOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)); return; }
+            if (event.key === '-') { event.preventDefault(); setOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)); return; }
+          }
           return;
         }
         if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
@@ -1974,7 +2001,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast, readerFocus]);
+      }, [mode, paletteOpen, quickNavOpen, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -2239,6 +2266,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       React.useEffect(() => {
         if (mode && readerFocus && (view !== 'library' || !selectedPaper)) setReaderFocus(false);
       }, [mode, readerFocus, view, selectedPaper]);
+      React.useEffect(() => {
+        setOriginalPdfPage(1);
+        setOriginalPdfZoom('fit');
+      }, [selectedId]);
       const projectDeadlineBadge = (project) => {
         const match = String(project.deadline || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
         if (!match || ['completed', 'archived', 'submitted', 'funded', 'rejected', 'accepted', 'withdrawn'].includes(project.status || 'planning')) return null;
@@ -3347,6 +3378,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReaderFormat('pdf');
         setPdfStatus('loading');
         setPdfError('');
+        setOriginalPdfPage(1);
+        setOriginalPdfZoom('fit');
         try {
           const result = await callBridge('pdf', { paperId: selectedId });
           const binary = window.atob(result.base64 || '');
@@ -3366,7 +3399,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const showHighlightedPdf = async () => {
         if (!selectedId || bridgeBusy) return;
-        setBridgeBusy(true); setReaderFormat('pdf'); setPdfStatus('loading'); setPdfError(''); setLibExportNotice('');
+        setBridgeBusy(true); setReaderFormat('pdf'); setPdfStatus('loading'); setPdfError(''); setLibExportNotice(''); setOriginalPdfPage(1); setOriginalPdfZoom('fit');
         try {
           const result = await callBridge('pdf.highlighted', { paperId: selectedId });
           const binary = window.atob(result.base64 || '');
@@ -5350,9 +5383,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                 h('div', { className: 'rs-pdf-text-layer', 'aria-label': L('PDF 页面文字层，可拖选文字', 'PDF page text layer; drag to select text') },
                   ...pdfPageData.words.flatMap((word, index) => [h('span', { key: index, className: 'rs-pdf-word', style: { left: `${(word.x0 / pdfPageData.width * 100).toFixed(3)}%`, top: `${(word.top / pdfPageData.height * 100).toFixed(3)}%`, width: `${((word.x1 - word.x0) / pdfPageData.width * 100).toFixed(3)}%`, height: `${((word.bottom - word.top) / pdfPageData.height * 100).toFixed(3)}%`, fontSize: `${Math.max(5, (word.bottom - word.top) * 1.12)}px` } }, word.text), index < pdfPageData.words.length - 1 ? ' ' : null]))))
         : null;
+      const originalPdfPageCount = Math.max(1, Number(selectedPaper && selectedPaper.pageCount) || 1);
+      const originalPdfCurrentPage = Math.min(originalPdfPageCount, Math.max(1, Math.round(Number(originalPdfPage) || 1)));
+      const originalPdfScaleParam = originalPdfZoom === 'fit' ? 'view=FitH' : `zoom=${originalPdfZoom}`;
+      const focusedOriginalPdfSrc = pdfUrl ? `${pdfUrl}#toolbar=0&navpanes=0&page=${originalPdfCurrentPage}&${originalPdfScaleParam}` : '';
       const readerStatus = readerFormat === 'pdf'
         ? pdfStatus === 'ready'
-          ? h('iframe', { key: readerFocus ? 'focused-original-pdf' : 'normal-original-pdf', className: 'rs-pdf-frame', src: readerFocus ? `${pdfUrl}#navpanes=0&view=FitH` : pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
+          ? h('iframe', { key: readerFocus ? `focused-original-pdf-${originalPdfCurrentPage}-${originalPdfZoom}` : 'normal-original-pdf', className: 'rs-pdf-frame', src: readerFocus ? focusedOriginalPdfSrc : pdfUrl, title: L('原始 PDF 阅读器', 'Original PDF viewer') })
           : pdfStatus === 'error'
             ? h('div', { className: 'rs-doc-empty' }, `${L('无法打开原始 PDF：', 'Could not open the original PDF: ')}${pdfError}`)
             : h('div', { className: 'rs-doc-empty rs-doc-loading', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, L('正在加载原始 PDF…', 'Loading the original PDF…'))
@@ -7895,6 +7932,18 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         ...viewTabs.map(item => h('button', { key: item[0], id: `rs-viewtab-${item[0]}`, type: 'button', role: 'tab', className: 'rs-viewtab', 'aria-selected': view === item[0], 'aria-controls': 'rs-main-content', tabIndex: view === item[0] ? 0 : -1, onClick: () => setView(item[0]) }, item[1])));
       const toastView = toast ? h('div', { className: 'rs-toast', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'aria-keyshortcuts': 'Escape', 'data-tone': toast.tone, title: L('点击关闭通知，或按 Esc 关闭', 'Click to dismiss or press Escape'), onClick: () => setToast(null) }, toast.message) : null;
       const focusReading = readerFocus && view === 'library' && Boolean(selectedPaper);
+      const focusedPdfToolbar = focusReading && readerFormat === 'pdf' && pdfStatus === 'ready' ? h('div', { className: 'rs-focus-pdfbar', role: 'toolbar', 'aria-label': L('原版 PDF 阅读控制', 'Original PDF reading controls') },
+        h('span', { className: 'rs-focus-pdfgroup', role: 'group', 'aria-label': L('翻页', 'Page navigation') },
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage <= 1, onClick: () => setOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, (Number(page) || 1) - 1))), 'aria-label': L('上一页', 'Previous page'), title: L('上一页（← / PageUp）', 'Previous page (← / PageUp)') }, '‹'),
+          h('input', { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', className: 'rs-focus-pdfpageinput', value: String(originalPdfCurrentPage), 'aria-label': L('PDF 页码', 'PDF page number'), title: L('输入页码后按 Enter 跳转', 'Type a page number and press Enter to jump'), onChange: event => { const raw = Number(event.target.value); if (Number.isFinite(raw) && raw > 0) setOriginalPdfPage(Math.min(originalPdfPageCount, Math.max(1, Math.round(raw)))); }, onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } } }),
+          h('span', { className: 'rs-focus-pdftotal' }, `/ ${originalPdfPageCount}`),
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfCurrentPage >= originalPdfPageCount, onClick: () => setOriginalPdfPage(page => Math.min(originalPdfPageCount, Math.max(1, Number(page) || 1) + 1)), 'aria-label': L('下一页', 'Next page'), title: L('下一页（→ / PageDown）', 'Next page (→ / PageDown)') }, '›')),
+        h('span', { className: 'rs-focus-pdfseparator', 'aria-hidden': 'true' }),
+        h('span', { className: 'rs-focus-pdfgroup', role: 'group', 'aria-label': L('缩放', 'Zoom') },
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) <= 50, onClick: () => setOriginalPdfZoom(current => stepFocusedPdfZoom(current, -1)), 'aria-label': L('缩小 PDF', 'Zoom out PDF'), title: L('缩小（−）', 'Zoom out (−)') }, '−'),
+          h('output', { className: 'rs-focus-pdfzoom', 'aria-live': 'polite' }, originalPdfZoom === 'fit' ? L('自适应', 'Adaptive') : `${originalPdfZoom}%`),
+          h('button', { type: 'button', className: 'rs-btn', disabled: originalPdfZoom !== 'fit' && Number(originalPdfZoom) >= 400, onClick: () => setOriginalPdfZoom(current => stepFocusedPdfZoom(current, 1)), 'aria-label': L('放大 PDF', 'Zoom in PDF'), title: L('放大（+）', 'Zoom in (+)') }, '＋'),
+          h('button', { type: 'button', className: originalPdfZoom === 'fit' ? 'rs-btn rs-btn-primary' : 'rs-btn', 'aria-pressed': originalPdfZoom === 'fit', onClick: () => setOriginalPdfZoom('fit') }, L('适合宽度', 'Fit width')))) : null;
       const focusReadingView = focusReading ? h('div', { className: 'rs-overlay rs-focus-reading', style: rootStyle, role: 'dialog', 'aria-modal': 'true', 'aria-label': L('论文专注阅读', 'Focused paper reading'), lang: lang === 'en' ? 'en' : 'zh-CN', tabIndex: -1, ref: rootRef, 'data-reader-focus': 'true' },
         h('style', null, STYLE, COCKPIT_STYLE, FOCUS_STYLE),
         h('header', { className: 'rs-focus-bar' },
@@ -7914,6 +7963,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('button', { type: 'button', className: 'rs-btn', 'aria-label': L('增大字号', 'Increase text size'), disabled: readerFontSize >= 22, onClick: () => setReaderFontSize(size => Math.min(22, size + 1)) }, 'A+')) : null,
             h('button', { type: 'button', className: 'rs-btn rs-focus-leave', onClick: close }, L('退出科研模式', 'Leave research mode')))),
         h('main', { className: 'rs-focus-main', id: 'rs-focus-content', tabIndex: -1, 'aria-label': L('专注阅读内容', 'Focused reading content') },
+          focusedPdfToolbar,
           readerStatus,
           readerFormat === 'text' && readerProgressPct !== null ? h('div', { className: 'rs-reader-progress-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': readerProgressPct, 'aria-valuetext': `${readerProgressPct}%`, 'aria-label': L('阅读进度', 'Reading progress') }, h('div', { className: 'rs-reader-progress-fill', style: { width: `${readerProgressPct > 0 ? Math.max(3, readerProgressPct) : 0}%` } })) : null)) : null;
       if (focusReadingView) return focusReadingView;

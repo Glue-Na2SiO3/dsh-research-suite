@@ -29,6 +29,15 @@
   the page to the available width automatically (verified at 178% on a
   1920px window, up from 100% with the sidebar shown). Normal three-column
   mode keeps the unmodified viewer URL and navigation pane.
+- Removed the native Chromium PDF toolbar completely in the focused original
+  PDF view (`toolbar=0&navpanes=0`). A thin self-built toolbar now provides
+  previous/next page, editable page number with total pages, zoom out/in
+  (50%–400% ladder; from fit-width, out goes to 150% and in to 200%) and a
+  fit-width reset, with live zoom state. The keyboard
+  adds PageUp/PageDown or ←/→ page navigation and +/- zoom while focused;
+  typing in the page field is isolated from shortcuts. Normal three-column
+  PDF mode still uses the native viewer and toolbar unchanged. Search is not
+  included in this self-built bar yet.
 
 ## Unreleased — Research mode Desktop deployment repair
 
