@@ -444,7 +444,7 @@ test('dogfooded workbench editors and results are revealed after opening without
     'window.setTimeout(locate, 400);',
     "behavior: prefersReducedMotion() ? 'auto' : 'smooth'",
     "if (typeof top === 'number' && top >= -8 && top <= 120) return;",
-    ".rs-writing-workbench, .rs-chart-panel, .rs-stats-result { scroll-margin-top:96px; }",
+    ".rs-writing-workbench, .rs-chart-panel, .rs-stats-result, .rs-preflight-result { scroll-margin-top:96px; }",
     "id: 'rs-chart-panel'",
     "'aria-expanded': chartPanelOpen, 'aria-controls': 'rs-chart-panel'",
     "chartPanelOpen ? L('查看图表工作台', 'View chart workbench') : L('打开图表工作台', 'Open chart workbench')",
@@ -504,6 +504,26 @@ test('statistics dogfooding fixes column recommendation, precise missing fields,
     "className: 'rs-stats-summary'",
     '.rs-stats-summary {',
   ]) assert.ok(code.includes(snippet), `missing statistics dogfood fix: ${snippet}`);
+});
+
+test('in-app quick help and writing preflight feedback are discoverable without duplicate scroll logic', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  for (const snippet of [
+    'const [helpOpen, setHelpOpen] = React.useState(false);',
+    "if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey)",
+    'setHelpOpen(true); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false);',
+    'if (helpOpen) setHelpOpen(false);',
+    'const helpGroups = [',
+    "className: 'rs-palette-panel rs-help-panel'",
+    "L('快捷帮助（?）', 'Quick help (?)')",
+    "'aria-keyshortcuts': '?'",
+    'settingsPanel, quickNavPanel, helpPanel',
+    '.rs-help-panel { width:min(470px',
+    '.rs-help-row { display:flex',
+    "revealWorkbench('.rs-preflight-result');",
+    "revealWorkbench(L('投稿记录快速创建', 'Quick submission entry'));",
+  ]) assert.ok(code.includes(snippet), `missing help/preflight refinement: ${snippet}`);
+  assert.ok(!code.includes("const targetLabel = L('投稿记录快速创建', 'Quick submission entry')"), 'submission prefill should reuse revealWorkbench instead of duplicate scroll code');
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {

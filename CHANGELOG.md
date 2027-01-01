@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — User-perspective 100-question audit: quick help and writing feedback
+
+- Added `docs/USER-100-QUESTIONS.md` with exactly 100 researcher-perspective
+  questions and answers, marking existing behavior, deliberate tradeoffs and
+  the changes implemented this round.
+- In-app quick help: a topbar "Help" button and `?` shortcut open a themed
+  dialog listing supported navigation, search, reading, form/chart and
+  feedback shortcuts. It is mutually exclusive with QuickJump/palette/settings,
+  Alt view switching closes it, and Esc closes help before following the
+  existing clear/close/exit order. `?` remains literal while typing.
+- Manuscript feedback: successful preflight now auto-reveals the persistent
+  `.rs-preflight-result` card (added to the 96px scroll-margin rule). The
+  manual smooth-scroll code for manuscript → submission prefill was replaced
+  by the shared reduced-motion-aware `revealWorkbench` helper.
+- Added a client regression covering help state/handlers/styles and the two
+  writing feedback changes.
+
 ## Unreleased — Dogfooding round 2: statistics quick-fill, busy state and readable results
 
 - Actually ran the Demo scores workflow: read columns in the chart workbench

@@ -1475,8 +1475,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-count { margin-right:auto; color:var(--rs-muted, #aab4c0); font-size:10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
       .rs-task-hidden-note { margin-top:6px; padding:4px 8px; border-left:2px solid var(--rs-accent2, #7be6ce); color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-dashboard-more { margin-top:8px; }
-      .rs-writing-workbench, .rs-chart-panel, .rs-stats-result { scroll-margin-top:96px; }
+      .rs-writing-workbench, .rs-chart-panel, .rs-stats-result, .rs-preflight-result { scroll-margin-top:96px; }
       .rs-stats-summary { margin:8px 0 0; padding:9px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); border-radius:9px; background:var(--rs-surface2, rgba(127,127,127,.08)); color:var(--rs-text, inherit); font-size:12px; line-height:1.65; font-variant-numeric:tabular-nums; }
+      .rs-help-panel { width:min(470px, calc(100vw - 32px)); max-height:min(78vh, 740px); overflow:auto; }
+      .rs-help-group { margin-top:12px; }
+      .rs-help-group h3 { margin:0 0 5px; color:var(--rs-accent, #6db8ff); font-size:11px; letter-spacing:.04em; }
+      .rs-help-row { display:flex; align-items:flex-start; gap:8px; padding:5px 0; border-top:1px solid var(--rs-border, rgba(127,127,127,.18)); color:var(--rs-text, inherit); font-size:11px; line-height:1.55; }
+      .rs-help-keys { flex:0 0 auto; display:inline-flex; flex-wrap:wrap; gap:4px; min-width:92px; }
+      .rs-help-keys kbd { padding:1px 5px; border:1px solid var(--rs-borderStrong, rgba(127,127,127,.3)); border-radius:5px; background:var(--rs-bg, rgba(127,127,127,.08)); color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; white-space:nowrap; }
       .rs-lib-search:focus-visible, .rs-filter-select:focus-visible, .rs-quicknav-search:focus-visible, .rs-focus-pdfpageinput:focus-visible, .rs-toast-close:focus-visible, .rs-note-input:focus-visible, .rs-overlay input[type="search"]:focus-visible, .rs-overlay select:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4) !important; outline-offset:2px; }
       @media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; } .rs-focus-reading .rs-focus-bar { gap:8px; padding:7px 10px; } .rs-focus-reading .rs-focus-title { font-size:15px; } .rs-focus-pdfbar { gap:5px; padding:4px 6px; } }
     `;
@@ -1565,6 +1571,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [batchProgress, setBatchProgress] = React.useState(null);
       const [toast, setToast] = React.useState(null);
       const [settingsOpen, setSettingsOpen] = React.useState(false);
+      const [helpOpen, setHelpOpen] = React.useState(false);
       const [settingsNotice, setSettingsNotice] = React.useState('');
       const [settingsError, setSettingsError] = React.useState('');
       const [activityLog, setActivityLog] = React.useState(readActivity);
@@ -2070,9 +2077,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const typing = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable);
         if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/.test(String(event.key || ''))) {
           const nextView = RESEARCH_VIEW_IDS[Number(event.key) - 1];
-          if (nextView) { event.preventDefault(); setView(nextView); return; }
+          if (nextView) { event.preventDefault(); setHelpOpen(false); setView(nextView); return; }
         }
-        if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
+        if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setHelpOpen(false); return; }
+        if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); setHelpOpen(true); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false); return; }
         if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
           event.preventDefault();
           if (view === 'home') { setQuickNavOpen(true); setQuickNavQuery(''); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
@@ -2081,7 +2089,8 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           return;
         }
         if (event.key === 'Escape') {
-          if (quickNavOpen) { if (quickNavQuery.trim()) { setQuickNavQuery(''); setQuickNavActiveIndex(0); } else setQuickNavOpen(false); }
+          if (helpOpen) setHelpOpen(false);
+          else if (quickNavOpen) { if (quickNavQuery.trim()) { setQuickNavQuery(''); setQuickNavActiveIndex(0); } else setQuickNavOpen(false); }
           else if (paletteOpen) setPaletteOpen(false);
           else if (settingsOpen) setSettingsOpen(false);
           else if (toast) setToast(null);
@@ -2093,7 +2102,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         window.addEventListener('keydown', onKeyDown);
         if (rootRef.current && rootRef.current.focus) rootRef.current.focus({ preventScroll: true });
         return () => window.removeEventListener('keydown', onKeyDown);
-      }, [mode, paletteOpen, quickNavOpen, quickNavQuery, settingsOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper, selectedId, originalPdfPage, originalPdfZoom, view, libQuery, recordFilterQuery]);
+      }, [mode, paletteOpen, quickNavOpen, quickNavQuery, settingsOpen, helpOpen, store, toast, readerFocus, readerFormat, pdfStatus, selectedPaper, selectedId, originalPdfPage, originalPdfZoom, view, libQuery, recordFilterQuery]);
       React.useEffect(() => {
         if (!mode || !rootRef.current || typeof rootRef.current.scrollTo !== 'function') return;
         rootRef.current.scrollTo({ top: 0, behavior: 'auto' });
@@ -3812,6 +3821,38 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         filteredQuickNavItems.length ? h('div', { className: 'rs-quicknav-list' }, ...filteredQuickNavItems.map((item, index) => h('button', { type: 'button', className: `rs-quicknav-item${index === activeQuickNavResult ? ' is-active' : ''}`, 'aria-current': index === activeQuickNavResult ? 'true' : undefined, key: `quicknav-${item.id}`, onClick: () => activateQuickNavResult(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, item.label), h('span', null, item.hint)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')))) : (quickNavNeedle && quickNavRecordCandidates.length ? null : h('div', { className: 'rs-module-hint' }, L('没有匹配的页面、工作台或科研记录。', 'No matching pages, workbenches or research records.'))),
         quickNavNeedle && quickNavRecordCandidates.length ? h('div', { className: 'rs-quicknav-record-results' }, h('div', { className: 'rs-quicknav-group-title' }, `${L('科研记录', 'Research records')} (${quickNavRecordCandidates.length})`), ...quickNavRecordCandidates.map((item, index) => { const resultIndex = filteredQuickNavItems.length + index; return h('button', { type: 'button', className: `rs-quicknav-item${resultIndex === activeQuickNavResult ? ' is-active' : ''}`, 'aria-current': resultIndex === activeQuickNavResult ? 'true' : undefined, key: `quicknav-record-${item.key}`, onClick: () => activateQuickNavResult(item) }, h('span', { className: 'rs-quicknav-copy' }, h('strong', null, `${item.kind} · ${item.title}`), h('span', null, item.subtitle)), h('span', { className: 'rs-quicknav-go', 'aria-hidden': 'true' }, '→')); })) : null,
         quickNavNeedle && (!records || knowledgeCards === null) ? h('div', { className: 'rs-module-hint rs-quicknav-search-hint' }, !records ? L('工作区记录尚未加载，当前仅搜索页面和工作台。', 'Workspace records are not loaded yet; currently searching pages and workbenches only.') : null, !records && knowledgeCards === null ? ' ' : null, knowledgeCards === null ? L('提示：在「知识卡片与概念图」点击“加载知识卡片”后，即可搜索卡片内容。', 'Tip: load knowledge cards in “Knowledge cards & concept graph” to search their contents.') : null) : null, h('div', { className: 'rs-quicknav-shortcuts' }, h('span', null, h('kbd', null, '↑'), h('kbd', null, '↓'), ` ${L('选择', 'Select')}`), h('span', null, h('kbd', null, 'Enter'), ` ${L('打开', 'Open')}`), h('span', null, h('kbd', null, 'Esc'), ` ${L('关闭', 'Close')}`))) : null;
+      const helpGroups = [
+        [L('工作台导航', 'Workspace'), [
+          [['Alt', '1…7'], L('切换总览、文献与阅读、数据与实验、写作、项目、汇报、规范', 'Switch among the seven main workspaces')],
+          [['Ctrl / ⌘', 'K'], L('打开快速前往，搜索页面、工作台或科研记录', 'Open QuickJump for pages, workbenches and records')],
+          [['/'], L('总览打开快速前往；文献库聚焦搜索；其它页面聚焦页内筛选', 'Overview opens QuickJump; library focuses search; other views focus the record filter')],
+          [['?'], L('打开或关闭这个快捷帮助', 'Open or close this quick help')],
+          [['Esc'], L('依次关闭帮助/面板、清空搜索/筛选，最后才退出科研模式', 'Close help/panels, clear search/filter, and only then leave research mode')],
+        ]],
+        [L('文献与专注阅读', 'Library & reading'), [
+          [['← / PageUp', '→ / PageDown'], L('文献列表移动选择；专注原版 PDF 翻页', 'Move paper selection; page through the focused original PDF')],
+          [['Home / End'], L('原版 PDF 跳首页/末页', 'Jump to the first/last PDF page')],
+          [['+ / -'], L('PDF 缩放；专注文本模式调字号', 'Zoom PDF; change text size in focused text reading')],
+          [['Esc'], L('专注阅读中先返回文献库，再按才退出科研模式', 'In focused reading: first back to library, then leave research mode')],
+        ]],
+        [L('表单、图表与结果', 'Forms, charts & results'), [
+          [['Ctrl / ⌘', 'Enter'], L('在已标注的输入区保存章节、登记数据、生成图表或运行统计', 'Submit labeled forms: save sections, register datasets, generate charts, run statistics')],
+          [['Tab'], L('按正常顺序访问按钮、输入框和展开/收起控件', 'Move through buttons, fields and disclosure controls')],
+        ]],
+        [L('操作反馈', 'Feedback'), [
+          [[], L('点击当前顶部标签：回到该页顶部', 'Click the current top tab: scroll to top')],
+          [[], L('打开手稿/图表/统计等：自动滚到对应面板，按钮同步打开状态', 'Open manuscript/chart/stats: auto-reveal the panel and update button state')],
+          [[], L('成功 Toast 约 3.2 秒自动消失；错误 Toast 约 8 秒；可单独关闭或按 Esc', 'Success toast ≈3.2s; error ≈8s; dismiss with its button or Esc')],
+        ]],
+      ];
+      const helpPanel = helpOpen ? h('div', { className: 'rs-palette-panel rs-help-panel', role: 'dialog', 'aria-label': L('快捷帮助', 'Quick help') },
+        h('div', { className: 'rs-palette-title' }, h('span', null, L('快捷帮助', 'Quick help')), h('span', { className: 'rs-ann-count' }, '?')),
+        h('p', { className: 'rs-palette-sub' }, L('这些是当前版本真正支持的键盘快捷操作和界面反馈。更多说明见 docs/RESEARCH-MODE.md。', 'These are the keyboard shortcuts and behavior currently supported. See docs/RESEARCH-MODE.md for details.')),
+        ...helpGroups.map((group, groupIndex) => h('section', { className: 'rs-help-group', key: `help-group-${groupIndex}` },
+          h('h3', null, group[0]),
+          ...group[1].map((row, rowIndex) => h('div', { className: 'rs-help-row', key: `help-row-${groupIndex}-${rowIndex}` },
+            row[0].length ? h('span', { className: 'rs-help-keys' }, ...row[0].map((key, keyIndex) => h('kbd', { key: keyIndex }, key))) : null,
+            h('span', null, row[1]))))) ) : null;
       const header = h('header', { className: 'rs-topbar' },
         h('div', { className: 'rs-brand' },
           h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
@@ -3819,12 +3860,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen, 'aria-keyshortcuts': 'Control+K Meta+K' }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
-          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
+          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setHelpOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen, 'aria-keyshortcuts': 'Control+K Meta+K' }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
+          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); setHelpOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
             h('span', { 'aria-hidden': true }, '⌄')),
-          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setHelpOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setHelpOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setSettingsOpen(false); }, title: L('快捷帮助（?）', 'Quick help (?)'), 'aria-label': L('快捷帮助', 'Quick help'), 'aria-haspopup': 'dialog', 'aria-expanded': helpOpen, 'aria-keyshortcuts': '?' }, L('帮助', 'Help')),
           h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') },
             h('span', { 'aria-hidden': true }, '↩ '),
             h('span', { className: 'rs-return-label' }, t('returnFull'))),
@@ -3844,7 +3886,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
                 h('input', { type: 'color', value: hasCustomAccent ? customAccent : (vars.accent.startsWith('#') ? vars.accent : '#6db8ff'), 'aria-label': t('customAccent'), onChange: event => setCustomAccent(event.target.value) }))),
             h('div', { className: 'rs-color-row', style: { marginTop: '8px', paddingTop: '8px', borderTop: '0' } },
               h('button', { type: 'button', className: 'rs-btn', onClick: () => { setThemeId('auto'); setCustomAccent(''); } }, t('resetTheme')))) : null,
-          settingsPanel, quickNavPanel));
+          settingsPanel, quickNavPanel, helpPanel));
 
       const areaCopy = {
         literature: {
@@ -4188,6 +4230,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const result = await callBridge('writing.preflight', { manuscriptId });
         setManuscriptPreflight(result);
         setManuscriptNotice(result.ready ? L(`预检通过，共 ${result.issueCount} 条提示。`, `Preflight passed with ${result.issueCount} notes.`) : L(`预检未通过：${result.errorCount} 个错误，${result.warningCount} 个警告。`, `Preflight failed: ${result.errorCount} errors, ${result.warningCount} warnings.`));
+        revealWorkbench('.rs-preflight-result');
       });
       const saveManuscriptSnapshot = () => runManuscriptTask(async () => {
         if (!manuscriptId) return;
@@ -4199,11 +4242,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (!manuscriptDraft) return;
         setSubmissionForm(prev => ({ ...prev, title: manuscriptDraft.title || prev.title, manuscriptId: manuscriptDraft.id || prev.manuscriptId, venue: manuscriptDraft.venue || prev.venue }));
         setWritingAuxNotice(L('已从当前手稿预填投稿表单，请检查期刊、指南和截止日期。', 'Submission form prefilled from this manuscript; check venue, guideline and deadline.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('投稿记录快速创建', 'Quick submission entry');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 140);
+        revealWorkbench(L('投稿记录快速创建', 'Quick submission entry'));
       };
       const downloadManuscriptSnapshot = (version) => runManuscriptTask(async () => {
         if (!manuscriptId || !version?.id) return;
