@@ -1,11 +1,40 @@
 # Changelog
 
+## Unreleased — Dogfooding-driven workbench reveal polish
+
+- Used the real research workbench as a researcher and found an important
+  feedback gap: opening an existing manuscript loaded the editor below the
+  fold with no visible movement; opening the chart workbench from the data
+  header likewise left the viewport at the top while the panel appeared near
+  y≈5420, and the button still said "Open chart workbench". In the writing
+  editor, Alt+number also appeared blocked when focus remained in a form.
+- Added one shared `revealWorkbench(targetKey)` helper: resolves by CSS
+  selector or exact localized aria-label, retries at 80ms/400ms for async
+  renders, skips if already in the visible band, honors reduced-motion, and
+  scrolls only (does not steal focus or change data). Workbench/chart/result
+  targets get `scroll-margin-top:96px` for the sticky tabs.
+- Wired auto-reveal into chart open/path open, manuscript open/create,
+  systematic review, project, dataset, design, submission detail, report
+  detail, proposal, protocol, experiment, reproduction, and all three
+  statistics success paths. The data header button now becomes "View chart
+  workbench" with `aria-expanded`/`aria-controls` and a stable
+  `#rs-chart-panel`; clicking it while open scrolls back to the panel.
+- Revised the previous Alt shortcut decision after dogfooding: Alt+1..7 now
+  also works while focus is in an input/select/textarea (Alt+digits do not
+  type characters), while `/` and Ctrl/⌘+K still keep input protection and
+  the focused-reader shortcuts still take precedence.
+- Self-review log: `docs/DOGFOOD-30-SELF-REVIEW.md`.
+- Live verification after reload: clicking Open chart workbench moved from
+  page top to the chart panel; the header control changed from
+  `expanded=false "打开图表工作台"` to `expanded=true "查看图表工作台"`.
+
 ## Unreleased — Full-workbench 30-item UX self-review
 
 - Audited the non-reading modules and recorded 30 self-answered A/B/C
   decisions in `docs/WORKBENCH-30-SELF-REVIEW.md`; all A answers implemented:
-  - Workspace navigation: Alt+1..7 switches the seven main views outside
-    typing contexts, tabs expose `title` and `aria-keyshortcuts`, `/` opens
+  - Workspace navigation: Alt+1..7 switches the seven main views (later
+    dogfooding revision: also while typing; `/` still keeps input protection),
+    tabs expose `title` and `aria-keyshortcuts`, `/` opens
     QuickNav on overview, library search in the library, or the current-page
     record filter in other views (selecting existing text for replacement);
     switching views clears the shared record filter; Escape clears the page

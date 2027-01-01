@@ -1475,6 +1475,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-writing-count { margin-right:auto; color:var(--rs-muted, #aab4c0); font-size:10px; font-variant-numeric:tabular-nums; white-space:nowrap; }
       .rs-task-hidden-note { margin-top:6px; padding:4px 8px; border-left:2px solid var(--rs-accent2, #7be6ce); color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-dashboard-more { margin-top:8px; }
+      .rs-writing-workbench, .rs-chart-panel, .rs-stats-result { scroll-margin-top:96px; }
       .rs-lib-search:focus-visible, .rs-filter-select:focus-visible, .rs-quicknav-search:focus-visible, .rs-focus-pdfpageinput:focus-visible, .rs-toast-close:focus-visible, .rs-note-input:focus-visible, .rs-overlay input[type="search"]:focus-visible, .rs-overlay select:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4) !important; outline-offset:2px; }
       @media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; } .rs-focus-reading .rs-focus-bar { gap:8px; padding:7px 10px; } .rs-focus-reading .rs-focus-title { font-size:15px; } .rs-focus-pdfbar { gap:5px; padding:4px 6px; } }
     `;
@@ -2065,7 +2066,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const target = event.target;
         const tagName = String((target && target.tagName) || '').toLowerCase();
         const typing = tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable);
-        if (event.altKey && !event.ctrlKey && !event.metaKey && !typing && /^[1-7]$/.test(String(event.key || ''))) {
+        if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/.test(String(event.key || ''))) {
           const nextView = RESEARCH_VIEW_IDS[Number(event.key) - 1];
           if (nextView) { event.preventDefault(); setView(nextView); return; }
         }
@@ -2384,6 +2385,25 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const examples = copy.examples;
       const L = (zh, en) => lang === 'en' ? en : zh;
       const showToast = (message, tone = 'success') => setToast({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, message, tone });
+      const revealWorkbench = (targetKey) => {
+        const locate = () => {
+          const root = rootRef.current;
+          if (!root || typeof root.querySelector !== 'function') return;
+          let target = null;
+          if (targetKey.startsWith('.') || targetKey.startsWith('#') || targetKey.startsWith('[')) target = root.querySelector(targetKey);
+          else {
+            const matches = root.querySelectorAll('.rs-writing-workbench');
+            for (let index = 0; index < matches.length; index += 1) if (matches[index].getAttribute('aria-label') === targetKey) { target = matches[index]; break; }
+          }
+          if (target && typeof target.scrollIntoView === 'function') {
+            const top = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect().top : null;
+            if (typeof top === 'number' && top >= -8 && top <= 120) return;
+            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+          }
+        };
+        window.setTimeout(locate, 80);
+        window.setTimeout(locate, 400);
+      };
       const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
       const vars = { ...(theme.vars || AUTO_VARS) };
       const hasCustomAccent = /^#[0-9a-f]{6}$/i.test(customAccent);
@@ -2632,6 +2652,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           setReviewDetail(detail); setReviewDetailId(detail.id || reviewId); setReviewForm(reviewFormFromDetail(detail));
           setReviewScreenForm(blankReviewScreenForm());
           setReviewMatrixForm(blankReviewMatrixForm()); setReviewBiasForm(blankReviewBiasForm());
+          revealWorkbench(L('系统综述工作台', 'Systematic review workbench'));
           try { const filesResponse = await callBridge('review.exportFiles', { reviewId: detail.id || reviewId }); setReviewExportFiles(Array.isArray(filesResponse.files) ? filesResponse.files : []); }
           catch { setReviewExportFiles([]); }
         } catch (error) { setReviewError(error.message || String(error)); }
@@ -3402,7 +3423,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const openChartWorkbench = async () => {
         if (chartPanelOpen) { setChartPanelOpen(false); return; }
-        setChartPanelOpen(true); setChartError(''); setChartNotice('');
+        setChartPanelOpen(true); setChartError(''); setChartNotice(''); revealWorkbench('.rs-chart-panel');
         if (chartSourceStatus !== 'ready') {
           setChartSourceStatus('loading');
           try {
@@ -3441,7 +3462,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openPathInChart = (dataPath) => {
         const targetPath = String(dataPath || '').trim();
         if (!targetPath) return;
-        setView('data'); setChartPath(targetPath); setChartMeta(null); setChartMetaStatus(''); setChartError(''); setChartNotice(''); setChartPanelOpen(true);
+        setView('data'); setChartPath(targetPath); setChartMeta(null); setChartMetaStatus(''); setChartError(''); setChartNotice(''); setChartPanelOpen(true); revealWorkbench('.rs-chart-panel');
         if (!chartPanelOpen) openChartWorkbench();
         window.setTimeout(() => inspectChartDataset(targetPath), 180);
       };
@@ -4094,12 +4115,14 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openManuscript = (id) => runManuscriptTask(async () => {
         const result = await callBridge('writing.manuscriptGet', { manuscriptId: id });
         loadManuscriptIntoDraft(result.manuscript || result);
+        revealWorkbench(L('手稿工作台', 'Manuscript workbench'));
       });
       const createNewManuscript = () => runManuscriptTask(async () => {
         const title = newManuscriptTitle.trim(); if (!title) { setManuscriptError(L('手稿标题不能为空。', 'Manuscript title is required.')); return; }
         const seed = pendingManuscriptSeed;
         const result = await callBridge('writing.manuscriptCreate', { title, venue: newManuscriptVenue.trim(), ...(seed ? { authors: seed.authors, abstract: seed.abstract, keywords: seed.keywords } : {}) });
         loadManuscriptIntoDraft(result.manuscript);
+        revealWorkbench(L('手稿工作台', 'Manuscript workbench'));
         setPendingManuscriptSeed(null);
         setNewManuscriptTitle(''); setNewManuscriptVenue('');
         setManuscriptStatusFilter('');
@@ -4247,6 +4270,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProjectEdit({ title: project.title || '', question: project.question || '', description: project.description || '', field: project.field || '', targetVenue: project.targetVenue || '', deadline: project.deadline || '', status: project.status || 'planning' });
         setProjectBundleInfo(null);
         setRecordError(''); setRecordNotice('');
+        revealWorkbench(L('科研项目管理', 'Research project management'));
       };
       const saveProjectEdit = () => runRecordTask(async () => {
         if (!projectEditId) return;
@@ -4625,6 +4649,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openDatasetEditor = (dataset) => runDataFormTask(async () => {
         const full = await callBridge('data.datasetGet', { datasetId: dataset.id });
         loadDatasetIntoEdit(full);
+        revealWorkbench(L('数据集管理', 'Dataset management'));
       });
       const saveDatasetEdit = () => runDataFormTask(async () => {
         if (!datasetEditId) return;
@@ -4754,6 +4779,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openDesignEditor = (designId) => runDataFormTask(async () => {
         const design = await callBridge('data.designGet', { designId });
         loadDesignIntoEdit(design);
+        revealWorkbench(L('研究设计与预注册', 'Study design & preregistration'));
       });
       const setDesignEditField = (key, value) => setDesignEdit(prev => ({ ...prev, [key]: value }));
       const setDesignRegistrationField = (key, value) => setDesignRegistration(prev => ({ ...prev, [key]: value }));
@@ -4843,6 +4869,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openSubmissionDetail = (submissionId) => runWritingAuxTask(async () => {
         const result = await callBridge('writing.submissionGet', { submissionId });
         setSubmissionDetail(result); setReviewerEditingId(''); setReviewerReply(''); setReviewerForm({ reviewer: '', comment: '', response: '' });
+        revealWorkbench(L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'));
       });
       const updateSubmissionStatus = (status) => runWritingAuxTask(async () => {
         if (!submissionDetail) return;
@@ -4920,6 +4947,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openReportDetail = (reportId) => runWritingAuxTask(async () => {
         const result = await callBridge('writing.reportGet', { reportId });
         setReportDetail(result);
+        revealWorkbench(L('报告内容', 'Report content'));
       });
       const loadProposalIntoDraft = (proposal) => {
         if (!proposal) return;
@@ -4933,6 +4961,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openProposalDetail = (proposalId) => runWritingAuxTask(async () => {
         const result = await callBridge('writing.proposalGet', { proposalId });
         loadProposalIntoDraft(result.proposal);
+        revealWorkbench(L('申报书编辑器', 'Proposal editor'));
       });
       const setProposalMetaField = (key, value) => setProposalMeta(prev => ({ ...prev, [key]: value }));
       const saveProposalMeta = () => runWritingAuxTask(async () => {
@@ -5028,6 +5057,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProtocolDeviations(protocol.deviations || []); setProtocolRevisions(protocol.revisions || []);
         setProtocolExportFiles([]);
         setDeviationForm({ description: '', reason: '', impact: '', action: '', recordedBy: '' }); setDataFormError(''); setDataFormNotice('');
+        revealWorkbench(L('协议编辑器', 'Protocol editor'));
       };
       const setProtocolEditField = (key, value) => setProtocolEdit(prev => ({ ...prev, [key]: value }));
       const setDeviationField = (key, value) => setDeviationForm(prev => ({ ...prev, [key]: value }));
@@ -5079,6 +5109,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setExperimentEditProjectId(experiment.projectId || '');
         setExperimentEdit({ title: experiment.title || '', status: experiment.status || 'planned', hypothesis: experiment.hypothesis || '', design: experiment.design || '', results: experiment.results || '', conclusion: experiment.conclusion || '', variables: (experiment.variables || []).join('\n'), metrics: (experiment.metrics || []).join('\n') });
         setDataFormError(''); setDataFormNotice('');
+        revealWorkbench(L('实验记录编辑器', 'Experiment editor'));
       };
       const setExperimentEditField = (key, value) => setExperimentEdit(prev => ({ ...prev, [key]: value }));
       const saveExperimentEdit = () => runDataFormTask(async () => {
@@ -5147,6 +5178,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const openReproductionEditor = (item) => runDataFormTask(async () => {
         const project = await callBridge('data.reproductionGet', { reproId: item.id });
         loadReproductionIntoEdit(project);
+        revealWorkbench(L('复现实验项目', 'Reproduction projects'));
       });
       const saveReproductionEdit = () => runDataFormTask(async () => {
         if (!reproductionEditId) return;
@@ -5198,13 +5230,13 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const pathValue = statsForm.path.trim(); const valueColumn = statsForm.valueColumn.trim(); const groupColumn = statsForm.groupColumn.trim();
         if (!pathValue || !valueColumn || !groupColumn) throw new Error(L('组间比较需要数据路径、数值列和分组列。', 'Group comparison requires path, value column and group column.'));
         const result = await callBridge('data.compare', { path: pathValue, valueColumn, groupColumn, test: statsForm.test });
-        setStatsResult({ kind: 'compare', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.'));
+        setStatsResult({ kind: 'compare', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.')); revealWorkbench('.rs-stats-result');
       });
       const runCorrelateAnalysis = () => runStatsTask(async () => {
         const pathValue = statsForm.path.trim(); const xColumn = statsForm.xColumn.trim(); const yColumn = statsForm.yColumn.trim();
         if (!pathValue || !xColumn || !yColumn) throw new Error(L('相关分析需要数据路径、X 列和 Y 列。', 'Correlation requires path, X column and Y column.'));
         const result = await callBridge('data.correlate', { path: pathValue, xColumn, yColumn, method: statsForm.method });
-        setStatsResult({ kind: 'correlate', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.'));
+        setStatsResult({ kind: 'correlate', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.')); revealWorkbench('.rs-stats-result');
       });
       const runPowerCalc = () => runStatsTask(async () => {
         const design = statsForm.powerDesign;
@@ -5214,7 +5246,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (design === 'one_way_anova') payload.kGroups = statsNumber(statsForm.kGroups);
         if (statsForm.nPerGroup.trim() !== '') payload.nPerGroup = statsNumber(statsForm.nPerGroup);
         const result = await callBridge('data.power', payload);
-        setStatsResult({ kind: 'power', result, form: { ...statsForm } }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.'));
+        setStatsResult({ kind: 'power', result, form: { ...statsForm } }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.')); revealWorkbench('.rs-stats-result');
       });
       const saveStatsResultToProjectLog = () => runRecordTask(async () => {
         if (!statsResult) return;
@@ -5863,7 +5895,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         setChartNotice(L('已恢复默认图表参数；当前数据集与列画像保留。', 'Default chart parameters restored; the selected dataset and column profile are kept.'));
       };
       const activeChartSource = chartSources.find(item => item.path === chartPath);
-      const chartPanel = chartPanelOpen ? h('section', { className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench'), 'aria-busy': chartBusy, onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); generateWorkbenchChart(); } } },
+      const chartPanel = chartPanelOpen ? h('section', { id: 'rs-chart-panel', className: `rs-chart-panel${chartBusy ? ' is-busy' : ''}`, 'aria-label': L('图表工作台', 'Chart workbench'), 'aria-busy': chartBusy, onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); generateWorkbenchChart(); } } },
         h('div', { className: 'rs-pane-title' }, h('span', null, L('图表工作台', 'Chart workbench')), h('button', { type: 'button', className: 'rs-btn', onClick: () => setChartPanelOpen(false) }, L('关闭', 'Close'))),
         h('p', { className: 'rs-chart-hint' }, L('从已登记数据集或任意工作区 CSV/TSV/JSON/XLSX 读取列，选择变量生成可复现图表；PNG/SVG、spec 与 manifest 自动进入图库。', 'Inspect columns from a registered dataset or any workspace CSV/TSV/JSON/XLSX, choose variables, and generate a reproducible figure; PNG/SVG, spec and manifest enter the gallery automatically.')),
       chartBusy ? h('div', { className: 'rs-progress', role: 'progressbar', 'aria-label': L('图表任务进行中', 'Chart task running'), 'aria-valuetext': L('进行中', 'In progress') }, h('span', { className: 'rs-progress-bar' })) : null,
@@ -6869,7 +6901,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
         areaPage(L('数据与实验', 'Data & experiments'), L('把数据集、协议、复现、实验台账和图表放在同一个工作区；从这里直接进入图表工作台或图库。', 'Datasets, protocols, reproductions, experiments and figures in one workspace; jump directly to the chart workbench or gallery.'),
           [[L('数据集', 'Datasets'), datasetList.length], [L('图', 'Figures'), figureList.length], [L('协议', 'Protocols'), protocolList.length], [L('复现', 'Reproductions'), reproList.length], [L('设计', 'Designs'), designList.length], [L('实验', 'Experiments'), experimentList.length]],
           [inlineGallery, datasetModule, figureModule, chartModule, protocolModule, reproModule, designModule, experimentModule].filter(Boolean),
-        h('button', { type: 'button', className: 'rs-btn rs-btn-primary', onClick: () => { if (!chartPanelOpen) openChartWorkbench(); } }, L('打开图表工作台', 'Open chart workbench'))),
+        h('button', { type: 'button', className: 'rs-btn rs-btn-primary', 'aria-expanded': chartPanelOpen, 'aria-controls': 'rs-chart-panel', onClick: () => { if (chartPanelOpen) revealWorkbench('.rs-chart-panel'); else openChartWorkbench(); } }, chartPanelOpen ? L('查看图表工作台', 'View chart workbench') : L('打开图表工作台', 'Open chart workbench'))),
         null, h(React.Fragment, null, dataQuickWorkbench, datasetEditorWorkbench, protocolExperimentWorkbench, statsWorkbench, dataProfileWorkbench, dataCleanWorkbench, chartPanel, figurePanel, bulkStatusPanel(['protocol', 'design', 'experiment', 'reproduction'])));
       const paperLinksModule = moduleCard('paper-links', L('论文与引用链接', 'Paper & citation links'), paperList.length, entityList(paperList, (paper, index) => entity(`paper-link-${paper.id || index}`, paper.title, [paper.year, paper.venue].filter(Boolean).join(' · '), null,
         h('div', { className: 'rs-entity-actions' }, paper.url ? externalLink(L('论文主页 ↗', 'Paper page ↗'), paper.url, `${L('论文主页', 'Paper page')}: ${paper.title || paper.id || paper.url}`) : null, paper.doi ? externalLink('DOI ↗', `https://doi.org/${String(paper.doi).replace(/^https?:\/\/doi\.org\//i, '')}`, `DOI: ${paper.title || paper.id || paper.doi}`) : null, paper.arxivId ? externalLink('arXiv ↗', `https://arxiv.org/abs/${paper.arxivId}`, `arXiv: ${paper.title || paper.id || paper.arxivId}`) : null, paper.openAccessUrl ? externalLink(L('开放获取 PDF ↗', 'Open-access PDF ↗'), paper.openAccessUrl, `${L('开放获取 PDF', 'Open-access PDF')}: ${paper.title || paper.id || paper.openAccessUrl}`) : null)), L('还没有本地文献。先在「文献与阅读」导入或检索论文。', 'No local papers yet. Import or search papers in Literature & reading first.')), L('链接由本地题录生成；只打开公开页面或开放获取 PDF，不绕过付费墙。', 'Links come from local metadata; they open public pages or open-access PDFs only, never bypassing paywalls.'));

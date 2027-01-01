@@ -390,7 +390,7 @@ test('whole-workbench refinements cover non-reading modules with shortcuts, coun
     "const nextView = RESEARCH_VIEW_IDS[Number(event.key) - 1];",
     "title: `${L('切换到', 'Switch to')} ${item[1]} · Alt+${index + 1}`",
     "'aria-keyshortcuts': `Alt+${index + 1}`",
-    "if (event.altKey && !event.ctrlKey && !event.metaKey && !typing && /^[1-7]$/.test(String(event.key || '')))",
+    "if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/.test(String(event.key || '')))",
     "if (view === 'home') { setQuickNavOpen(true); setQuickNavQuery(''); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }",
     "const search = document.getElementById(view === 'library' ? 'rs-library-search' : 'rs-record-filter');",
     "if (mode) setRecordFilterQuery('');",
@@ -433,6 +433,43 @@ test('whole-workbench refinements cover non-reading modules with shortcuts, coun
     '.rs-task-hidden-note {',
     '.rs-dashboard-more {',
   ]) assert.ok(code.includes(snippet), `missing workbench refinement: ${snippet}`);
+});
+
+test('dogfooded workbench editors and results are revealed after opening without stealing focus or changing data', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  for (const snippet of [
+    'const revealWorkbench = (targetKey) => {',
+    "if (targetKey.startsWith('.') || targetKey.startsWith('#') || targetKey.startsWith('[')) target = root.querySelector(targetKey);",
+    'window.setTimeout(locate, 80);',
+    'window.setTimeout(locate, 400);',
+    "behavior: prefersReducedMotion() ? 'auto' : 'smooth'",
+    "if (typeof top === 'number' && top >= -8 && top <= 120) return;",
+    ".rs-writing-workbench, .rs-chart-panel, .rs-stats-result { scroll-margin-top:96px; }",
+    "id: 'rs-chart-panel'",
+    "'aria-expanded': chartPanelOpen, 'aria-controls': 'rs-chart-panel'",
+    "chartPanelOpen ? L('查看图表工作台', 'View chart workbench') : L('打开图表工作台', 'Open chart workbench')",
+    "if (chartPanelOpen) revealWorkbench('.rs-chart-panel'); else openChartWorkbench();",
+    'revealWorkbench(\'.rs-stats-result\');',
+    "revealWorkbench(L('手稿工作台', 'Manuscript workbench'));",
+    "revealWorkbench(L('系统综述工作台', 'Systematic review workbench'));",
+    "revealWorkbench(L('科研项目管理', 'Research project management'));",
+    "revealWorkbench(L('数据集管理', 'Dataset management'));",
+    "revealWorkbench(L('研究设计与预注册', 'Study design & preregistration'));",
+    "revealWorkbench(L('投稿清单与审稿回复', 'Submission checklist & reviewer replies'));",
+    "revealWorkbench(L('报告内容', 'Report content'));",
+    "revealWorkbench(L('申报书编辑器', 'Proposal editor'));",
+    "revealWorkbench(L('协议编辑器', 'Protocol editor'));",
+    "revealWorkbench(L('实验记录编辑器', 'Experiment editor'));",
+    "revealWorkbench(L('复现实验项目', 'Reproduction projects'));",
+    "if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/.test(String(event.key || '')))",
+    "if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey)",
+    "if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k')",
+  ]) assert.ok(code.includes(snippet), `missing dogfood refinement: ${snippet}`);
+  assert.ok((code.match(/revealWorkbench\(/g) || []).length >= 16, 'all major editors/results should use the shared reveal helper');
+  const readerFocusBranch = code.indexOf('if (readerFocus) {');
+  const altSwitchBranch = code.indexOf("if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/");
+  assert.ok(readerFocusBranch >= 0 && altSwitchBranch > readerFocusBranch, 'focused reader keyboard takes precedence over view switching');
+  assert.ok(!/\.focus\(\)[^;\n]*scrollIntoView/.test(code), 'reveal helper scrolls without programmatic focus stealing');
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {
