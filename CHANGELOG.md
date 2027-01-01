@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased — Dogfooding round 2: statistics quick-fill, busy state and readable results
+
+- Actually ran the Demo scores workflow: read columns in the chart workbench
+  (6 rows × 2 cols), selected the dataset in statistics quick-fill, first hit
+  a real bug: the dataset dictionary has `group` with `type:"str"` and
+  `role:"grouping"` / profile kind `categorical`, but the old regex only knew
+  `string` and ignored role/kind. The group field remained blank (its
+  placeholder made it look filled), while the notice claimed suggestions
+  were filled; the error did not say which field was missing.
+- Fixed quick-fill to use role + profile kind + dtype (`str` included),
+  report the actual suggestions (`value column=value · group column=group`),
+  and keep existing values only when no recommendation exists. Missing-field
+  errors now name the specific fields for compare/correlation.
+- Added `statsOperation` so only the clicked statistic shows its busy label
+  (`compare` → Running…, `correlate`/`power` → Calculating…); other buttons
+  remain disabled while keeping their action label. Dataset lookup uses a
+  separate kind and no longer marks statistics as computing.
+- Added a readable summary above the raw statistics JSON: compare shows test,
+  p value, effect name/value and significance at α=0.05; correlate shows
+  method/n/statistic/p/slope; power shows design/required n per group/total N/
+  achieved power %. Existing raw JSON, copy/export, write-log and auto-reveal
+  are preserved.
+- Self-use Q&A: `docs/DOGFOOD-ROUND2-30-SELF-REVIEW.md`. Live verification:
+  quick-fill filled group=`group` (non-placeholder), notice listed both named
+  suggestions, successful compare summary read 「检验 welch · p = 0.0213 ·
+  cohens_d = -3 · 达到显著性阈值」 and auto-scrolled to results.
+
 ## Unreleased — Dogfooding-driven workbench reveal polish
 
 - Used the real research workbench as a researcher and found an important

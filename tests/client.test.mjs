@@ -411,9 +411,9 @@ test('whole-workbench refinements cover non-reading modules with shortcuts, coun
     "if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); runCorrelateAnalysis(); }",
     "if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); runPowerCalc(); }",
     "title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run')",
-    "statsBusy ? L('运行中…', 'Running…') : L('运行组间比较', 'Run comparison')",
-    "statsBusy ? L('计算中…', 'Calculating…') : L('运行相关分析', 'Run correlation')",
-    "statsBusy ? L('计算中…', 'Calculating…') : L('计算功效/样本量', 'Calculate power / n')",
+    "statsBusy && statsOperation === 'compare' ? L('运行中…', 'Running…') : L('运行组间比较', 'Run comparison')",
+    "statsBusy && statsOperation === 'correlate' ? L('计算中…', 'Calculating…') : L('运行相关分析', 'Run correlation')",
+    "statsBusy && statsOperation === 'power' ? L('计算中…', 'Calculating…') : L('计算功效/样本量', 'Calculate power / n')",
     'manuscriptSectionContent.trim().length',
     'proposalSectionContent.trim().length',
     'const [hideDoneTasks, setHideDoneTasks] = React.useState(false);',
@@ -470,6 +470,40 @@ test('dogfooded workbench editors and results are revealed after opening without
   const altSwitchBranch = code.indexOf("if (event.altKey && !event.ctrlKey && !event.metaKey && /^[1-7]$/");
   assert.ok(readerFocusBranch >= 0 && altSwitchBranch > readerFocusBranch, 'focused reader keyboard takes precedence over view switching');
   assert.ok(!/\.focus\(\)[^;\n]*scrollIntoView/.test(code), 'reveal helper scrolls without programmatic focus stealing');
+});
+
+test('statistics dogfooding fixes column recommendation, precise missing fields, per-operation busy state and readable summary', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  for (const snippet of [
+    'const [statsOperation, setStatsOperation] = React.useState(\'\');',
+    "const runStatsTask = async (operation, kind = '') => {",
+    'setStatsBusy(true); setStatsOperation(kind);',
+    "setStatsBusy(false); setStatsOperation('');",
+    'const profileByName = new Map(',
+    "column.role === 'outcome'",
+    "column.role === 'grouping'",
+    "kindOf(column) === 'numeric'",
+    "kindOf(column) === 'categorical'",
+    'str\\b',
+    'const suggestions = [numeric[0]',
+    "const missing = [!pathValue ? L('数据路径', 'data path')",
+    "const missing = [!pathValue ? L('数据路径', 'data path') : '', !xColumn ? L('X 列', 'X column') : ''",
+    '组间比较缺少：${missing.join',
+    "}, 'compare');",
+    "}, 'correlate');",
+    "}, 'power');",
+    "statsBusy && statsOperation === 'compare' ? L('运行中…'",
+    "statsBusy && statsOperation === 'correlate' ? L('计算中…'",
+    "statsBusy && statsOperation === 'power' ? L('计算中…'",
+    'const statsReadableSummary = (() => {',
+    'result.effectSize?.name',
+    'result.significant',
+    'result.linearFit',
+    'result.requiredNPerGroup',
+    'result.achievedPower',
+    "className: 'rs-stats-summary'",
+    '.rs-stats-summary {',
+  ]) assert.ok(code.includes(snippet), `missing statistics dogfood fix: ${snippet}`);
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {

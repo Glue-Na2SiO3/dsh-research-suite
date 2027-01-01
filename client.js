@@ -1476,6 +1476,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-task-hidden-note { margin-top:6px; padding:4px 8px; border-left:2px solid var(--rs-accent2, #7be6ce); color:var(--rs-muted, #aab4c0); font-size:10px; }
       .rs-dashboard-more { margin-top:8px; }
       .rs-writing-workbench, .rs-chart-panel, .rs-stats-result { scroll-margin-top:96px; }
+      .rs-stats-summary { margin:8px 0 0; padding:9px 12px; border:1px solid var(--rs-border, rgba(127,127,127,.22)); border-left:3px solid var(--rs-accent2, #7be6ce); border-radius:9px; background:var(--rs-surface2, rgba(127,127,127,.08)); color:var(--rs-text, inherit); font-size:12px; line-height:1.65; font-variant-numeric:tabular-nums; }
       .rs-lib-search:focus-visible, .rs-filter-select:focus-visible, .rs-quicknav-search:focus-visible, .rs-focus-pdfpageinput:focus-visible, .rs-toast-close:focus-visible, .rs-note-input:focus-visible, .rs-overlay input[type="search"]:focus-visible, .rs-overlay select:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4) !important; outline-offset:2px; }
       @media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; } .rs-focus-reading .rs-focus-bar { gap:8px; padding:7px 10px; } .rs-focus-reading .rs-focus-title { font-size:15px; } .rs-focus-pdfbar { gap:5px; padding:4px 6px; } }
     `;
@@ -1790,6 +1791,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const [cleanNotice, setCleanNotice] = React.useState('');
       const [statsResult, setStatsResult] = React.useState(null);
       const [statsBusy, setStatsBusy] = React.useState(false);
+      const [statsOperation, setStatsOperation] = React.useState('');
       const [statsError, setStatsError] = React.useState('');
       const [statsNotice, setStatsNotice] = React.useState('');
       const [protocolEditId, setProtocolEditId] = React.useState('');
@@ -5206,10 +5208,10 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReproductionComparisons(prev => [...prev, result.comparison]);
         setDataFormNotice(L(`复现比较完成：${result.comparison?.verdict ? reproVerdictLabel(result.comparison.verdict) : '已完成'}（匹配 ${result.comparison?.matched ?? 0}，可比 ${result.comparison?.comparable ?? 0}）。`, `Reproduction comparison finished: ${result.comparison?.verdict ? reproVerdictLabel(result.comparison.verdict) : 'done'} (matched ${result.comparison?.matched ?? 0}, comparable ${result.comparison?.comparable ?? 0}).`)); refreshLibrary();
       });
-      const runStatsTask = async (operation) => {
+      const runStatsTask = async (operation, kind = '') => {
         if (statsBusy) return;
-        setStatsBusy(true); setStatsError(''); setStatsNotice('');
-        try { await operation(); } catch (error) { setStatsError(error.message || String(error)); } finally { setStatsBusy(false); }
+        setStatsBusy(true); setStatsOperation(kind); setStatsError(''); setStatsNotice('');
+        try { await operation(); } catch (error) { setStatsError(error.message || String(error)); } finally { setStatsBusy(false); setStatsOperation(''); }
       };
       const setStatsField = (key, value) => setStatsForm(prev => ({ ...prev, [key]: value }));
       const applyStatsDataset = (datasetId) => runStatsTask(async () => {
@@ -5217,27 +5219,32 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         const dataset = await callBridge('data.datasetGet', { datasetId });
         const dictionary = Array.isArray(dataset.dictionary) ? dataset.dictionary : [];
         const typeOf = column => String(column.type || column.dtype || '').toLowerCase();
-        const numeric = dictionary.filter(column => /(int|float|number|numeric|double|decimal|数值|连续)/.test(typeOf(column))).map(column => column.name);
-        const categorical = dictionary.filter(column => /(bool|category|categ|object|string|text|enum|分类|类别|文本)/.test(typeOf(column))).map(column => column.name);
+        const profileByName = new Map((Array.isArray(dataset.profile?.columnProfiles) ? dataset.profile.columnProfiles : []).map(profile => [profile.name, profile]));
+        const kindOf = column => String(column.kind || (profileByName.get(column.name) || {}).kind || '').toLowerCase();
+        const numeric = dictionary.filter(column => column.role === 'outcome' || kindOf(column) === 'numeric' || /(int|float|number|numeric|double|decimal|数值|连续)/.test(typeOf(column))).map(column => column.name);
+        const categorical = dictionary.filter(column => column.role === 'grouping' || kindOf(column) === 'categorical' || /(bool|category|categ|object|string|text|enum|str\b|分类|类别|文本)/.test(typeOf(column))).map(column => column.name);
         setStatsForm(previous => ({ ...previous, path: dataset.path || '', valueColumn: numeric[0] || previous.valueColumn, groupColumn: categorical[0] || previous.groupColumn, xColumn: numeric[0] || previous.xColumn, yColumn: numeric[1] || numeric[0] || previous.yColumn }));
-        setStatsNotice(dictionary.length ? L(`已从数据集“${dataset.title}”填入路径与建议列，请核对后运行。`, `Path and suggested columns filled from dataset “${dataset.title}”; review before running.`) : L('已填入数据集路径；该数据集暂无字典列信息，请手动填写列名。', 'Dataset path filled; no dictionary columns are available yet, so enter column names manually.'));
-      });
+        const suggestions = [numeric[0] ? `${L('数值列', 'value column')}=${numeric[0]}` : '', categorical[0] ? `${L('分组列', 'group column')}=${categorical[0]}` : ''].filter(Boolean).join(' · ');
+        setStatsNotice(dictionary.length ? L(`已从数据集“${dataset.title}”填入路径${suggestions ? `与建议列（${suggestions}）` : ''}，请核对后运行。`, `Path${suggestions ? ` and suggested columns (${suggestions})` : ''} filled from dataset “${dataset.title}”; review before running.`) : L('已填入数据集路径；该数据集暂无字典列信息，请手动填写列名。', 'Dataset path filled; no dictionary columns are available yet, so enter column names manually.'));
+      }, 'dataset');
       const statsNumber = (value) => {
         if (value === '' || value === null || value === undefined) return undefined;
         const number = Number(value); return Number.isFinite(number) ? number : undefined;
       };
       const runCompareAnalysis = () => runStatsTask(async () => {
         const pathValue = statsForm.path.trim(); const valueColumn = statsForm.valueColumn.trim(); const groupColumn = statsForm.groupColumn.trim();
-        if (!pathValue || !valueColumn || !groupColumn) throw new Error(L('组间比较需要数据路径、数值列和分组列。', 'Group comparison requires path, value column and group column.'));
+        const missing = [!pathValue ? L('数据路径', 'data path') : '', !valueColumn ? L('数值列', 'value column') : '', !groupColumn ? L('分组列', 'group column') : ''].filter(Boolean);
+        if (missing.length) throw new Error(L(`组间比较缺少：${missing.join('、')}。`, `Group comparison is missing: ${missing.join(', ')}.`));
         const result = await callBridge('data.compare', { path: pathValue, valueColumn, groupColumn, test: statsForm.test });
         setStatsResult({ kind: 'compare', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('组间比较完成。', 'Group comparison finished.')); revealWorkbench('.rs-stats-result');
-      });
+      }, 'compare');
       const runCorrelateAnalysis = () => runStatsTask(async () => {
         const pathValue = statsForm.path.trim(); const xColumn = statsForm.xColumn.trim(); const yColumn = statsForm.yColumn.trim();
-        if (!pathValue || !xColumn || !yColumn) throw new Error(L('相关分析需要数据路径、X 列和 Y 列。', 'Correlation requires path, X column and Y column.'));
+        const missing = [!pathValue ? L('数据路径', 'data path') : '', !xColumn ? L('X 列', 'X column') : '', !yColumn ? L('Y 列', 'Y column') : ''].filter(Boolean);
+        if (missing.length) throw new Error(L(`相关分析缺少：${missing.join('、')}。`, `Correlation is missing: ${missing.join(', ')}.`));
         const result = await callBridge('data.correlate', { path: pathValue, xColumn, yColumn, method: statsForm.method });
         setStatsResult({ kind: 'correlate', result, path: pathValue, form: { ...statsForm } }); setStatsNotice(L('相关分析完成。', 'Correlation analysis finished.')); revealWorkbench('.rs-stats-result');
-      });
+      }, 'correlate');
       const runPowerCalc = () => runStatsTask(async () => {
         const design = statsForm.powerDesign;
         const payload = { design, alpha: statsNumber(statsForm.alpha), desiredPower: statsNumber(statsForm.desiredPower) };
@@ -5247,7 +5254,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         if (statsForm.nPerGroup.trim() !== '') payload.nPerGroup = statsNumber(statsForm.nPerGroup);
         const result = await callBridge('data.power', payload);
         setStatsResult({ kind: 'power', result, form: { ...statsForm } }); setStatsNotice(L('功效/样本量分析完成。', 'Power/sample-size analysis finished.')); revealWorkbench('.rs-stats-result');
-      });
+      }, 'power');
       const saveStatsResultToProjectLog = () => runRecordTask(async () => {
         if (!statsResult) return;
         const kindLabel = statsKindLabel(statsResult.kind);
@@ -6606,6 +6613,29 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
           setDataFormNotice(message); showToast(message);
         } catch (error) { const message = error?.message || String(error); showToast(message, 'error'); }
       };
+      const statsReadableSummary = (() => {
+        if (!statsResult) return [];
+        const result = statsResult.result || {};
+        const numberText = value => { const number = Number(value); if (!Number.isFinite(number)) return null; return Math.abs(number) >= 0.0001 && Math.abs(number) < 100000 ? String(Math.round(number * 10000) / 10000) : number.toExponential(3); };
+        const parts = [];
+        const pushNumber = (label, value) => { const text = numberText(value); if (text !== null) parts.push(`${label} ${text}`); };
+        if (statsResult.kind === 'compare') {
+          if (result.test?.test) parts.push(`${L('检验', 'Test')} ${result.test.test}`);
+          pushNumber('p =', result.pValue);
+          if (result.effectSize?.name) pushNumber(`${result.effectSize.name} =`, result.effectSize.value);
+          if (typeof result.significant === 'boolean') parts.push(result.significant ? L('达到显著性阈值', 'Significant') : L('未达到显著性阈值', 'Not significant'));
+        } else if (statsResult.kind === 'correlate') {
+          if (result.method) parts.push(`${L('方法', 'Method')} ${result.method}`);
+          pushNumber('n =', result.n); pushNumber(`${L('统计量', 'Statistic')} =`, result.statistic); pushNumber('p =', result.pValue);
+          if (result.linearFit) pushNumber(`${L('斜率', 'Slope')} =`, result.linearFit.slope);
+        } else if (statsResult.kind === 'power') {
+          if (result.design) parts.push(`${L('设计', 'Design')} ${result.design}`);
+          pushNumber(`${L('每组所需 n', 'Required n/group')} =`, result.requiredNPerGroup);
+          if (Number.isFinite(Number(result.requiredTotalN))) parts.push(`${L('总样本量', 'Total N')} ${result.requiredTotalN}`);
+          if (Number.isFinite(Number(result.achievedPower))) parts.push(`${L('实际功效', 'Achieved power')} ${(Number(result.achievedPower) * 100).toFixed(1)}%`);
+        }
+        return parts;
+      })();
       const statsWorkbench = h('section', { className: 'rs-writing-workbench', 'aria-label': L('统计分析工作台', 'Statistical analysis workbench'), 'aria-busy': statsBusy },
         h('h2', null, L('统计分析工作台', 'Statistical analysis workbench')),
         h('p', null, L('对本地数据结构进行组间比较、相关分析或功效/样本量计算；结果来自本地 Python 统计脚本，请结合研究设计解释。', 'Run group comparison, correlation or power/sample-size analysis on local data; results come from the local Python statistics script and must be interpreted with the study design.')),
@@ -6620,7 +6650,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field' }, h('span', null, L('数值列 *', 'Value column *')), h('input', { type: 'text', value: statsForm.valueColumn, maxLength: 300, placeholder: 'score', onChange: event => setStatsField('valueColumn', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('分组列 *', 'Group column *')), h('input', { type: 'text', value: statsForm.groupColumn, maxLength: 300, placeholder: 'group', onChange: event => setStatsField('groupColumn', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('检验方法', 'Test')), h('select', { value: statsForm.test, onChange: event => setStatsField('test', event.target.value) }, ...['auto', 'welch', 'student', 'mannwhitney', 'anova', 'kruskal'].map(test => h('option', { key: test, value: test }, test))))),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runCompareAnalysis }, statsBusy ? L('运行中…', 'Running…') : L('运行组间比较', 'Run comparison')))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runCompareAnalysis }, statsBusy && statsOperation === 'compare' ? L('运行中…', 'Running…') : L('运行组间比较', 'Run comparison')))),
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('相关与线性拟合', 'Correlation & linear fit')),
             h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); runCorrelateAnalysis(); } } },
@@ -6628,7 +6658,7 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field' }, h('span', null, L('X 列 *', 'X column *')), h('input', { type: 'text', value: statsForm.xColumn, maxLength: 300, onChange: event => setStatsField('xColumn', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('Y 列 *', 'Y column *')), h('input', { type: 'text', value: statsForm.yColumn, maxLength: 300, onChange: event => setStatsField('yColumn', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('方法', 'Method')), h('select', { value: statsForm.method, onChange: event => setStatsField('method', event.target.value) }, ...['auto', 'pearson', 'spearman', 'kendall'].map(method => h('option', { key: method, value: method }, method))))),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runCorrelateAnalysis }, statsBusy ? L('计算中…', 'Calculating…') : L('运行相关分析', 'Run correlation')))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runCorrelateAnalysis }, statsBusy && statsOperation === 'correlate' ? L('计算中…', 'Calculating…') : L('运行相关分析', 'Run correlation')))),
           h('article', { className: 'rs-record-card' },
             h('h3', null, L('功效与样本量', 'Power & sample size')),
             h('div', { className: 'rs-writing-form-grid', onKeyDown: event => { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); runPowerCalc(); } } },
@@ -6640,9 +6670,10 @@ h('button', { type: 'button', className: 'rs-note-delete', 'aria-label': L('删�
               h('label', { className: 'rs-writing-field' }, h('span', null, L('每组 n（可选）', 'n per group (optional)')), h('input', { type: 'number', value: statsForm.nPerGroup, onChange: event => setStatsField('nPerGroup', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('alpha', 'Alpha')), h('input', { type: 'number', step: 'any', value: statsForm.alpha, onChange: event => setStatsField('alpha', event.target.value) })),
               h('label', { className: 'rs-writing-field' }, h('span', null, L('目标 power', 'Desired power')), h('input', { type: 'number', step: 'any', value: statsForm.desiredPower, onChange: event => setStatsField('desiredPower', event.target.value) }))),
-            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runPowerCalc }, statsBusy ? L('计算中…', 'Calculating…') : L('计算功效/样本量', 'Calculate power / n'))))),
+            h('div', { className: 'rs-writing-actions' }, h('button', { type: 'button', className: 'rs-btn rs-btn-primary', title: L('Ctrl / ⌘ + Enter 运行', 'Ctrl / ⌘ + Enter to run'), disabled: statsBusy, onClick: runPowerCalc }, statsBusy && statsOperation === 'power' ? L('计算中…', 'Calculating…') : L('计算功效/样本量', 'Calculate power / n'))))),
         statsResult ? h('div', { className: 'rs-writing-checks rs-stats-result' },
           h('strong', null, `${L('统计结果', 'Statistical result')} · ${statsKindLabel(statsResult.kind)}`),
+          statsReadableSummary.length ? h('p', { className: 'rs-stats-summary', role: 'status' }, statsReadableSummary.join(' · ')) : null,
           h('pre', { className: 'rs-writing-report-content' }, JSON.stringify(statsResult.result, null, 2)),
           h('div', { className: 'rs-writing-actions' },
             h('label', { className: 'rs-writing-field' }, h('span', null, L('关联项目（写入日志用）', 'Project for log')), dataProjectPicker(statsForm.projectId, value => setStatsField('projectId', value))),
