@@ -438,12 +438,12 @@ test('whole-workbench refinements cover non-reading modules with shortcuts, coun
 test('dogfooded workbench editors and results are revealed after opening without stealing focus or changing data', async () => {
   const code = await readFile(path.join(root, 'client.js'), 'utf8');
   for (const snippet of [
-    'const revealWorkbench = (targetKey) => {',
+    'const revealWorkbench = (targetKey, { highlight = false } = {}) => {',
     "if (targetKey.startsWith('.') || targetKey.startsWith('#') || targetKey.startsWith('[')) target = root.querySelector(targetKey);",
     'window.setTimeout(locate, 80);',
     'window.setTimeout(locate, 400);',
     "behavior: prefersReducedMotion() ? 'auto' : 'smooth'",
-    "if (typeof top === 'number' && top >= -8 && top <= 120) return;",
+    "if (!(typeof top === 'number' && top >= -8 && top <= 120)) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });",
     ".rs-writing-workbench, .rs-chart-panel, .rs-stats-result, .rs-preflight-result { scroll-margin-top:96px; }",
     "id: 'rs-chart-panel'",
     "'aria-expanded': chartPanelOpen, 'aria-controls': 'rs-chart-panel'",
@@ -511,7 +511,7 @@ test('in-app quick help and writing preflight feedback are discoverable without 
   for (const snippet of [
     'const [helpOpen, setHelpOpen] = React.useState(false);',
     "if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey)",
-    'setHelpOpen(true); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false);',
+    'setHelpOpen(open => !open); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false);',
     'if (helpOpen) setHelpOpen(false);',
     'const helpGroups = [',
     "className: 'rs-palette-panel rs-help-panel'",
@@ -524,6 +524,37 @@ test('in-app quick help and writing preflight feedback are discoverable without 
     "revealWorkbench(L('投稿记录快速创建', 'Quick submission entry'));",
   ]) assert.ok(code.includes(snippet), `missing help/preflight refinement: ${snippet}`);
   assert.ok(!code.includes("const targetLabel = L('投稿记录快速创建', 'Quick submission entry')"), 'submission prefill should reuse revealWorkbench instead of duplicate scroll code');
+});
+
+test('round-2 help controls, panel ids and reveal consolidation stay consistent', async () => {
+  const code = await readFile(path.join(root, 'client.js'), 'utf8');
+  for (const snippet of [
+    'const revealWorkbench = (targetKey, { highlight = false } = {}) => {',
+    "target.classList.add('rs-workbench-focus');",
+    "window.setTimeout(() => target.classList.remove('rs-workbench-focus'), 1400);",
+    'const focusQuickWorkbench = (label) => revealWorkbench(label, { highlight: true });',
+    "revealWorkbench('.rs-review-screen-form');",
+    "revealWorkbench('.rs-review-matrix-form');",
+    "revealWorkbench('.rs-review-bias-form');",
+    "revealWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph'));",
+    "revealWorkbench('.rs-reader-head');",
+    "id: 'rs-settings-dialog'",
+    "id: 'rs-quicknav-dialog'",
+    "id: 'rs-help-dialog'",
+    "id: 'rs-palette-dialog'",
+    "'aria-controls': 'rs-quicknav-dialog'",
+    "'aria-controls': 'rs-palette-dialog'",
+    "'aria-controls': 'rs-settings-dialog'",
+    "'aria-controls': 'rs-help-dialog'",
+    "setHelpOpen(open => !open); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false);",
+    "L('关闭帮助', 'Close help')",
+    "L('帮助', 'Help'), h('kbd', { className: 'rs-shortcut-key' }, '?')",
+    '.rs-help-actions {',
+    '.rs-review-screen-form, .rs-review-matrix-form, .rs-review-bias-form { scroll-margin-top:96px; }',
+    '.rs-reader-head { scroll-margin-top:96px; }',
+  ]) assert.ok(code.includes(snippet), `missing round-2 consistency snippet: ${snippet}`);
+  assert.ok(!code.includes("scrollIntoView({ behavior: 'smooth'"), 'manual smooth scrolling should be consolidated into revealWorkbench');
+  assert.equal((code.match(/const focusQuickWorkbench =/g) || []).length, 1, 'the legacy helper should remain a single alias, not a second scroll implementation');
 });
 
 test('client calls the exact same-origin bridge route and retains a legacy rpc fallback', async () => {

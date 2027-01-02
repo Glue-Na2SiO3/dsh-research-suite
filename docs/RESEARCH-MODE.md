@@ -28,6 +28,7 @@
 - 自用后新增 [DOGFOOD-30-SELF-REVIEW.md](DOGFOOD-30-SELF-REVIEW.md)：打开图表/手稿/数据集/协议/实验/项目/申报书/投稿/报告/综述等编辑器时会自动滚到对应面板，统计完成自动定位结果，吸顶导航不遮标题。`Alt+1..7` 经自用修正为输入框内也有效（不输入字符），`/` 与 Ctrl/⌘+K 仍保留输入保护。
 - 第二轮统计自用见 [DOGFOOD-ROUND2-30-SELF-REVIEW.md](DOGFOOD-ROUND2-30-SELF-REVIEW.md)：数据集快速填入会根据 role/kind/dtype（包括 `str`）推荐数值列与分组列并列出实际建议；统计缺项错误指出具体字段；只有当前操作的按钮显示忙态；统计结果顶部显示检验/p值/效应量/显著性等可读摘要，原始 JSON 与复制导出仍保留。
 - 使用者视角 100 问见 [USER-100-QUESTIONS.md](USER-100-QUESTIONS.md)：顶栏「帮助」或 `?` 打开应用内快捷键/反馈说明；手稿预检成功后自动定位结果；从手稿预填投稿复用统一 reveal（尊重减少动效）。文档逐条区分已有能力、设计取舍与本轮改动。
+- 第二轮 100 问见 [USER-100-QUESTIONS-ROUND2.md](USER-100-QUESTIONS-ROUND2.md)：`?` 现在真正开关帮助、面板 id 与 `aria-controls` 关联完整、帮助底部可点关闭；统一 `revealWorkbench(..., {highlight})` 覆盖 QuickNav/项目预填/综述与知识编辑，移除所有手写 smooth 滚动并保留减少动效。
 
 ## 自包含科研驾驶舱（v0.3.0 首版，v0.4.0 增强）
 

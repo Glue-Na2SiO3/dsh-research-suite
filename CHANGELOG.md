@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — User-perspective 100 questions, round 2: reveal consistency and accessible help controls
+
+- Added `docs/USER-100-QUESTIONS-ROUND2.md`: a new 100-question researcher
+  perspective audit (not a renumbering of the first set), covering deep
+  auto-reveal consistency, modal/help accessibility, cross-module prefill,
+  review/knowledge editing and motion/performance tradeoffs.
+- Fixed help truthfulness/discoverability: pressing `?` now toggles help
+  closed as the copy claims; the help button shows a `?` keycap; help has an
+  explicit "Close help" button; help, palette, settings and quick-nav dialogs
+  have unique ids wired through `aria-controls` on their trigger buttons.
+- Extended `revealWorkbench(targetKey, { highlight })` to support the old
+  temporary focus highlight while keeping one reduced-motion-aware scroll
+  path. `focusQuickWorkbench` is now only an alias, and every manual
+  `scrollIntoView({behavior:'smooth'})` in client.js was removed.
+- Routed QuickNav workbench/recent/paper jumps plus project→report, proposal,
+  manuscript, experiment, protocol, reproduction, design, tasks, design→protocol,
+  evidence editing and review screening/matrix/bias edits through the shared
+  helper. Added knowledge-card edit reveal; added scroll margins for review
+  forms and `.rs-reader-head`.
+- Regression: `round-2 help controls, panel ids and reveal consolidation stay
+  consistent`; it also asserts no manual smooth-scroll calls remain.
+
 ## Unreleased — User-perspective 100-question audit: quick help and writing feedback
 
 - Added `docs/USER-100-QUESTIONS.md` with exactly 100 researcher-perspective

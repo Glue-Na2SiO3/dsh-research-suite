@@ -1483,6 +1483,9 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       .rs-help-row { display:flex; align-items:flex-start; gap:8px; padding:5px 0; border-top:1px solid var(--rs-border, rgba(127,127,127,.18)); color:var(--rs-text, inherit); font-size:11px; line-height:1.55; }
       .rs-help-keys { flex:0 0 auto; display:inline-flex; flex-wrap:wrap; gap:4px; min-width:92px; }
       .rs-help-keys kbd { padding:1px 5px; border:1px solid var(--rs-borderStrong, rgba(127,127,127,.3)); border-radius:5px; background:var(--rs-bg, rgba(127,127,127,.08)); color:var(--rs-accent, #6db8ff); font:inherit; font-size:10px; white-space:nowrap; }
+      .rs-help-actions { display:flex; justify-content:flex-end; margin-top:12px; padding-top:10px; border-top:1px solid var(--rs-border, rgba(127,127,127,.18)); }
+      .rs-review-screen-form, .rs-review-matrix-form, .rs-review-bias-form { scroll-margin-top:96px; }
+      .rs-reader-head { scroll-margin-top:96px; }
       .rs-lib-search:focus-visible, .rs-filter-select:focus-visible, .rs-quicknav-search:focus-visible, .rs-focus-pdfpageinput:focus-visible, .rs-toast-close:focus-visible, .rs-note-input:focus-visible, .rs-overlay input[type="search"]:focus-visible, .rs-overlay select:focus-visible { outline:2px solid var(--rs-accent, #7d9fc4) !important; outline-offset:2px; }
       @media (max-width:820px) { .rs-focus-reading .rs-focus-meta { display:none; } .rs-focus-reading .rs-focus-bar { gap:8px; padding:7px 10px; } .rs-focus-reading .rs-focus-title { font-size:15px; } .rs-focus-pdfbar { gap:5px; padding:4px 6px; } }
     `;
@@ -2080,7 +2083,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           if (nextView) { event.preventDefault(); setHelpOpen(false); setView(nextView); return; }
         }
         if ((event.ctrlKey || event.metaKey) && String(event.key || '').toLowerCase() === 'k') { event.preventDefault(); setQuickNavOpen(true); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setHelpOpen(false); return; }
-        if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); setHelpOpen(true); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false); return; }
+        if (event.key === '?' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); setHelpOpen(open => !open); setQuickNavOpen(false); setPaletteOpen(false); setSettingsOpen(false); return; }
         if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
           event.preventDefault();
           if (view === 'home') { setQuickNavOpen(true); setQuickNavQuery(''); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); return; }
@@ -2396,7 +2399,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const examples = copy.examples;
       const L = (zh, en) => lang === 'en' ? en : zh;
       const showToast = (message, tone = 'success') => setToast({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, message, tone });
-      const revealWorkbench = (targetKey) => {
+      const revealWorkbench = (targetKey, { highlight = false } = {}) => {
         const locate = () => {
           const root = rootRef.current;
           if (!root || typeof root.querySelector !== 'function') return;
@@ -2408,8 +2411,11 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           }
           if (target && typeof target.scrollIntoView === 'function') {
             const top = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect().top : null;
-            if (typeof top === 'number' && top >= -8 && top <= 120) return;
-            target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            if (!(typeof top === 'number' && top >= -8 && top <= 120)) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+            if (highlight && target.classList) {
+              target.classList.add('rs-workbench-focus');
+              window.setTimeout(() => target.classList.remove('rs-workbench-focus'), 1400);
+            }
           }
         };
         window.setTimeout(locate, 80);
@@ -2743,10 +2749,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       const editReviewScreening = (record) => {
         setReviewScreenForm(reviewScreenFormFromRecord(record));
         setReviewError(''); setReviewNotice(L('正在编辑筛选记录；修改阶段、决策或原因后保存。', 'Editing a screening record; change stage, decision or reason and save.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelector !== 'function') return;
-          const form = root.querySelector('.rs-review-screen-form'); if (form && typeof form.scrollIntoView === 'function') form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 80);
+        revealWorkbench('.rs-review-screen-form');
       };
       const removeReviewScreening = async (recordId) => {
         if (!reviewDetailId || reviewBusy || !recordId) return;
@@ -2779,7 +2782,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const editReviewMatrixRow = (row) => {
         setReviewMatrixForm(reviewMatrixFormFromRow(row)); setReviewError(''); setReviewNotice(L('正在编辑证据矩阵行，修改列后保存。', 'Editing an evidence matrix row; change columns and save.'));
-        window.setTimeout(() => { const root = rootRef.current; const target = root && typeof root.querySelector === 'function' ? root.querySelector('.rs-review-matrix-form') : null; if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+        revealWorkbench('.rs-review-matrix-form');
       };
       const saveReviewBiasNow = async () => {
         if (!reviewDetailId || reviewBusy) return;
@@ -2801,7 +2804,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
       };
       const editReviewBiasRow = (row) => {
         setReviewBiasForm(reviewBiasFormFromRow(row)); setReviewError(''); setReviewNotice(L('正在编辑偏倚风险评估，修改后保存。', 'Editing a risk-of-bias assessment; save changes below.'));
-        window.setTimeout(() => { const root = rootRef.current; const target = root && typeof root.querySelector === 'function' ? root.querySelector('.rs-review-bias-form') : null; if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+        revealWorkbench('.rs-review-bias-form');
       };
       const refreshReviewExports = async (reviewId = reviewDetailId) => {
         if (!reviewId) return;
@@ -3616,7 +3619,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         'config-export': L('导出配置', 'Export config'), 'config-import': L('导入配置', 'Import config'), 'activity-export': L('导出动态', 'Export activity')
       };
       const activityKindText = (kind) => activityKindLabel[kind] || kind || L('事件', 'Event');
-      const settingsPanel = settingsOpen ? h('div', { className: 'rs-palette-panel rs-settings-panel', role: 'dialog', 'aria-label': L('界面设置与备份', 'Interface settings & backup') },
+      const settingsPanel = settingsOpen ? h('div', { id: 'rs-settings-dialog', className: 'rs-palette-panel rs-settings-panel', role: 'dialog', 'aria-label': L('界面设置与备份', 'Interface settings & backup') },
         h('div', { className: 'rs-palette-title' }, h('span', null, L('界面设置与备份', 'Interface settings & backup')), h('span', { className: 'rs-ann-count' }, advancedMode ? L('高级科研模式', 'Advanced') : L('普通模式', 'Basic'))),
         h('p', { className: 'rs-palette-sub' }, L('本机界面偏好、批注与操作历史可备份与恢复；不会上传到网络。', 'Backup and restore local UI preferences, annotations and activity; nothing leaves this machine.')),
         h('label', { className: 'rs-settings-toggle' }, h('input', { type: 'checkbox', checked: advancedMode, onChange: event => setAdvancedMode(event.target.checked) }), L('高级科研模式（显示字号范围与配置预览）', 'Advanced research mode (font range and config preview)')),
@@ -3753,31 +3756,12 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setQuickNavRecent(previous => [item.id, ...previous.filter(id => id !== item.id)].slice(0, 6));
         setQuickNavOpen(false); setQuickNavQuery(''); setQuickNavActiveIndex(0); setView(item.view);
         if (!item.workbench) return;
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const nodes = root.querySelectorAll('section[aria-label], .rs-writing-workbench'); let target = null;
-          for (const node of nodes) { if (node.getAttribute('aria-label') === item.workbench) { target = node; break; } }
-          if (target && typeof target.scrollIntoView === 'function') {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.add('rs-workbench-focus');
-            window.setTimeout(() => target.classList.remove('rs-workbench-focus'), 1400);
-          }
-        }, 160);
+        revealWorkbench(item.workbench, { highlight: true });
       };
-      const focusQuickWorkbench = (label) => {
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          for (const node of root.querySelectorAll('section[aria-label], .rs-writing-workbench')) {
-            if (node.getAttribute('aria-label') !== label) continue;
-            if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            node.classList.add('rs-workbench-focus'); window.setTimeout(() => node.classList.remove('rs-workbench-focus'), 1400);
-            break;
-          }
-        }, 220);
-      };
+      const focusQuickWorkbench = (label) => revealWorkbench(label, { highlight: true });
       const quickNavRecordCandidates = quickNavNeedle ? [
         ...((Array.isArray(records?.projects) ? records.projects : [])).map(item => ({ key: `project-${item.id}`, kind: L('项目', 'Project'), title: item.title || item.id, subtitle: [progressStatusLabel(item.status), item.question, item.description, item.field].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, item.question, item.description, item.field, item.targetVenue, item.status, progressStatusLabel(item.status)].join(' '), updatedAt: item.updatedAt || '', open: () => { setView('projects'); openProjectEditor(item); focusQuickWorkbench(L('科研项目管理', 'Research project management')); } })),
-        ...((Array.isArray(records?.papers) ? records.papers : [])).map(item => ({ key: `paper-${item.id}`, kind: L('论文', 'Paper'), title: item.title || item.id, subtitle: [Array.isArray(item.authors) ? item.authors.slice(0, 3).join(', ') : String(item.authors || ''), item.year, item.venue || item.journal, item.doi].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, Array.isArray(item.authors) ? item.authors.join(' ') : item.authors, item.abstract, item.summary, item.year, item.venue, item.journal, item.doi, ...(Array.isArray(item.tags) ? item.tags : [])].join(' '), updatedAt: item.updatedAt || item.addedAt || '', open: () => { setView('library'); selectPaper(item.id); window.setTimeout(() => { const head = rootRef.current && rootRef.current.querySelector('.rs-reader-head'); if (head && typeof head.scrollIntoView === 'function') head.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 260); } })),
+...((Array.isArray(records?.papers) ? records.papers : [])).map(item => ({ key: `paper-${item.id}`, kind: L('论文', 'Paper'), title: item.title || item.id, subtitle: [Array.isArray(item.authors) ? item.authors.slice(0, 3).join(', ') : String(item.authors || ''), item.year, item.venue || item.journal, item.doi].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, Array.isArray(item.authors) ? item.authors.join(' ') : item.authors, item.abstract, item.summary, item.year, item.venue, item.journal, item.doi, ...(Array.isArray(item.tags) ? item.tags : [])].join(' '), updatedAt: item.updatedAt || item.addedAt || '', open: () => { setView('library'); selectPaper(item.id); revealWorkbench('.rs-reader-head'); } })),
         ...((Array.isArray(records?.tasks) ? records.tasks : [])).map(item => ({ key: `task-${item.id}`, kind: L('任务', 'Task'), title: item.title || item.id, subtitle: [item.owner, taskStatusLabel(item.status), taskPriorityLabel(item.priority), item.due].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, item.owner, item.notes, item.priority, taskPriorityLabel(item.priority), item.status, taskStatusLabel(item.status), item.due].join(' '), updatedAt: item.updatedAt || '', open: () => { setView('projects'); startEditingTask(item); focusQuickWorkbench(L('任务看板', 'Task board')); } })),
         ...((Array.isArray(records?.logs) ? records.logs : [])).map(item => ({ key: `log-${item.id}`, kind: L('项目日志', 'Project log'), title: item.title || logKindLabel(item.kind) || item.id, subtitle: [logKindLabel(item.kind), String(item.createdAt || item.at || '').slice(0, 10), String(item.content || '').slice(0, 110)].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [item.title, item.content, item.kind, logKindLabel(item.kind), ...(Array.isArray(item.tags) ? item.tags : [])].join(' '), updatedAt: item.updatedAt || item.createdAt || item.at || '', open: () => { setView('projects'); setRecordFilterQuery(String(item.title || item.kind || item.id || '')); window.setTimeout(() => { const root = rootRef.current; if (root && typeof root.scrollTo === 'function') root.scrollTo({ top: 0, behavior: 'smooth' }); }, 180); } })),
         ...((Array.isArray(records?.claims) ? records.claims : [])).map(item => { const text = item.text || item.statement || item.claim || item.title || item.id || ''; return { key: `claim-${item.id}`, kind: L('主张/假设', 'Claim/hypothesis'), title: text, subtitle: [claimStatusLabel(item.status), item.confidence !== undefined ? `${item.confidence}/5` : ''].map(value => String(value || '').trim()).filter(Boolean).join(' · ').slice(0, 140), haystack: [text, item.status, claimStatusLabel(item.status), item.notes, ...(Array.isArray(item.tags) ? item.tags : [])].join(' '), updatedAt: item.updatedAt || item.createdAt || '', open: () => { setView('projects'); setRecordFilterQuery(String(text).slice(0, 80)); window.setTimeout(() => { const root = rootRef.current; if (root && typeof root.scrollTo === 'function') root.scrollTo({ top: 0, behavior: 'smooth' }); }, 180); } }; }),
@@ -3806,7 +3790,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setQuickNavOpen(false); setQuickNavQuery(''); setQuickNavActiveIndex(0);
         if (item.open) item.open(); else jumpToQuickNavItem(item);
       };
-      const quickNavPanel = quickNavOpen ? h('div', { className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
+      const quickNavPanel = quickNavOpen ? h('div', { id: 'rs-quicknav-dialog', className: 'rs-palette-panel rs-quicknav-panel', role: 'dialog', 'aria-label': L('快速前往', 'Quick jump') },
         h('div', { className: 'rs-palette-title' }, h('span', null, L('快速前往', 'Quick jump')), h('span', { className: 'rs-ann-count' }, quickNavNeedle ? `${filteredQuickNavItems.length + quickNavRecordCandidates.length} ${L('个匹配', 'matches')}` : `${quickNavItems.length} ${L('个目的地', 'destinations')}`)),
         h('p', { className: 'rs-palette-sub' }, L('搜索页面、工作台、功能关键词或真实科研记录的标题/描述；↑↓ 选择结果，回车打开当前项，点击也可跳转并定位。', 'Search pages, workbenches, feature keywords or real research record titles/descriptions; use ↑↓ to choose a result, Enter to open it, or click to jump and locate.')),
         h('input', { type: 'search', className: 'rs-quicknav-search', autoFocus: true, value: quickNavQuery, placeholder: L('搜索页面、工作台或科研记录…', 'Search pages, workbenches or research records…'), 'aria-label': L('搜索快速前往', 'Search quick jump'), onChange: event => { setQuickNavQuery(event.target.value); setQuickNavActiveIndex(0); }, onKeyDown: event => {
@@ -3845,14 +3829,18 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
           [[], L('成功 Toast 约 3.2 秒自动消失；错误 Toast 约 8 秒；可单独关闭或按 Esc', 'Success toast ≈3.2s; error ≈8s; dismiss with its button or Esc')],
         ]],
       ];
-      const helpPanel = helpOpen ? h('div', { className: 'rs-palette-panel rs-help-panel', role: 'dialog', 'aria-label': L('快捷帮助', 'Quick help') },
+      const helpPanel = helpOpen ? h('div', { id: 'rs-help-dialog', className: 'rs-palette-panel rs-help-panel', role: 'dialog', 'aria-label': L('快捷帮助', 'Quick help') },
         h('div', { className: 'rs-palette-title' }, h('span', null, L('快捷帮助', 'Quick help')), h('span', { className: 'rs-ann-count' }, '?')),
         h('p', { className: 'rs-palette-sub' }, L('这些是当前版本真正支持的键盘快捷操作和界面反馈。更多说明见 docs/RESEARCH-MODE.md。', 'These are the keyboard shortcuts and behavior currently supported. See docs/RESEARCH-MODE.md for details.')),
         ...helpGroups.map((group, groupIndex) => h('section', { className: 'rs-help-group', key: `help-group-${groupIndex}` },
           h('h3', null, group[0]),
           ...group[1].map((row, rowIndex) => h('div', { className: 'rs-help-row', key: `help-row-${groupIndex}-${rowIndex}` },
             row[0].length ? h('span', { className: 'rs-help-keys' }, ...row[0].map((key, keyIndex) => h('kbd', { key: keyIndex }, key))) : null,
-            h('span', null, row[1]))))) ) : null;
+            h('span', null, row[1])
+          ))
+        )),
+        h('div', { className: 'rs-help-actions' }, h('button', { type: 'button', className: 'rs-btn', onClick: () => setHelpOpen(false) }, L('关闭帮助', 'Close help')))
+      ) : null;
       const header = h('header', { className: 'rs-topbar' },
         h('div', { className: 'rs-brand' },
           h('div', { className: 'rs-mark', 'aria-hidden': true }, '研'),
@@ -3860,17 +3848,17 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
             h('div', { className: 'rs-name' }, t('brand')),
             h('div', { className: 'rs-badge' }, t('badge')))),
         h('div', { className: 'rs-top-actions' },
-          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setHelpOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen, 'aria-keyshortcuts': 'Control+K Meta+K' }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
-          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); setHelpOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen },
+          h('button', { type: 'button', className: 'rs-btn', title: L('快速前往（Ctrl+K）', 'Quick jump (Ctrl+K)'), onClick: () => { setQuickNavOpen(open => !open); setQuickNavActiveIndex(0); setPaletteOpen(false); setSettingsOpen(false); setHelpOpen(false); setQuickNavQuery(''); }, 'aria-haspopup': 'dialog', 'aria-expanded': quickNavOpen, 'aria-controls': 'rs-quicknav-dialog', 'aria-keyshortcuts': 'Control+K Meta+K' }, L('快速前往', 'Quick jump'), h('kbd', { className: 'rs-shortcut-key' }, 'Ctrl K')),
+          h('button', { type: 'button', className: 'rs-btn rs-palette-btn', onClick: () => { setPaletteOpen(open => !open); setSettingsOpen(false); setQuickNavOpen(false); setHelpOpen(false); }, title: t('paletteHint'), 'aria-label': t('paletteHint'), 'aria-expanded': paletteOpen, 'aria-controls': 'rs-palette-dialog' },
             h('span', { className: 'rs-palette-dot', 'aria-hidden': true }),
             h('span', null, t('palette')),
             h('span', { 'aria-hidden': true }, '⌄')),
-          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setHelpOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen }, L('设置', 'Settings')),
-          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setHelpOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setSettingsOpen(false); }, title: L('快捷帮助（?）', 'Quick help (?)'), 'aria-label': L('快捷帮助', 'Quick help'), 'aria-haspopup': 'dialog', 'aria-expanded': helpOpen, 'aria-keyshortcuts': '?' }, L('帮助', 'Help')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setSettingsOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setHelpOpen(false); setSettingsError(''); setSettingsNotice(''); }, 'aria-label': L('界面设置与备份', 'Interface settings & backup'), 'aria-expanded': settingsOpen, 'aria-controls': 'rs-settings-dialog' }, L('设置', 'Settings')),
+          h('button', { type: 'button', className: 'rs-btn', onClick: () => { setHelpOpen(open => !open); setPaletteOpen(false); setQuickNavOpen(false); setSettingsOpen(false); }, title: L('快捷帮助（?）', 'Quick help (?)'), 'aria-label': L('快捷帮助', 'Quick help'), 'aria-haspopup': 'dialog', 'aria-expanded': helpOpen, 'aria-controls': 'rs-help-dialog', 'aria-keyshortcuts': '?' }, L('帮助', 'Help'), h('kbd', { className: 'rs-shortcut-key' }, '?')),
           h('button', { type: 'button', className: 'rs-btn', onClick: close, title: t('returnHint'), 'aria-label': t('returnHint') },
             h('span', { 'aria-hidden': true }, '↩ '),
             h('span', { className: 'rs-return-label' }, t('returnFull'))),
-          paletteOpen ? h('div', { className: 'rs-palette-panel', role: 'dialog', 'aria-label': t('paletteTitle') },
+          paletteOpen ? h('div', { id: 'rs-palette-dialog', className: 'rs-palette-panel', role: 'dialog', 'aria-label': t('paletteTitle') },
             h('div', { className: 'rs-palette-title' },
               h('span', null, t('paletteTitle')),
               h('span', { className: 'rs-ann-count' }, themeLabel)),
@@ -4327,11 +4315,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setReportForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('周报', 'Weekly report')}`, highlights: previous.highlights.trim() ? previous.highlights : projectLogs.join('\n'), nextSteps: previous.nextSteps.trim() ? previous.nextSteps : projectTasks.join('\n') }));
         setView('communication');
         setWritingAuxNotice(projectLogs.length || projectTasks.length ? L(`已从当前项目预填报告表单：${projectLogs.length} 条最近项目日志作为亮点草稿，${projectTasks.length} 条未完成任务作为下一步草稿；请核对并补充备注。`, `Report form prefilled from this project: ${projectLogs.length} recent project logs as highlight drafts and ${projectTasks.length} open tasks as next-step drafts; review and add notes.`) : L('已从当前项目预填报告表单，请补充本周亮点、下一步和备注。', 'Report form prefilled from this project; add highlights, next steps and notes.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('报告快速生成', 'Quick report generation');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('报告快速生成', 'Quick report generation'));
       };
       const prepareProposalFromProject = () => {
         if (!projectEditId) return;
@@ -4339,11 +4323,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProposalForm(previous => ({ ...previous, projectId: projectEditId, title: previous.title || `${projectEdit.title || ''} · ${L('项目申报书', 'Project proposal')}`, summary: previous.summary.trim() ? previous.summary : summary }));
         setView('communication');
         setWritingAuxNotice(L('已从当前项目预填申报书，请补充资助方、截止日期和申报书章节。', 'Proposal form prefilled from this project; add funder, deadline and proposal sections.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('申报书快速创建', 'Quick proposal entry');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('申报书快速创建', 'Quick proposal entry'));
       };
       const prepareManuscriptFromProject = () => {
         if (!projectEditId) return;
@@ -4355,64 +4335,40 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setPendingManuscriptSeed(projectAbstract || projectKeywords.length ? { authors: [], abstract: projectAbstract, keywords: projectKeywords } : null);
         setView('writing');
         setManuscriptNotice(L('已从当前项目预填新手稿标题、目标期刊/会议、研究问题/描述与学科领域，请确认后创建。', 'New manuscript title, target venue, research question/description and field prefilled from this project; review and create.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('手稿工作台', 'Manuscript workbench');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('手稿工作台', 'Manuscript workbench'));
       };
       const prepareExperimentFromProject = () => {
         if (!projectEditId) return;
         setExperimentForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${projectEdit.title || ''} · ${L('实验', 'Experiment')}`, projectId: projectEditId, hypothesis: previous.hypothesis.trim() ? previous.hypothesis : (projectEdit.question || ''), design: previous.design.trim() ? previous.design : (projectEdit.description || '') }));
         setView('data');
         setDataFormNotice(L('已从当前项目预填实验表单：标题、项目关联、假说与设计草稿已带入，请核对后保存。', 'Experiment form prefilled from this project: title, project link, hypothesis and design draft; review and save.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('数据与实验快速录入', 'Quick data & experiment entry');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('数据与实验快速录入', 'Quick data & experiment entry'));
       };
       const prepareProtocolFromProject = () => {
         if (!projectEditId) return;
         setProtocolForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${projectEdit.title || ''} · ${L('实验协议', 'Protocol')}`, projectId: projectEditId, objective: previous.objective.trim() ? previous.objective : (projectEdit.question || '') }));
         setView('data');
         setDataFormNotice(L('已从当前项目预填协议表单：标题、项目关联与研究目标草稿已带入，请补充假设、步骤和材料后创建。', 'Protocol form prefilled from this project: title, project link and objective draft; add hypothesis, steps and materials before creating.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('数据与实验快速录入', 'Quick data & experiment entry');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('数据与实验快速录入', 'Quick data & experiment entry'));
       };
       const prepareReproductionFromProject = () => {
         if (!projectEditId) return;
         setReproductionForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${projectEdit.title || ''} · ${L('复现项目', 'Reproduction')}`, projectId: projectEditId, notes: previous.notes.trim() ? previous.notes : (projectEdit.description || '') }));
         setView('data');
         setDataFormNotice(L('已从当前项目预填复现项目：标题、项目关联与描述草稿已带入，请补充代码/数据 URL、环境、种子和报告指标。', 'Reproduction form prefilled from this project: title, project link and description draft; add code/data URLs, environment, seeds and reported metrics.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('复现实验项目', 'Reproduction projects');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('复现实验项目', 'Reproduction projects'));
       };
       const prepareDesignFromProject = () => {
         if (!projectEditId) return;
         setDesignForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${projectEdit.title || ''} · ${L('研究设计', 'Study design')}`, projectId: projectEditId, question: previous.question.trim() ? previous.question : (projectEdit.question || '') }));
         setView('data');
         setDataFormNotice(L('已从当前项目预填研究设计：标题、项目关联与研究问题已带入，请补充设计类型、结局和分析计划。', 'Study design prefilled from this project: title, project link and research question; add design type, outcomes and analysis plan.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('数据与实验快速录入', 'Quick data & experiment entry');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('数据与实验快速录入', 'Quick data & experiment entry'));
       };
       const showTasksForProject = (projectId = projectEditId) => {
         if (!projectId) return;
         setTaskProjectFilter(projectId); setTaskProjectId(projectId); setTaskQuery(''); setTaskPriorityFilter(''); setTaskStatusFilter(''); setView('projects');
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('任务看板', 'Task board');
-          for (const node of root.querySelectorAll('section[aria-label], .rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('任务看板', 'Task board'));
       };
       const addProjectClaim = () => runRecordTask(async () => {
         const text = claimForm.text.trim(); if (text.length < 4) { setRecordError(L('主张至少需要 4 个字符。', 'Claim needs at least 4 characters.')); return; }
@@ -4459,11 +4415,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setEditingEvidenceId(item.id);
         setEvidenceForm({ paperId: item.paperId || '', source: item.source || '', quote: item.quote || '', relation: item.relation || 'supports', strength: item.strength || 'moderate', limitations: item.limitations || '', verify: false, claimId: item.claimId || '', projectId: item.projectId || '', locator: item.locator || '', page: item.page === undefined || item.page === null ? '' : String(item.page), aiDistilled: item.aiDistilled === true, tags: Array.isArray(item.tags) ? item.tags.join(', ') : '', notes: item.notes || '' });
         setRecordError(''); setRecordNotice(L('正在编辑证据记录，修改后保存。', 'Editing evidence record; save changes below.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('科研记录快速录入', 'Quick research records');
-          for (const node of root.querySelectorAll('.rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 120);
+        revealWorkbench(L('科研记录快速录入', 'Quick research records'));
       };
       const addManuscriptTemplateSections = (template) => runManuscriptTask(async () => {
         if (!manuscriptId) return;
@@ -4520,6 +4472,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setKnowledgeFormOpen(true);
         setKnowledgeForm({ title: card.title || '', type: card.type || 'concept', summary: card.summary || '', body: card.body || '', question: card.question || '', answer: card.answer || '', sourceQuote: card.sourceQuote || '', paperId: (card.paperIds || [])[0] || '', tags: (card.tags || []).join(', ') });
         setKnowledgeError(''); setKnowledgeNotice(L('正在编辑知识卡片，修改后保存。', 'Editing knowledge card; save changes below.'));
+        revealWorkbench(L('知识卡片与概念图', 'Knowledge cards & concept graph'));
       };
       const copyKnowledgeCard = async (card) => {
         const text = [`# ${card.title || L('未命名卡片', 'Untitled card')}`, `${L('类型', 'Type')}: ${knowledgeTypeLabel(card.type || 'concept')}`, card.summary || '', card.body || '', card.question ? `Q: ${card.question}` : '', card.answer ? `A: ${card.answer}` : '', card.sourceQuote ? `> ${card.sourceQuote}` : '', (card.tags || []).map(tag => `#${tag}`).join(' ')].filter(Boolean).join('\n\n');
@@ -4844,11 +4797,7 @@ return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.detail 
         setProtocolForm(previous => ({ ...previous, title: previous.title.trim() ? previous.title : `${designEdit.title.trim()} · ${L('实验协议', 'Protocol')}`, projectId: previous.projectId || designEdit.projectId || '', designId: designDetailId, objective: previous.objective.trim() ? previous.objective : (designEdit.question || ''), hypothesis: previous.hypothesis.trim() ? previous.hypothesis : (designEdit.hypothesis || ''), steps: previous.steps.trim() ? previous.steps : (designEdit.analysisPlan || ''), notes: previous.notes.trim() ? previous.notes : designNotes }));
         setView('data');
         setDataFormNotice(L('已从研究设计预填协议：标题、项目、研究问题、假说、分析计划与设计约束已带入，请核对后创建。', 'Protocol prefilled from the study design: title, project, question, hypothesis, analysis plan and design constraints were carried over; review before creating.'));
-        window.setTimeout(() => {
-          const root = rootRef.current; if (!root || typeof root.querySelectorAll !== 'function') return;
-          const targetLabel = L('数据与实验快速录入', 'Quick data & experiment entry');
-          for (const node of root.querySelectorAll('section[aria-label], .rs-writing-workbench')) { if (node.getAttribute('aria-label') === targetLabel) { if (typeof node.scrollIntoView === 'function') node.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } }
-        }, 180);
+        revealWorkbench(L('数据与实验快速录入', 'Quick data & experiment entry'));
       };
       const preregisterDesignNow = () => runDataFormTask(async () => {
         if (!designDetailId) return;
